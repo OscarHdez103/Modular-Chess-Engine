@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/engine.schema.json",
+  "title": "Engine provider configuration",
+  "description": "Engine provider configuration. Body accepted and preserved; interpreted from phase 4.",
+  "additionalProperties": true,
+  "x-kind": "engine",
+  "x-phase": 4,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "engine"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

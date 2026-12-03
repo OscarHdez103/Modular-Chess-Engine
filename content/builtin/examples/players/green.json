@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:player/green",
+  "name": "Green",
+  "description": "Four-player seat facing west.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "playerId": "green",
+  "color": "#3c9a4a",
+  "orientation": "west",
+  "regions": {
+    "promotion": "green_promotion",
+    "pawnStart": "file_m"
+  }
+}

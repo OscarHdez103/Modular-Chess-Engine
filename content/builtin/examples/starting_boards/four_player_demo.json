@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:starting_board/four_player_demo",
+  "name": "Four-player demo",
+  "description": "One king and a pawn per seat on the cross board.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "board": "examples:board/four_player_cross",
+  "players": [
+    "examples:player/red",
+    "examples:player/blue",
+    "examples:player/yellow",
+    "examples:player/green"
+  ],
+  "pieces": [
+    {
+      "type": "standard:piece/king",
+      "owner": "red",
+      "cell": [
+        7,
+        0
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": [
+        7,
+        1
+      ]
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "blue",
+      "cell": [
+        0,
+        6
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": [
+        1,
+        6
+      ]
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "yellow",
+      "cell": [
+        6,
+        13
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": [
+        6,
+        12
+      ]
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "green",
+      "cell": [
+        13,
+        7
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": [
+        12,
+        7
+      ]
+    }
+  ],
+  "gameVariables": [
+    {
+      "key": "eventsTriggered",
+      "type": "integer",
+      "default": 0
+    }
+  ]
+}

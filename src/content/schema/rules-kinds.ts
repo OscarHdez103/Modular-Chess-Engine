@@ -1,0 +1,219 @@
+/**
+ * Schemas of the rule-level definition kinds (Phase 2). Polymorphic nodes use registered
+ * primitives: "x-primitive": "action" | "rule"; conditions use "x-condition".
+ */
+import { Type } from "@sinclair/typebox";
+import { DefinitionRef, CompositionRef, Expr, Primitive, definitionSchema } from "./common.js";
+import { VariableDeclaration } from "./variable-decl.js";
+
+const Cond = (description: string, context = "condition") => Type.Unsafe<unknown>({ "x-condition": true, "x-context": context, description });
+const Actions = (description: string, context = "action") => Type.Array(Primitive("action"), { description, "x-context": context });
+const Ids = (kind: Parameters<typeof DefinitionRef>[0], description: string) => Type.Array(DefinitionRef(kind), { description, default: [] });
+
+export const Parameter = Type.Object(
+  {
+    key: Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]*$", description: "Available to content as $params.<key>." }),
+    label: Type.String(),
+    description: Type.Optional(Type.String()),
+    type: Type.Union([Type.Literal("integer"), Type.Literal("number"), Type.Literal("boolean"), Type.Literal("string"), Type.Literal("choice"), Type.Literal("pieceType")], { description: "Control shown on the play screen." }),
+    default: Type.Unsafe<unknown>({ description: "Default value." }),
+    min: Type.Optional(Type.Number()),
+    max: Type.Optional(Type.Number()),
+    step: Type.Optional(Type.Number()),
+    options: Type.Optional(Type.Array(Type.Object({ value: Type.Unsafe<unknown>({}), label: Type.String() }, { additionalProperties: false }))),
+  },
+  { additionalProperties: false, title: "Gamemode parameter" },
+);
+
+export const gamemodeSchema = definitionSchema(
+  "gamemode",
+  "Gamemode",
+  "Combines boards, players, rulesets, control, clocks, triggers, effects, abilities and parameters into a playable game.",
+  {
+    icon: Type.Optional(Type.String()),
+    preview: Type.Optional(Type.String()),
+    version: Type.Optional(Type.String({ default: "1.0.0" })),
+    players: Type.Array(DefinitionRef("player"), { minItems: 1, description: "Player configurations (must match the starting boards' players)." }),
+    minPlayers: Type.Optional(Type.Integer({ minimum: 1 })),
+    maxPlayers: Type.Optional(Type.Integer({ minimum: 1 })),
+    startingBoards: Type.Array(DefinitionRef("starting_board"), { minItems: 1, description: "Compatible starting boards; the first is the default." }),
+    rulesets: Type.Array(DefinitionRef("ruleset"), { description: "Rulesets in order; later rule entries with the same key replace earlier ones." }),
+    control: DefinitionRef("control"),
+    clocks: Type.Optional(Ids("clock", "Compatible clocks.")),
+    defaultClock: Type.Optional(Type.Union([DefinitionRef("clock"), Type.Null()])),
+    triggers: Type.Optional(Ids("trigger", "Active triggers (in addition to ruleset triggers).")),
+    variables: Type.Optional(Ids("variable", "Reusable variable definitions used by this gamemode.")),
+    gameVariables: Type.Optional(Type.Array(VariableDeclaration, { description: "Inline variable declarations (any scope)." })),
+    effects: Type.Optional(Ids("effect", "Effects available in this gamemode.")),
+    abilities: Type.Optional(Ids("ability", "Abilities available in this gamemode.")),
+    abilityGrants: Type.Optional(Type.Array(Type.Object({ ability: DefinitionRef("ability"), players: Type.Optional(Type.Array(Type.String())) }, { additionalProperties: false }), { description: "Abilities every (or listed) player starts with." })),
+    notation: Type.Optional(Type.Union([DefinitionRef("notation"), Type.Null()])),
+    parameters: Type.Optional(Type.Array(Parameter, { description: "Settings the play screen offers (read as $params.<key>)." })),
+    customEvents: Type.Optional(Type.Array(Type.Object({ type: Type.String({ pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" }), description: Type.Optional(Type.String()), payload: Type.Optional(Type.Record(Type.String(), Type.String())) }, { additionalProperties: false }))),
+    drawOffers: Type.Optional(Type.Boolean({ default: true })),
+    premoves: Type.Optional(Type.Object({ enabled: Type.Boolean({ default: true }), multiple: Type.Optional(Type.Boolean({ default: false })) }, { additionalProperties: false })),
+    display: Type.Optional(
+      Type.Object(
+        {
+          variables: Type.Optional(
+            Type.Array(
+              Type.Object(
+                {
+                  scope: Type.Union([Type.Literal("game"), Type.Literal("player"), Type.Literal("piece"), Type.Literal("engine")]),
+                  key: Type.String(),
+                  label: Type.String(),
+                  format: Type.Optional(Type.String({ description: 'e.g. "{value} Elo".' })),
+                  icon: Type.Optional(Type.String()),
+                  location: Type.Optional(Type.Union([Type.Literal("playerBar"), Type.Literal("sidebar"), Type.Literal("piece"), Type.Literal("header")], { default: "sidebar" })),
+                },
+                { additionalProperties: false },
+              ),
+            ),
+          ),
+          showReserves: Type.Optional(Type.Boolean()),
+          showPhase: Type.Optional(Type.Boolean()),
+        },
+        { additionalProperties: false, description: "Which custom values the play screen shows." },
+      ),
+    ),
+    playModes: Type.Optional(Type.Array(Type.String(), { description: '"local", "engine", "engineVsEngine", "online".' })),
+    engineRequirements: Type.Optional(Type.Object({ variant: Type.Optional(Type.String({ description: 'UCI variant name if an external engine supports it (e.g. "chess").' })), standardChessCompatible: Type.Optional(Type.Boolean()) }, { additionalProperties: false })),
+    botProfiles: Type.Optional(Ids("bot_profile", "Suggested bots.")),
+    recommended: Type.Optional(Type.Record(Type.String(), Type.Unsafe<unknown>({}))),
+    visibility: Type.Optional(Type.Unsafe<unknown>({ "x-phase": 6, description: "Hidden-information rules (interpreted from phase 6)." })),
+  },
+);
+
+const Selector = Type.Object(
+  { types: Type.Optional(Type.Array(DefinitionRef("piece"))), tags: Type.Optional(Type.Array(Type.String())), players: Type.Optional(Type.Array(Type.String())) },
+  { additionalProperties: false, description: "Pieces matching all given filters." },
+);
+
+export const rulesetSchema = definitionSchema(
+  "ruleset",
+  "Ruleset",
+  "A reusable collection of keyed rule entries (movement additions/modifiers, promotion, royal safety, filters, end conditions, draw claims, repetition keys, drops, triggers, variables).",
+  {
+    includes: Type.Optional(Type.Array(CompositionRef("ruleset"), { description: "Rulesets merged before this one." })),
+    rules: Type.Array(Primitive("rule"), { description: "Rule entries. Same key = replace; type \"disable\" = remove." }),
+  },
+);
+
+export const conditionDefSchema = definitionSchema("condition", "Condition", "A reusable, parameterised condition (returns a boolean).", {
+  parameters: Type.Optional(Type.Array(Type.Object({ name: Type.String(), type: Type.String({ default: "any" }), required: Type.Optional(Type.Boolean()), default: Type.Optional(Type.Unsafe<unknown>({})), description: Type.Optional(Type.String()) }, { additionalProperties: false }))),
+  condition: Type.Unsafe<unknown>({ description: "The condition. Parameters are available as $name (checked with the parameters in scope).", "x-condition-body": true }),
+});
+
+export const triggerSchema = definitionSchema("trigger", "Trigger", "Runs actions when an event happens (or at a checkpoint) and its conditions hold.", {
+  event: Type.Optional(Type.String({ description: 'Event type, e.g. "piece.captured", "turn.started", "move.after", or a custom event.' })),
+  checkpoint: Type.Optional(Type.Union(["gameStart", "gameEnd", "turnStart", "turnEnd", "roundStart", "roundEnd", "afterAction", "beforeAction"].map((x) => Type.Literal(x)))),
+  timing: Type.Optional(Type.Union([Type.Literal("before"), Type.Literal("after")])),
+  conditions: Type.Optional(Cond("Conditions (a list means all).")),
+  actions: Actions("Actions to run."),
+  priority: Type.Optional(Type.Integer({ default: 0, description: "Higher runs first." })),
+  players: Type.Optional(Type.Array(Type.String(), { description: "Only for events whose acting player is listed (scope)." })),
+  activationLimit: Type.Optional(Type.Integer({ minimum: 1 })),
+  cooldownPlies: Type.Optional(Type.Integer({ minimum: 1 })),
+  every: Type.Optional(Type.Integer({ minimum: 1, description: "Fire on every N-th matching event." })),
+  enabled: Type.Optional(Type.Boolean({ default: true })),
+  recursive: Type.Optional(Type.Boolean({ default: false })),
+  once: Type.Optional(Type.Boolean({ default: false })),
+  includeSimulated: Type.Optional(Type.Boolean({ default: false, description: "Also react during legality simulations and searches." })),
+});
+
+export const actionDefSchema = definitionSchema("action", "Action", "A reusable, parameterised action sequence (run with { \"type\": \"call\" }).", {
+  parameters: Type.Optional(Type.Array(Type.Object({ name: Type.String(), default: Type.Optional(Type.Unsafe<unknown>({})), description: Type.Optional(Type.String()) }, { additionalProperties: false }))),
+  actions: Actions("Actions."),
+});
+
+const Phase = Type.Object(
+  {
+    id: Type.String(),
+    permits: Type.Optional(Type.Array(Type.Union([Type.Literal("move"), Type.Literal("drop"), Type.Literal("ability"), Type.Literal("pass")]))),
+    actionsPerTurn: Type.Optional(Expr("integer", { "x-context": "condition" })),
+    simultaneous: Type.Optional(Type.Boolean()),
+    conflict: Type.Optional(Type.Union([Type.Literal("firstWins"), Type.Literal("cancelConflicting"), Type.Literal("random")])),
+    entryActions: Type.Optional(Actions("Run when the phase starts.")),
+    exitActions: Type.Optional(Actions("Run when the phase ends.")),
+    automatic: Type.Optional(Actions("Automatic phase: run on entry, then transition.")),
+    transitions: Type.Optional(Type.Array(Type.Object({ to: Type.String(), when: Type.Optional(Cond("Condition.")), at: Type.Optional(Type.Union(["afterAction", "turnStart", "turnEnd", "roundEnd", "auto"].map((x) => Type.Literal(x)))) }, { additionalProperties: false }))),
+  },
+  { additionalProperties: false },
+);
+
+export const controlSchema = definitionSchema("control", "Control", "How the game progresses: turn order, first player, actions per turn, phases and transitions.", {
+  initialPlayer: Type.Optional(Expr("player|string", { "x-context": "initialization", description: "First player (may be random)." })),
+  turnOrder: Type.Optional(Expr("list<player>|list<string>", { "x-context": "initialization", description: "Turn order (default: starting-board order; may be shuffled)." })),
+  orderMode: Type.Optional(Type.Union([Type.Literal("fixed"), Type.Literal("reverse"), Type.Literal("randomEachRound")])),
+  actionsPerTurn: Type.Optional(Expr("integer", { "x-context": "condition", description: "Actions per turn (evaluated at each turn start)." })),
+  skipEliminated: Type.Optional(Type.Boolean({ default: true })),
+  sharedTeamTurns: Type.Optional(Type.Boolean({ default: false })),
+  initialPhase: Type.Optional(Type.String()),
+  phases: Type.Optional(Type.Array(Phase)),
+});
+
+export const clockSchema = definitionSchema("clock", "Clock", "A time control.", {
+  type: Type.Union(["none", "countdown", "fischer", "delay", "bronstein", "hourglass"].map((x) => Type.Literal(x))),
+  initialSeconds: Type.Optional(Type.Number({ minimum: 0 })),
+  initialSecondsByPlayer: Type.Optional(Type.Record(Type.String(), Type.Number({ minimum: 0 }), { description: "Asymmetric starting times." })),
+  incrementSeconds: Type.Optional(Type.Number({ minimum: 0 })),
+  delaySeconds: Type.Optional(Type.Number({ minimum: 0 })),
+  incrementOn: Type.Optional(Type.Union([Type.Literal("turnCompleted"), Type.Literal("never")])),
+  moveLimitSeconds: Type.Optional(Type.Number({ minimum: 0, description: "Per-move time limit." })),
+  stages: Type.Optional(Type.Array(Type.Object({ afterMoves: Type.Integer({ minimum: 1 }), addSeconds: Type.Optional(Type.Number()), incrementSeconds: Type.Optional(Type.Number()) }, { additionalProperties: false }))),
+  shared: Type.Optional(Type.Union([Type.Literal("player"), Type.Literal("team")], { default: "player" })),
+  pauseDuring: Type.Optional(Type.Object({ choices: Type.Optional(Type.Boolean()), animations: Type.Optional(Type.Boolean()), engine: Type.Optional(Type.Boolean()), disconnection: Type.Optional(Type.Boolean()) }, { additionalProperties: false })),
+  displayPrecision: Type.Optional(Type.Union([Type.Literal("auto"), Type.Literal("seconds"), Type.Literal("tenths"), Type.Literal("hundredths")])),
+});
+
+export const effectSchema = definitionSchema("effect", "Effect", "A temporary or permanent status modifier.", {
+  target: Type.Union(["piece", "cell", "player", "team", "game", "any"].map((x) => Type.Literal(x))),
+  duration: Type.Optional(Type.Object({ unit: Type.Union(["permanent", "turns", "ownerTurns", "rounds", "plies", "activations", "ms", "counter"].map((x) => Type.Literal(x))), amount: Type.Optional(Expr("integer", { "x-context": "condition" })) }, { additionalProperties: false })),
+  stacking: Type.Optional(Type.Union(["refresh", "stack", "ignore", "replace"].map((x) => Type.Literal(x)))),
+  maxStacks: Type.Optional(Type.Integer({ minimum: 1 })),
+  priority: Type.Optional(Type.Integer()),
+  conditions: Type.Optional(Cond("Active only while true.")),
+  removeWhen: Type.Optional(Cond("Removed when true (checked after actions and at turn ends).")),
+  expireOn: Type.Optional(Type.Array(Type.String(), { description: "Event types that remove the effect from their target." })),
+  onApply: Type.Optional(Actions("Run when applied.")),
+  onExpire: Type.Optional(Actions("Run when it ends.")),
+  modifiers: Type.Optional(Type.Array(Type.Object({ type: Type.Union(["preventMovement", "preventCapture", "immuneToCapture", "movementRange", "addMovementRules", "removeMovementRules", "materialValue", "appearance", "visibility", "grantAbility", "extraActions", "preventAbilities", "ownership", "blockCell"].map((x) => Type.Literal(x))) }, { additionalProperties: true }))),
+  icon: Type.Optional(Type.String()),
+  visibility: Type.Optional(Type.Union([Type.Literal("all"), Type.Literal("owner"), Type.Literal("none")])),
+});
+
+export const abilitySchema = definitionSchema("ability", "Ability", "A special action available to players or pieces.", {
+  icon: Type.Optional(Type.String()),
+  activation: Type.Optional(Cond("Available only when true (bindings $player, $source).")),
+  targets: Type.Optional(Type.Array(Type.Object({ name: Type.String(), kind: Type.Union(["piece", "cell", "player", "direction", "option"].map((x) => Type.Literal(x))), from: Expr("list<any>", { "x-context": "condition" }), filter: Type.Optional(Cond("Bindings: $candidate and earlier targets.")) }, { additionalProperties: false }))),
+  cost: Type.Optional(Type.Array(Type.Object({ scope: Type.Union([Type.Literal("player"), Type.Literal("piece")]), key: Type.String(), amount: Expr("number", { "x-context": "condition" }) }, { additionalProperties: false }))),
+  cooldownTurns: Type.Optional(Type.Integer({ minimum: 1 })),
+  maxUses: Type.Optional(Type.Integer({ minimum: 1 })),
+  phases: Type.Optional(Type.Array(Type.String())),
+  consumesTurn: Type.Optional(Type.Boolean({ default: true, description: "false: usable alongside normal movement." })),
+  actions: Actions("Actions run on activation (targets bound by name)."),
+});
+
+export const notationSchema = definitionSchema("notation", "Notation", "Move notation and FEN mapping.", {
+  pieceSymbols: Type.Optional(Type.Record(Type.String(), Type.String())),
+  omitSymbolTags: Type.Optional(Type.Array(Type.String())),
+  captureMark: Type.Optional(Type.String()),
+  promotionPrefix: Type.Optional(Type.String()),
+  checkMark: Type.Optional(Type.String()),
+  mateMark: Type.Optional(Type.String()),
+  dropMark: Type.Optional(Type.String()),
+  fen: Type.Optional(
+    Type.Object(
+      {
+        pieces: Type.Record(Type.String({ pattern: "^[A-Za-z]$" }), DefinitionRef("piece"), { description: "Letter → piece type; uppercase = first player, lowercase = second player." }),
+        players: Type.Tuple([Type.String(), Type.String()]),
+        sideToMove: Type.Record(Type.String(), Type.String(), { description: 'FEN side letter → player, e.g. { "w": "white" }.' }),
+        castlingPartnerTag: Type.Optional(Type.String()),
+        royalTag: Type.Optional(Type.String()),
+        enPassantVariable: Type.Optional(Type.String()),
+        halfmoveVariable: Type.Optional(Type.String()),
+      },
+      { additionalProperties: false },
+    ),
+  ),
+});

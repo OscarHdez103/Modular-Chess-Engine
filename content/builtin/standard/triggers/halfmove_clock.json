@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:trigger/halfmove_clock",
+  "name": "Halfmove clock",
+  "description": "Counts plies since the last capture or pawn move.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "event": "move.executed",
+  "timing": "after",
+  "actions": [
+    {
+      "type": "if",
+      "condition": {
+        "op": "or",
+        "args": [
+          {
+            "op": "contains",
+            "list": "$tags",
+            "value": "capture"
+          },
+          {
+            "op": "contains",
+            "list": "$tags",
+            "value": "pawn_move"
+          }
+        ]
+      },
+      "then": [
+        {
+          "type": "modifyVariable",
+          "scope": "game",
+          "key": "halfmoveClock",
+          "operation": "set",
+          "value": 0
+        }
+      ],
+      "else": [
+        {
+          "type": "modifyVariable",
+          "scope": "game",
+          "key": "halfmoveClock",
+          "operation": "add",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

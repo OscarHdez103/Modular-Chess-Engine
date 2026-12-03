@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:control/alternating_turns",
+  "name": "Alternating turns",
+  "description": "White begins; players alternate, one move per turn.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "initialPlayer": "white",
+  "actionsPerTurn": 1,
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move"
+      ]
+    }
+  ]
+}

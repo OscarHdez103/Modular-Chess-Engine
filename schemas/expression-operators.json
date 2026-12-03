@@ -1,0 +1,1715 @@
+{
+  "description": "Expression operators (spec §6). Generated from the operator registry.",
+  "operators": [
+    {
+      "op": "abs",
+      "category": "math",
+      "purity": "pure",
+      "description": "Absolute value.",
+      "params": {
+        "value": {
+          "kind": "expr",
+          "required": true,
+          "description": "Number.",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "category": "math",
+      "purity": "pure",
+      "description": "Sum of all arguments.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Numbers to add.",
+          "type": "number"
+        }
+      },
+      "example": {
+        "op": "add",
+        "args": [
+          1,
+          {
+            "op": "variable",
+            "scope": "piece",
+            "key": "level"
+          }
+        ]
+      }
+    },
+    {
+      "op": "adjacent",
+      "category": "board",
+      "purity": "pure",
+      "description": "True if two cells touch (orthogonally, or also diagonally when `diagonal` is true).",
+      "params": {
+        "a": {
+          "kind": "expr",
+          "required": true,
+          "description": "First cell.",
+          "type": "cell"
+        },
+        "b": {
+          "kind": "expr",
+          "required": true,
+          "description": "Second cell.",
+          "type": "cell"
+        },
+        "diagonal": {
+          "kind": "literal",
+          "required": false,
+          "description": "Count diagonal contact.",
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "op": "all",
+      "category": "collection",
+      "purity": "pure",
+      "description": "True if every element satisfies `where` (true for an empty list).",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "The collection.",
+          "type": "list<any>"
+        },
+        "as": {
+          "kind": "literal",
+          "required": false,
+          "description": "Name bound to each element (default \"item\"; \"$index\" is also bound).",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "where": {
+          "kind": "body",
+          "required": true,
+          "description": "Predicate.",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "op": "and",
+      "category": "logic",
+      "purity": "pure",
+      "description": "True if every argument is true (short-circuits).",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Booleans.",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "op": "any",
+      "category": "collection",
+      "purity": "pure",
+      "description": "True if some element satisfies `where`.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "The collection.",
+          "type": "list<any>"
+        },
+        "as": {
+          "kind": "literal",
+          "required": false,
+          "description": "Name bound to each element (default \"item\"; \"$index\" is also bound).",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "where": {
+          "kind": "body",
+          "required": true,
+          "description": "Predicate.",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "op": "at",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Element at a zero-based index (negative counts from the end) or null.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        },
+        "index": {
+          "kind": "expr",
+          "required": true,
+          "description": "Index.",
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "op": "attackers",
+      "category": "board",
+      "purity": "pure",
+      "description": "Pieces attacking the cell.",
+      "params": {
+        "cell": {
+          "kind": "expr",
+          "required": true,
+          "description": "Cell.",
+          "type": "cell"
+        },
+        "by": {
+          "kind": "expr",
+          "required": false,
+          "description": "Attacking player(s). Default: every player hostile to `perspective`.",
+          "type": "player|null|list<player>"
+        },
+        "perspective": {
+          "kind": "expr",
+          "required": false,
+          "description": "Player whose enemies attack (default: the player to act).",
+          "type": "player|null"
+        }
+      }
+    },
+    {
+      "op": "call",
+      "category": "meta",
+      "purity": "pure",
+      "description": "Calls a reusable, parameterised expression definition.",
+      "params": {
+        "expression": {
+          "kind": "literal",
+          "required": true,
+          "description": "ID of an expression or condition definition.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "args": {
+          "kind": "literal",
+          "required": false,
+          "description": "Argument expressions by parameter name.",
+          "schema": {
+            "type": "object"
+          }
+        }
+      },
+      "example": {
+        "op": "call",
+        "expression": "standard:expression/forward_rank",
+        "args": {
+          "piece": "$piece"
+        }
+      }
+    },
+    {
+      "op": "cell",
+      "category": "board",
+      "purity": "pure",
+      "description": "Cell at a coordinate or with an ID; null if it does not exist.",
+      "params": {
+        "at": {
+          "kind": "expr",
+          "required": false,
+          "description": "[x, y] coordinate.",
+          "type": "coordinate"
+        },
+        "id": {
+          "kind": "expr",
+          "required": false,
+          "description": "Cell ID (e.g. \"e4\").",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "op": "cellsBetween",
+      "category": "board",
+      "purity": "pure",
+      "description": "Cells strictly between two aligned cells (rank, file or diagonal); null if not aligned.",
+      "params": {
+        "from": {
+          "kind": "expr",
+          "required": true,
+          "description": "First cell.",
+          "type": "cell"
+        },
+        "to": {
+          "kind": "expr",
+          "required": true,
+          "description": "Second cell.",
+          "type": "cell"
+        }
+      }
+    },
+    {
+      "op": "cellsWithin",
+      "category": "board",
+      "purity": "pure",
+      "description": "Existing cells within a distance of a cell (excluding the cell itself unless includeSelf).",
+      "params": {
+        "cell": {
+          "kind": "expr",
+          "required": true,
+          "description": "Centre.",
+          "type": "cell"
+        },
+        "distance": {
+          "kind": "expr",
+          "required": true,
+          "description": "Radius.",
+          "type": "integer"
+        },
+        "metric": {
+          "kind": "literal",
+          "required": false,
+          "description": "Metric.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "chebyshev",
+              "manhattan"
+            ]
+          }
+        },
+        "includeSelf": {
+          "kind": "literal",
+          "required": false,
+          "description": "Include the centre.",
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "op": "chance",
+      "category": "random",
+      "purity": "random",
+      "description": "True with the given probability (0–1).",
+      "params": {
+        "probability": {
+          "kind": "expr",
+          "required": true,
+          "description": "Probability between 0 and 1.",
+          "type": "number"
+        }
+      },
+      "example": {
+        "op": "chance",
+        "probability": 0.05
+      }
+    },
+    {
+      "op": "choice",
+      "category": "random",
+      "purity": "random",
+      "description": "Uniformly selects one element of `values`.",
+      "params": {
+        "values": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Candidates (or one list expression).",
+          "type": "any"
+        }
+      },
+      "example": {
+        "op": "choice",
+        "values": [
+          "white",
+          "black"
+        ]
+      }
+    },
+    {
+      "op": "clamp",
+      "category": "math",
+      "purity": "pure",
+      "description": "Restricts `value` to [min, max].",
+      "params": {
+        "value": {
+          "kind": "expr",
+          "required": true,
+          "description": "Value to clamp.",
+          "type": "number"
+        },
+        "min": {
+          "kind": "expr",
+          "required": true,
+          "description": "Lower bound.",
+          "type": "number"
+        },
+        "max": {
+          "kind": "expr",
+          "required": true,
+          "description": "Upper bound.",
+          "type": "number"
+        }
+      },
+      "example": {
+        "op": "clamp",
+        "value": {
+          "op": "subtract",
+          "args": [
+            3000,
+            50
+          ]
+        },
+        "min": 0,
+        "max": 3000
+      }
+    },
+    {
+      "op": "clockRemaining",
+      "category": "state",
+      "purity": "pure",
+      "description": "Remaining clock time of a player in milliseconds (null without a clock).",
+      "params": {
+        "player": {
+          "kind": "expr",
+          "required": true,
+          "description": "Player.",
+          "type": "player"
+        }
+      }
+    },
+    {
+      "op": "coalesce",
+      "category": "logic",
+      "purity": "pure",
+      "description": "First argument that is not null.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Candidates.",
+          "type": "any"
+        }
+      }
+    },
+    {
+      "op": "compare",
+      "category": "compare",
+      "purity": "pure",
+      "description": "Compares `left` and `right` with a named operator (the form used by the visual condition builder).",
+      "params": {
+        "left": {
+          "kind": "expr",
+          "required": true,
+          "description": "Left operand.",
+          "type": "any"
+        },
+        "operator": {
+          "kind": "literal",
+          "required": true,
+          "description": "Comparison.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "equal",
+              "notEqual",
+              "greater",
+              "greaterOrEqual",
+              "less",
+              "lessOrEqual"
+            ]
+          }
+        },
+        "right": {
+          "kind": "expr",
+          "required": true,
+          "description": "Right operand.",
+          "type": "any"
+        }
+      },
+      "example": {
+        "op": "compare",
+        "left": "$piece.moveCount",
+        "operator": "equal",
+        "right": 0
+      }
+    },
+    {
+      "op": "concat",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Concatenates lists (keeps duplicates).",
+      "params": {
+        "lists": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Lists.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "contains",
+      "category": "collection",
+      "purity": "pure",
+      "description": "True if the list contains the value.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        },
+        "value": {
+          "kind": "expr",
+          "required": true,
+          "description": "Value to look for.",
+          "type": "any"
+        }
+      }
+    },
+    {
+      "op": "coordinate",
+      "category": "board",
+      "purity": "pure",
+      "description": "[x, y] of a cell.",
+      "params": {
+        "cell": {
+          "kind": "expr",
+          "required": true,
+          "description": "Cell.",
+          "type": "cell"
+        }
+      }
+    },
+    {
+      "op": "count",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Number of elements (optionally only those matching `where`).",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "The collection.",
+          "type": "list<any>"
+        },
+        "as": {
+          "kind": "literal",
+          "required": false,
+          "description": "Name bound to each element (default \"item\"; \"$index\" is also bound).",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "where": {
+          "kind": "body",
+          "required": false,
+          "description": "Optional predicate.",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "op": "difference",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Elements of the first list not present in any other list.",
+      "params": {
+        "lists": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Lists.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "distance",
+      "category": "board",
+      "purity": "pure",
+      "description": "Distance between two cells/coordinates (geometric, ignoring wrapping).",
+      "params": {
+        "from": {
+          "kind": "expr",
+          "required": true,
+          "description": "First cell or coordinate.",
+          "type": "cell|coordinate"
+        },
+        "to": {
+          "kind": "expr",
+          "required": true,
+          "description": "Second cell or coordinate.",
+          "type": "cell|coordinate"
+        },
+        "metric": {
+          "kind": "literal",
+          "required": false,
+          "description": "Metric (chebyshev = king steps).",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "chebyshev",
+              "manhattan",
+              "euclidean",
+              "file",
+              "rank"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "divide",
+      "category": "math",
+      "purity": "pure",
+      "description": "args[0] / args[1]. Division by zero is an error. Use `round` for integer division.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[dividend, divisor]",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "eq",
+      "category": "compare",
+      "purity": "pure",
+      "description": "Equal (references equal a string with their id).",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[left, right]",
+          "type": "any"
+        }
+      }
+    },
+    {
+      "op": "filter",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Elements for which `where` is true.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "The collection.",
+          "type": "list<any>"
+        },
+        "as": {
+          "kind": "literal",
+          "required": false,
+          "description": "Name bound to each element (default \"item\"; \"$index\" is also bound).",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "where": {
+          "kind": "body",
+          "required": true,
+          "description": "Predicate.",
+          "type": "boolean"
+        }
+      },
+      "example": {
+        "op": "filter",
+        "list": "$owner.pieces",
+        "as": "p",
+        "where": {
+          "op": "eq",
+          "args": [
+            "$p.type",
+            "standard:piece/pawn"
+          ]
+        }
+      }
+    },
+    {
+      "op": "first",
+      "category": "collection",
+      "purity": "pure",
+      "description": "First element or null.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "get",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Reads a field of an object or reference by (dynamic) name.",
+      "params": {
+        "object": {
+          "kind": "expr",
+          "required": true,
+          "description": "Object or reference.",
+          "type": "any"
+        },
+        "key": {
+          "kind": "expr",
+          "required": true,
+          "description": "Field name.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "op": "gt",
+      "category": "compare",
+      "purity": "pure",
+      "description": "Greater than.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[left, right]",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "gte",
+      "category": "compare",
+      "purity": "pure",
+      "description": "Greater than or equal.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[left, right]",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "if",
+      "category": "logic",
+      "purity": "pure",
+      "description": "Conditional: `then` if `condition` is true, else `else`.",
+      "params": {
+        "condition": {
+          "kind": "expr",
+          "required": true,
+          "description": "Boolean.",
+          "type": "boolean"
+        },
+        "then": {
+          "kind": "expr",
+          "required": true,
+          "description": "Value when true.",
+          "type": "any"
+        },
+        "else": {
+          "kind": "expr",
+          "required": false,
+          "description": "Value when false (default null).",
+          "type": "any"
+        }
+      },
+      "example": {
+        "op": "if",
+        "condition": {
+          "op": "eq",
+          "args": [
+            "$piece.moveCount",
+            0
+          ]
+        },
+        "then": 2,
+        "else": 1
+      }
+    },
+    {
+      "op": "inCheck",
+      "category": "state",
+      "purity": "pure",
+      "description": "True if a royal piece of the player is attacked (the game's check definition).",
+      "params": {
+        "player": {
+          "kind": "expr",
+          "required": true,
+          "description": "Player.",
+          "type": "player"
+        }
+      }
+    },
+    {
+      "op": "indexOf",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Index of the value in the list, or -1.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        },
+        "value": {
+          "kind": "expr",
+          "required": true,
+          "description": "Value.",
+          "type": "any"
+        }
+      }
+    },
+    {
+      "op": "inRegion",
+      "category": "board",
+      "purity": "pure",
+      "description": "True if the cell belongs to the region (role names resolved via `player`).",
+      "params": {
+        "cell": {
+          "kind": "expr",
+          "required": true,
+          "description": "Cell.",
+          "type": "cell|null"
+        },
+        "region": {
+          "kind": "expr",
+          "required": true,
+          "description": "Region name or player role.",
+          "type": "string"
+        },
+        "player": {
+          "kind": "expr",
+          "required": false,
+          "description": "Player for role-name resolution.",
+          "type": "player|null"
+        }
+      }
+    },
+    {
+      "op": "intersection",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Elements present in every list.",
+      "params": {
+        "lists": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Lists.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "last",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Last element or null.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "legalActions",
+      "category": "state",
+      "purity": "pure",
+      "description": "Summaries of the legal actions of a player (default: player to act): { kind, piece, from, to, tags, captures, key }.",
+      "params": {
+        "player": {
+          "kind": "expr",
+          "required": false,
+          "description": "Player.",
+          "type": "player|null"
+        }
+      }
+    },
+    {
+      "op": "let",
+      "category": "meta",
+      "purity": "pure",
+      "description": "Binds named intermediate values (temporary scope) and evaluates `in` with them. Bindings are evaluated in order and may refer to earlier ones.",
+      "params": {
+        "bindings": {
+          "kind": "literal",
+          "required": true,
+          "description": "Name → expression.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "in": {
+          "kind": "literal",
+          "required": true,
+          "description": "Expression using the bindings as $name.",
+          "schema": {}
+        }
+      },
+      "example": {
+        "op": "let",
+        "bindings": {
+          "d": 2
+        },
+        "in": {
+          "op": "multiply",
+          "args": [
+            "$d",
+            3
+          ]
+        }
+      }
+    },
+    {
+      "op": "lineOfSight",
+      "category": "board",
+      "purity": "pure",
+      "description": "True if two cells are aligned and every cell between them exists and is empty.",
+      "params": {
+        "from": {
+          "kind": "expr",
+          "required": true,
+          "description": "First cell.",
+          "type": "cell"
+        },
+        "to": {
+          "kind": "expr",
+          "required": true,
+          "description": "Second cell.",
+          "type": "cell"
+        }
+      }
+    },
+    {
+      "op": "literal",
+      "category": "literal",
+      "purity": "pure",
+      "description": "Returns its value verbatim without evaluating it (use for objects containing an \"op\" key or strings starting with $).",
+      "params": {
+        "value": {
+          "kind": "literal",
+          "required": true,
+          "description": "Any JSON value.",
+          "schema": {}
+        }
+      },
+      "example": {
+        "op": "literal",
+        "value": {
+          "op": "not-an-operator"
+        }
+      }
+    },
+    {
+      "op": "lt",
+      "category": "compare",
+      "purity": "pure",
+      "description": "Less than.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[left, right]",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "lte",
+      "category": "compare",
+      "purity": "pure",
+      "description": "Less than or equal.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[left, right]",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "map",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Transforms each element with `value`.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "The collection.",
+          "type": "list<any>"
+        },
+        "as": {
+          "kind": "literal",
+          "required": false,
+          "description": "Name bound to each element (default \"item\"; \"$index\" is also bound).",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "value": {
+          "kind": "body",
+          "required": true,
+          "description": "Transformation.",
+          "type": "any"
+        }
+      }
+    },
+    {
+      "op": "max",
+      "category": "math",
+      "purity": "pure",
+      "description": "Largest argument.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Numbers (or one list expression).",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "min",
+      "category": "math",
+      "purity": "pure",
+      "description": "Smallest argument.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Numbers (or one list expression).",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "mod",
+      "category": "math",
+      "purity": "pure",
+      "description": "Mathematical modulo: result has the sign of the divisor (e.g. -1 mod 8 = 7).",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[dividend, divisor]",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "multiply",
+      "category": "math",
+      "purity": "pure",
+      "description": "Product of all arguments.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Factors.",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "neighbors",
+      "category": "board",
+      "purity": "pure",
+      "description": "Existing cells adjacent to a cell (orthogonal, plus diagonal when `diagonal` is true), following wrapping and links.",
+      "params": {
+        "cell": {
+          "kind": "expr",
+          "required": true,
+          "description": "Cell.",
+          "type": "cell"
+        },
+        "diagonal": {
+          "kind": "literal",
+          "required": false,
+          "description": "Include diagonals.",
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "op": "neq",
+      "category": "compare",
+      "purity": "pure",
+      "description": "Not equal.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "[left, right]",
+          "type": "any"
+        }
+      }
+    },
+    {
+      "op": "not",
+      "category": "logic",
+      "purity": "pure",
+      "description": "Negation.",
+      "params": {
+        "value": {
+          "kind": "expr",
+          "required": true,
+          "description": "Boolean.",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "op": "offset",
+      "category": "board",
+      "purity": "pure",
+      "description": "Cell reached from `cell` by an absolute vector (respecting wrapping and links); null if none.",
+      "params": {
+        "cell": {
+          "kind": "expr",
+          "required": true,
+          "description": "Origin cell.",
+          "type": "cell"
+        },
+        "vector": {
+          "kind": "expr",
+          "required": true,
+          "description": "[dx, dy].",
+          "type": "coordinate"
+        }
+      }
+    },
+    {
+      "op": "once",
+      "category": "meta",
+      "purity": "stateful",
+      "description": "Evaluates `value` the first time it is reached for the given scope/target and remembers the result (stored in the game state). Makes 'once per game / per player / per piece / per turn' evaluation explicit.",
+      "params": {
+        "key": {
+          "kind": "literal",
+          "required": true,
+          "description": "Memo key, unique within the scope.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "kind": "literal",
+          "required": false,
+          "description": "Memo scope.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "game",
+              "player",
+              "piece",
+              "turn"
+            ]
+          }
+        },
+        "target": {
+          "kind": "expr",
+          "required": false,
+          "description": "Player or piece the value belongs to (player/piece scopes).",
+          "type": "any"
+        },
+        "value": {
+          "kind": "literal",
+          "required": true,
+          "description": "Expression evaluated once.",
+          "schema": {}
+        }
+      },
+      "example": {
+        "op": "once",
+        "key": "bonus",
+        "value": {
+          "op": "randomInt",
+          "min": 1,
+          "max": 6
+        }
+      }
+    },
+    {
+      "op": "or",
+      "category": "logic",
+      "purity": "pure",
+      "description": "True if any argument is true (short-circuits).",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Booleans.",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "op": "pathClear",
+      "category": "board",
+      "purity": "pure",
+      "description": "True if every cell of the list exists and is empty (e.g. a movement's $path).",
+      "params": {
+        "cells": {
+          "kind": "expr",
+          "required": true,
+          "description": "Cells.",
+          "type": "list<cell>"
+        }
+      }
+    },
+    {
+      "op": "pieces",
+      "category": "state",
+      "purity": "pure",
+      "description": "Pieces on the board matching all given filters, in allocation order.",
+      "params": {
+        "owner": {
+          "kind": "expr",
+          "required": false,
+          "description": "Owner filter.",
+          "type": "player|null"
+        },
+        "type": {
+          "kind": "expr",
+          "required": false,
+          "description": "Piece-type filter.",
+          "type": "pieceType|null"
+        },
+        "tag": {
+          "kind": "expr",
+          "required": false,
+          "description": "Tag filter.",
+          "type": "string|null"
+        },
+        "region": {
+          "kind": "expr",
+          "required": false,
+          "description": "Region filter (owner-relative role names allowed when owner is given).",
+          "type": "string|null"
+        }
+      }
+    },
+    {
+      "op": "pieceType",
+      "category": "state",
+      "purity": "pure",
+      "description": "Reference to a piece type definition.",
+      "params": {
+        "id": {
+          "kind": "literal",
+          "required": true,
+          "description": "Piece definition ID.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "op": "player",
+      "category": "state",
+      "purity": "pure",
+      "description": "Reference to a player by ID.",
+      "params": {
+        "id": {
+          "kind": "expr",
+          "required": true,
+          "description": "Player ID.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "op": "pliesSince",
+      "category": "state",
+      "purity": "pure",
+      "description": "Committed actions since the last one carrying any of the tags (all actions if none ever did).",
+      "params": {
+        "tags": {
+          "kind": "expr",
+          "required": true,
+          "description": "Action tags, e.g. [\"capture\", \"pawn_move\"].",
+          "type": "list<string>"
+        }
+      }
+    },
+    {
+      "op": "positionCount",
+      "category": "state",
+      "purity": "pure",
+      "description": "How many times the current position has occurred (including now).",
+      "params": {}
+    },
+    {
+      "op": "randomBool",
+      "category": "random",
+      "purity": "random",
+      "description": "Fair coin flip.",
+      "params": {}
+    },
+    {
+      "op": "randomFloat",
+      "category": "random",
+      "purity": "random",
+      "description": "Uniform random decimal in [min, max).",
+      "params": {
+        "min": {
+          "kind": "expr",
+          "required": false,
+          "description": "Minimum.",
+          "type": "number"
+        },
+        "max": {
+          "kind": "expr",
+          "required": false,
+          "description": "Maximum.",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "randomInt",
+      "category": "random",
+      "purity": "random",
+      "description": "Uniform random integer in [min, max].",
+      "params": {
+        "min": {
+          "kind": "expr",
+          "required": true,
+          "description": "Minimum (inclusive).",
+          "type": "integer"
+        },
+        "max": {
+          "kind": "expr",
+          "required": true,
+          "description": "Maximum (inclusive).",
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "op": "range",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Integers from `from` (inclusive) to `to` (exclusive) by `step`.",
+      "params": {
+        "from": {
+          "kind": "expr",
+          "required": false,
+          "description": "Start.",
+          "type": "integer"
+        },
+        "to": {
+          "kind": "expr",
+          "required": true,
+          "description": "End (exclusive).",
+          "type": "integer"
+        },
+        "step": {
+          "kind": "expr",
+          "required": false,
+          "description": "Step (non-zero).",
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "op": "regionCells",
+      "category": "board",
+      "purity": "pure",
+      "description": "Cells of a named board region. With `player`, role names (e.g. \"promotion\") are resolved through the player's region mapping.",
+      "params": {
+        "region": {
+          "kind": "expr",
+          "required": true,
+          "description": "Region name or player role.",
+          "type": "string"
+        },
+        "player": {
+          "kind": "expr",
+          "required": false,
+          "description": "Player for role-name resolution.",
+          "type": "player|null"
+        }
+      }
+    },
+    {
+      "op": "relativeVector",
+      "category": "board",
+      "purity": "pure",
+      "description": "Converts a [right, forward] vector in a player's orientation to an absolute [dx, dy].",
+      "params": {
+        "player": {
+          "kind": "expr",
+          "required": true,
+          "description": "Player whose orientation is used.",
+          "type": "player"
+        },
+        "vector": {
+          "kind": "expr",
+          "required": true,
+          "description": "[right, forward].",
+          "type": "coordinate"
+        }
+      }
+    },
+    {
+      "op": "round",
+      "category": "math",
+      "purity": "pure",
+      "description": "Rounds to an integer.",
+      "params": {
+        "value": {
+          "kind": "expr",
+          "required": true,
+          "description": "Number.",
+          "type": "number"
+        },
+        "mode": {
+          "kind": "literal",
+          "required": false,
+          "description": "Rounding mode.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "nearest",
+              "floor",
+              "ceil",
+              "trunc"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "sample",
+      "category": "random",
+      "purity": "random",
+      "description": "Selects `count` distinct elements at random.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        },
+        "count": {
+          "kind": "expr",
+          "required": true,
+          "description": "Number of unique items.",
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "op": "select",
+      "category": "collection",
+      "purity": "pure",
+      "description": "First element satisfying `where`, or null.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "The collection.",
+          "type": "list<any>"
+        },
+        "as": {
+          "kind": "literal",
+          "required": false,
+          "description": "Name bound to each element (default \"item\"; \"$index\" is also bound).",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "where": {
+          "kind": "body",
+          "required": true,
+          "description": "Predicate.",
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "op": "shuffle",
+      "category": "random",
+      "purity": "random",
+      "description": "Returns the list in random order.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "slice",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Sub-list from `start` (inclusive) to `end` (exclusive).",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        },
+        "start": {
+          "kind": "expr",
+          "required": false,
+          "description": "Start index.",
+          "type": "integer"
+        },
+        "end": {
+          "kind": "expr",
+          "required": false,
+          "description": "End index (default: length).",
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "op": "sort",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Stable sort by `by` (default: the element itself).",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "The collection.",
+          "type": "list<any>"
+        },
+        "as": {
+          "kind": "literal",
+          "required": false,
+          "description": "Name bound to each element (default \"item\"; \"$index\" is also bound).",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "by": {
+          "kind": "body",
+          "required": false,
+          "description": "Sort key.",
+          "type": "any"
+        },
+        "order": {
+          "kind": "literal",
+          "required": false,
+          "description": "Order.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "ascending",
+              "descending"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "subtract",
+      "category": "math",
+      "purity": "pure",
+      "description": "First argument minus all following arguments.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Minuend followed by subtrahends.",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "op": "sum",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Sum of a list of numbers.",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Numbers.",
+          "type": "list<number>"
+        }
+      }
+    },
+    {
+      "op": "threatened",
+      "category": "board",
+      "purity": "pure",
+      "description": "True if the cell is attacked (threat rules, pseudo-legal) by the given players or by the enemies of `perspective`.",
+      "params": {
+        "cell": {
+          "kind": "expr",
+          "required": true,
+          "description": "Cell.",
+          "type": "cell"
+        },
+        "by": {
+          "kind": "expr",
+          "required": false,
+          "description": "Attacking player(s). Default: every player hostile to `perspective`.",
+          "type": "player|null|list<player>"
+        },
+        "perspective": {
+          "kind": "expr",
+          "required": false,
+          "description": "Player whose enemies attack (default: the player to act).",
+          "type": "player|null"
+        }
+      }
+    },
+    {
+      "op": "union",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Elements in any list (no duplicates).",
+      "params": {
+        "lists": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Lists.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "unique",
+      "category": "collection",
+      "purity": "pure",
+      "description": "Removes duplicates, keeping first occurrences (set semantics).",
+      "params": {
+        "list": {
+          "kind": "expr",
+          "required": true,
+          "description": "Collection.",
+          "type": "list<any>"
+        }
+      }
+    },
+    {
+      "op": "variable",
+      "category": "state",
+      "purity": "pure",
+      "description": "Reads a variable from a scope (game, player, team, piece, pieceType, cell, turn, event, trigger, engine).",
+      "params": {
+        "scope": {
+          "kind": "literal",
+          "required": true,
+          "description": "Variable scope.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "game",
+              "player",
+              "team",
+              "piece",
+              "pieceType",
+              "cell",
+              "turn",
+              "event",
+              "trigger",
+              "engine"
+            ]
+          }
+        },
+        "key": {
+          "kind": "literal",
+          "required": true,
+          "description": "Variable key.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "target": {
+          "kind": "expr",
+          "required": false,
+          "description": "Owner of the variable for player/team/piece/pieceType/cell/engine scopes. Defaults from context ($piece, $player, …).",
+          "type": "any"
+        }
+      },
+      "example": {
+        "op": "variable",
+        "scope": "piece",
+        "key": "level"
+      }
+    },
+    {
+      "op": "weightedChoice",
+      "category": "random",
+      "purity": "random",
+      "description": "Selects a value with probability proportional to its weight.",
+      "params": {
+        "choices": {
+          "kind": "literal",
+          "required": true,
+          "description": "[{ value, weight }] (both may be expressions).",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "weight"
+              ]
+            }
+          }
+        }
+      },
+      "example": {
+        "op": "weightedChoice",
+        "choices": [
+          {
+            "value": "white",
+            "weight": 50
+          },
+          {
+            "value": "black",
+            "weight": 50
+          }
+        ]
+      }
+    },
+    {
+      "op": "xor",
+      "category": "logic",
+      "purity": "pure",
+      "description": "True if an odd number of arguments are true.",
+      "params": {
+        "args": {
+          "kind": "exprList",
+          "required": true,
+          "description": "Booleans.",
+          "type": "boolean"
+        }
+      }
+    }
+  ]
+}

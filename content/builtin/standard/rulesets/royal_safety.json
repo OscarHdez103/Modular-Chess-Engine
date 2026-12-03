@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:ruleset/royal_safety",
+  "name": "Royal safety",
+  "description": "An action is illegal if it leaves any of the mover's royal pieces attacked (no moving into, staying in, or exposing check).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "rules": [
+    {
+      "key": "royal_safety",
+      "type": "royalSafety",
+      "mode": "all"
+    }
+  ]
+}

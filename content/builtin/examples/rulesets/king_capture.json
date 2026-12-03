@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:ruleset/king_capture",
+  "name": "King Capture overrides",
+  "description": "Replaces only what differs from standard chess: royal safety off, castling without attack checks, win by capturing the king, draw without legal actions, no dead-position draw, opponent wins on time.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "royal_safety",
+      "type": "royalSafety",
+      "mode": "ignore"
+    },
+    {
+      "key": "castling_without_attack_checks",
+      "type": "modifyMovement",
+      "pieces": {
+        "types": [
+          "standard:piece/king"
+        ]
+      },
+      "rules": [
+        "castle_kingside",
+        "castle_queenside"
+      ],
+      "set": {
+        "requireUnthreatened": false
+      }
+    },
+    {
+      "key": "no_legal_action",
+      "type": "endCondition",
+      "priority": 90,
+      "condition": {
+        "type": "noLegalActions"
+      },
+      "outcome": {
+        "result": "draw"
+      },
+      "reason": "no legal action"
+    },
+    {
+      "key": "dead_position",
+      "type": "disable"
+    },
+    {
+      "key": "standard_timeout",
+      "type": "triggers",
+      "triggers": [
+        "examples:trigger/king_capture_timeout"
+      ]
+    },
+    {
+      "key": "king_captured",
+      "type": "triggers",
+      "triggers": [
+        "examples:trigger/king_captured"
+      ]
+    }
+  ]
+}

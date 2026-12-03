@@ -1,0 +1,167 @@
+/**
+ * The authoritative game state (docs/ARCHITECTURE.md §5). Plain JSON-serialisable data only.
+ */
+import type { JsonObject, JsonValue } from "../core/json.js";
+import type { RngState } from "../core/rng.js";
+
+export type PlayerId = string;
+export type PieceId = string;
+export type CellId = string;
+export type TeamId = string;
+export type Vars = Record<string, JsonValue>;
+
+export interface EffectInstance {
+  id: string;
+  effect: string;
+  source: string | null;
+  appliedPly: number;
+  appliedTurn: number;
+  stacks: number;
+  remaining: number | null;
+  vars: Vars;
+}
+
+export interface CellState {
+  exists: boolean;
+  blocked: boolean;
+  /** Temporarily inaccessible until this ply (exclusive); null = accessible. */
+  inaccessibleUntilPly: number | null;
+  terrain: string | null;
+  tags: string[];
+  owner: PlayerId | null;
+  color: string;
+  vars: Vars;
+  effects: EffectInstance[];
+  /** Portal destination (content reads it as $cell.portal). */
+  portal: CellId | null;
+  /** Only matching pieces may enter or pass. */
+  occupancy: { types?: string[]; tags?: string[]; players?: string[] } | null;
+}
+
+export type PieceLocation = "board" | "reserve" | "captured" | "removed";
+
+export interface PieceInstance {
+  id: PieceId;
+  type: string;
+  owner: PlayerId | null;
+  /** Display colour override; null = owner's piece colour. */
+  color: string | null;
+  location: PieceLocation;
+  cell: CellId | null;
+  /** Player holding the piece in reserve, or the capturer for captured pieces. */
+  heldBy: PlayerId | null;
+  previousCell: CellId | null;
+  moveCount: number;
+  captureCount: number;
+  createdPly: number;
+  transformations: { from: string; to: string; ply: number }[];
+  vars: Vars;
+  effects: EffectInstance[];
+}
+
+export type PlayerStatus = "active" | "eliminated" | "resigned" | "won" | "lost" | "drawn";
+
+export interface PlayerState {
+  id: PlayerId;
+  definition: string;
+  name: string;
+  color: string;
+  pieceColor: string;
+  team: TeamId | null;
+  forward: [number, number];
+  right: [number, number];
+  regions: Record<string, string>;
+  controller: string;
+  status: PlayerStatus;
+  vars: Vars;
+  effects: EffectInstance[];
+  abilities: string[];
+  /** Turns this player has started (own-turn counter, e.g. for ability cooldowns). */
+  turnsTaken?: number;
+}
+
+export interface TeamState {
+  id: TeamId;
+  players: PlayerId[];
+  vars: Vars;
+  effects: EffectInstance[];
+}
+
+export type Relationship = "friendly" | "hostile" | "neutral" | "allied" | "temporarilyAllied" | "independent";
+
+export interface ControlState {
+  phase: string;
+  currentPlayer: PlayerId | null;
+  turnNumber: number;
+  moveNumber: number;
+  ply: number;
+  actionsThisTurn: number;
+  turnOrder: PlayerId[];
+  pendingChoice: JsonValue | null;
+  /** Control-definition-specific state (Phase 2 state machine). */
+  machine: JsonObject;
+}
+
+export interface ActionRecord {
+  ply: number;
+  player: PlayerId | null;
+  kind: string;
+  data: JsonObject;
+}
+
+export interface GameResult {
+  status: "won" | "drawn" | "aborted";
+  winners: PlayerId[];
+  losers: PlayerId[];
+  reason: string;
+}
+
+export interface GameState {
+  stateVersion: 1;
+  snapshotHash: string;
+  startingBoard: string;
+  board: {
+    boardId: string;
+    cells: Record<CellId, CellState>;
+    /** Runtime adjacency overrides "from|dx,dy" → target cell (null removes a static link). */
+    links: Record<string, CellId | null>;
+    /** Runtime region edits (cells added to / removed from named regions). */
+    regionEdits: Record<string, { added: CellId[]; removed: CellId[] }>;
+  };
+  pieces: Record<PieceId, PieceInstance>;
+  /** Index cell → piece on that cell. Maintained only through state mutations. */
+  occupancy: Record<CellId, PieceId>;
+  players: Record<PlayerId, PlayerState>;
+  playerOrder: PlayerId[];
+  teams: Record<TeamId, TeamState>;
+  /** Overrides keyed "a>b" (relationship of a towards b). */
+  relationships: Record<string, Relationship>;
+  vars: {
+    game: Vars;
+    turn: Vars;
+    pieceType: Record<string, Vars>;
+    triggers: Record<string, Vars>;
+    engine: Record<PlayerId, Vars>;
+  };
+  memo: Record<string, JsonValue>;
+  /** Effects on the whole game. */
+  effects: EffectInstance[];
+  /** Rule entries / triggers switched off at runtime (key → false). */
+  toggles: { rules: Record<string, boolean>; triggers: Record<string, boolean> };
+  /** Gamemode parameter values chosen for this game ($params). */
+  params: Record<string, JsonValue>;
+  /** Ability usage bookkeeping: "<ability>|<owner or piece>" → uses / last turn used. */
+  abilityUses: Record<string, { uses: number; /** Owner's own-turn index (turnsTaken) of the last use. */ lastTurn: number }>;
+  control: ControlState;
+  clocks: Record<string, JsonObject>;
+  history: {
+    actions: ActionRecord[];
+    positionCounts: Record<string, number>;
+    /** FEN of the starting position when the notation defines a FEN mapping (PGN export). */
+    initialFen?: string | null;
+  };
+  rng: RngState;
+  result: GameResult | null;
+  counters: { piece: number; event: number; action: number; effect: number };
+  flags: { sandbox: boolean; modified: boolean };
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:piece/teleporter",
+  "name": "Teleporter",
+  "description": "Steps like a king, or teleports to any empty cell of the owner's promotion region.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "symbol": "T",
+  "materialValue": 4,
+  "movementRules": [
+    {
+      "id": "step",
+      "type": "leap",
+      "vectors": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4"
+    },
+    {
+      "id": "blink",
+      "type": "teleport",
+      "region": "promotion",
+      "destination": {
+        "empty": true,
+        "enemy": false
+      },
+      "threatens": false
+    }
+  ]
+}

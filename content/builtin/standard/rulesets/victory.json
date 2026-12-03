@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:ruleset/victory",
+  "name": "Checkmate and stalemate",
+  "description": "Checkmate loses; stalemate draws. Evaluated for the player to move after every action.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "rules": [
+    {
+      "key": "checkmate",
+      "type": "endCondition",
+      "priority": 100,
+      "condition": {
+        "type": "checkmate"
+      },
+      "outcome": {
+        "result": "loss"
+      },
+      "reason": "checkmate"
+    },
+    {
+      "key": "stalemate",
+      "type": "endCondition",
+      "priority": 90,
+      "condition": {
+        "type": "stalemate"
+      },
+      "outcome": {
+        "result": "draw"
+      },
+      "reason": "stalemate"
+    }
+  ]
+}

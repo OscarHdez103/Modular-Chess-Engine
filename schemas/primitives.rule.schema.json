@@ -1,0 +1,728 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/primitives.rule.schema.json",
+  "title": "rule primitives",
+  "oneOf": [
+    {
+      "title": "disable",
+      "description": "Removes an earlier entry with the same key.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "disable"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "addMovement",
+      "description": "Adds movement rules to matching pieces (castling, en passant, …).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "pieces",
+        "movementRules"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "addMovement"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Pieces matching all given filters.",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "movementRules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "x-primitive": "movement",
+            "x-context": "movement"
+          }
+        }
+      }
+    },
+    {
+      "title": "modifyMovement",
+      "description": "Patches matching movement rules of matching pieces (e.g. disable captures, change castling restrictions).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "pieces"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "modifyMovement"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Pieces matching all given filters.",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Rule ids to patch (default all)."
+        },
+        "ruleTags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "set": {
+          "type": "object",
+          "description": "Properties merged into each matched rule."
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "title": "transformation",
+      "description": "Transforms a piece after it moves when a condition holds (promotion). Choices are expanded into separate legal actions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "pieces"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "transformation"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Pieces matching all given filters.",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "transformation",
+          "description": "Bindings: $piece, $owner, $origin, $destination (after the move), $captured, $tags."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": {
+              "kind": "piece"
+            }
+          }
+        },
+        "optionsFrom": {
+          "x-expression": "list<pieceType>",
+          "x-context": "condition"
+        },
+        "mode": {
+          "enum": [
+            "mandatory",
+            "optional",
+            "automatic",
+            "random"
+          ],
+          "default": "mandatory"
+        },
+        "preserveState": {
+          "type": "boolean",
+          "default": false
+        },
+        "tag": {
+          "type": "string",
+          "default": "promotion"
+        }
+      }
+    },
+    {
+      "title": "royalPieces",
+      "description": "Which pieces are royal (overrides the piece definitions' royal flag; e.g. Horde).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "pieces"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "royalPieces"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Pieces matching all given filters.",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "royalSafety",
+      "description": "Legality requirement on the mover's royal pieces after an action.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "mode"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "royalSafety"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "all",
+            "one",
+            "atLeastOne",
+            "ignore",
+            "custom"
+          ],
+          "description": "all: no royal may be attacked; one: the first (primary) royal; atLeastOne: some royal safe; ignore: no requirement; custom: only `condition`."
+        },
+        "condition": {
+          "x-condition": true,
+          "x-context": "condition",
+          "description": "Additional legality condition evaluated after the action ($player = mover)."
+        }
+      }
+    },
+    {
+      "title": "actionFilter",
+      "description": "Filters the legal actions: onlyIfAny (mandatory captures), restrictTo, forbid.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "mode",
+        "match"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "actionFilter"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "onlyIfAny",
+            "restrictTo",
+            "forbid"
+          ]
+        },
+        "match": {
+          "x-condition": true,
+          "x-context": "condition",
+          "description": "Bindings: $action (kind, piece, from, to, tags, captures), $piece, $destination, $player."
+        }
+      }
+    },
+    {
+      "title": "endCondition",
+      "description": "Ends the game (or eliminates a player) when a condition holds at a checkpoint.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "condition",
+        "outcome",
+        "reason"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "endCondition"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "checkpoint": {
+          "enum": [
+            "afterAction"
+          ],
+          "default": "afterAction"
+        },
+        "priority": {
+          "type": "integer",
+          "default": 0,
+          "description": "Higher is evaluated first (checkmate before move-count draws)."
+        },
+        "condition": {
+          "x-condition": true,
+          "x-context": "endCondition",
+          "description": "Bindings: $player (to act), $lastPlayer."
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "enum": [
+                "win",
+                "loss",
+                "draw",
+                "eliminate"
+              ]
+            },
+            "players": {
+              "x-expression": "any",
+              "x-context": "endCondition",
+              "description": "Winners (win) / losers (loss, eliminate); default: others / $player."
+            }
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "drawClaim",
+      "description": "A draw that the player to move may claim (also with an intended move).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "condition",
+        "reason"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "drawClaim"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "condition": {
+          "x-condition": true,
+          "x-context": "endCondition",
+          "description": "Bindings: $player (claimant)."
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "positionKey",
+      "description": "Extra components of the repetition key (castling rights, en passant availability, …).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "components"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "positionKey"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "x-expression": "any",
+                "x-context": "condition"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "drop",
+      "description": "Lets reserve pieces be placed on empty cells of a region.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "pieces"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "drop"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Pieces matching all given filters.",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "region": {
+          "type": "string",
+          "default": "all"
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "condition",
+          "description": "Bindings: $piece, $destination, $player."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "title": "pass",
+      "description": "Allows passing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "pass"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "condition",
+          "description": "Bindings: $player."
+        }
+      }
+    },
+    {
+      "title": "triggers",
+      "description": "Activates triggers as part of the ruleset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "triggers"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "triggers"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": {
+              "kind": "trigger"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "variables",
+      "description": "Declares variables used by the ruleset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "variables"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "description": "Identity for overriding/disabling."
+        },
+        "type": {
+          "const": "variables"
+        },
+        "description": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}

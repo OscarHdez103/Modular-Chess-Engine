@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:player/yellow",
+  "name": "Yellow",
+  "description": "Four-player seat facing south.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "playerId": "yellow",
+  "color": "#e0b020",
+  "orientation": "south",
+  "regions": {
+    "promotion": "yellow_promotion",
+    "pawnStart": "rank_13"
+  }
+}

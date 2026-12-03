@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/trigger.schema.json",
+  "title": "Trigger",
+  "description": "Runs actions when an event happens (or at a checkpoint) and its conditions hold.",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "trigger",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "actions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:trigger/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "trigger"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "event": {
+      "description": "Event type, e.g. \"piece.captured\", \"turn.started\", \"move.after\", or a custom event.",
+      "type": "string"
+    },
+    "checkpoint": {
+      "anyOf": [
+        {
+          "const": "gameStart",
+          "type": "string"
+        },
+        {
+          "const": "gameEnd",
+          "type": "string"
+        },
+        {
+          "const": "turnStart",
+          "type": "string"
+        },
+        {
+          "const": "turnEnd",
+          "type": "string"
+        },
+        {
+          "const": "roundStart",
+          "type": "string"
+        },
+        {
+          "const": "roundEnd",
+          "type": "string"
+        },
+        {
+          "const": "afterAction",
+          "type": "string"
+        },
+        {
+          "const": "beforeAction",
+          "type": "string"
+        }
+      ]
+    },
+    "timing": {
+      "anyOf": [
+        {
+          "const": "before",
+          "type": "string"
+        },
+        {
+          "const": "after",
+          "type": "string"
+        }
+      ]
+    },
+    "conditions": {
+      "x-condition": true,
+      "x-context": "condition",
+      "description": "Conditions (a list means all)."
+    },
+    "actions": {
+      "description": "Actions to run.",
+      "x-context": "action",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "action primitive type"
+          }
+        },
+        "x-primitive": "action"
+      }
+    },
+    "priority": {
+      "default": 0,
+      "description": "Higher runs first.",
+      "type": "integer"
+    },
+    "players": {
+      "description": "Only for events whose acting player is listed (scope).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "activationLimit": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "cooldownPlies": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "every": {
+      "minimum": 1,
+      "description": "Fire on every N-th matching event.",
+      "type": "integer"
+    },
+    "enabled": {
+      "default": true,
+      "type": "boolean"
+    },
+    "recursive": {
+      "default": false,
+      "type": "boolean"
+    },
+    "once": {
+      "default": false,
+      "type": "boolean"
+    },
+    "includeSimulated": {
+      "default": false,
+      "description": "Also react during legality simulations and searches.",
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:board/classic",
+  "name": "Classic 8\u00d78",
+  "description": "The standard 8\u00d78 chessboard.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "topology": "grid",
+  "dimensions": {
+    "width": 8,
+    "height": 8
+  },
+  "coordinateSystem": {
+    "type": "algebraic"
+  },
+  "cellColors": "checkered"
+}

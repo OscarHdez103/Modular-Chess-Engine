@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:board/cylinder",
+  "name": "Cylinder 8\u00d78",
+  "description": "Files wrap around: moving off the h-file continues on the a-file.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "topology": "grid",
+  "dimensions": {
+    "width": 8,
+    "height": 8
+  },
+  "wrap": {
+    "x": true
+  }
+}

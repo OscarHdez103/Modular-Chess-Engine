@@ -1,0 +1,37 @@
+{
+  "name": "modular-chess-platform",
+  "version": "0.1.0",
+  "description": "Data-driven chess engine, variant system and gamemode editor",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "schemas": "tsx src/cli/export-schemas.ts",
+    "validate-content": "tsx src/cli/validate-content.ts",
+    "demo": "tsx src/cli/demo.ts",
+    "req:index": "tsx tools/requirements-index.ts",
+    "progress": "tsx tools/generate-progress.ts",
+    "check": "npm run typecheck && npm test && npm run validate-content",
+    "bench": "tsx tools/bench-movement.ts",
+    "perft": "node tools/build-tools.mjs && node .build/tools/perft.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "@sinclair/typebox": "^0.34.52",
+    "ajv": "^8.20.0",
+    "semver": "^7.8.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/semver": "^7.8.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "esbuild": "^0.28.2"
+  }
+}

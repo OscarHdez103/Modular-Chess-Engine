@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/bullet_1_0",
+  "name": "1 | 0 Bullet",
+  "description": "1 | 0 Bullet time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "countdown",
+  "initialSeconds": 60,
+  "pauseDuring": {
+    "choices": false,
+    "animations": false,
+    "engine": false,
+    "disconnection": true
+  }
+}

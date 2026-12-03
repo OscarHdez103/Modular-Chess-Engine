@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "examples",
+  "name": "Examples",
+  "version": "1.0.0",
+  "engineVersion": ">=0.1.0 <1.0.0",
+  "description": "Built-in examples that exercise the generic primitives: custom pieces, boards with holes, wrapping, four players.",
+  "author": "Modular Chess Platform",
+  "license": "MIT",
+  "dependencies": {
+    "standard": "^1.0.0"
+  }
+}

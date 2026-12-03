@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/notation.schema.json",
+  "title": "Notation",
+  "description": "Move notation and FEN mapping.",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "notation",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:notation/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "notation"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "pieceSymbols": {
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {
+          "type": "string"
+        }
+      }
+    },
+    "omitSymbolTags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "captureMark": {
+      "type": "string"
+    },
+    "promotionPrefix": {
+      "type": "string"
+    },
+    "checkMark": {
+      "type": "string"
+    },
+    "mateMark": {
+      "type": "string"
+    },
+    "dropMark": {
+      "type": "string"
+    },
+    "fen": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "pieces",
+        "players",
+        "sideToMove"
+      ],
+      "properties": {
+        "pieces": {
+          "description": "Letter → piece type; uppercase = first player, lowercase = second player.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z]$": {
+              "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+              "x-ref": {
+                "kind": "piece"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "players": {
+          "type": "array",
+          "items": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sideToMove": {
+          "description": "FEN side letter → player, e.g. { \"w\": \"white\" }.",
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {
+              "type": "string"
+            }
+          }
+        },
+        "castlingPartnerTag": {
+          "type": "string"
+        },
+        "royalTag": {
+          "type": "string"
+        },
+        "enPassantVariable": {
+          "type": "string"
+        },
+        "halfmoveVariable": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

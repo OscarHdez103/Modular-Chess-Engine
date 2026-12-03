@@ -1,0 +1,192 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/primitives.placement.schema.json",
+  "title": "placement primitives",
+  "oneOf": [
+    {
+      "title": "random",
+      "description": "Places pieces on random empty cells.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "owner"
+      ],
+      "properties": {
+        "type": {
+          "const": "random"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "pieceType": {
+          "type": "string",
+          "x-ref": {
+            "kind": "piece"
+          }
+        },
+        "weighted": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pieceType",
+              "weight"
+            ],
+            "properties": {
+              "pieceType": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "count": {
+          "x-expression": "integer",
+          "default": 1
+        },
+        "region": {
+          "type": "string",
+          "description": "Region or owner role."
+        },
+        "cells": {
+          "x-expression": "list<cell>|list<string>"
+        },
+        "mirror": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner"
+          ],
+          "properties": {
+            "owner": {
+              "type": "string"
+            },
+            "transform": {
+              "enum": [
+                "flipRank",
+                "flipFile",
+                "rotate180"
+              ],
+              "default": "flipRank"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "shuffle",
+      "description": "Assigns piece types to cells in random order until the constraint holds.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "owner",
+        "pieces",
+        "cells"
+      ],
+      "properties": {
+        "type": {
+          "const": "shuffle"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "pieces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": {
+              "kind": "piece"
+            }
+          },
+          "minItems": 1
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            ]
+          }
+        },
+        "constraint": {
+          "x-expression": "boolean",
+          "x-context": "generator",
+          "description": "Bindings: $assignment (cell id → piece type id), $cells (list<cell>), $order (piece type per cell, in cell order)."
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "default": 10000
+        },
+        "mirror": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner"
+          ],
+          "properties": {
+            "owner": {
+              "type": "string"
+            },
+            "transform": {
+              "enum": [
+                "flipRank",
+                "flipFile",
+                "rotate180"
+              ],
+              "default": "flipRank"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "mirror",
+      "description": "Copies the pieces placed so far for one player to another player.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "type": {
+          "const": "mirror"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "transform": {
+          "enum": [
+            "flipRank",
+            "flipFile",
+            "rotate180"
+          ],
+          "default": "flipRank"
+        }
+      }
+    }
+  ]
+}

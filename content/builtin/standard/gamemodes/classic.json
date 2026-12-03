@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:gamemode/classic",
+  "name": "Standard Chess",
+  "description": "Classical chess under FIDE Laws, built entirely from modular definitions.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "startingBoards": [
+    "standard:starting_board/classic"
+  ],
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws"
+  ],
+  "control": "standard:control/alternating_turns",
+  "clocks": [
+    "standard:clock/unlimited",
+    "standard:clock/bullet_1_0",
+    "standard:clock/blitz_3_2",
+    "standard:clock/blitz_5_3",
+    "standard:clock/rapid_10_0",
+    "standard:clock/rapid_15_10",
+    "standard:clock/classical_30_0",
+    "standard:clock/delay_5_5",
+    "standard:clock/bronstein_5_5"
+  ],
+  "defaultClock": "standard:clock/unlimited",
+  "notation": "standard:notation/san",
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "drawOffers": true,
+  "premoves": {
+    "enabled": true,
+    "multiple": false
+  },
+  "playModes": [
+    "local",
+    "engine",
+    "engineVsEngine",
+    "online"
+  ],
+  "engineRequirements": {
+    "variant": "chess",
+    "standardChessCompatible": true
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:piece/skipper",
+  "name": "Skipper",
+  "description": "Slides diagonally up to 3 cells and can cross holes in the board.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "symbol": "S",
+  "materialValue": 3,
+  "movementRules": [
+    {
+      "id": "skip",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": 3,
+      "path": {
+        "jumpMissingCells": true
+      }
+    }
+  ]
+}

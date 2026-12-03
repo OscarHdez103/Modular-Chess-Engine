@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:player/white",
+  "name": "White",
+  "description": "Moves up the board (towards rank 8).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "playerId": "white",
+  "color": "white",
+  "orientation": "north",
+  "controller": "any",
+  "regions": {
+    "home": "rank_1",
+    "pawnStart": "rank_2",
+    "promotion": "rank_8"
+  }
+}

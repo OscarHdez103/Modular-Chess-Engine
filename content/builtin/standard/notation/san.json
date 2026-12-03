@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:notation/san",
+  "name": "Standard algebraic notation",
+  "description": "SAN with FEN mapping for standard chess.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "omitSymbolTags": [
+    "pawn"
+  ],
+  "captureMark": "x",
+  "promotionPrefix": "=",
+  "checkMark": "+",
+  "mateMark": "#",
+  "fen": {
+    "pieces": {
+      "K": "standard:piece/king",
+      "Q": "standard:piece/queen",
+      "R": "standard:piece/rook",
+      "B": "standard:piece/bishop",
+      "N": "standard:piece/knight",
+      "P": "standard:piece/pawn"
+    },
+    "players": [
+      "white",
+      "black"
+    ],
+    "sideToMove": {
+      "w": "white",
+      "b": "black"
+    },
+    "castlingPartnerTag": "castling_partner",
+    "royalTag": "royal",
+    "enPassantVariable": "enPassant",
+    "halfmoveVariable": "halfmoveClock"
+  }
+}

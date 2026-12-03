@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/unlimited",
+  "name": "Unlimited",
+  "description": "Unlimited time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "none"
+}

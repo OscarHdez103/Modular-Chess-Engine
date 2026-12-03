@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:player/black",
+  "name": "Black",
+  "description": "Moves down the board (towards rank 1).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "playerId": "black",
+  "color": "black",
+  "orientation": "south",
+  "controller": "any",
+  "regions": {
+    "home": "rank_8",
+    "pawnStart": "rank_7",
+    "promotion": "rank_1"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/manifest.schema.json",
+  "title": "Content pack manifest",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "version",
+    "engineVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Pack ID = namespace of every definition in the pack.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "version": {
+      "description": "Semantic version of the pack, e.g. 1.2.0.",
+      "type": "string"
+    },
+    "engineVersion": {
+      "description": "Required engine version range, e.g. \">=0.1.0 <1.0.0\".",
+      "default": "*",
+      "type": "string"
+    },
+    "dependencies": {
+      "description": "Pack ID → version range. References into other packs require a declared dependency.",
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": {
+          "type": "string"
+        }
+      }
+    },
+    "optionalDependencies": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": {
+          "type": "string"
+        }
+      }
+    },
+    "include": {
+      "description": "Folders (relative) to scan. Default: the whole pack.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "preview": {
+      "description": "Relative path to a preview image.",
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
+    "changelog": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "changes"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

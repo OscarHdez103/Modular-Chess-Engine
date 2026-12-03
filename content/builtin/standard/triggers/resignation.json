@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:trigger/resignation",
+  "name": "Resignation",
+  "description": "The other player wins.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "event": "player.resigned",
+  "actions": [
+    {
+      "type": "declareWinner",
+      "players": {
+        "op": "filter",
+        "list": "$state.activePlayers",
+        "as": "p",
+        "where": {
+          "op": "neq",
+          "args": [
+            "$p",
+            "$affectedPlayer"
+          ]
+        }
+      },
+      "reason": "resignation"
+    }
+  ]
+}

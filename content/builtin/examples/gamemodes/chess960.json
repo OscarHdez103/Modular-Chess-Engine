@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode/chess960",
+  "name": "Chess960",
+  "description": "Fischer random chess: standard rules with a randomised back rank; castling puts king and rook on the standard castled files.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "startingBoards": [
+    "examples:starting_board/chess960"
+  ],
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws"
+  ],
+  "control": "standard:control/alternating_turns",
+  "clocks": [
+    "standard:clock/unlimited",
+    "standard:clock/blitz_5_3"
+  ],
+  "defaultClock": "standard:clock/unlimited",
+  "notation": "standard:notation/san",
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,1421 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/primitives.movement.schema.json",
+  "title": "movement primitives",
+  "oneOf": [
+    {
+      "title": "leap",
+      "description": "Jumps directly by each vector (ignores intervening cells): single steps, knight jumps, fixed displacements.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "vectors"
+      ],
+      "properties": {
+        "type": {
+          "const": "leap"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "Rule name, unique within the piece (effects add/remove rules by name)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "frame": {
+          "enum": [
+            "absolute",
+            "relative"
+          ],
+          "default": "relative",
+          "description": "\"relative\": vectors are [right, forward] in the owner's orientation. \"absolute\": [dx, dy] on the board."
+        },
+        "symmetry": {
+          "enum": [
+            "none",
+            "mirror",
+            "rotate4",
+            "rotate8"
+          ],
+          "default": "none",
+          "description": "Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror."
+        },
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which destination occupants are allowed. Occupied destinations are captured according to `capture`.",
+          "properties": {
+            "empty": {
+              "type": "boolean",
+              "default": true
+            },
+            "enemy": {
+              "type": "boolean",
+              "default": true
+            },
+            "friendly": {
+              "type": "boolean",
+              "default": false
+            },
+            "neutral": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "capture": {
+          "description": "What is captured: \"destination\" (default), \"none\", \"path\", or { target: \"offset\", offset: [r, f] } (e.g. en passant).",
+          "anyOf": [
+            {
+              "enum": [
+                "destination",
+                "none",
+                "path"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "enum": [
+                    "destination",
+                    "none",
+                    "path",
+                    "offset"
+                  ]
+                },
+                "offset": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "frame": {
+                  "enum": [
+                    "absolute",
+                    "relative"
+                  ]
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  },
+                  "default": [
+                    "enemy"
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "remove",
+                    "reserve",
+                    "convert"
+                  ],
+                  "default": "remove",
+                  "description": "What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying on their cell unless the mover lands there)."
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Only generate the move if something is captured."
+                }
+              }
+            }
+          ]
+        },
+        "threatens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this rule attacks the cells it reaches (pawn pushes do not)."
+        },
+        "relocate": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: the piece captures without moving (e.g. a sniper)."
+        },
+        "notation": {
+          "type": "string",
+          "description": "Notation override for moves of this rule (e.g. \"O-O\")."
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "movement",
+          "description": "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state."
+        },
+        "enabledWhen": {
+          "x-condition": true,
+          "x-context": "pieceStatic",
+          "description": "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels on generated moves, e.g. \"pawn_move\", \"double_step\" (read by rules such as the fifty-move rule)."
+        },
+        "consumesTurn": {
+          "type": "boolean",
+          "default": true
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": false,
+          "description": "Interpreted by rulesets (e.g. mandatory capture)."
+        },
+        "choices": {
+          "description": "Further choices this move requires (interpreted from phase 2).",
+          "x-phase": 2
+        },
+        "onExecute": {
+          "type": "array",
+          "items": {
+            "x-primitive": "action",
+            "type": "object",
+            "required": [
+              "type"
+            ]
+          },
+          "x-context": "move",
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+        },
+        "vectors": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "title": "ray",
+      "description": "Repeats each vector step by step between minSteps and maxSteps: sliders, limited-range movers, hoppers (screens), pass-through movers.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "vectors"
+      ],
+      "properties": {
+        "type": {
+          "const": "ray"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "Rule name, unique within the piece (effects add/remove rules by name)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "frame": {
+          "enum": [
+            "absolute",
+            "relative"
+          ],
+          "default": "relative",
+          "description": "\"relative\": vectors are [right, forward] in the owner's orientation. \"absolute\": [dx, dy] on the board."
+        },
+        "symmetry": {
+          "enum": [
+            "none",
+            "mirror",
+            "rotate4",
+            "rotate8"
+          ],
+          "default": "none",
+          "description": "Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror."
+        },
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which destination occupants are allowed. Occupied destinations are captured according to `capture`.",
+          "properties": {
+            "empty": {
+              "type": "boolean",
+              "default": true
+            },
+            "enemy": {
+              "type": "boolean",
+              "default": true
+            },
+            "friendly": {
+              "type": "boolean",
+              "default": false
+            },
+            "neutral": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "capture": {
+          "description": "What is captured: \"destination\" (default), \"none\", \"path\", or { target: \"offset\", offset: [r, f] } (e.g. en passant).",
+          "anyOf": [
+            {
+              "enum": [
+                "destination",
+                "none",
+                "path"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "enum": [
+                    "destination",
+                    "none",
+                    "path",
+                    "offset"
+                  ]
+                },
+                "offset": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "frame": {
+                  "enum": [
+                    "absolute",
+                    "relative"
+                  ]
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  },
+                  "default": [
+                    "enemy"
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "remove",
+                    "reserve",
+                    "convert"
+                  ],
+                  "default": "remove",
+                  "description": "What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying on their cell unless the mover lands there)."
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Only generate the move if something is captured."
+                }
+              }
+            }
+          ]
+        },
+        "threatens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this rule attacks the cells it reaches (pawn pushes do not)."
+        },
+        "relocate": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: the piece captures without moving (e.g. a sniper)."
+        },
+        "notation": {
+          "type": "string",
+          "description": "Notation override for moves of this rule (e.g. \"O-O\")."
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "movement",
+          "description": "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state."
+        },
+        "enabledWhen": {
+          "x-condition": true,
+          "x-context": "pieceStatic",
+          "description": "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels on generated moves, e.g. \"pawn_move\", \"double_step\" (read by rules such as the fifty-move rule)."
+        },
+        "consumesTurn": {
+          "type": "boolean",
+          "default": true
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": false,
+          "description": "Interpreted by rulesets (e.g. mandatory capture)."
+        },
+        "choices": {
+          "description": "Further choices this move requires (interpreted from phase 2).",
+          "x-phase": 2
+        },
+        "onExecute": {
+          "type": "array",
+          "items": {
+            "x-primitive": "action",
+            "type": "object",
+            "required": [
+              "type"
+            ]
+          },
+          "x-context": "move",
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+        },
+        "vectors": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        },
+        "minSteps": {
+          "x-expression": "integer",
+          "x-context": "pieceStatic",
+          "default": 1,
+          "description": "Minimum distance (steps along the vector)."
+        },
+        "maxSteps": {
+          "x-expression": "integer",
+          "x-literals": [
+            "unlimited"
+          ],
+          "x-context": "pieceStatic",
+          "default": 1,
+          "description": "Maximum distance, or \"unlimited\" (until blocked or the edge)."
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "jumpMissingCells": {
+              "type": "boolean",
+              "default": false,
+              "description": "Continue across holes (nonexistent cells) instead of stopping."
+            },
+            "passThrough": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Occupants the movement may pass through (continue beyond).",
+              "properties": {
+                "friendly": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "enemy": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "neutral": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            },
+            "screens": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "description": "Exactly `count` intervening pieces must be jumped before a destination is valid (e.g. a xiangqi cannon capture).",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "path",
+      "description": "Follows a fixed sequence of step vectors; every intermediate cell must exist and be passable (e.g. a blockable xiangqi horse).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "steps"
+      ],
+      "properties": {
+        "type": {
+          "const": "path"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "Rule name, unique within the piece (effects add/remove rules by name)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "frame": {
+          "enum": [
+            "absolute",
+            "relative"
+          ],
+          "default": "relative",
+          "description": "\"relative\": vectors are [right, forward] in the owner's orientation. \"absolute\": [dx, dy] on the board."
+        },
+        "symmetry": {
+          "enum": [
+            "none",
+            "mirror",
+            "rotate4",
+            "rotate8"
+          ],
+          "default": "none",
+          "description": "Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror."
+        },
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which destination occupants are allowed. Occupied destinations are captured according to `capture`.",
+          "properties": {
+            "empty": {
+              "type": "boolean",
+              "default": true
+            },
+            "enemy": {
+              "type": "boolean",
+              "default": true
+            },
+            "friendly": {
+              "type": "boolean",
+              "default": false
+            },
+            "neutral": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "capture": {
+          "description": "What is captured: \"destination\" (default), \"none\", \"path\", or { target: \"offset\", offset: [r, f] } (e.g. en passant).",
+          "anyOf": [
+            {
+              "enum": [
+                "destination",
+                "none",
+                "path"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "enum": [
+                    "destination",
+                    "none",
+                    "path",
+                    "offset"
+                  ]
+                },
+                "offset": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "frame": {
+                  "enum": [
+                    "absolute",
+                    "relative"
+                  ]
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  },
+                  "default": [
+                    "enemy"
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "remove",
+                    "reserve",
+                    "convert"
+                  ],
+                  "default": "remove",
+                  "description": "What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying on their cell unless the mover lands there)."
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Only generate the move if something is captured."
+                }
+              }
+            }
+          ]
+        },
+        "threatens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this rule attacks the cells it reaches (pawn pushes do not)."
+        },
+        "relocate": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: the piece captures without moving (e.g. a sniper)."
+        },
+        "notation": {
+          "type": "string",
+          "description": "Notation override for moves of this rule (e.g. \"O-O\")."
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "movement",
+          "description": "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state."
+        },
+        "enabledWhen": {
+          "x-condition": true,
+          "x-context": "pieceStatic",
+          "description": "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels on generated moves, e.g. \"pawn_move\", \"double_step\" (read by rules such as the fifty-move rule)."
+        },
+        "consumesTurn": {
+          "type": "boolean",
+          "default": true
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": false,
+          "description": "Interpreted by rulesets (e.g. mandatory capture)."
+        },
+        "choices": {
+          "description": "Further choices this move requires (interpreted from phase 2).",
+          "x-phase": 2
+        },
+        "onExecute": {
+          "type": "array",
+          "items": {
+            "x-primitive": "action",
+            "type": "object",
+            "required": [
+              "type"
+            ]
+          },
+          "x-context": "move",
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1,
+          "description": "Step vectors in order."
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "jumpMissingCells": {
+              "type": "boolean",
+              "default": false,
+              "description": "Continue across holes (nonexistent cells) instead of stopping."
+            },
+            "passThrough": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Occupants the movement may pass through (continue beyond).",
+              "properties": {
+                "friendly": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "enemy": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "neutral": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            },
+            "screens": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count"
+              ],
+              "description": "Exactly `count` intervening pieces must be jumped before a destination is valid (e.g. a xiangqi cannon capture).",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "teleport",
+      "description": "Moves to any cell from a region or an expression (teleportation, drops onto arbitrary valid squares).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "teleport"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "Rule name, unique within the piece (effects add/remove rules by name)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "frame": {
+          "enum": [
+            "absolute",
+            "relative"
+          ],
+          "default": "relative",
+          "description": "\"relative\": vectors are [right, forward] in the owner's orientation. \"absolute\": [dx, dy] on the board."
+        },
+        "symmetry": {
+          "enum": [
+            "none",
+            "mirror",
+            "rotate4",
+            "rotate8"
+          ],
+          "default": "none",
+          "description": "Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror."
+        },
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which destination occupants are allowed. Occupied destinations are captured according to `capture`.",
+          "properties": {
+            "empty": {
+              "type": "boolean",
+              "default": true
+            },
+            "enemy": {
+              "type": "boolean",
+              "default": true
+            },
+            "friendly": {
+              "type": "boolean",
+              "default": false
+            },
+            "neutral": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "capture": {
+          "description": "What is captured: \"destination\" (default), \"none\", \"path\", or { target: \"offset\", offset: [r, f] } (e.g. en passant).",
+          "anyOf": [
+            {
+              "enum": [
+                "destination",
+                "none",
+                "path"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "enum": [
+                    "destination",
+                    "none",
+                    "path",
+                    "offset"
+                  ]
+                },
+                "offset": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "frame": {
+                  "enum": [
+                    "absolute",
+                    "relative"
+                  ]
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  },
+                  "default": [
+                    "enemy"
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "remove",
+                    "reserve",
+                    "convert"
+                  ],
+                  "default": "remove",
+                  "description": "What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying on their cell unless the mover lands there)."
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Only generate the move if something is captured."
+                }
+              }
+            }
+          ]
+        },
+        "threatens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this rule attacks the cells it reaches (pawn pushes do not)."
+        },
+        "relocate": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: the piece captures without moving (e.g. a sniper)."
+        },
+        "notation": {
+          "type": "string",
+          "description": "Notation override for moves of this rule (e.g. \"O-O\")."
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "movement",
+          "description": "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state."
+        },
+        "enabledWhen": {
+          "x-condition": true,
+          "x-context": "pieceStatic",
+          "description": "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels on generated moves, e.g. \"pawn_move\", \"double_step\" (read by rules such as the fifty-move rule)."
+        },
+        "consumesTurn": {
+          "type": "boolean",
+          "default": true
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": false,
+          "description": "Interpreted by rulesets (e.g. mandatory capture)."
+        },
+        "choices": {
+          "description": "Further choices this move requires (interpreted from phase 2).",
+          "x-phase": 2
+        },
+        "onExecute": {
+          "type": "array",
+          "items": {
+            "x-primitive": "action",
+            "type": "object",
+            "required": [
+              "type"
+            ]
+          },
+          "x-context": "move",
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+        },
+        "region": {
+          "type": "string",
+          "description": "Region name or owner role (e.g. \"all\", \"promotion\")."
+        },
+        "targets": {
+          "x-expression": "list<cell>",
+          "x-context": "pieceStatic",
+          "description": "Expression producing candidate cells."
+        }
+      }
+    },
+    {
+      "title": "coordinated",
+      "description": "Moves the piece and a partner together (castling, including Chess960 placements).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "direction",
+        "moverTo",
+        "partnerTo"
+      ],
+      "properties": {
+        "type": {
+          "const": "coordinated"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "Rule name, unique within the piece (effects add/remove rules by name)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "frame": {
+          "enum": [
+            "absolute",
+            "relative"
+          ],
+          "default": "relative",
+          "description": "\"relative\": vectors are [right, forward] in the owner's orientation. \"absolute\": [dx, dy] on the board."
+        },
+        "symmetry": {
+          "enum": [
+            "none",
+            "mirror",
+            "rotate4",
+            "rotate8"
+          ],
+          "default": "none",
+          "description": "Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror."
+        },
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which destination occupants are allowed. Occupied destinations are captured according to `capture`.",
+          "properties": {
+            "empty": {
+              "type": "boolean",
+              "default": true
+            },
+            "enemy": {
+              "type": "boolean",
+              "default": true
+            },
+            "friendly": {
+              "type": "boolean",
+              "default": false
+            },
+            "neutral": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "capture": {
+          "description": "What is captured: \"destination\" (default), \"none\", \"path\", or { target: \"offset\", offset: [r, f] } (e.g. en passant).",
+          "anyOf": [
+            {
+              "enum": [
+                "destination",
+                "none",
+                "path"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "enum": [
+                    "destination",
+                    "none",
+                    "path",
+                    "offset"
+                  ]
+                },
+                "offset": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "frame": {
+                  "enum": [
+                    "absolute",
+                    "relative"
+                  ]
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  },
+                  "default": [
+                    "enemy"
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "remove",
+                    "reserve",
+                    "convert"
+                  ],
+                  "default": "remove",
+                  "description": "What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying on their cell unless the mover lands there)."
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Only generate the move if something is captured."
+                }
+              }
+            }
+          ]
+        },
+        "threatens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this rule attacks the cells it reaches (pawn pushes do not)."
+        },
+        "relocate": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: the piece captures without moving (e.g. a sniper)."
+        },
+        "notation": {
+          "type": "string",
+          "description": "Notation override for moves of this rule (e.g. \"O-O\")."
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "movement",
+          "description": "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state."
+        },
+        "enabledWhen": {
+          "x-condition": true,
+          "x-context": "pieceStatic",
+          "description": "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels on generated moves, e.g. \"pawn_move\", \"double_step\" (read by rules such as the fifty-move rule)."
+        },
+        "consumesTurn": {
+          "type": "boolean",
+          "default": true
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": false,
+          "description": "Interpreted by rulesets (e.g. mandatory capture)."
+        },
+        "choices": {
+          "description": "Further choices this move requires (interpreted from phase 2).",
+          "x-phase": 2
+        },
+        "onExecute": {
+          "type": "array",
+          "items": {
+            "x-primitive": "action",
+            "type": "object",
+            "required": [
+              "type"
+            ]
+          },
+          "x-context": "move",
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+        },
+        "direction": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Search direction for the partner (frame applies)."
+        },
+        "partner": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              }
+            }
+          }
+        },
+        "moverTo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ]
+            },
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "partnerTo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ]
+            },
+            "offset": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "requireUnmoved": {
+          "type": "boolean",
+          "default": true
+        },
+        "requireEmpty": {
+          "type": "boolean",
+          "default": true
+        },
+        "requireUnthreatened": {
+          "type": "boolean",
+          "default": true,
+          "description": "Origin, crossed cells and destination of the mover must not be attacked."
+        }
+      }
+    },
+    {
+      "title": "multiStage",
+      "description": "Chains inline movement rules: each stage starts where the previous one ended.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "stages"
+      ],
+      "properties": {
+        "type": {
+          "const": "multiStage"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "Rule name, unique within the piece (effects add/remove rules by name)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "frame": {
+          "enum": [
+            "absolute",
+            "relative"
+          ],
+          "default": "relative",
+          "description": "\"relative\": vectors are [right, forward] in the owner's orientation. \"absolute\": [dx, dy] on the board."
+        },
+        "symmetry": {
+          "enum": [
+            "none",
+            "mirror",
+            "rotate4",
+            "rotate8"
+          ],
+          "default": "none",
+          "description": "Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror."
+        },
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which destination occupants are allowed. Occupied destinations are captured according to `capture`.",
+          "properties": {
+            "empty": {
+              "type": "boolean",
+              "default": true
+            },
+            "enemy": {
+              "type": "boolean",
+              "default": true
+            },
+            "friendly": {
+              "type": "boolean",
+              "default": false
+            },
+            "neutral": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "capture": {
+          "description": "What is captured: \"destination\" (default), \"none\", \"path\", or { target: \"offset\", offset: [r, f] } (e.g. en passant).",
+          "anyOf": [
+            {
+              "enum": [
+                "destination",
+                "none",
+                "path"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target"
+              ],
+              "properties": {
+                "target": {
+                  "enum": [
+                    "destination",
+                    "none",
+                    "path",
+                    "offset"
+                  ]
+                },
+                "offset": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "frame": {
+                  "enum": [
+                    "absolute",
+                    "relative"
+                  ]
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "friendly",
+                      "enemy",
+                      "neutral"
+                    ]
+                  },
+                  "default": [
+                    "enemy"
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "remove",
+                    "reserve",
+                    "convert"
+                  ],
+                  "default": "remove",
+                  "description": "What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying on their cell unless the mover lands there)."
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Only generate the move if something is captured."
+                }
+              }
+            }
+          ]
+        },
+        "threatens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this rule attacks the cells it reaches (pawn pushes do not)."
+        },
+        "relocate": {
+          "type": "boolean",
+          "default": true,
+          "description": "false: the piece captures without moving (e.g. a sniper)."
+        },
+        "notation": {
+          "type": "string",
+          "description": "Notation override for moves of this rule (e.g. \"O-O\")."
+        },
+        "when": {
+          "x-condition": true,
+          "x-context": "movement",
+          "description": "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state."
+        },
+        "enabledWhen": {
+          "x-condition": true,
+          "x-context": "pieceStatic",
+          "description": "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels on generated moves, e.g. \"pawn_move\", \"double_step\" (read by rules such as the fifty-move rule)."
+        },
+        "consumesTurn": {
+          "type": "boolean",
+          "default": true
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": false,
+          "description": "Interpreted by rulesets (e.g. mandatory capture)."
+        },
+        "choices": {
+          "description": "Further choices this move requires (interpreted from phase 2).",
+          "x-phase": 2
+        },
+        "onExecute": {
+          "type": "array",
+          "items": {
+            "x-primitive": "action",
+            "type": "object",
+            "required": [
+              "type"
+            ]
+          },
+          "x-context": "move",
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "x-primitive": "movement",
+            "required": [
+              "type"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

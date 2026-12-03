@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:piece/bishop",
+  "name": "Bishop",
+  "description": "Slides any distance diagonally.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard",
+    "minor_piece"
+  ],
+  "symbol": "B",
+  "abbreviation": "B",
+  "materialValue": 3,
+  "appearance": {
+    "colorSource": "owner"
+  },
+  "movementRules": [
+    {
+      "id": "slide",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited"
+    }
+  ]
+}

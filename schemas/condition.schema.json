@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/condition.schema.json",
+  "title": "Condition",
+  "description": "A reusable, parameterised condition (returns a boolean).",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "condition",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "condition"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:condition/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "condition"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "default": "any",
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "default": {},
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "condition": {
+      "description": "The condition. Parameters are available as $name (checked with the parameters in scope).",
+      "x-condition-body": true
+    }
+  }
+}

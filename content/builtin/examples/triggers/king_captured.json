@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:trigger/king_captured",
+  "name": "King captured",
+  "description": "Capturing a royal piece wins immediately.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "piece.captured",
+  "conditions": {
+    "type": "expression",
+    "value": "$capturedPiece.royal"
+  },
+  "actions": [
+    {
+      "type": "declareWinner",
+      "players": "$actingPlayer",
+      "reason": "king captured"
+    }
+  ]
+}

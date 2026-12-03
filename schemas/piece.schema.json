@@ -1,0 +1,614 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/piece.schema.json",
+  "title": "Piece",
+  "description": "A piece type: identity, appearance, values, per-instance variables and movement rules.",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "standard:piece/rook",
+      "name": "Rook",
+      "symbol": "R",
+      "materialValue": 5,
+      "tags": [
+        "standard",
+        "major_piece"
+      ],
+      "movementRules": [
+        {
+          "id": "slide",
+          "type": "ray",
+          "vectors": [
+            [
+              1,
+              0
+            ]
+          ],
+          "symmetry": "rotate4",
+          "maxSteps": "unlimited",
+          "destination": {
+            "empty": true,
+            "enemy": true
+          },
+          "capture": "destination"
+        }
+      ]
+    }
+  ],
+  "x-kind": "piece",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "symbol",
+    "materialValue",
+    "movementRules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:piece/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "piece"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "symbol": {
+      "minLength": 1,
+      "maxLength": 3,
+      "description": "Notation symbol, e.g. \"R\". Empty notation (pawns) is handled by the notation definition.",
+      "type": "string"
+    },
+    "abbreviation": {
+      "maxLength": 8,
+      "description": "Short label used where space is limited.",
+      "type": "string"
+    },
+    "materialValue": {
+      "description": "Material value used by evaluation and displays.",
+      "default": 0,
+      "type": "number"
+    },
+    "royal": {
+      "description": "Royal pieces are protected by royal-safety rules (spec §20).",
+      "default": false,
+      "type": "boolean"
+    },
+    "appearance": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "asset": {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "asset"
+          },
+          "description": "Default sprite.",
+          "type": "string"
+        },
+        "assetsByColor": {
+          "description": "Sprite per player colour (overrides asset).",
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {
+              "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+              "x-ref": {
+                "kind": "asset"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "colorSource": {
+          "default": "owner",
+          "description": "How the piece is coloured: by its owner, a fixed colour, or not at all.",
+          "anyOf": [
+            {
+              "const": "owner",
+              "type": "string"
+            },
+            {
+              "const": "fixed",
+              "type": "string"
+            },
+            {
+              "const": "none",
+              "type": "string"
+            }
+          ]
+        },
+        "fixedColor": {
+          "type": "string"
+        },
+        "tint": {
+          "description": "CSS colour used to tint/recolour the sprite.",
+          "type": "string"
+        },
+        "overlays": {
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+            "x-ref": {
+              "kind": "asset"
+            },
+            "type": "string"
+          }
+        },
+        "badges": {
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "asset"
+            ],
+            "properties": {
+              "asset": {
+                "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+                "x-ref": {
+                  "kind": "asset"
+                },
+                "type": "string"
+              },
+              "when": {
+                "x-expression": "boolean",
+                "x-context": "pieceStatic"
+              }
+            }
+          }
+        },
+        "scale": {
+          "minimum": 0.1,
+          "maximum": 3,
+          "default": 1,
+          "description": "Rendering size relative to the cell.",
+          "type": "number"
+        },
+        "sounds": {
+          "description": "Event → sound asset, e.g. { \"move\": … }.",
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {
+              "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+              "x-ref": {
+                "kind": "asset"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "animations": {
+          "description": "Animation overrides (interpreted from phase 3)",
+          "x-phase": 3
+        }
+      }
+    },
+    "variables": {
+      "description": "Per-instance variables (scope piece), e.g. health, level.",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "title": "Variable declaration",
+        "type": "object",
+        "required": [
+          "key",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Variable name, unique within its scope.",
+            "type": "string"
+          },
+          "scope": {
+            "description": "Scope (implied when declared inline on a piece/player/cell).",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "player",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "piece",
+                "type": "string"
+              },
+              {
+                "const": "pieceType",
+                "type": "string"
+              },
+              {
+                "const": "cell",
+                "type": "string"
+              },
+              {
+                "const": "turn",
+                "type": "string"
+              },
+              {
+                "const": "event",
+                "type": "string"
+              },
+              {
+                "const": "trigger",
+                "type": "string"
+              },
+              {
+                "const": "engine",
+                "type": "string"
+              },
+              {
+                "const": "temporary",
+                "type": "string"
+              }
+            ]
+          },
+          "type": {
+            "description": "Value type: \"integer\", \"number\", \"boolean\", \"string\", \"cell\", \"piece\", \"player\", \"list<…>\", \"any\".",
+            "default": "integer",
+            "type": "string"
+          },
+          "default": {
+            "description": "Initial value. May be an expression evaluated at initialisation.",
+            "x-expression": "any",
+            "x-context": "initialization"
+          },
+          "min": {
+            "description": "Minimum for numeric variables.",
+            "type": "number"
+          },
+          "max": {
+            "description": "Maximum for numeric variables.",
+            "type": "number"
+          },
+          "bounds": {
+            "description": "What happens when a write leaves [min, max].",
+            "default": "clamp",
+            "anyOf": [
+              {
+                "const": "clamp",
+                "type": "string"
+              },
+              {
+                "const": "error",
+                "type": "string"
+              }
+            ]
+          },
+          "readOnly": {
+            "description": "Content actions may not modify it.",
+            "default": false,
+            "type": "boolean"
+          },
+          "visibility": {
+            "default": "all",
+            "description": "Who may see the value (enforced in player views).",
+            "anyOf": [
+              {
+                "const": "all",
+                "type": "string"
+              },
+              {
+                "const": "owner",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "none",
+                "type": "string"
+              }
+            ]
+          },
+          "resetOn": {
+            "description": "Event type that resets it to its default, e.g. \"turn.started\".",
+            "type": "string"
+          },
+          "persistence": {
+            "default": "game",
+            "description": "\"transient\" values are not saved.",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "transient",
+                "type": "string"
+              }
+            ]
+          },
+          "derived": {
+            "x-expression": "any",
+            "description": "If set, the variable is computed from this pure expression and cannot be written.",
+            "x-context": "derivedVariable"
+          },
+          "label": {
+            "description": "Label shown in the UI.",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "display": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "location": {
+                "description": "Where the UI shows it: \"playerBar\", \"piece\", \"sidebar\", \"hidden\".",
+                "default": "hidden",
+                "type": "string"
+              },
+              "format": {
+                "description": "Display format, e.g. \"{value} Elo\".",
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "typeVariables": {
+      "description": "Variables shared by all pieces of this type (scope pieceType).",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "title": "Variable declaration",
+        "type": "object",
+        "required": [
+          "key",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Variable name, unique within its scope.",
+            "type": "string"
+          },
+          "scope": {
+            "description": "Scope (implied when declared inline on a piece/player/cell).",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "player",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "piece",
+                "type": "string"
+              },
+              {
+                "const": "pieceType",
+                "type": "string"
+              },
+              {
+                "const": "cell",
+                "type": "string"
+              },
+              {
+                "const": "turn",
+                "type": "string"
+              },
+              {
+                "const": "event",
+                "type": "string"
+              },
+              {
+                "const": "trigger",
+                "type": "string"
+              },
+              {
+                "const": "engine",
+                "type": "string"
+              },
+              {
+                "const": "temporary",
+                "type": "string"
+              }
+            ]
+          },
+          "type": {
+            "description": "Value type: \"integer\", \"number\", \"boolean\", \"string\", \"cell\", \"piece\", \"player\", \"list<…>\", \"any\".",
+            "default": "integer",
+            "type": "string"
+          },
+          "default": {
+            "description": "Initial value. May be an expression evaluated at initialisation.",
+            "x-expression": "any",
+            "x-context": "initialization"
+          },
+          "min": {
+            "description": "Minimum for numeric variables.",
+            "type": "number"
+          },
+          "max": {
+            "description": "Maximum for numeric variables.",
+            "type": "number"
+          },
+          "bounds": {
+            "description": "What happens when a write leaves [min, max].",
+            "default": "clamp",
+            "anyOf": [
+              {
+                "const": "clamp",
+                "type": "string"
+              },
+              {
+                "const": "error",
+                "type": "string"
+              }
+            ]
+          },
+          "readOnly": {
+            "description": "Content actions may not modify it.",
+            "default": false,
+            "type": "boolean"
+          },
+          "visibility": {
+            "default": "all",
+            "description": "Who may see the value (enforced in player views).",
+            "anyOf": [
+              {
+                "const": "all",
+                "type": "string"
+              },
+              {
+                "const": "owner",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "none",
+                "type": "string"
+              }
+            ]
+          },
+          "resetOn": {
+            "description": "Event type that resets it to its default, e.g. \"turn.started\".",
+            "type": "string"
+          },
+          "persistence": {
+            "default": "game",
+            "description": "\"transient\" values are not saved.",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "transient",
+                "type": "string"
+              }
+            ]
+          },
+          "derived": {
+            "x-expression": "any",
+            "description": "If set, the variable is computed from this pure expression and cannot be written.",
+            "x-context": "derivedVariable"
+          },
+          "label": {
+            "description": "Label shown in the UI.",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "display": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "location": {
+                "description": "Where the UI shows it: \"playerBar\", \"piece\", \"sidebar\", \"hidden\".",
+                "default": "hidden",
+                "type": "string"
+              },
+              "format": {
+                "description": "Display format, e.g. \"{value} Elo\".",
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "movementRules": {
+      "description": "Movement and capture rules.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "movement primitive type"
+          }
+        },
+        "x-primitive": "movement",
+        "x-context": "movement"
+      }
+    },
+    "abilities": {
+      "description": "Abilities every piece of this type has.",
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "ability"
+        },
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/delay_5_5",
+  "name": "5 min + 5 s delay",
+  "description": "5 min + 5 s delay time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "delay",
+  "initialSeconds": 300,
+  "delaySeconds": 5,
+  "pauseDuring": {
+    "choices": false,
+    "animations": false,
+    "engine": false,
+    "disconnection": true
+  }
+}

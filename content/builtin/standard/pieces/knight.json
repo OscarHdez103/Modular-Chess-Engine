@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:piece/knight",
+  "name": "Knight",
+  "description": "Jumps in an L shape (2+1) over any pieces.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard",
+    "minor_piece"
+  ],
+  "symbol": "N",
+  "abbreviation": "N",
+  "materialValue": 3,
+  "appearance": {
+    "colorSource": "owner"
+  },
+  "movementRules": [
+    {
+      "id": "jump",
+      "type": "leap",
+      "vectors": [
+        [
+          1,
+          2
+        ]
+      ],
+      "symmetry": "rotate8"
+    }
+  ]
+}

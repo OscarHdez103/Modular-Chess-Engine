@@ -1,0 +1,269 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/control.schema.json",
+  "title": "Control",
+  "description": "How the game progresses: turn order, first player, actions per turn, phases and transitions.",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "control",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:control/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "control"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "initialPlayer": {
+      "x-expression": "player|string",
+      "x-context": "initialization",
+      "description": "First player (may be random)."
+    },
+    "turnOrder": {
+      "x-expression": "list<player>|list<string>",
+      "x-context": "initialization",
+      "description": "Turn order (default: starting-board order; may be shuffled)."
+    },
+    "orderMode": {
+      "anyOf": [
+        {
+          "const": "fixed",
+          "type": "string"
+        },
+        {
+          "const": "reverse",
+          "type": "string"
+        },
+        {
+          "const": "randomEachRound",
+          "type": "string"
+        }
+      ]
+    },
+    "actionsPerTurn": {
+      "x-expression": "integer",
+      "x-context": "condition",
+      "description": "Actions per turn (evaluated at each turn start)."
+    },
+    "skipEliminated": {
+      "default": true,
+      "type": "boolean"
+    },
+    "sharedTeamTurns": {
+      "default": false,
+      "type": "boolean"
+    },
+    "initialPhase": {
+      "type": "string"
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "permits": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "move",
+                  "type": "string"
+                },
+                {
+                  "const": "drop",
+                  "type": "string"
+                },
+                {
+                  "const": "ability",
+                  "type": "string"
+                },
+                {
+                  "const": "pass",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "actionsPerTurn": {
+            "x-expression": "integer",
+            "x-context": "condition"
+          },
+          "simultaneous": {
+            "type": "boolean"
+          },
+          "conflict": {
+            "anyOf": [
+              {
+                "const": "firstWins",
+                "type": "string"
+              },
+              {
+                "const": "cancelConflicting",
+                "type": "string"
+              },
+              {
+                "const": "random",
+                "type": "string"
+              }
+            ]
+          },
+          "entryActions": {
+            "description": "Run when the phase starts.",
+            "x-context": "action",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "action primitive type"
+                }
+              },
+              "x-primitive": "action"
+            }
+          },
+          "exitActions": {
+            "description": "Run when the phase ends.",
+            "x-context": "action",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "action primitive type"
+                }
+              },
+              "x-primitive": "action"
+            }
+          },
+          "automatic": {
+            "description": "Automatic phase: run on entry, then transition.",
+            "x-context": "action",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "action primitive type"
+                }
+              },
+              "x-primitive": "action"
+            }
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "to"
+              ],
+              "properties": {
+                "to": {
+                  "type": "string"
+                },
+                "when": {
+                  "x-condition": true,
+                  "x-context": "condition",
+                  "description": "Condition."
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "const": "afterAction",
+                      "type": "string"
+                    },
+                    {
+                      "const": "turnStart",
+                      "type": "string"
+                    },
+                    {
+                      "const": "turnEnd",
+                      "type": "string"
+                    },
+                    {
+                      "const": "roundEnd",
+                      "type": "string"
+                    },
+                    {
+                      "const": "auto",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

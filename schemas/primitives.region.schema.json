@@ -1,0 +1,283 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/primitives.region.schema.json",
+  "title": "region primitives",
+  "oneOf": [
+    {
+      "title": "rank",
+      "description": "All cells of a rank (row). Ranks are numbered from 1 at y = 0.",
+      "type": "object",
+      "required": [
+        "type",
+        "rank"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "rank"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "title": "file",
+      "description": "All cells of a file (column), by letter (\"e\") or 1-based number.",
+      "type": "object",
+      "required": [
+        "type",
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "file"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "diagonal",
+      "description": "The diagonal through a cell: \"main\" (↗) or \"anti\" (↖).",
+      "type": "object",
+      "required": [
+        "type",
+        "through"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "diagonal"
+        },
+        "through": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "direction": {
+          "enum": [
+            "main",
+            "anti"
+          ],
+          "default": "main"
+        }
+      }
+    },
+    {
+      "title": "cells",
+      "description": "An explicit list of cells.",
+      "type": "object",
+      "required": [
+        "type",
+        "cells"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "cells"
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "rect",
+      "description": "All cells in the rectangle spanned by two corner cells (inclusive).",
+      "type": "object",
+      "required": [
+        "type",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "rect"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "union",
+      "description": "Cells in any of the listed regions.",
+      "type": "object",
+      "required": [
+        "type",
+        "regions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "union"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Name of another region."
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type"
+                ]
+              }
+            ],
+            "x-primitive-inline": "region"
+          }
+        }
+      }
+    },
+    {
+      "title": "intersection",
+      "description": "Cells in all of the listed regions.",
+      "type": "object",
+      "required": [
+        "type",
+        "regions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "intersection"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Name of another region."
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type"
+                ]
+              }
+            ],
+            "x-primitive-inline": "region"
+          }
+        }
+      }
+    },
+    {
+      "title": "difference",
+      "description": "Cells of `base` that are not in any of `subtract`.",
+      "type": "object",
+      "required": [
+        "type",
+        "base",
+        "subtract"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "difference"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Name of another region."
+            },
+            {
+              "type": "object",
+              "required": [
+                "type"
+              ]
+            }
+          ],
+          "x-primitive-inline": "region"
+        },
+        "subtract": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Name of another region."
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type"
+                ]
+              }
+            ],
+            "x-primitive-inline": "region"
+          }
+        }
+      }
+    }
+  ]
+}

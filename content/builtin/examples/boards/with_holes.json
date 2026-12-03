@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:board/with_holes",
+  "name": "Board With Holes",
+  "description": "8\u00d78 board whose four centre cells do not exist.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "topology": "grid",
+  "dimensions": {
+    "width": 8,
+    "height": 8
+  },
+  "shape": {
+    "excludedCells": [
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        4
+      ]
+    ]
+  },
+  "coordinateSystem": {
+    "type": "algebraic"
+  }
+}

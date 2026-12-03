@@ -1,0 +1,679 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/gamemode.schema.json",
+  "title": "Gamemode",
+  "description": "Combines boards, players, rulesets, control, clocks, triggers, effects, abilities and parameters into a playable game.",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "gamemode",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "players",
+    "startingBoards",
+    "rulesets",
+    "control"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:gamemode/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "gamemode"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "preview": {
+      "type": "string"
+    },
+    "version": {
+      "default": "1.0.0",
+      "type": "string"
+    },
+    "players": {
+      "minItems": 1,
+      "description": "Player configurations (must match the starting boards' players).",
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "player"
+        },
+        "type": "string"
+      }
+    },
+    "minPlayers": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "maxPlayers": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "startingBoards": {
+      "minItems": 1,
+      "description": "Compatible starting boards; the first is the default.",
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "starting_board"
+        },
+        "type": "string"
+      }
+    },
+    "rulesets": {
+      "description": "Rulesets in order; later rule entries with the same key replace earlier ones.",
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "ruleset"
+        },
+        "type": "string"
+      }
+    },
+    "control": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "x-ref": {
+        "kind": "control"
+      },
+      "type": "string"
+    },
+    "clocks": {
+      "description": "Compatible clocks.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "clock"
+        },
+        "type": "string"
+      }
+    },
+    "defaultClock": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "clock"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "triggers": {
+      "description": "Active triggers (in addition to ruleset triggers).",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "trigger"
+        },
+        "type": "string"
+      }
+    },
+    "variables": {
+      "description": "Reusable variable definitions used by this gamemode.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "variable"
+        },
+        "type": "string"
+      }
+    },
+    "gameVariables": {
+      "description": "Inline variable declarations (any scope).",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "title": "Variable declaration",
+        "type": "object",
+        "required": [
+          "key",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Variable name, unique within its scope.",
+            "type": "string"
+          },
+          "scope": {
+            "description": "Scope (implied when declared inline on a piece/player/cell).",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "player",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "piece",
+                "type": "string"
+              },
+              {
+                "const": "pieceType",
+                "type": "string"
+              },
+              {
+                "const": "cell",
+                "type": "string"
+              },
+              {
+                "const": "turn",
+                "type": "string"
+              },
+              {
+                "const": "event",
+                "type": "string"
+              },
+              {
+                "const": "trigger",
+                "type": "string"
+              },
+              {
+                "const": "engine",
+                "type": "string"
+              },
+              {
+                "const": "temporary",
+                "type": "string"
+              }
+            ]
+          },
+          "type": {
+            "description": "Value type: \"integer\", \"number\", \"boolean\", \"string\", \"cell\", \"piece\", \"player\", \"list<…>\", \"any\".",
+            "default": "integer",
+            "type": "string"
+          },
+          "default": {
+            "description": "Initial value. May be an expression evaluated at initialisation.",
+            "x-expression": "any",
+            "x-context": "initialization"
+          },
+          "min": {
+            "description": "Minimum for numeric variables.",
+            "type": "number"
+          },
+          "max": {
+            "description": "Maximum for numeric variables.",
+            "type": "number"
+          },
+          "bounds": {
+            "description": "What happens when a write leaves [min, max].",
+            "default": "clamp",
+            "anyOf": [
+              {
+                "const": "clamp",
+                "type": "string"
+              },
+              {
+                "const": "error",
+                "type": "string"
+              }
+            ]
+          },
+          "readOnly": {
+            "description": "Content actions may not modify it.",
+            "default": false,
+            "type": "boolean"
+          },
+          "visibility": {
+            "default": "all",
+            "description": "Who may see the value (enforced in player views).",
+            "anyOf": [
+              {
+                "const": "all",
+                "type": "string"
+              },
+              {
+                "const": "owner",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "none",
+                "type": "string"
+              }
+            ]
+          },
+          "resetOn": {
+            "description": "Event type that resets it to its default, e.g. \"turn.started\".",
+            "type": "string"
+          },
+          "persistence": {
+            "default": "game",
+            "description": "\"transient\" values are not saved.",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "transient",
+                "type": "string"
+              }
+            ]
+          },
+          "derived": {
+            "x-expression": "any",
+            "description": "If set, the variable is computed from this pure expression and cannot be written.",
+            "x-context": "derivedVariable"
+          },
+          "label": {
+            "description": "Label shown in the UI.",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "display": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "location": {
+                "description": "Where the UI shows it: \"playerBar\", \"piece\", \"sidebar\", \"hidden\".",
+                "default": "hidden",
+                "type": "string"
+              },
+              "format": {
+                "description": "Display format, e.g. \"{value} Elo\".",
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "effects": {
+      "description": "Effects available in this gamemode.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "effect"
+        },
+        "type": "string"
+      }
+    },
+    "abilities": {
+      "description": "Abilities available in this gamemode.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "ability"
+        },
+        "type": "string"
+      }
+    },
+    "abilityGrants": {
+      "description": "Abilities every (or listed) player starts with.",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ability"
+        ],
+        "properties": {
+          "ability": {
+            "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+            "x-ref": {
+              "kind": "ability"
+            },
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "notation": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "notation"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "parameters": {
+      "description": "Settings the play screen offers (read as $params.<key>).",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "title": "Gamemode parameter",
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "type",
+          "default"
+        ],
+        "properties": {
+          "key": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Available to content as $params.<key>.",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "type": {
+            "description": "Control shown on the play screen.",
+            "anyOf": [
+              {
+                "const": "integer",
+                "type": "string"
+              },
+              {
+                "const": "number",
+                "type": "string"
+              },
+              {
+                "const": "boolean",
+                "type": "string"
+              },
+              {
+                "const": "string",
+                "type": "string"
+              },
+              {
+                "const": "choice",
+                "type": "string"
+              },
+              {
+                "const": "pieceType",
+                "type": "string"
+              }
+            ]
+          },
+          "default": {
+            "description": "Default value."
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {},
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "customEvents": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "drawOffers": {
+      "default": true,
+      "type": "boolean"
+    },
+    "premoves": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "default": true,
+          "type": "boolean"
+        },
+        "multiple": {
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "display": {
+      "additionalProperties": false,
+      "description": "Which custom values the play screen shows.",
+      "type": "object",
+      "properties": {
+        "variables": {
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "scope",
+              "key",
+              "label"
+            ],
+            "properties": {
+              "scope": {
+                "anyOf": [
+                  {
+                    "const": "game",
+                    "type": "string"
+                  },
+                  {
+                    "const": "player",
+                    "type": "string"
+                  },
+                  {
+                    "const": "piece",
+                    "type": "string"
+                  },
+                  {
+                    "const": "engine",
+                    "type": "string"
+                  }
+                ]
+              },
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "format": {
+                "description": "e.g. \"{value} Elo\".",
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "location": {
+                "default": "sidebar",
+                "anyOf": [
+                  {
+                    "const": "playerBar",
+                    "type": "string"
+                  },
+                  {
+                    "const": "sidebar",
+                    "type": "string"
+                  },
+                  {
+                    "const": "piece",
+                    "type": "string"
+                  },
+                  {
+                    "const": "header",
+                    "type": "string"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "showReserves": {
+          "type": "boolean"
+        },
+        "showPhase": {
+          "type": "boolean"
+        }
+      }
+    },
+    "playModes": {
+      "description": "\"local\", \"engine\", \"engineVsEngine\", \"online\".",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "engineRequirements": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "variant": {
+          "description": "UCI variant name if an external engine supports it (e.g. \"chess\").",
+          "type": "string"
+        },
+        "standardChessCompatible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "botProfiles": {
+      "description": "Suggested bots.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "bot_profile"
+        },
+        "type": "string"
+      }
+    },
+    "recommended": {
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {}
+      }
+    },
+    "visibility": {
+      "x-phase": 6,
+      "description": "Hidden-information rules (interpreted from phase 6)."
+    }
+  }
+}

@@ -1,0 +1,110 @@
+/**
+ * Movement generation types. Movement is geometric / pseudo-legal (spec §20 levels 1–3 and the
+ * premove level 5): full legality (royal safety, filters, …) is decided by src/rules.
+ */
+import type { Vec } from "../board/topology.js";
+import type { OccupantRelation } from "../state/relations.js";
+import type { CellId, PieceId } from "../state/types.js";
+
+/**
+ * moves    – pseudo-legal candidates
+ * threats  – cells the piece attacks (occupancy of the destination ignored)
+ * premoves – cells the piece could move to if the position changed (blockers and occupancy ignored)
+ */
+export type GenerationMode = "moves" | "threats" | "premoves";
+
+export type CaptureOutcome = "remove" | "reserve" | "convert";
+
+export interface PartnerMove {
+  pieceId: PieceId;
+  from: CellId;
+  to: CellId;
+}
+
+export interface MoveCandidate {
+  pieceId: PieceId;
+  /** Rule `id` (or "rule<index>"). */
+  ruleId: string;
+  /** Globally unique rule key: "<source definition>#<rule id>". */
+  ruleKey: string;
+  ruleIndex: number;
+  ruleType: string;
+  from: CellId;
+  /** Destination (for relocate=false: the targeted cell; the piece stays on `from`). */
+  to: CellId;
+  path: CellId[];
+  steps: number;
+  vector: Vec;
+  captures: PieceId[];
+  captureOutcome: CaptureOutcome;
+  occupant: PieceId | null;
+  occupantRelation: OccupantRelation | null;
+  /** False: the piece does not move (e.g. captures from a distance). */
+  relocate: boolean;
+  /** Other pieces moving with this one (castling). */
+  partners: PartnerMove[];
+  /** Intermediate cells of multi-stage movement. */
+  stages: CellId[];
+  tags: string[];
+  consumesTurn: boolean;
+  mandatory: boolean;
+  requiresChoice: boolean;
+  /** Notation override (e.g. "O-O"). */
+  notation: string | null;
+  /** Actions executed with the move (from the rule's onExecute). */
+  onExecute: unknown[] | null;
+}
+
+export interface DestinationRule {
+  empty: boolean;
+  enemy: boolean;
+  friendly: boolean;
+  neutral: boolean;
+}
+
+export interface PathRule {
+  jumpMissingCells: boolean;
+  passThrough: { friendly: boolean; enemy: boolean; neutral: boolean };
+  screens: { count: number; relations: OccupantRelation[] } | null;
+}
+
+export type CaptureRule =
+  | { target: "none" }
+  | { target: "destination"; required: boolean; outcome: CaptureOutcome }
+  | { target: "path"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome }
+  | { target: "offset"; offset: Vec; frame: "absolute" | "relative"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome };
+
+/** A movement rule after defaults are applied. */
+export interface CompiledRule {
+  index: number;
+  id: string;
+  key: string;
+  source: string;
+  type: string;
+  frame: "absolute" | "relative";
+  vectors: Vec[];
+  minSteps: unknown;
+  maxSteps: unknown;
+  /** Added to maxSteps by effects (movement range modifiers). */
+  maxStepsDelta: number;
+  /** Absolute cap on ray length from effects (movementRange.max), if any. */
+  maxStepsCap?: number;
+  destination: DestinationRule;
+  path: PathRule;
+  capture: CaptureRule;
+  relocate: boolean;
+  threatens: boolean;
+  when: unknown;
+  enabledWhen: unknown;
+  tags: string[];
+  consumesTurn: boolean;
+  mandatory: boolean;
+  requiresChoice: boolean;
+  notation: string | null;
+  onExecute: unknown[] | null;
+  /** True if the rule has no dynamic parts (enables fast attack detection). */
+  simple: boolean;
+  raw: Record<string, unknown>;
+  /** Per-orientation absolute vector cache. */
+  absCache: Map<string, Vec[]>;
+}

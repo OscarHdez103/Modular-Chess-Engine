@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:starting_board/holes_demo",
+  "name": "Holes demo",
+  "description": "Kings, a rook and the example pieces around a board with a hole.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "board": "examples:board/with_holes",
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "pieces": [
+    {
+      "type": "standard:piece/king",
+      "owner": "white",
+      "cell": "e1"
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "black",
+      "cell": "e8"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "white",
+      "cell": "d1"
+    },
+    {
+      "type": "examples:piece/skipper",
+      "owner": "white",
+      "cell": "c3"
+    },
+    {
+      "type": "examples:piece/cannon",
+      "owner": "black",
+      "cell": "a8"
+    },
+    {
+      "type": "examples:piece/leveling_knight",
+      "owner": "black",
+      "cell": "h8",
+      "vars": {
+        "level": 2
+      }
+    }
+  ]
+}

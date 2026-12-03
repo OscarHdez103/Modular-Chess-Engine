@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:starting_board/chess960",
+  "name": "Chess960 (random)",
+  "description": "Random back rank: bishops on opposite colours, king between the rooks; Black mirrors White. Generated from the game's seed.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "board": "standard:board/classic",
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "pieces": [
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "a2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "b2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "c2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "d2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "e2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "f2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "g2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "h2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "a7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "b7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "c7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "d7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "e7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "f7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "g7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "h7"
+    }
+  ],
+  "generator": [
+    {
+      "type": "shuffle",
+      "owner": "white",
+      "pieces": [
+        "standard:piece/rook",
+        "standard:piece/knight",
+        "standard:piece/bishop",
+        "standard:piece/queen",
+        "standard:piece/king",
+        "standard:piece/bishop",
+        "standard:piece/knight",
+        "standard:piece/rook"
+      ],
+      "cells": [
+        "a1",
+        "b1",
+        "c1",
+        "d1",
+        "e1",
+        "f1",
+        "g1",
+        "h1"
+      ],
+      "constraint": {
+        "op": "let",
+        "bindings": {
+          "b": {
+            "op": "filter",
+            "list": {
+              "op": "range",
+              "to": 8
+            },
+            "as": "i",
+            "where": {
+              "op": "eq",
+              "args": [
+                {
+                  "op": "at",
+                  "list": "$order",
+                  "index": "$i"
+                },
+                "standard:piece/bishop"
+              ]
+            }
+          },
+          "r": {
+            "op": "filter",
+            "list": {
+              "op": "range",
+              "to": 8
+            },
+            "as": "i",
+            "where": {
+              "op": "eq",
+              "args": [
+                {
+                  "op": "at",
+                  "list": "$order",
+                  "index": "$i"
+                },
+                "standard:piece/rook"
+              ]
+            }
+          },
+          "k": {
+            "op": "indexOf",
+            "list": "$order",
+            "value": "standard:piece/king"
+          }
+        },
+        "in": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "op": "mod",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "coalesce",
+                          "args": [
+                            {
+                              "op": "at",
+                              "list": "$b",
+                              "index": 0
+                            },
+                            -1
+                          ]
+                        },
+                        {
+                          "op": "coalesce",
+                          "args": [
+                            {
+                              "op": "at",
+                              "list": "$b",
+                              "index": 1
+                            },
+                            -1
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                1
+              ]
+            },
+            {
+              "op": "gt",
+              "args": [
+                "$k",
+                {
+                  "op": "coalesce",
+                  "args": [
+                    {
+                      "op": "at",
+                      "list": "$r",
+                      "index": 0
+                    },
+                    -1
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "lt",
+              "args": [
+                "$k",
+                {
+                  "op": "coalesce",
+                  "args": [
+                    {
+                      "op": "at",
+                      "list": "$r",
+                      "index": 1
+                    },
+                    -1
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "mirror": {
+        "owner": "black",
+        "transform": "flipRank"
+      }
+    }
+  ]
+}

@@ -1,0 +1,3036 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/primitives.action.schema.json",
+  "title": "action primitives",
+  "oneOf": [
+    {
+      "title": "addCell",
+      "description": "Makes a potential cell (inside maxBounds) exist.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell"
+      ],
+      "properties": {
+        "type": {
+          "const": "addCell"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        }
+      }
+    },
+    {
+      "title": "addLink",
+      "description": "Creates a portal/adjacency: stepping from `from` by `vector` arrives at `to`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "from",
+        "to",
+        "vector"
+      ],
+      "properties": {
+        "type": {
+          "const": "addLink"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "from": {
+          "x-expression": "cell",
+          "description": "From."
+        },
+        "to": {
+          "x-expression": "cell",
+          "description": "To."
+        },
+        "vector": {
+          "x-expression": "coordinate",
+          "description": "Step vector."
+        },
+        "bidirectional": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "title": "addTime",
+      "description": "Adds time to a player's clock.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "seconds"
+      ],
+      "properties": {
+        "type": {
+          "const": "addTime"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "seconds": {
+          "x-expression": "number",
+          "description": "Seconds."
+        }
+      }
+    },
+    {
+      "title": "applyEffect",
+      "description": "Applies an effect to a piece, cell, player, team or the game.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "effect"
+      ],
+      "properties": {
+        "type": {
+          "const": "applyEffect"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string",
+          "x-ref": {
+            "kind": "effect"
+          }
+        },
+        "targetKind": {
+          "enum": [
+            "piece",
+            "cell",
+            "player",
+            "team",
+            "game"
+          ],
+          "default": "piece"
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target (default $piece)."
+        },
+        "duration": {
+          "x-expression": "integer|null",
+          "description": "Override duration."
+        },
+        "stacks": {
+          "x-expression": "integer",
+          "description": "Stacks to add."
+        }
+      }
+    },
+    {
+      "title": "awardPoints",
+      "description": "Adds points to a player variable (default \"score\").",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "amount"
+      ],
+      "properties": {
+        "type": {
+          "const": "awardPoints"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "amount": {
+          "x-expression": "number",
+          "description": "Points."
+        },
+        "key": {
+          "type": "string",
+          "default": "score"
+        }
+      }
+    },
+    {
+      "title": "blockCell",
+      "description": "Blocks a cell (nothing may enter or pass).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell"
+      ],
+      "properties": {
+        "type": {
+          "const": "blockCell"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        }
+      }
+    },
+    {
+      "title": "call",
+      "description": "Runs a reusable action definition with arguments.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "action"
+      ],
+      "properties": {
+        "type": {
+          "const": "call"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "x-ref": {
+            "kind": "action",
+            "composition": true
+          }
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "x-expression": "any"
+          }
+        }
+      }
+    },
+    {
+      "title": "capturePiece",
+      "description": "Captures a piece: removed, put into the capturer's reserve, or converted.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "piece"
+      ],
+      "properties": {
+        "type": {
+          "const": "capturePiece"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Victim."
+        },
+        "by": {
+          "x-expression": "piece|null",
+          "description": "Capturing piece."
+        },
+        "player": {
+          "x-expression": "player|null",
+          "description": "Capturing player (default: owner of `by`, else $player)."
+        },
+        "outcome": {
+          "enum": [
+            "remove",
+            "reserve",
+            "convert"
+          ],
+          "default": "remove"
+        }
+      }
+    },
+    {
+      "title": "changeOwner",
+      "description": "Gives a piece to another player.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "owner"
+      ],
+      "properties": {
+        "type": {
+          "const": "changeOwner"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Piece."
+        },
+        "owner": {
+          "x-expression": "player",
+          "description": "New owner."
+        }
+      }
+    },
+    {
+      "title": "createPiece",
+      "description": "Creates a piece on a cell (or in a reserve when no cell is given). The new piece is bound as `as` (default $created).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "createPiece"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "pieceType": {
+          "type": "string",
+          "x-ref": {
+            "kind": "piece"
+          }
+        },
+        "pieceTypeFrom": {
+          "x-expression": "pieceType|string",
+          "description": "Dynamic piece type (e.g. a random choice)."
+        },
+        "owner": {
+          "x-expression": "player|null",
+          "description": "Owner (default $player)."
+        },
+        "cell": {
+          "x-expression": "cell|null",
+          "description": "Cell."
+        },
+        "ifOccupied": {
+          "enum": [
+            "fail",
+            "replace",
+            "skip",
+            "nearestEmpty",
+            "randomEmpty"
+          ],
+          "default": "fail",
+          "description": "What to do if the target cell is occupied or missing."
+        },
+        "as": {
+          "type": "string",
+          "default": "created"
+        }
+      }
+    },
+    {
+      "title": "declareDraw",
+      "description": "Ends the game as a draw.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "reason"
+      ],
+      "properties": {
+        "type": {
+          "const": "declareDraw"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "declareLoser",
+      "description": "Declares losers; with two players the other wins, otherwise the losers are eliminated.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "players",
+        "reason"
+      ],
+      "properties": {
+        "type": {
+          "const": "declareLoser"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "player|list<player>",
+          "description": "Loser(s)."
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "declareWinner",
+      "description": "Declares the winners (others lose) and ends the game.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "players",
+        "reason"
+      ],
+      "properties": {
+        "type": {
+          "const": "declareWinner"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "player|list<player>",
+          "description": "Winner(s)."
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "dropFromReserve",
+      "description": "Places a reserve piece (or the first reserve piece of a type) on an empty cell.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell"
+      ],
+      "properties": {
+        "type": {
+          "const": "dropFromReserve"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece|null",
+          "description": "Reserve piece."
+        },
+        "pieceType": {
+          "type": "string",
+          "x-ref": {
+            "kind": "piece"
+          }
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Reserve owner (default $player)."
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        }
+      }
+    },
+    {
+      "title": "duplicatePiece",
+      "description": "Creates a copy of a piece (same type, owner and variables) on a cell.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell"
+      ],
+      "properties": {
+        "type": {
+          "const": "duplicatePiece"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Original."
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Where the copy goes."
+        },
+        "ifOccupied": {
+          "enum": [
+            "fail",
+            "replace",
+            "skip",
+            "nearestEmpty",
+            "randomEmpty"
+          ],
+          "default": "nearestEmpty",
+          "description": "What to do if the target cell is occupied or missing."
+        },
+        "as": {
+          "type": "string",
+          "default": "created"
+        }
+      }
+    },
+    {
+      "title": "editRegion",
+      "description": "Adds cells to or removes cells from a named region for the rest of the game.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "region"
+      ],
+      "properties": {
+        "type": {
+          "const": "editRegion"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "add": {
+          "x-expression": "list<cell>",
+          "description": "Cells to add."
+        },
+        "remove": {
+          "x-expression": "list<cell>",
+          "description": "Cells to remove."
+        }
+      }
+    },
+    {
+      "title": "eliminatePlayer",
+      "description": "Eliminates a player (the game continues if the rules allow).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "eliminatePlayer"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "reason": {
+          "type": "string",
+          "default": "eliminated"
+        }
+      }
+    },
+    {
+      "title": "emitEvent",
+      "description": "Emits a custom event declared by the gamemode.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "event"
+      ],
+      "properties": {
+        "type": {
+          "const": "emitEvent"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": {
+            "x-expression": "any"
+          }
+        }
+      }
+    },
+    {
+      "title": "endGame",
+      "description": "Ends the game without a winner (aborted).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "reason"
+      ],
+      "properties": {
+        "type": {
+          "const": "endGame"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "endTurn",
+      "description": "Ends the current turn.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "endTurn"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "fail",
+      "description": "Fails deliberately (aborts the chain unless onFailure is skip).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "fail"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "forEach",
+      "description": "Runs actions for every element of a collection (bounded by the loop limit).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "list",
+        "actions"
+      ],
+      "properties": {
+        "type": {
+          "const": "forEach"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "list": {
+          "x-expression": "list<any>",
+          "description": "Collection."
+        },
+        "as": {
+          "type": "string",
+          "default": "item"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "x-primitive": "action"
+          },
+          "description": "Actions."
+        }
+      }
+    },
+    {
+      "title": "grantAbility",
+      "description": "Gives an ability to a player.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "ability"
+      ],
+      "properties": {
+        "type": {
+          "const": "grantAbility"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "ability": {
+          "type": "string",
+          "x-ref": {
+            "kind": "ability"
+          }
+        }
+      }
+    },
+    {
+      "title": "grantExtraTurn",
+      "description": "The player takes additional turn(s) after the current one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "grantExtraTurn"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "turns": {
+          "x-expression": "integer",
+          "description": "Turns.",
+          "default": 1
+        }
+      }
+    },
+    {
+      "title": "highlightCell",
+      "description": "Highlights a cell.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "highlightCell"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "text": {
+          "x-expression": "string",
+          "description": "Text."
+        },
+        "sound": {
+          "type": "string"
+        },
+        "animation": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell|null",
+          "description": "Cell."
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target."
+        },
+        "color": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "any",
+          "description": "Recipients (default all)."
+        },
+        "durationMs": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "title": "if",
+      "description": "Runs `then` if the condition holds, otherwise `else`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "condition",
+        "then"
+      ],
+      "properties": {
+        "type": {
+          "const": "if"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "condition": {
+          "x-condition": true,
+          "description": "Condition."
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "x-primitive": "action"
+          },
+          "description": "Actions."
+        },
+        "else": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "x-primitive": "action"
+          },
+          "description": "Actions."
+        }
+      }
+    },
+    {
+      "title": "let",
+      "description": "Stores temporary values (evaluated once, in order) for the following actions of the same list.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "bindings"
+      ],
+      "properties": {
+        "type": {
+          "const": "let"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "bindings": {
+          "type": "object",
+          "additionalProperties": {
+            "x-expression": "any"
+          }
+        }
+      }
+    },
+    {
+      "title": "modifyVariable",
+      "description": "Changes a variable of any scope: set, add, subtract, multiply, divide, min, max, clamp, reset, toggle, append, remove.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "scope",
+        "key"
+      ],
+      "properties": {
+        "type": {
+          "const": "modifyVariable"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "game",
+            "player",
+            "team",
+            "piece",
+            "pieceType",
+            "cell",
+            "turn",
+            "trigger",
+            "engine"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Owner of the variable (piece/player/cell/…); defaults from context."
+        },
+        "operation": {
+          "enum": [
+            "set",
+            "add",
+            "subtract",
+            "multiply",
+            "divide",
+            "min",
+            "max",
+            "clamp",
+            "reset",
+            "toggle",
+            "append",
+            "remove"
+          ],
+          "default": "set"
+        },
+        "value": {
+          "x-expression": "any",
+          "description": "Operand."
+        }
+      }
+    },
+    {
+      "title": "movePiece",
+      "description": "Moves a board piece to an empty cell (counts as a move of that piece).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to"
+      ],
+      "properties": {
+        "type": {
+          "const": "movePiece"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Piece (default $piece)."
+        },
+        "to": {
+          "x-expression": "cell",
+          "description": "Destination."
+        },
+        "ifOccupied": {
+          "enum": [
+            "fail",
+            "replace",
+            "skip",
+            "nearestEmpty",
+            "randomEmpty"
+          ],
+          "default": "fail",
+          "description": "What to do if the target cell is occupied or missing."
+        }
+      }
+    },
+    {
+      "title": "notify",
+      "description": "Shows a notification.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "notify"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "text": {
+          "x-expression": "string",
+          "description": "Text."
+        },
+        "sound": {
+          "type": "string"
+        },
+        "animation": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell|null",
+          "description": "Cell."
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target."
+        },
+        "color": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "any",
+          "description": "Recipients (default all)."
+        },
+        "durationMs": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "title": "pauseClock",
+      "description": "Pauses all clocks.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "pauseClock"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "playAnimation",
+      "description": "Plays an animation (optionally on a cell).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "playAnimation"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "text": {
+          "x-expression": "string",
+          "description": "Text."
+        },
+        "sound": {
+          "type": "string"
+        },
+        "animation": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell|null",
+          "description": "Cell."
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target."
+        },
+        "color": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "any",
+          "description": "Recipients (default all)."
+        },
+        "durationMs": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "title": "playSound",
+      "description": "Plays a sound (asset or sound-set key).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "playSound"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "text": {
+          "x-expression": "string",
+          "description": "Text."
+        },
+        "sound": {
+          "type": "string"
+        },
+        "animation": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell|null",
+          "description": "Cell."
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target."
+        },
+        "color": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "any",
+          "description": "Recipients (default all)."
+        },
+        "durationMs": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "title": "randomBranch",
+      "description": "Runs one branch chosen at random by weight (weights may be expressions).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "branches"
+      ],
+      "properties": {
+        "type": {
+          "const": "randomBranch"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "actions"
+            ],
+            "properties": {
+              "weight": {
+                "x-expression": "number",
+                "default": 1
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "x-primitive": "action"
+                },
+                "description": "Actions."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "removeCell",
+      "description": "Removes a cell; an occupant is removed first if ifOccupied is \"removePiece\".",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell"
+      ],
+      "properties": {
+        "type": {
+          "const": "removeCell"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        },
+        "ifOccupied": {
+          "enum": [
+            "fail",
+            "removePiece",
+            "skip"
+          ],
+          "default": "fail"
+        }
+      }
+    },
+    {
+      "title": "removeEffect",
+      "description": "Removes an effect from its target.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "effect"
+      ],
+      "properties": {
+        "type": {
+          "const": "removeEffect"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "effect": {
+          "type": "string",
+          "x-ref": {
+            "kind": "effect"
+          }
+        },
+        "targetKind": {
+          "enum": [
+            "piece",
+            "cell",
+            "player",
+            "team",
+            "game"
+          ],
+          "default": "piece"
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target."
+        }
+      }
+    },
+    {
+      "title": "removeLink",
+      "description": "Removes adjacency from a cell in a direction (also cancels static links).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "from",
+        "vector"
+      ],
+      "properties": {
+        "type": {
+          "const": "removeLink"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "from": {
+          "x-expression": "cell",
+          "description": "From."
+        },
+        "vector": {
+          "x-expression": "coordinate",
+          "description": "Step vector."
+        }
+      }
+    },
+    {
+      "title": "removePiece",
+      "description": "Removes a piece from the game (not a capture).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "removePiece"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Piece."
+        }
+      }
+    },
+    {
+      "title": "removePoints",
+      "description": "Subtracts points from a player variable (default \"score\").",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "amount"
+      ],
+      "properties": {
+        "type": {
+          "const": "removePoints"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "amount": {
+          "x-expression": "number",
+          "description": "Points."
+        },
+        "key": {
+          "type": "string",
+          "default": "score"
+        }
+      }
+    },
+    {
+      "title": "removeTime",
+      "description": "Removes time (penalty).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "seconds"
+      ],
+      "properties": {
+        "type": {
+          "const": "removeTime"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "seconds": {
+          "x-expression": "number",
+          "description": "Seconds."
+        }
+      }
+    },
+    {
+      "title": "repeat",
+      "description": "Repeats actions N times (bounded by the loop limit).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "times",
+        "actions"
+      ],
+      "properties": {
+        "type": {
+          "const": "repeat"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "times": {
+          "x-expression": "integer",
+          "description": "Count."
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "x-primitive": "action"
+          },
+          "description": "Actions."
+        }
+      }
+    },
+    {
+      "title": "requestBotMove",
+      "description": "Asks the engine to play a move for a player.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "requestBotMove"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player|null",
+          "description": "Player (default $player)."
+        },
+        "count": {
+          "x-expression": "integer",
+          "description": "Number of ranked moves."
+        },
+        "storeIn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "key"
+          ],
+          "properties": {
+            "scope": {
+              "enum": [
+                "game",
+                "player",
+                "team",
+                "piece",
+                "pieceType",
+                "cell",
+                "turn",
+                "trigger",
+                "engine"
+              ]
+            },
+            "key": {
+              "type": "string"
+            },
+            "target": {
+              "x-expression": "any"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "requestChoice",
+      "description": "Asks a player to choose; `then` runs after the answer with it bound as `storeAs`. Turn advancement waits for the answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "options",
+        "then"
+      ],
+      "properties": {
+        "type": {
+          "const": "requestChoice"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Who chooses (default $player)."
+        },
+        "kind": {
+          "enum": [
+            "option",
+            "piece",
+            "cell",
+            "direction"
+          ],
+          "default": "option"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "options": {
+          "x-expression": "list<any>",
+          "description": "Options (values; for piece/cell kinds: the selectable pieces/cells)."
+        },
+        "labels": {
+          "x-expression": "list<string>",
+          "description": "Labels for options."
+        },
+        "storeAs": {
+          "type": "string",
+          "default": "choice"
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "x-primitive": "action"
+          },
+          "description": "Actions run after the choice."
+        }
+      }
+    },
+    {
+      "title": "requestEvaluation",
+      "description": "Requests an engine evaluation of the position; the result is stored in a variable when it arrives (engine.analysis_completed).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "requestEvaluation"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player|null",
+          "description": "Player (default $player)."
+        },
+        "count": {
+          "x-expression": "integer",
+          "description": "Number of ranked moves."
+        },
+        "storeIn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "key"
+          ],
+          "properties": {
+            "scope": {
+              "enum": [
+                "game",
+                "player",
+                "team",
+                "piece",
+                "pieceType",
+                "cell",
+                "turn",
+                "trigger",
+                "engine"
+              ]
+            },
+            "key": {
+              "type": "string"
+            },
+            "target": {
+              "x-expression": "any"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "requestRankedMoves",
+      "description": "Requests ranked moves; stored when they arrive.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "requestRankedMoves"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player|null",
+          "description": "Player (default $player)."
+        },
+        "count": {
+          "x-expression": "integer",
+          "description": "Number of ranked moves."
+        },
+        "storeIn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope",
+            "key"
+          ],
+          "properties": {
+            "scope": {
+              "enum": [
+                "game",
+                "player",
+                "team",
+                "piece",
+                "pieceType",
+                "cell",
+                "turn",
+                "trigger",
+                "engine"
+              ]
+            },
+            "key": {
+              "type": "string"
+            },
+            "target": {
+              "x-expression": "any"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "restorePlayer",
+      "description": "Restores an eliminated player.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "restorePlayer"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        }
+      }
+    },
+    {
+      "title": "resumeClock",
+      "description": "Resumes paused clocks.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "resumeClock"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "returnCaptured",
+      "description": "Returns a captured piece (default: the most recently captured piece of `owner`) to a cell.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell"
+      ],
+      "properties": {
+        "type": {
+          "const": "returnCaptured"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece|null",
+          "description": "Captured piece."
+        },
+        "owner": {
+          "x-expression": "player",
+          "description": "Original owner (default $player)."
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        },
+        "ifOccupied": {
+          "enum": [
+            "fail",
+            "replace",
+            "skip",
+            "nearestEmpty",
+            "randomEmpty"
+          ],
+          "default": "fail",
+          "description": "What to do if the target cell is occupied or missing."
+        }
+      }
+    },
+    {
+      "title": "revokeAbility",
+      "description": "Removes an ability from a player.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "ability"
+      ],
+      "properties": {
+        "type": {
+          "const": "revokeAbility"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "ability": {
+          "type": "string",
+          "x-ref": {
+            "kind": "ability"
+          }
+        }
+      }
+    },
+    {
+      "title": "sequence",
+      "description": "Runs actions in order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "actions"
+      ],
+      "properties": {
+        "type": {
+          "const": "sequence"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "x-primitive": "action"
+          },
+          "description": "Actions."
+        }
+      }
+    },
+    {
+      "title": "setCellInaccessible",
+      "description": "Makes a cell temporarily inaccessible for a number of plies.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell",
+        "plies"
+      ],
+      "properties": {
+        "type": {
+          "const": "setCellInaccessible"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        },
+        "plies": {
+          "x-expression": "integer",
+          "description": "Duration in plies."
+        }
+      }
+    },
+    {
+      "title": "setCellOwner",
+      "description": "Changes a cell's owner.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell",
+        "owner"
+      ],
+      "properties": {
+        "type": {
+          "const": "setCellOwner"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        },
+        "owner": {
+          "x-expression": "player|null",
+          "description": "Owner."
+        }
+      }
+    },
+    {
+      "title": "setClockSettings",
+      "description": "Changes increment and/or delay (for one player or all).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "setClockSettings"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player|null",
+          "description": "Player (null = all)."
+        },
+        "incrementSeconds": {
+          "x-expression": "number",
+          "description": "Increment."
+        },
+        "delaySeconds": {
+          "x-expression": "number",
+          "description": "Delay."
+        }
+      }
+    },
+    {
+      "title": "setController",
+      "description": "Changes who controls a player (human, bot, remote, automation).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "controller"
+      ],
+      "properties": {
+        "type": {
+          "const": "setController"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "controller": {
+          "enum": [
+            "human",
+            "bot",
+            "remote",
+            "automation",
+            "any"
+          ]
+        }
+      }
+    },
+    {
+      "title": "setCurrentPlayer",
+      "description": "Makes a player act now (starts their turn).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "player"
+      ],
+      "properties": {
+        "type": {
+          "const": "setCurrentPlayer"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        }
+      }
+    },
+    {
+      "title": "setEngineSettings",
+      "description": "Changes engine-scope variables of a player (difficulty, Elo, depth, node/time limits). The bot profile reads them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "settings"
+      ],
+      "properties": {
+        "type": {
+          "const": "setEngineSettings"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": {
+            "x-expression": "any"
+          },
+          "description": "Variable key → value, e.g. { \"targetElo\": 1500, \"depth\": 8 }."
+        }
+      }
+    },
+    {
+      "title": "setPhase",
+      "description": "Switches the control phase.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "phase"
+      ],
+      "properties": {
+        "type": {
+          "const": "setPhase"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "setPieceProperty",
+      "description": "Changes a piece's display colour override.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "setPieceProperty"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Piece."
+        },
+        "color": {
+          "x-expression": "string|null",
+          "description": "Colour override (null = owner's colour)."
+        }
+      }
+    },
+    {
+      "title": "setPlayerColor",
+      "description": "Changes a player's colour.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "color"
+      ],
+      "properties": {
+        "type": {
+          "const": "setPlayerColor"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "color": {
+          "x-expression": "string",
+          "description": "Colour."
+        }
+      }
+    },
+    {
+      "title": "setPlayerOrientation",
+      "description": "Changes the directions a player's relative movement uses (forward and right vectors), e.g. rotating a player's pawns.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "forward",
+        "right"
+      ],
+      "properties": {
+        "type": {
+          "const": "setPlayerOrientation"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "forward": {
+          "x-expression": "coordinate",
+          "description": "Forward vector, e.g. [0, 1]."
+        },
+        "right": {
+          "x-expression": "coordinate",
+          "description": "Right vector, e.g. [1, 0]."
+        }
+      }
+    },
+    {
+      "title": "setRelationship",
+      "description": "Sets how `from` treats `to` (friendly, hostile, neutral, allied, temporarilyAllied, independent).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "from",
+        "to",
+        "relationship"
+      ],
+      "properties": {
+        "type": {
+          "const": "setRelationship"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "from": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "to": {
+          "x-expression": "player",
+          "description": "Other player."
+        },
+        "relationship": {
+          "enum": [
+            "friendly",
+            "hostile",
+            "neutral",
+            "allied",
+            "temporarilyAllied",
+            "independent"
+          ]
+        },
+        "mutual": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "title": "setRuleEnabled",
+      "description": "Enables or disables a ruleset rule by key.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "rule",
+        "enabled"
+      ],
+      "properties": {
+        "type": {
+          "const": "setRuleEnabled"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "title": "setTerrain",
+      "description": "Changes a cell's terrain.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell",
+        "terrain"
+      ],
+      "properties": {
+        "type": {
+          "const": "setTerrain"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        },
+        "terrain": {
+          "x-expression": "string|null",
+          "description": "Terrain."
+        }
+      }
+    },
+    {
+      "title": "setTime",
+      "description": "Sets a player's remaining time.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "seconds"
+      ],
+      "properties": {
+        "type": {
+          "const": "setTime"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "seconds": {
+          "x-expression": "number",
+          "description": "Seconds."
+        }
+      }
+    },
+    {
+      "title": "setTriggerEnabled",
+      "description": "Enables or disables a trigger.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "trigger",
+        "enabled"
+      ],
+      "properties": {
+        "type": {
+          "const": "setTriggerEnabled"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "title": "setTurnOrder",
+      "description": "Replaces the turn order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "players"
+      ],
+      "properties": {
+        "type": {
+          "const": "setTurnOrder"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "list<player>",
+          "description": "Players in order."
+        }
+      }
+    },
+    {
+      "title": "showEffectIndicator",
+      "description": "Shows an effect indicator on a target.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "showEffectIndicator"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "text": {
+          "x-expression": "string",
+          "description": "Text."
+        },
+        "sound": {
+          "type": "string"
+        },
+        "animation": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell|null",
+          "description": "Cell."
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target."
+        },
+        "color": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "any",
+          "description": "Recipients (default all)."
+        },
+        "durationMs": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "title": "showMessage",
+      "description": "Shows a message to players.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "showMessage"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "text": {
+          "x-expression": "string",
+          "description": "Text."
+        },
+        "sound": {
+          "type": "string"
+        },
+        "animation": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell|null",
+          "description": "Cell."
+        },
+        "target": {
+          "x-expression": "any",
+          "description": "Target."
+        },
+        "color": {
+          "type": "string"
+        },
+        "players": {
+          "x-expression": "any",
+          "description": "Recipients (default all)."
+        },
+        "durationMs": {
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "title": "skipTurn",
+      "description": "The player skips their next turn(s).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "skipTurn"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        },
+        "turns": {
+          "x-expression": "integer",
+          "description": "Turns.",
+          "default": 1
+        }
+      }
+    },
+    {
+      "title": "startClock",
+      "description": "Starts a player's clock.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "startClock"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        }
+      }
+    },
+    {
+      "title": "stopClock",
+      "description": "Stops a player's clock.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "stopClock"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Player."
+        }
+      }
+    },
+    {
+      "title": "swapPieces",
+      "description": "Two board pieces exchange cells.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "type": {
+          "const": "swapPieces"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "a": {
+          "x-expression": "piece",
+          "description": "First piece."
+        },
+        "b": {
+          "x-expression": "piece",
+          "description": "Second piece."
+        }
+      }
+    },
+    {
+      "title": "teleportPiece",
+      "description": "Moves a piece to any cell (does not count as a move unless countsAsMove).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to"
+      ],
+      "properties": {
+        "type": {
+          "const": "teleportPiece"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Piece."
+        },
+        "to": {
+          "x-expression": "cell",
+          "description": "Destination."
+        },
+        "ifOccupied": {
+          "enum": [
+            "fail",
+            "replace",
+            "skip",
+            "nearestEmpty",
+            "randomEmpty"
+          ],
+          "default": "fail",
+          "description": "What to do if the target cell is occupied or missing."
+        },
+        "countsAsMove": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "title": "toReserve",
+      "description": "Puts a piece into a player's reserve (taking it off the board).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "toReserve"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Piece."
+        },
+        "player": {
+          "x-expression": "player",
+          "description": "Reserve owner (default the piece's owner)."
+        },
+        "changeOwner": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "title": "transformPiece",
+      "description": "Changes a piece's type (promotion, evolution). preserveState keeps variables/effects.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to"
+      ],
+      "properties": {
+        "type": {
+          "const": "transformPiece"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "piece": {
+          "x-expression": "piece",
+          "description": "Piece."
+        },
+        "to": {
+          "x-expression": "pieceType|string",
+          "description": "New type (expression; may be random)."
+        },
+        "preserveState": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "title": "unblockCell",
+      "description": "Unblocks a cell.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cell"
+      ],
+      "properties": {
+        "type": {
+          "const": "unblockCell"
+        },
+        "onFailure": {
+          "enum": [
+            "abort",
+            "skip"
+          ],
+          "default": "abort",
+          "description": "abort: roll back the whole action chain; skip: undo only this action and continue."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "cell": {
+          "x-expression": "cell",
+          "description": "Cell."
+        }
+      }
+    }
+  ]
+}

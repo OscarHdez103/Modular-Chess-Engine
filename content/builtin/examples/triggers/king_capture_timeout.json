@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:trigger/king_capture_timeout",
+  "name": "King Capture time-out",
+  "description": "The opponent of the flagged player wins (no material exception).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "clock.expired",
+  "actions": [
+    {
+      "type": "declareWinner",
+      "players": {
+        "op": "filter",
+        "list": "$state.activePlayers",
+        "as": "p",
+        "where": {
+          "op": "neq",
+          "args": [
+            "$p",
+            "$affectedPlayer"
+          ]
+        }
+      },
+      "reason": "time-out"
+    }
+  ]
+}

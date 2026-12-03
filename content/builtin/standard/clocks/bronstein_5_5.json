@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/bronstein_5_5",
+  "name": "5 min + 5 s Bronstein",
+  "description": "5 min + 5 s Bronstein time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "bronstein",
+  "initialSeconds": 300,
+  "delaySeconds": 5,
+  "pauseDuring": {
+    "choices": false,
+    "animations": false,
+    "engine": false,
+    "disconnection": true
+  }
+}

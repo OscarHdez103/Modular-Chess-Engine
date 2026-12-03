@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:piece/ghost_rook",
+  "name": "Ghost Rook",
+  "description": "Slides like a rook but passes through friendly pieces. Demonstrates pass-through.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "symbol": "G",
+  "materialValue": 6,
+  "movementRules": [
+    {
+      "id": "phase",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          0
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited",
+      "path": {
+        "passThrough": {
+          "friendly": true
+        }
+      }
+    }
+  ]
+}

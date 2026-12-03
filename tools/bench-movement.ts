@@ -1,0 +1,11 @@
+import { Runtime } from "../src/runtime/bootstrap.js";
+import { defaultSources } from "../src/cli/paths.js";
+const r = new Runtime({ sources: defaultSources() });
+await r.content.reload();
+const g = r.createGame("standard:starting_board/classic", { seed: "b" });
+const ids = Object.keys(g.state.pieces);
+let n = 0;
+const t0 = performance.now();
+for (let i = 0; i < 2000; i++) for (const id of ids) n += g.movement.generate(g.state, id).length;
+const dt = performance.now() - t0;
+console.log(`${(2000 / (dt / 1000)).toFixed(0)} full-position generations/s, ${(n / (dt / 1000) / 1e6).toFixed(2)}M candidates/s`);

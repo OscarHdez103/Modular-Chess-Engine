@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/classical_30_0",
+  "name": "30 | 0 Classical",
+  "description": "30 | 0 Classical time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "countdown",
+  "initialSeconds": 1800,
+  "pauseDuring": {
+    "choices": false,
+    "animations": false,
+    "engine": false,
+    "disconnection": true
+  }
+}

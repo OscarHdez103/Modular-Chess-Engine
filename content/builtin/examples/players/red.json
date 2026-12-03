@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:player/red",
+  "name": "Red",
+  "description": "Four-player seat facing north.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "playerId": "red",
+  "color": "#d64545",
+  "orientation": "north",
+  "regions": {
+    "promotion": "red_promotion",
+    "pawnStart": "rank_2"
+  }
+}

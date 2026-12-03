@@ -1,0 +1,388 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/player.schema.json",
+  "title": "Player configuration",
+  "description": "A seat in a game: colour, team, orientation, region roles, controller and starting variables.",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "standard:player/white",
+      "name": "White",
+      "playerId": "white",
+      "color": "white",
+      "orientation": "north",
+      "regions": {
+        "promotion": "rank_8"
+      }
+    }
+  ],
+  "x-kind": "player",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "playerId",
+    "color",
+    "orientation"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:player/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "player"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "playerId": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "In-game player ID, e.g. \"white\".",
+      "type": "string"
+    },
+    "color": {
+      "description": "Colour name or CSS colour, e.g. \"white\", \"#d33\".",
+      "type": "string"
+    },
+    "pieceColor": {
+      "description": "Piece-set colour key (defaults to color).",
+      "type": "string"
+    },
+    "team": {
+      "description": "Team ID; players without a team are independent.",
+      "type": "string"
+    },
+    "orientation": {
+      "description": "Movement orientation: a compass preset (\"north\" = forward is +y) or explicit vectors.",
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "const": "north",
+              "type": "string"
+            },
+            {
+              "const": "south",
+              "type": "string"
+            },
+            {
+              "const": "east",
+              "type": "string"
+            },
+            {
+              "const": "west",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "forward",
+            "right"
+          ],
+          "properties": {
+            "forward": {
+              "title": "Vector",
+              "description": "[dx, dy] displacement (or [right, forward] in a relative frame).",
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "right": {
+              "title": "Vector",
+              "description": "[dx, dy] displacement (or [right, forward] in a relative frame).",
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      ]
+    },
+    "regions": {
+      "description": "Role → board region name, e.g. { \"promotion\": \"rank_8\", \"pawnStart\": \"rank_2\" }.",
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {
+          "type": "string"
+        }
+      }
+    },
+    "controller": {
+      "default": "any",
+      "anyOf": [
+        {
+          "const": "human",
+          "type": "string"
+        },
+        {
+          "const": "bot",
+          "type": "string"
+        },
+        {
+          "const": "remote",
+          "type": "string"
+        },
+        {
+          "const": "automation",
+          "type": "string"
+        },
+        {
+          "const": "any",
+          "type": "string"
+        }
+      ]
+    },
+    "variables": {
+      "description": "Player variables (scope player).",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "title": "Variable declaration",
+        "type": "object",
+        "required": [
+          "key",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Variable name, unique within its scope.",
+            "type": "string"
+          },
+          "scope": {
+            "description": "Scope (implied when declared inline on a piece/player/cell).",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "player",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "piece",
+                "type": "string"
+              },
+              {
+                "const": "pieceType",
+                "type": "string"
+              },
+              {
+                "const": "cell",
+                "type": "string"
+              },
+              {
+                "const": "turn",
+                "type": "string"
+              },
+              {
+                "const": "event",
+                "type": "string"
+              },
+              {
+                "const": "trigger",
+                "type": "string"
+              },
+              {
+                "const": "engine",
+                "type": "string"
+              },
+              {
+                "const": "temporary",
+                "type": "string"
+              }
+            ]
+          },
+          "type": {
+            "description": "Value type: \"integer\", \"number\", \"boolean\", \"string\", \"cell\", \"piece\", \"player\", \"list<…>\", \"any\".",
+            "default": "integer",
+            "type": "string"
+          },
+          "default": {
+            "description": "Initial value. May be an expression evaluated at initialisation.",
+            "x-expression": "any",
+            "x-context": "initialization"
+          },
+          "min": {
+            "description": "Minimum for numeric variables.",
+            "type": "number"
+          },
+          "max": {
+            "description": "Maximum for numeric variables.",
+            "type": "number"
+          },
+          "bounds": {
+            "description": "What happens when a write leaves [min, max].",
+            "default": "clamp",
+            "anyOf": [
+              {
+                "const": "clamp",
+                "type": "string"
+              },
+              {
+                "const": "error",
+                "type": "string"
+              }
+            ]
+          },
+          "readOnly": {
+            "description": "Content actions may not modify it.",
+            "default": false,
+            "type": "boolean"
+          },
+          "visibility": {
+            "default": "all",
+            "description": "Who may see the value (enforced in player views).",
+            "anyOf": [
+              {
+                "const": "all",
+                "type": "string"
+              },
+              {
+                "const": "owner",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "none",
+                "type": "string"
+              }
+            ]
+          },
+          "resetOn": {
+            "description": "Event type that resets it to its default, e.g. \"turn.started\".",
+            "type": "string"
+          },
+          "persistence": {
+            "default": "game",
+            "description": "\"transient\" values are not saved.",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "transient",
+                "type": "string"
+              }
+            ]
+          },
+          "derived": {
+            "x-expression": "any",
+            "description": "If set, the variable is computed from this pure expression and cannot be written.",
+            "x-context": "derivedVariable"
+          },
+          "label": {
+            "description": "Label shown in the UI.",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "display": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "location": {
+                "description": "Where the UI shows it: \"playerBar\", \"piece\", \"sidebar\", \"hidden\".",
+                "default": "hidden",
+                "type": "string"
+              },
+              "format": {
+                "description": "Display format, e.g. \"{value} Elo\".",
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "abilities": {
+      "description": "Abilities the player starts with.",
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "ability"
+        },
+        "type": "string"
+      }
+    }
+  }
+}

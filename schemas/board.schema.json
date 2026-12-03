@@ -1,0 +1,800 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/board.schema.json",
+  "title": "Board",
+  "description": "The playable space: topology, shape, cell properties, links and regions. Independent of pieces.",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "examples:board/with_holes",
+      "name": "Board With Holes",
+      "topology": "grid",
+      "dimensions": {
+        "width": 8,
+        "height": 8
+      },
+      "shape": {
+        "excludedCells": [
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      }
+    }
+  ],
+  "x-kind": "board",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "topology",
+    "dimensions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:board/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "board"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "topology": {
+      "description": "Coordinate system. Only \"grid\" (square cells) is implemented; others are reserved.",
+      "const": "grid",
+      "type": "string"
+    },
+    "dimensions": {
+      "additionalProperties": false,
+      "description": "Bounding box of the initial shape.",
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "minimum": 1,
+          "maximum": 128,
+          "type": "integer"
+        },
+        "height": {
+          "minimum": 1,
+          "maximum": 128,
+          "type": "integer"
+        }
+      }
+    },
+    "maxBounds": {
+      "additionalProperties": false,
+      "description": "Area where cells may be added during the game (expanding boards). Defaults to the dimensions.",
+      "type": "object",
+      "required": [
+        "minX",
+        "minY",
+        "maxX",
+        "maxY"
+      ],
+      "properties": {
+        "minX": {
+          "type": "integer"
+        },
+        "minY": {
+          "type": "integer"
+        },
+        "maxX": {
+          "type": "integer"
+        },
+        "maxY": {
+          "type": "integer"
+        }
+      }
+    },
+    "shape": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "excludedCells": {
+          "description": "Holes: coordinates inside the box that do not exist.",
+          "type": "array",
+          "items": {
+            "title": "Cell",
+            "description": "A cell, by ID or by [x, y] coordinate.",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "description": "Cell ID, e.g. \"e4\".",
+                "type": "string"
+              },
+              {
+                "title": "Coordinate",
+                "description": "[x, y], zero-based; x = file (column), y = rank (row).",
+                "examples": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          }
+        },
+        "includedCells": {
+          "description": "If given, ONLY these cells exist.",
+          "type": "array",
+          "items": {
+            "title": "Cell",
+            "description": "A cell, by ID or by [x, y] coordinate.",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "description": "Cell ID, e.g. \"e4\".",
+                "type": "string"
+              },
+              {
+                "title": "Coordinate",
+                "description": "[x, y], zero-based; x = file (column), y = rank (row).",
+                "examples": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          }
+        },
+        "mask": {
+          "description": "Rows from the TOP rank down: \"#\" (or any char but \".\" and \" \") = cell, \".\" or \" \" = no cell.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inactiveCells": {
+          "description": "Potential cells that start non-existent but may be added later (inside maxBounds).",
+          "type": "array",
+          "items": {
+            "title": "Cell",
+            "description": "A cell, by ID or by [x, y] coordinate.",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "description": "Cell ID, e.g. \"e4\".",
+                "type": "string"
+              },
+              {
+                "title": "Coordinate",
+                "description": "[x, y], zero-based; x = file (column), y = rank (row).",
+                "examples": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    "coordinateSystem": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "default": "algebraic",
+          "description": "Cell naming: \"a1\" style or \"x,y\".",
+          "anyOf": [
+            {
+              "const": "algebraic",
+              "type": "string"
+            },
+            {
+              "const": "numeric",
+              "type": "string"
+            }
+          ]
+        },
+        "fileLabels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rankLabels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "wrap": {
+      "additionalProperties": false,
+      "description": "Wrapping edges (cylinder/torus).",
+      "type": "object",
+      "properties": {
+        "x": {
+          "default": false,
+          "type": "boolean"
+        },
+        "y": {
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "links": {
+      "description": "Custom adjacency: stepping from `from` by `vector` arrives at `to` (overrides geometry).",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "vector"
+        ],
+        "properties": {
+          "from": {
+            "title": "Cell",
+            "description": "A cell, by ID or by [x, y] coordinate.",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "description": "Cell ID, e.g. \"e4\".",
+                "type": "string"
+              },
+              {
+                "title": "Coordinate",
+                "description": "[x, y], zero-based; x = file (column), y = rank (row).",
+                "examples": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          },
+          "to": {
+            "title": "Cell",
+            "description": "A cell, by ID or by [x, y] coordinate.",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "description": "Cell ID, e.g. \"e4\".",
+                "type": "string"
+              },
+              {
+                "title": "Coordinate",
+                "description": "[x, y], zero-based; x = file (column), y = rank (row).",
+                "examples": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          },
+          "vector": {
+            "title": "Vector",
+            "description": "[dx, dy] displacement (or [right, forward] in a relative frame).",
+            "type": "array",
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "bidirectional": {
+            "default": true,
+            "description": "Also link `to` → `from` with the opposite vector.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "cellColors": {
+      "default": "checkered",
+      "description": "Default cell colouring (\"light\"/\"dark\").",
+      "anyOf": [
+        {
+          "const": "checkered",
+          "type": "string"
+        },
+        {
+          "const": "none",
+          "type": "string"
+        }
+      ]
+    },
+    "cells": {
+      "description": "Per-cell properties.",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "title": "Cell",
+            "description": "A cell, by ID or by [x, y] coordinate.",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "description": "Cell ID, e.g. \"e4\".",
+                "type": "string"
+              },
+              {
+                "title": "Coordinate",
+                "description": "[x, y], zero-based; x = file (column), y = rank (row).",
+                "examples": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          },
+          "id": {
+            "description": "Custom cell ID.",
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "tags": {
+            "description": "Free-form tags used for filtering and by conditions.",
+            "default": [],
+            "type": "array",
+            "items": {
+              "pattern": "^[a-z0-9_:-]+$",
+              "type": "string"
+            }
+          },
+          "terrain": {
+            "type": "string"
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "owner": {
+            "description": "Owning player ID.",
+            "type": "string"
+          },
+          "visibility": {
+            "description": "Per-cell visibility (interpreted from phase 6)",
+            "x-phase": 6
+          },
+          "portal": {
+            "description": "Portal destination, readable as $cell.portal (a trigger on piece.moved teleports; see examples:trigger/portal).",
+            "anyOf": [
+              {
+                "title": "Cell",
+                "description": "A cell, by ID or by [x, y] coordinate.",
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "description": "Cell ID, e.g. \"e4\".",
+                    "type": "string"
+                  },
+                  {
+                    "title": "Coordinate",
+                    "description": "[x, y], zero-based; x = file (column), y = rank (row).",
+                    "examples": [
+                      [
+                        4,
+                        3
+                      ]
+                    ],
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ],
+                    "additionalItems": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occupancy": {
+            "additionalProperties": false,
+            "description": "Only matching pieces may enter or pass this cell.",
+            "type": "object",
+            "properties": {
+              "types": {
+                "type": "array",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+                  "x-ref": {
+                    "kind": "piece"
+                  },
+                  "type": "string"
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "players": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "vars": {
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {}
+            }
+          },
+          "effects": {
+            "x-phase": 2,
+            "type": "array",
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+              "x-ref": {
+                "kind": "effect"
+              },
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "cellVariables": {
+      "description": "Variables every cell has (scope cell).",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "title": "Variable declaration",
+        "type": "object",
+        "required": [
+          "key",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Variable name, unique within its scope.",
+            "type": "string"
+          },
+          "scope": {
+            "description": "Scope (implied when declared inline on a piece/player/cell).",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "player",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "piece",
+                "type": "string"
+              },
+              {
+                "const": "pieceType",
+                "type": "string"
+              },
+              {
+                "const": "cell",
+                "type": "string"
+              },
+              {
+                "const": "turn",
+                "type": "string"
+              },
+              {
+                "const": "event",
+                "type": "string"
+              },
+              {
+                "const": "trigger",
+                "type": "string"
+              },
+              {
+                "const": "engine",
+                "type": "string"
+              },
+              {
+                "const": "temporary",
+                "type": "string"
+              }
+            ]
+          },
+          "type": {
+            "description": "Value type: \"integer\", \"number\", \"boolean\", \"string\", \"cell\", \"piece\", \"player\", \"list<…>\", \"any\".",
+            "default": "integer",
+            "type": "string"
+          },
+          "default": {
+            "description": "Initial value. May be an expression evaluated at initialisation.",
+            "x-expression": "any",
+            "x-context": "initialization"
+          },
+          "min": {
+            "description": "Minimum for numeric variables.",
+            "type": "number"
+          },
+          "max": {
+            "description": "Maximum for numeric variables.",
+            "type": "number"
+          },
+          "bounds": {
+            "description": "What happens when a write leaves [min, max].",
+            "default": "clamp",
+            "anyOf": [
+              {
+                "const": "clamp",
+                "type": "string"
+              },
+              {
+                "const": "error",
+                "type": "string"
+              }
+            ]
+          },
+          "readOnly": {
+            "description": "Content actions may not modify it.",
+            "default": false,
+            "type": "boolean"
+          },
+          "visibility": {
+            "default": "all",
+            "description": "Who may see the value (enforced in player views).",
+            "anyOf": [
+              {
+                "const": "all",
+                "type": "string"
+              },
+              {
+                "const": "owner",
+                "type": "string"
+              },
+              {
+                "const": "team",
+                "type": "string"
+              },
+              {
+                "const": "none",
+                "type": "string"
+              }
+            ]
+          },
+          "resetOn": {
+            "description": "Event type that resets it to its default, e.g. \"turn.started\".",
+            "type": "string"
+          },
+          "persistence": {
+            "default": "game",
+            "description": "\"transient\" values are not saved.",
+            "anyOf": [
+              {
+                "const": "game",
+                "type": "string"
+              },
+              {
+                "const": "transient",
+                "type": "string"
+              }
+            ]
+          },
+          "derived": {
+            "x-expression": "any",
+            "description": "If set, the variable is computed from this pure expression and cannot be written.",
+            "x-context": "derivedVariable"
+          },
+          "label": {
+            "description": "Label shown in the UI.",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "display": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "location": {
+                "description": "Where the UI shows it: \"playerBar\", \"piece\", \"sidebar\", \"hidden\".",
+                "default": "hidden",
+                "type": "string"
+              },
+              "format": {
+                "description": "Display format, e.g. \"{value} Elo\".",
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "regions": {
+      "description": "Named regions. rank_N, file_X, all, corners, light, dark are automatic.",
+      "type": "object",
+      "patternProperties": {
+        "^[A-Za-z_][A-Za-z0-9_]*$": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "region primitive type"
+            }
+          },
+          "x-primitive": "region"
+        }
+      }
+    }
+  }
+}

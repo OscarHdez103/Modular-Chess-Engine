@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:ruleset/core",
+  "name": "Standard core",
+  "description": "Repetition key (castling rights, available en passant captures), resignation and time-out rules.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "rules": [
+    {
+      "key": "position_key",
+      "type": "positionKey",
+      "components": [
+        {
+          "name": "castling",
+          "value": {
+            "op": "map",
+            "list": "$state.players",
+            "as": "pl",
+            "value": {
+              "op": "if",
+              "condition": {
+                "op": "any",
+                "list": {
+                  "op": "pieces",
+                  "owner": "$pl",
+                  "tag": "royal"
+                },
+                "as": "k",
+                "where": {
+                  "op": "not",
+                  "value": "$k.hasMoved"
+                }
+              },
+              "then": {
+                "op": "sort",
+                "list": {
+                  "op": "map",
+                  "list": {
+                    "op": "filter",
+                    "list": {
+                      "op": "pieces",
+                      "owner": "$pl",
+                      "tag": "castling_partner"
+                    },
+                    "as": "r",
+                    "where": {
+                      "op": "not",
+                      "value": "$r.hasMoved"
+                    }
+                  },
+                  "as": "r",
+                  "value": "$r.cell.id"
+                }
+              },
+              "else": []
+            }
+          }
+        },
+        {
+          "name": "enPassant",
+          "value": {
+            "op": "map",
+            "list": {
+              "op": "filter",
+              "list": {
+                "op": "legalActions"
+              },
+              "as": "a",
+              "where": {
+                "op": "contains",
+                "list": "$a.tags",
+                "value": "en_passant"
+              }
+            },
+            "as": "a",
+            "value": {
+              "op": "concat",
+              "lists": [
+                [
+                  "$a.from.id"
+                ],
+                [
+                  "$a.to.id"
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "resignation",
+      "type": "triggers",
+      "triggers": [
+        "standard:trigger/resignation"
+      ]
+    },
+    {
+      "key": "standard_timeout",
+      "type": "triggers",
+      "triggers": [
+        "standard:trigger/timeout"
+      ]
+    }
+  ]
+}

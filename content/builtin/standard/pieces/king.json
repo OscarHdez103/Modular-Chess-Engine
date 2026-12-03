@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:piece/king",
+  "name": "King",
+  "description": "Royal piece; steps one cell in any direction. Castling is added in phase 2.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard",
+    "royal"
+  ],
+  "symbol": "K",
+  "abbreviation": "K",
+  "materialValue": 0,
+  "royal": true,
+  "appearance": {
+    "colorSource": "owner"
+  },
+  "movementRules": [
+    {
+      "id": "step",
+      "type": "leap",
+      "vectors": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4"
+    }
+  ]
+}

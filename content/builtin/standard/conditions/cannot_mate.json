@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:condition/cannot_mate",
+  "name": "Cannot checkmate",
+  "description": "True if `player` cannot checkmate `opponent` by any series of legal moves: a lone king, or king and one minor piece against a lone king. (Rare helpmate-only cases are treated as possible.)",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "parameters": [
+    {
+      "name": "player",
+      "type": "player"
+    },
+    {
+      "name": "opponent",
+      "type": "player"
+    }
+  ],
+  "condition": {
+    "type": "any",
+    "conditions": [
+      {
+        "op": "eq",
+        "args": [
+          {
+            "op": "count",
+            "list": {
+              "op": "filter",
+              "list": {
+                "op": "pieces",
+                "owner": "$player"
+              },
+              "as": "p",
+              "where": {
+                "op": "not",
+                "value": "$p.royal"
+              }
+            }
+          },
+          0
+        ]
+      },
+      {
+        "type": "all",
+        "conditions": [
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "count",
+                "list": {
+                  "op": "filter",
+                  "list": {
+                    "op": "pieces",
+                    "owner": "$player"
+                  },
+                  "as": "p",
+                  "where": {
+                    "op": "not",
+                    "value": "$p.royal"
+                  }
+                }
+              },
+              1
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "count",
+                "list": {
+                  "op": "filter",
+                  "list": {
+                    "op": "pieces",
+                    "owner": "$player"
+                  },
+                  "as": "p",
+                  "where": {
+                    "op": "contains",
+                    "list": "$p.tags",
+                    "value": "minor_piece"
+                  }
+                }
+              },
+              1
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "op": "count",
+                "list": {
+                  "op": "filter",
+                  "list": {
+                    "op": "pieces",
+                    "owner": "$opponent"
+                  },
+                  "as": "p",
+                  "where": {
+                    "op": "not",
+                    "value": "$p.royal"
+                  }
+                }
+              },
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

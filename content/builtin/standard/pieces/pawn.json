@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:piece/pawn",
+  "name": "Pawn",
+  "description": "Moves one cell forward (two from its starting rank), captures one cell diagonally forward. En passant and promotion are added in phase 2 by rulesets.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard",
+    "pawn"
+  ],
+  "symbol": "P",
+  "abbreviation": "P",
+  "materialValue": 1,
+  "appearance": {
+    "colorSource": "owner"
+  },
+  "movementRules": [
+    {
+      "id": "advance",
+      "type": "leap",
+      "vectors": [
+        [
+          0,
+          1
+        ]
+      ],
+      "destination": {
+        "empty": true,
+        "enemy": false
+      },
+      "capture": "none",
+      "threatens": false,
+      "tags": [
+        "pawn_move"
+      ],
+      "description": "One cell straight forward onto an empty cell."
+    },
+    {
+      "id": "double_step",
+      "type": "ray",
+      "vectors": [
+        [
+          0,
+          1
+        ]
+      ],
+      "minSteps": 2,
+      "maxSteps": 2,
+      "enabledWhen": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "args": [
+              "$piece.moveCount",
+              0
+            ]
+          },
+          {
+            "op": "inRegion",
+            "cell": "$origin",
+            "region": "pawnStart",
+            "player": "$owner"
+          }
+        ]
+      },
+      "destination": {
+        "empty": true,
+        "enemy": false
+      },
+      "capture": "none",
+      "threatens": false,
+      "tags": [
+        "pawn_move",
+        "double_step"
+      ],
+      "description": "Two cells forward from the owner's pawn-start region if the pawn has not moved; both cells must be empty."
+    },
+    {
+      "id": "capture",
+      "type": "leap",
+      "vectors": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "mirror",
+      "destination": {
+        "empty": false,
+        "enemy": true
+      },
+      "tags": [
+        "pawn_move",
+        "capture"
+      ],
+      "description": "Captures one cell diagonally forward. Attacks both diagonals even when empty."
+    }
+  ]
+}

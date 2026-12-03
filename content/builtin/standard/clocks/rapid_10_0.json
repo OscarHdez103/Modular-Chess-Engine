@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/rapid_10_0",
+  "name": "10 | 0 Rapid",
+  "description": "10 | 0 Rapid time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "countdown",
+  "initialSeconds": 600,
+  "pauseDuring": {
+    "choices": false,
+    "animations": false,
+    "engine": false,
+    "disconnection": true
+  }
+}

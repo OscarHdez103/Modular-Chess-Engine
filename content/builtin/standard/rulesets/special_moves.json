@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:ruleset/special_moves",
+  "name": "Standard special moves",
+  "description": "En passant, castling and promotion, added to the standard pieces as data.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "rules": [
+    {
+      "key": "en_passant_variable",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "enPassant",
+          "scope": "game",
+          "type": "any",
+          "default": null,
+          "description": "Cell passed over by the last double step, the pawn, and the ply it happened.",
+          "visibility": "all"
+        }
+      ]
+    },
+    {
+      "key": "record_double_step",
+      "type": "modifyMovement",
+      "description": "A double step records the passed cell for en passant.",
+      "pieces": {
+        "tags": [
+          "pawn"
+        ]
+      },
+      "rules": [
+        "double_step"
+      ],
+      "set": {
+        "onExecute": [
+          {
+            "type": "modifyVariable",
+            "scope": "game",
+            "key": "enPassant",
+            "operation": "set",
+            "value": {
+              "cell": {
+                "op": "at",
+                "list": "$path",
+                "index": 0
+              },
+              "piece": "$piece",
+              "ply": "$state.ply"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "en_passant",
+      "type": "addMovement",
+      "description": "Capture a pawn that just double-stepped past this pawn, as if it had moved one cell.",
+      "pieces": {
+        "tags": [
+          "pawn"
+        ]
+      },
+      "movementRules": [
+        {
+          "id": "en_passant",
+          "type": "leap",
+          "vectors": [
+            [
+              1,
+              1
+            ]
+          ],
+          "symmetry": "mirror",
+          "destination": {
+            "empty": true,
+            "enemy": false
+          },
+          "capture": {
+            "target": "offset",
+            "offset": [
+              0,
+              -1
+            ],
+            "required": true
+          },
+          "threatens": false,
+          "tags": [
+            "pawn_move",
+            "en_passant"
+          ],
+          "when": {
+            "op": "and",
+            "args": [
+              {
+                "op": "neq",
+                "args": [
+                  "$state.vars.enPassant",
+                  null
+                ]
+              },
+              {
+                "op": "eq",
+                "args": [
+                  "$destination",
+                  "$state.vars.enPassant.cell"
+                ]
+              },
+              {
+                "op": "eq",
+                "args": [
+                  "$state.vars.enPassant.ply",
+                  {
+                    "op": "subtract",
+                    "args": [
+                      "$state.ply",
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "contains",
+                "list": "$captured",
+                "value": "$state.vars.enPassant.piece"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "castling",
+      "type": "addMovement",
+      "description": "King and an unmoved castling partner move together; squares between must be empty and the king may not leave, cross or enter attacked squares.",
+      "pieces": {
+        "types": [
+          "standard:piece/king"
+        ]
+      },
+      "movementRules": [
+        {
+          "id": "castle_kingside",
+          "type": "coordinated",
+          "frame": "absolute",
+          "direction": [
+            1,
+            0
+          ],
+          "partner": {
+            "tags": [
+              "castling_partner"
+            ]
+          },
+          "moverTo": {
+            "file": "g"
+          },
+          "partnerTo": {
+            "file": "f"
+          },
+          "requireUnmoved": true,
+          "requireEmpty": true,
+          "requireUnthreatened": true,
+          "notation": "O-O",
+          "tags": [
+            "castling"
+          ],
+          "threatens": false
+        },
+        {
+          "id": "castle_queenside",
+          "type": "coordinated",
+          "frame": "absolute",
+          "direction": [
+            -1,
+            0
+          ],
+          "partner": {
+            "tags": [
+              "castling_partner"
+            ]
+          },
+          "moverTo": {
+            "file": "c"
+          },
+          "partnerTo": {
+            "file": "d"
+          },
+          "requireUnmoved": true,
+          "requireEmpty": true,
+          "requireUnthreatened": true,
+          "notation": "O-O-O",
+          "tags": [
+            "castling"
+          ],
+          "threatens": false
+        }
+      ]
+    },
+    {
+      "key": "promotion",
+      "type": "transformation",
+      "description": "A pawn reaching its owner's promotion region becomes a queen, rook, bishop or knight (player's choice).",
+      "pieces": {
+        "tags": [
+          "pawn"
+        ]
+      },
+      "when": {
+        "type": "cellInRegion",
+        "cell": "$destination",
+        "region": "promotion",
+        "player": "$owner"
+      },
+      "options": [
+        "standard:piece/queen",
+        "standard:piece/rook",
+        "standard:piece/bishop",
+        "standard:piece/knight"
+      ],
+      "mode": "mandatory",
+      "preserveState": false,
+      "tag": "promotion"
+    }
+  ]
+}

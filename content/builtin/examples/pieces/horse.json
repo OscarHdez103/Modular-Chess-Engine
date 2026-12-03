@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:piece/horse",
+  "name": "Horse",
+  "description": "Knight-like move along a path that can be blocked (xiangqi horse): one orthogonal step, then one diagonal step outward.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "symbol": "H",
+  "materialValue": 3,
+  "movementRules": [
+    {
+      "id": "gallop",
+      "type": "path",
+      "steps": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate8"
+    }
+  ]
+}

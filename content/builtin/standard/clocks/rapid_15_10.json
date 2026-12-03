@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/rapid_15_10",
+  "name": "15 | 10 Rapid",
+  "description": "15 | 10 Rapid time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "fischer",
+  "initialSeconds": 900,
+  "incrementSeconds": 10,
+  "pauseDuring": {
+    "choices": false,
+    "animations": false,
+    "engine": false,
+    "disconnection": true
+  }
+}

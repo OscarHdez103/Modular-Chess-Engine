@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:trigger/timeout",
+  "name": "Time-out",
+  "description": "The opponent wins on time, unless they cannot checkmate by any series of legal moves (then it is a draw).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "event": "clock.expired",
+  "actions": [
+    {
+      "type": "let",
+      "bindings": {
+        "opponent": {
+          "op": "first",
+          "list": {
+            "op": "filter",
+            "list": "$state.activePlayers",
+            "as": "p",
+            "where": {
+              "op": "neq",
+              "args": [
+                "$p",
+                "$affectedPlayer"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "if",
+      "condition": {
+        "type": "ref",
+        "condition": "standard:condition/cannot_mate",
+        "args": {
+          "player": "$opponent",
+          "opponent": "$affectedPlayer"
+        }
+      },
+      "then": [
+        {
+          "type": "declareDraw",
+          "reason": "time-out vs insufficient material"
+        }
+      ],
+      "else": [
+        {
+          "type": "declareWinner",
+          "players": "$opponent",
+          "reason": "time-out"
+        }
+      ]
+    }
+  ]
+}

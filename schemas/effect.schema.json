@@ -1,0 +1,317 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/effect.schema.json",
+  "title": "Effect",
+  "description": "A temporary or permanent status modifier.",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "effect",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "target"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:effect/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "effect"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "const": "piece",
+          "type": "string"
+        },
+        {
+          "const": "cell",
+          "type": "string"
+        },
+        {
+          "const": "player",
+          "type": "string"
+        },
+        {
+          "const": "team",
+          "type": "string"
+        },
+        {
+          "const": "game",
+          "type": "string"
+        },
+        {
+          "const": "any",
+          "type": "string"
+        }
+      ]
+    },
+    "duration": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "unit"
+      ],
+      "properties": {
+        "unit": {
+          "anyOf": [
+            {
+              "const": "permanent",
+              "type": "string"
+            },
+            {
+              "const": "turns",
+              "type": "string"
+            },
+            {
+              "const": "ownerTurns",
+              "type": "string"
+            },
+            {
+              "const": "rounds",
+              "type": "string"
+            },
+            {
+              "const": "plies",
+              "type": "string"
+            },
+            {
+              "const": "activations",
+              "type": "string"
+            },
+            {
+              "const": "ms",
+              "type": "string"
+            },
+            {
+              "const": "counter",
+              "type": "string"
+            }
+          ]
+        },
+        "amount": {
+          "x-expression": "integer",
+          "x-context": "condition"
+        }
+      }
+    },
+    "stacking": {
+      "anyOf": [
+        {
+          "const": "refresh",
+          "type": "string"
+        },
+        {
+          "const": "stack",
+          "type": "string"
+        },
+        {
+          "const": "ignore",
+          "type": "string"
+        },
+        {
+          "const": "replace",
+          "type": "string"
+        }
+      ]
+    },
+    "maxStacks": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "priority": {
+      "type": "integer"
+    },
+    "conditions": {
+      "x-condition": true,
+      "x-context": "condition",
+      "description": "Active only while true."
+    },
+    "removeWhen": {
+      "x-condition": true,
+      "x-context": "condition",
+      "description": "Removed when true (checked after actions and at turn ends)."
+    },
+    "expireOn": {
+      "description": "Event types that remove the effect from their target.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "onApply": {
+      "description": "Run when applied.",
+      "x-context": "action",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "action primitive type"
+          }
+        },
+        "x-primitive": "action"
+      }
+    },
+    "onExpire": {
+      "description": "Run when it ends.",
+      "x-context": "action",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "action primitive type"
+          }
+        },
+        "x-primitive": "action"
+      }
+    },
+    "modifiers": {
+      "type": "array",
+      "items": {
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "const": "preventMovement",
+                "type": "string"
+              },
+              {
+                "const": "preventCapture",
+                "type": "string"
+              },
+              {
+                "const": "immuneToCapture",
+                "type": "string"
+              },
+              {
+                "const": "movementRange",
+                "type": "string"
+              },
+              {
+                "const": "addMovementRules",
+                "type": "string"
+              },
+              {
+                "const": "removeMovementRules",
+                "type": "string"
+              },
+              {
+                "const": "materialValue",
+                "type": "string"
+              },
+              {
+                "const": "appearance",
+                "type": "string"
+              },
+              {
+                "const": "visibility",
+                "type": "string"
+              },
+              {
+                "const": "grantAbility",
+                "type": "string"
+              },
+              {
+                "const": "extraActions",
+                "type": "string"
+              },
+              {
+                "const": "preventAbilities",
+                "type": "string"
+              },
+              {
+                "const": "ownership",
+                "type": "string"
+              },
+              {
+                "const": "blockCell",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "icon": {
+      "type": "string"
+    },
+    "visibility": {
+      "anyOf": [
+        {
+          "const": "all",
+          "type": "string"
+        },
+        {
+          "const": "owner",
+          "type": "string"
+        },
+        {
+          "const": "none",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

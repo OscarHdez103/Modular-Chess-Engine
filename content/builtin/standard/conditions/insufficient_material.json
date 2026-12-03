@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:condition/insufficient_material",
+  "name": "Insufficient material (dead position)",
+  "description": "No pawns, rooks or queens, and either at most one minor piece or only bishops all on the same colour. Other dead positions (e.g. fully blocked pawn chains) are not detected.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "parameters": [],
+  "condition": {
+    "type": "all",
+    "conditions": [
+      {
+        "type": "pieceCount",
+        "tag": "pawn",
+        "value": 0
+      },
+      {
+        "type": "pieceCount",
+        "tag": "major_piece",
+        "value": 0
+      },
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "pieceCount",
+            "tag": "minor_piece",
+            "operator": "lessOrEqual",
+            "value": 1
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "pieceCount",
+                "pieceType": "standard:piece/knight",
+                "value": 0
+              },
+              {
+                "type": "expression",
+                "value": {
+                  "op": "lte",
+                  "args": [
+                    {
+                      "op": "count",
+                      "list": {
+                        "op": "unique",
+                        "list": {
+                          "op": "map",
+                          "list": {
+                            "op": "pieces",
+                            "type": {
+                              "op": "pieceType",
+                              "id": "standard:piece/bishop"
+                            }
+                          },
+                          "as": "b",
+                          "value": "$b.cell.color"
+                        }
+                      }
+                    },
+                    1
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

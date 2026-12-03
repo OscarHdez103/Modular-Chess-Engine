@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:clock/blitz_5_3",
+  "name": "5 | 3 Blitz",
+  "description": "5 | 3 Blitz time control.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "type": "fischer",
+  "initialSeconds": 300,
+  "incrementSeconds": 3,
+  "pauseDuring": {
+    "choices": false,
+    "animations": false,
+    "engine": false,
+    "disconnection": true
+  }
+}

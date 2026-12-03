@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:expression/range_with_level",
+  "name": "Range with level",
+  "description": "base + the piece's level variable.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "parameters": [
+    {
+      "name": "base",
+      "type": "integer"
+    },
+    {
+      "name": "piece",
+      "type": "piece"
+    }
+  ],
+  "returns": "integer",
+  "body": {
+    "op": "add",
+    "args": [
+      "$base",
+      {
+        "op": "variable",
+        "scope": "piece",
+        "key": "level",
+        "target": "$piece"
+      }
+    ]
+  }
+}

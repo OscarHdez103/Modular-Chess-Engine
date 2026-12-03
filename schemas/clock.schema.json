@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/clock.schema.json",
+  "title": "Clock",
+  "description": "A time control.",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "clock",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "type"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:clock/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "clock"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "type": {
+      "anyOf": [
+        {
+          "const": "none",
+          "type": "string"
+        },
+        {
+          "const": "countdown",
+          "type": "string"
+        },
+        {
+          "const": "fischer",
+          "type": "string"
+        },
+        {
+          "const": "delay",
+          "type": "string"
+        },
+        {
+          "const": "bronstein",
+          "type": "string"
+        },
+        {
+          "const": "hourglass",
+          "type": "string"
+        }
+      ]
+    },
+    "initialSeconds": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "initialSecondsByPlayer": {
+      "description": "Asymmetric starting times.",
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {
+          "minimum": 0,
+          "type": "number"
+        }
+      }
+    },
+    "incrementSeconds": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "delaySeconds": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "incrementOn": {
+      "anyOf": [
+        {
+          "const": "turnCompleted",
+          "type": "string"
+        },
+        {
+          "const": "never",
+          "type": "string"
+        }
+      ]
+    },
+    "moveLimitSeconds": {
+      "minimum": 0,
+      "description": "Per-move time limit.",
+      "type": "number"
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "afterMoves"
+        ],
+        "properties": {
+          "afterMoves": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "addSeconds": {
+            "type": "number"
+          },
+          "incrementSeconds": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "shared": {
+      "default": "player",
+      "anyOf": [
+        {
+          "const": "player",
+          "type": "string"
+        },
+        {
+          "const": "team",
+          "type": "string"
+        }
+      ]
+    },
+    "pauseDuring": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "choices": {
+          "type": "boolean"
+        },
+        "animations": {
+          "type": "boolean"
+        },
+        "engine": {
+          "type": "boolean"
+        },
+        "disconnection": {
+          "type": "boolean"
+        }
+      }
+    },
+    "displayPrecision": {
+      "anyOf": [
+        {
+          "const": "auto",
+          "type": "string"
+        },
+        {
+          "const": "seconds",
+          "type": "string"
+        },
+        {
+          "const": "tenths",
+          "type": "string"
+        },
+        {
+          "const": "hundredths",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

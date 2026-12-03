@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:piece/rook",
+  "name": "Rook",
+  "description": "Slides any distance horizontally or vertically.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard",
+    "major_piece",
+    "castling_partner"
+  ],
+  "symbol": "R",
+  "abbreviation": "R",
+  "materialValue": 5,
+  "appearance": {
+    "colorSource": "owner"
+  },
+  "movementRules": [
+    {
+      "id": "slide",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          0
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited"
+    }
+  ]
+}
