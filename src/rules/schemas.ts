@@ -1,6 +1,7 @@
 /**
  * Ruleset entry primitives (spec §20). Each entry has a `key` (override identity) and a `type`.
  */
+import { TAG_MATCH_SCHEMA } from "../core/tags.js";
 import type { ContentExtensions, PrimitiveSchema } from "../content/extensions.js";
 
 const selector = {
@@ -9,7 +10,7 @@ const selector = {
   description: "Pieces matching all given filters.",
   properties: {
     types: { type: "array", items: { type: "string", "x-ref": { kind: "piece" } } },
-    tags: { type: "array", items: { type: "string" } },
+    tags: TAG_MATCH_SCHEMA,
     players: { type: "array", items: { type: "string" } },
   },
 };
@@ -44,6 +45,7 @@ export const RULE_ENTRIES: PrimitiveSchema[] = [
     pieces: selector,
     when: cond("Bindings: $piece, $owner, $origin, $destination (after the move), $captured, $tags.", "transformation"),
     options: { type: "array", items: { type: "string", "x-ref": { kind: "piece" } } },
+    optionTags: { ...TAG_MATCH_SCHEMA, description: "Also offer every piece type of the game whose tags match (after `options`, strongest first)." },
     optionsFrom: { "x-expression": "list<pieceType>", "x-context": "condition" },
     mode: { enum: ["mandatory", "optional", "automatic", "random"], default: "mandatory" },
     preserveState: { type: "boolean", default: false },
@@ -61,12 +63,12 @@ export const RULE_ENTRIES: PrimitiveSchema[] = [
   entry("endCondition", "Ends the game (or eliminates a player) when a condition holds at a checkpoint.", {
     checkpoint: { enum: ["afterAction"], default: "afterAction" },
     priority: { type: "integer", default: 0, description: "Higher is evaluated first (checkmate before move-count draws)." },
-    condition: cond("Bindings: $player (to act), $lastPlayer.", "endCondition"),
+    condition: cond("Bindings: $player (the player to act — the one checkmated or stalemated), $lastPlayer (who made the last move), $opponents (the other active players).", "endCondition"),
     outcome: {
       type: "object",
       additionalProperties: false,
       required: ["result"],
-      properties: { result: { enum: ["win", "loss", "draw", "eliminate"] }, players: { "x-expression": "any", "x-context": "endCondition", description: "Winners (win) / losers (loss, eliminate); default: others / $player." } },
+      properties: { result: { enum: ["win", "loss", "draw", "eliminate"] }, players: { "x-expression": "player|list<player>", "x-context": "endCondition", description: "Winners (win) / losers (loss, eliminate): a player or a list, e.g. $player, $lastPlayer or $opponents. Default: the others (win) / $player." } },
     },
     reason: { type: "string" },
   }, ["condition", "outcome", "reason"]),

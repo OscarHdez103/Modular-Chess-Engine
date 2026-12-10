@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Mirror",
+  "icon": "\ud83e\ude9e",
+  "description": "Imitates you: tries to make a move exactly as good (or as bad) as your previous move, judged by the engine's evaluation.",
+  "engine": "standard:engine/stockfish",
+  "maxStrength": true,
+  "adjustable": false,
+  "selection": {
+    "strategy": "matchQuality"
+  },
+  "limits": {
+    "depth": 10
+  }
+}

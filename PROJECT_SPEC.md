@@ -1921,6 +1921,8 @@ If a requested Elo is unsupported, approximate it through documented move-select
 
 Do not advertise estimated or requested Elo as a guaranteed measured playing strength.
 
+Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification "difficulty" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly.
+
 Bots must not block the graphical interface while computing moves.
 
 Support engine cancellation, timeouts, worker termination, error recovery, and prevention of outdated engine results being applied to changed positions.
@@ -1962,6 +1964,39 @@ All players must have matching validated game definitions or receive the require
 Do not trust clients to submit authoritative moves, clocks, random outcomes, or victory results.
 
 Public matchmaking, ratings, accounts, and large-scale competitive services may be treated as separate future systems rather than prerequisites for private multiplayer.
+
+#### Private player-hosted multiplayer (permanent architectural decision, 2026-12-09)
+
+This application is for personal use and playing privately with friends. Multiplayer is therefore
+player-hosted; these requirements override any conflicting networking requirement elsewhere in this
+specification (references to "authoritative servers" or "server-side validation" mean the host's
+game session, not separate infrastructure):
+
+- Private, player-hosted multiplayer over direct peer-to-peer (or equivalent direct) connections.
+- No dedicated authoritative servers, public matchmaking, public lobby directories, mandatory
+  accounts or login systems; no required paid services or recurring infrastructure costs. No
+  third-party service may be introduced silently or made mandatory.
+- The application remains fully functional offline for local play.
+- Friends connect through invitations, connection information or another intuitive private
+  mechanism.
+- The host creates a persistent private lobby in which friends play multiple games, change
+  gamemodes, adjust settings and rematch without reconnecting.
+- More than two participants, spectators and mixed human/bot players are supported.
+- Only the host needs the required content packs: the required definitions, dependencies and assets
+  are transferred to guests as validated, isolated session content. Guests install nothing manually,
+  and transferred content never overwrites their own packs.
+- Simple local profiles (username, avatar, game history, statistics) without accounts or external
+  databases.
+- Networking is independent of Electron-specific functionality so future mobile clients can join.
+- Connections are private and authenticated to the invited participants; every incoming message,
+  content item and action is validated.
+- Hidden-information rules hold: each guest receives only the information they may see (§34).
+- The host's existing GameSession coordinates game state, clocks and validation. This is not a
+  dedicated server and requires no separate infrastructure.
+- Direct connections cannot be guaranteed across every home network, NAT and firewall without
+  relay infrastructure. The application must state these limitations honestly, prefer
+  infrastructure-free options (same network, manual port forwarding, user-chosen optional relays or
+  VPN-style overlays the players already use) and never promise universal connectivity.
 
 ### Engine versus engine
 
@@ -2932,7 +2967,7 @@ Verify:
 - Reconnection.
 - Content synchronization.
 - Clock synchronization.
-- Server-side move validation.
+- Host-side move validation (the host's game session; no dedicated server).
 - Prevention of unauthorized state modifications.
 
 ---
@@ -3057,14 +3092,21 @@ Use the following development order.
 
 ### Phase 6: Persistence and networking
 
-- Saves.
-- Replays.
+Phase 6A — persistence, history and content sharing:
+
+- Saves (manual, autosave, slots, resume) with immutable content snapshots.
+- Replays, history, annotations and analysis branches.
 - Undo and redo.
-- Content packs.
-- Import and export.
-- Private online multiplayer.
+- Content-pack archives and import/export of games, PGN and FEN.
+- Local profiles and statistics.
+- Session serialization reusable for networking.
+
+Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):
+
+- Host lobbies, invitations, guests, spectators and mixed human/bot seats.
+- Session content transfer to guests.
+- Host-validated actions, clock synchronization and per-player views.
 - Reconnection.
-- Authoritative networking.
 
 ### Phase 7: Modularity verification and polish
 
@@ -3136,7 +3178,7 @@ The project should only be considered complete when the following requirements a
 
 25. A supported custom gamemode can be exported and imported as a content pack.
 
-26. Private multiplayer validates actions against an authoritative game state.
+26. Private multiplayer validates actions against the host's game session (player-hosted; no dedicated servers).
 
 27. Existing games remain reproducible after their original content files are edited.
 
@@ -3188,3 +3230,6 @@ Do not merely produce a visual prototype. Build a complete foundation for an ind
 | 2026-12-02 | Initial master specification recorded verbatim. | Project start. |
 | 2026-12-02 | Clarification: requirement IDs are assigned by `tools/requirements-lib.ts` (R<section>.<n>); status lives in `docs/requirements/status.json`. | Traceability. No requirement removed. |
 | 2026-12-02 | Clarification: the illustrative JSON property names in §§6–27 are design guidance; the implemented schemas (see `schemas/` and `docs/ARCHITECTURE.md` §6) are authoritative for syntax. Where implemented names differ from the examples (e.g. the rook example's `directions`/`maxSteps`/`allowEnemy` are `vectors`+`symmetry`/`maxSteps`/`destination.enemy`), the semantics of the spec example remain required. | §8 explicitly states example property names are illustrative. No requirement removed. |
+| 2026-12-09 | Multiplayer is private and player-hosted: direct peer-to-peer connections, no dedicated servers, accounts, matchmaking, mandatory services or recurring costs; host session coordinates and validates; content transferred to guests as isolated session content; local profiles; honest NAT/firewall limitations. Phase 6 split into 6A (persistence, history, sharing) and 6B (multiplayer). | §28 new subsection overrides conflicting networking requirements ("authoritative server" = host session). §40, §42, §43 wording adjusted. No other requirement removed. |
+| 2026-12-10 | Bot strength is set only as an approximate Elo; difficulty levels removed (engine `difficulty`/`difficultyCurve`, profile `difficulty`, UCI skill level). The built-in engine maps Elo through an interpolated model of search depth, capture search and mistakes. | §27 clarification added; "difficulty" elsewhere means this strength. No requirement removed. |
+| 2026-12-10 | Settings audit decisions: piece `colorSource`/`fixedColor`/`abbreviation` and variable `persistence` removed (old files still load); piece `badges` merged into `indicators`; starting-board `fen` made functional; movement-rule `choices` and piece `animations` implemented; effects on placed pieces and board cells applied. | docs/audit/README.md. No requirement removed. |

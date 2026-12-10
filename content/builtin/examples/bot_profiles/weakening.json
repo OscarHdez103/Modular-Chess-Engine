@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Weakening Stockfish",
+  "icon": "\ud83d\udcc9",
+  "description": "Starts at about 3000 Elo and loses 50 Elo after every move it makes (dynamic strength).",
+  "engine": "standard:engine/stockfish",
+  "adjustable": false,
+  "targetElo": 3000,
+  "dynamic": {
+    "targetElo": {
+      "op": "clamp",
+      "value": {
+        "op": "subtract",
+        "args": [
+          3000,
+          {
+            "op": "multiply",
+            "args": [
+              50,
+              "$player.movesMade"
+            ]
+          }
+        ]
+      },
+      "min": 400,
+      "max": 3190
+    }
+  }
+}

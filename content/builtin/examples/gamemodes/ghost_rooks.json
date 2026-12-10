@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws"
+  ],
+  "control": "standard:control/alternating_turns",
+  "clocks": [
+    "standard:clock/unlimited",
+    "standard:clock/bullet_1_0",
+    "standard:clock/blitz_3_2",
+    "standard:clock/blitz_5_3",
+    "standard:clock/rapid_10_0",
+    "standard:clock/rapid_15_10",
+    "standard:clock/classical_30_0",
+    "standard:clock/delay_5_5",
+    "standard:clock/bronstein_5_5"
+  ],
+  "defaultClock": "standard:clock/unlimited",
+  "notation": "standard:notation/san",
+  "drawOffers": true,
+  "premoves": {
+    "enabled": true,
+    "multiple": true
+  },
+  "playModes": [
+    "local",
+    "engine",
+    "engineVsEngine",
+    "online"
+  ],
+  "name": "Ghost Rooks",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "fairy_pieces"
+  ],
+  "icon": "👻",
+  "description": "Rooks pass through friendly pieces. No engine supports that exactly, so Fairy-Stockfish plays an approximation (ghost rook ≈ rook, declared in engineCompatibility.pieceApproximations); every engine move is validated by the rules and evaluations are marked approximate.",
+  "startingBoards": [
+    "examples:starting_board/ghost_rooks"
+  ],
+  "engineCompatibility": {
+    "allowPartial": true,
+    "pieceApproximations": {
+      "examples:piece/ghost_rook": "R"
+    }
+  },
+  "assistance": {
+    "evaluation": true,
+    "moveQuality": true,
+    "suggestions": true
+  },
+  "category": "Fairy pieces"
+}

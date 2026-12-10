@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:action/extra_turn",
+  "name": "Give an extra turn",
+  "description": "$player moves again right after this turn, with a message. Run it with {\"type\": \"call\", \"action\": \"examples:action/extra_turn\", \"args\": {\"player\": \"$actingPlayer\"}}.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "parameters": [
+    {
+      "name": "player",
+      "description": "Who gets the extra turn."
+    }
+  ],
+  "actions": [
+    {
+      "type": "grantExtraTurn",
+      "player": "$player",
+      "turns": 1
+    },
+    {
+      "type": "showMessage",
+      "text": "Extra turn!",
+      "players": "$player"
+    }
+  ]
+}

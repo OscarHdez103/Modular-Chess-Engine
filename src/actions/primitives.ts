@@ -457,7 +457,7 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
     }),
   ),
   {
-    type: "setEngineSettings", category: "engine", description: "Changes engine-scope variables of a player (difficulty, Elo, depth, node/time limits). The bot profile reads them.",
+    type: "setEngineSettings", category: "engine", description: "Changes engine-scope variables of a player (target Elo, depth, node/time limits). The bot profile reads them.",
     schema: S("setEngineSettings", { player: E("player", "Player."), settings: { type: "object", additionalProperties: { "x-expression": "any" }, description: "Variable key → value, e.g. { \"targetElo\": 1500, \"depth\": 8 }." } }, ["settings"]),
     execute(n, ctx) {
       const p = playerId(ctx, n.player);

@@ -24,6 +24,35 @@ effects, abilities, notation and parameters:
 
 Parameters are read anywhere as `$params.<key>`.
 
+**Piece values (`pieceValues`).** A gamemode can change what pieces are worth for every AI and
+analysis: entries `{ "pieces": { "types"|"tags"|"players": … }, "value": n, "multiplier": m }` apply in
+order to each piece's `materialValue` (`value` replaces it — `0` makes a piece worth nothing, so no
+bot gains anything by taking it; `multiplier` scales it). They are used by `rules.materialValue`, i.e.
+the built-in engine and every bot built on it, move explanations and review classification, the
+material counts in player bars and the `materialValue` field in expressions. Effects can adjust a
+single piece on top (`materialValue` modifier: `set`, `multiplier`, `delta`). Engines with their own
+fixed values (Stockfish, Fairy-Stockfish) cannot follow them, so they are not offered for such a
+gamemode (the built-in engine is used instead).
+
+**Royal pieces and engines.** The built-in engine values a royal piece by its material value
+(standard kings: 0) and treats its capture as decisive only when the gamemode's rules end the
+game. Triggers that end the game (e.g. King Capture's `king_captured`) need
+`"includeSimulated": true` so searches see them.
+
+**Inheriting (`extends`).** A definition that extends another inherits every field it does not set;
+objects merge, lists and values replace. To drop an inherited field write `{ "$delete": true }`
+(e.g. `"tags": { "$delete": true }`, `"category": { "$delete": true }`), or set an empty list. The
+editor's **Inherited from …** card lists each inherited field with Override / Remove / Restore, and
+*New* can create a definition that inherits instead of copying.
+
+**Finding gamemodes.** The new-game screen has a search box (name, description, tags, category,
+pack), category tabs and tag chips. A gamemode's `category` (e.g. `"Classic variants"`,
+`"Fairy pieces"`) groups it; without one, the pack manifest's `gamemodeCategory` applies, else the
+pack's name. `Standard` comes first; categories and tags are plain content, so packs add their own.
+Starting positions are chosen on board cards (preview, name, description, board and size, player
+colours) listing every starting board the gamemode allows; *Advanced* only holds a custom FEN
+position and the seed.
+
 ## 2. Rulesets
 
 A ruleset is a list of keyed entries. Rulesets are merged in order; an entry with the same `key`
@@ -64,8 +93,30 @@ definitions referenced with `{ "type": "ref", "condition": "…", "args": { … 
 
 Triggers listen to an `event` (see the event catalogue, or a gamemode's `customEvents`) or a
 `checkpoint` (`gameStart`, `turnStart`, `turnEnd`, `roundEnd`, `afterAction`, …). Order: higher
-`priority` first, then registration order. Event payload fields are bindings (`$capturedPiece`,
-`$actingPlayer`, `$oldValue`, …). Triggers ignore legality simulations unless `includeSimulated`.
+`priority` first, then registration order. Triggers ignore legality simulations unless
+`includeSimulated`.
+
+**Bindings inside a trigger** (validated: using a name that is not bound is an error):
+
+| Binding | Meaning |
+|---|---|
+| `$state`, `$params` | The game; the gamemode's setup parameters |
+| `$player` | The event's `player`, else its `actingPlayer`, else the player to move |
+| `$event` | The event: `$event.type`, `$event.timing` and every payload field |
+| payload fields | Bound by name, e.g. `piece.captured` → `$capturedPiece`, `$capturingPiece`, `$cell`, `$affectedPlayer`; every event has `$actingPlayer`, `$turnNumber`, `$ply` |
+| loop / `let` names | Inside `forEach`, `map`, `filter`, … (`$item`/the `as` name and `$index`) |
+
+Termination and elimination events:
+
+| Event | Payload |
+|---|---|
+| `player.checked` | after a move: `$affectedPlayer` (in check), `$checkers`, `$actingPlayer` (gave check) |
+| `player.eliminated` | `$affectedPlayer` (out), `$reason` (e.g. checkmate), `$lastPlayer` (made the last move), `$remainingPlayers` |
+| `game.ended` | `$winners`, `$losers`, `$reason` (checkmate, stalemate, timeout, resignation…), `$status` (won/drawn/aborted), `$result` |
+
+`move.executed` (after) runs once the whole move is complete — use it for consequences of a move
+(e.g. an explosion around `$to`). `piece.captured` runs *during* the move, before the capturing
+piece arrives; if a reaction removes the moving piece, the move simply ends there.
 
 Actions (72 primitives) run inside the move's transaction: if one fails, the whole move is
 rolled back with its message. Categories: pieces, variables, effects, cells/links/regions,
@@ -74,15 +125,30 @@ custom events and control flow (`sequence`, `if`, `forEach`, `repeat`, `randomBr
 `call`, `fail`). Placement accepts `ifOccupied`: `fail`, `replace`, `skip`, `nearestEmpty`,
 `randomEmpty`; any action accepts `onFailure: "skip"`.
 
+### End conditions
+
+Rule-set `endCondition` entries are checked after every action (highest `priority` first). Their
+`condition` and `outcome.players` see only: `$player` — the player to act (the one who is
+checkmated or stalemated), `$lastPlayer` — who made the last move, `$opponents` — the other
+active players, plus `$state` and `$params`. `outcome.result`: `win` (players default to the
+others), `loss`, `draw` or `eliminate` (players default to `$player`); `players` must be a player
+or a list of players. In games of more than two players an eliminated player is skipped from then
+on (unless the control sets `skipEliminated: false`); if it was their turn, the turn passes to the
+next player at once, whose position is then checked too.
+
 ## 5. Effects
 
 `target` (piece/cell/player/team/game/any), `duration` (`permanent`, `turns`, `ownerTurns`,
 `rounds`, `plies`, `activations`, `ms`, `counter` with `amount`), `stacking` (`refresh`, `stack`
 + `maxStacks`, `ignore`, `replace`), `conditions`, `removeWhen`, `expireOn` (events), `onApply`,
-`onExpire`, `priority`, `icon`, `visibility` and `modifiers`:
+`onExpire`, `priority`, `icon`, `visibility` and `modifiers` — each a typed primitive with its own
+options (the editor offers them like any other type; every modifier also takes `pieces`, a piece
+filter for effects on players, teams or the game):
 `preventMovement`, `preventCapture`, `immuneToCapture`, `movementRange` (`delta`, `max`),
-`addMovementRules`, `removeMovementRules`, `materialValue`, `appearance`, `visibility`,
-`grantAbility`, `extraActions`, `preventAbilities`, `ownership`, `blockCell`.
+`addMovementRules` (`movementRules`), `removeMovementRules` (`ids`, `tags`), `materialValue`
+(`set`, `multiplier`, `delta`), `appearance` (`tint`, `opacity`, `overlay`, `badge`), `visibility`
+(`hiddenFrom`), `grantAbility` (`ability`), `extraActions` (`delta`), `preventAbilities`,
+`ownership` (`player`), `blockCell`.
 
 Turn-based durations count whole turns *after* the turn of application.
 

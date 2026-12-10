@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:control/marseillais",
+  "name": "Two moves per turn (Marseillais)",
+  "description": "White's first turn has one move; every later turn has two. actionsPerTurn is an expression evaluated at each turn start.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "initialPlayer": "white",
+  "actionsPerTurn": {
+    "op": "if",
+    "condition": {
+      "op": "eq",
+      "args": [
+        "$state.turnNumber",
+        1
+      ]
+    },
+    "then": 1,
+    "else": 2
+  },
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move"
+      ]
+    }
+  ]
+}

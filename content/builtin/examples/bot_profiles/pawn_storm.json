@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Careless pawns",
+  "icon": "♟️",
+  "description": "Thinks hard about piece moves but barely at all about pawn moves (piece-specific search settings).",
+  "engine": "standard:engine/generic",
+  "candidateGroups": [
+    {
+      "pieces": {
+        "tags": [
+          "pawn"
+        ]
+      },
+      "limits": {
+        "depth": 1,
+        "timeMs": 100
+      }
+    }
+  ],
+  "targetElo": 1300
+}

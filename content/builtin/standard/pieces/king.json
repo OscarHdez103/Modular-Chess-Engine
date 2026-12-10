@@ -6,14 +6,14 @@
   "author": "Modular Chess Platform",
   "tags": [
     "standard",
-    "royal"
+    "royal",
+    "king"
   ],
   "symbol": "K",
-  "abbreviation": "K",
   "materialValue": 0,
   "royal": true,
   "appearance": {
-    "colorSource": "owner"
+    "glyph": "king"
   },
   "movementRules": [
     {

@@ -93,6 +93,18 @@
         },
         "x-primitive": "rule"
       }
+    },
+    "tagGroups": {
+      "description": "Tag groups (derived tags) this ruleset relies on.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "tag_group"
+        },
+        "type": "string"
+      }
     }
   }
 }

@@ -5,7 +5,9 @@
   "description": "Standard chess where check does not restrict moves and you win by capturing the opposing king. Reuses every standard definition except the King Capture overrides.",
   "author": "Modular Chess Platform",
   "tags": [
-    "example"
+    "example",
+    "variant",
+    "win_condition"
   ],
   "players": [
     "standard:player/white",
@@ -52,11 +54,17 @@
       "label": "Automatically claim draws (casual)",
       "description": "Threefold repetition and the 50-move rule end the game without a claim.",
       "type": "boolean",
-      "default": false
+      "default": true
     }
   ],
   "premoves": {
     "enabled": true,
-    "multiple": false
-  }
+    "multiple": true
+  },
+  "assistance": {
+    "evaluation": false,
+    "moveQuality": false
+  },
+  "icon": "👑",
+  "category": "Classic variants"
 }

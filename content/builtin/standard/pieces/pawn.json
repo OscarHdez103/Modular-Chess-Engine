@@ -9,10 +9,9 @@
     "pawn"
   ],
   "symbol": "P",
-  "abbreviation": "P",
   "materialValue": 1,
   "appearance": {
-    "colorSource": "owner"
+    "glyph": "pawn"
   },
   "movementRules": [
     {

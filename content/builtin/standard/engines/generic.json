@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:engine/generic",
+  "name": "Built-in engine",
+  "description": "The application's own engine. It searches the game's own legal actions (moves, drops, abilities), so it plays every gamemode, including custom pieces, triggers and abilities no external engine understands. Weaker than Stockfish. Strength is set as an approximate Elo (100–1800).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "provider": "generic",
+  "capabilities": {
+    "evaluate": true,
+    "multiPV": 256,
+    "limits": [
+      "depth",
+      "timeMs",
+      "nodes"
+    ],
+    "nonMovementActions": true
+  },
+  "compatibility": {
+    "anyGamemode": true
+  },
+  "defaultLimits": {
+    "timeMs": 1500
+  },
+  "heuristics": {
+    "material": 1,
+    "centrality": 4,
+    "mobility": 0,
+    "threats": 0,
+    "safety": 0,
+    "quiescence": 8
+  },
+  "icon": "⚙️",
+  "strength": {
+    "model": [
+      {
+        "elo": 100,
+        "depth": 1,
+        "timeMs": 200,
+        "quiescence": 0,
+        "mistakeRate": 0.85,
+        "mistakeTemperature": 6
+      },
+      {
+        "elo": 350,
+        "depth": 1,
+        "timeMs": 200,
+        "quiescence": 0,
+        "mistakeRate": 0.7,
+        "mistakeTemperature": 5
+      },
+      {
+        "elo": 600,
+        "depth": 1,
+        "timeMs": 200,
+        "quiescence": 0,
+        "mistakeRate": 0.6,
+        "mistakeTemperature": 4
+      },
+      {
+        "elo": 800,
+        "depth": 1,
+        "timeMs": 200,
+        "quiescence": 0,
+        "mistakeRate": 0.35,
+        "mistakeTemperature": 2.5
+      },
+      {
+        "elo": 1000,
+        "depth": 1,
+        "timeMs": 300,
+        "quiescence": 2,
+        "mistakeRate": 0.2,
+        "mistakeTemperature": 1.5
+      },
+      {
+        "elo": 1250,
+        "depth": 2,
+        "timeMs": 500,
+        "quiescence": 4,
+        "mistakeRate": 0.1,
+        "mistakeTemperature": 1
+      },
+      {
+        "elo": 1380,
+        "depth": 3,
+        "timeMs": 800,
+        "quiescence": 8,
+        "mistakeRate": 0.04,
+        "mistakeTemperature": 0.7
+      },
+      {
+        "elo": 1500,
+        "depth": 4,
+        "timeMs": 1500,
+        "quiescence": 8,
+        "mistakeRate": 0
+      },
+      {
+        "elo": 1700,
+        "depth": 6,
+        "timeMs": 3000,
+        "quiescence": 8,
+        "mistakeRate": 0
+      },
+      {
+        "elo": 1800,
+        "depth": 8,
+        "timeMs": 4000,
+        "quiescence": 8,
+        "mistakeRate": 0
+      }
+    ],
+    "calibrated": {
+      "min": 1250,
+      "max": 1500
+    }
+  }
+}

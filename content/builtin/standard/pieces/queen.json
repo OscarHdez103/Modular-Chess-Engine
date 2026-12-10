@@ -6,13 +6,14 @@
   "author": "Modular Chess Platform",
   "tags": [
     "standard",
-    "major_piece"
+    "major_piece",
+    "queen",
+    "promotion_target"
   ],
   "symbol": "Q",
-  "abbreviation": "Q",
   "materialValue": 9,
   "appearance": {
-    "colorSource": "owner"
+    "glyph": "queen"
   },
   "movementRules": [
     {

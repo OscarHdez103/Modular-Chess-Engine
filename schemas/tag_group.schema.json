@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/tag_group.schema.json",
+  "title": "Tag group",
+  "description": "A reusable tag selector that names a derived tag: every piece type whose tags satisfy `match` also carries `tag` in games that include the group (through a ruleset's or gamemode's tagGroups). Example: castling_partner = any of [rook].",
+  "additionalProperties": false,
+  "examples": [],
+  "x-kind": "tag_group",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "tag",
+    "match"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:tag_group/example\". Independent of the file name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "description": "Display name.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description shown in the editor and menus.",
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering and by conditions.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z0-9_:-]+$",
+        "type": "string"
+      }
+    },
+    "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "tag_group"
+          },
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "tag": {
+      "pattern": "^[a-z0-9_:-]+$",
+      "description": "The derived tag, e.g. \"castling_partner\" or \"mypack:flyer\".",
+      "type": "string"
+    },
+    "match": {
+      "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_:-]+\\*?$"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_:-]+\\*?$"
+              }
+            },
+            "any": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_:-]+\\*?$"
+              }
+            },
+            "none": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_:-]+\\*?$"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

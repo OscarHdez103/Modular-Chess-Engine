@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:action/explode",
+  "name": "Explode around a cell",
+  "description": "Removes every non-pawn, non-royal piece next to $cell (8 neighbours). Shows forEach over a filtered list with a named loop variable ($c).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "parameters": [
+    {
+      "name": "cell",
+      "description": "Centre of the explosion."
+    }
+  ],
+  "actions": [
+    {
+      "type": "forEach",
+      "list": {
+        "op": "filter",
+        "list": {
+          "op": "neighbors",
+          "cell": "$cell",
+          "diagonal": true
+        },
+        "as": "c",
+        "where": {
+          "op": "and",
+          "args": [
+            {
+              "op": "not",
+              "value": "$c.empty"
+            },
+            {
+              "op": "neq",
+              "args": [
+                "$c.occupant.type",
+                "standard:piece/pawn"
+              ]
+            },
+            {
+              "op": "not",
+              "value": {
+                "op": "coalesce",
+                "args": [
+                  "$c.occupant.royal",
+                  false
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "as": "c",
+      "actions": [
+        {
+          "type": "removePiece",
+          "piece": "$c.occupant"
+        }
+      ]
+    },
+    {
+      "type": "showMessage",
+      "text": "Boom!",
+      "cell": "$cell"
+    }
+  ]
+}

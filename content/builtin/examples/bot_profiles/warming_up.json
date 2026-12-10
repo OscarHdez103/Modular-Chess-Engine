@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Warming up",
+  "icon": "\ud83d\udcc8",
+  "description": "Starts weak (about 800 Elo) and gains 60 Elo with every move it makes.",
+  "engine": "standard:engine/stockfish",
+  "adjustable": false,
+  "targetElo": 800,
+  "dynamic": {
+    "targetElo": {
+      "op": "clamp",
+      "value": {
+        "op": "add",
+        "args": [
+          800,
+          {
+            "op": "multiply",
+            "args": [
+              60,
+              "$player.movesMade"
+            ]
+          }
+        ]
+      },
+      "min": 400,
+      "max": 3190
+    }
+  }
+}

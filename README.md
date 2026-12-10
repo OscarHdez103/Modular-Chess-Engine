@@ -3,10 +3,44 @@
 A data-driven chess engine, variant system and gamemode editor. Standard chess and every variant
 are described by JSON content interpreted by generic primitives.
 
-**Current state: Phase 2 (rules engine) of 7 complete.** Standard Chess, King Capture and
-Chess960 are fully playable headlessly through the generic rules engine (conditions, actions,
-triggers, effects, abilities, rulesets, control, clocks, FEN/SAN/PGN), verified by perft and
-integration tests. The graphical interface arrives in Phase 3. See `PROGRESS.md` for exact status.
+**Current state: Phases 1–5 and 6A complete.** Standard Chess, King Capture, Chess960, Crazyhouse,
+Cannons & Horses and a reserves/abilities demo are playable in a desktop app (Electron) or browser
+build with a Chess.com-style interface — locally, against Stockfish, Fairy-Stockfish or the
+built-in engine, or engine versus engine (including automated matches). Everything runs on the
+generic, data-driven rules engine (verified by perft and integration tests). The **content
+editor** (Main menu → Open Editor; see `docs/guides/editor.md`) edits every kind of definition
+visually or as JSON, with specialised editors for pieces, boards, positions, logic, controls,
+clocks and bots, and a test mode with inspector, event log and "why" explanations. Games are
+saved automatically and by name, resumed with **Continue**, replayed, commented, undone/redone,
+imported/exported (game files, PGN, FEN) and content packs are shared as `.mcpack` archives, with
+local profiles and statistics (Phase 6A; `docs/guides/saves-and-sharing.md`). Private,
+player-hosted multiplayer is Phase 6B (not built yet). See `PROGRESS.md`.
+
+## Playing against the computer
+
+In **New game → Players**, set any player to a bot instead of 👤 Human (both players for engine
+versus engine):
+
+* 🐟 **Stockfish** — standard chess and Chess960. Target Elo 0–3600 (steps of 50 or an exact
+  value): *native* inside 1320–3190, *estimated (≈)* outside it, or **Max**.
+* 🧚 **Fairy-Stockfish** — custom variants whose rules translate automatically from their JSON
+  (custom boards and pieces, King Capture, drops). Gamemodes it only partly understands are
+  played as an approximation (warned; its moves are validated, the built-in engine is the
+  fallback); unsupported ones show why.
+* ⚙️ **Built-in engine** — every gamemode, including abilities and triggers; levels 1–10.
+* 🎲 **Random mover** and **challenge bots** (examples pack): second-best move, equalizer,
+  weakening/strengthening Stockfish, Jekyll & Hyde, imitation, capture hunter, …
+
+In the game: the evaluation bar (left of the board) and move-quality icons (on the moved piece)
+are external help — shown live only where the gamemode allows it (not in Standard Chess), always
+in analysis mode after the game (**🔍 Analyse game**), and subject to your settings;
+⏸ pause / ⏯ step / speed for engine games. **⚔ Engine matches** (main menu) or `npm run match`
+run series of games with statistics. Details: `docs/guides/engines-and-bots.md`. Stockfish and
+Fairy-Stockfish are GPL-3 (see `docs/licenses/THIRD_PARTY.md`).
+
+Built-in content is protected: the app restores `content/builtin` from
+`resources/protected/builtin-content.json` if files are missing or changed (backups in
+`content/.recovered/`). Put your own content in `content/custom`.
 
 Dead-position detection covers insufficient material only, so complete FIDE dead-position
 compliance is not claimed.
@@ -17,10 +51,10 @@ compliance is not claimed.
 |---|---|
 | `PROJECT_SPEC.md` | Master specification (authoritative requirements) |
 | `ROADMAP.md` | Phases, milestones, exit criteria |
-| `PROGRESS.md` | Generated status of all 1,708 indexed requirements, test results, limitations |
+| `PROGRESS.md` | Generated status of all 1,739 indexed requirements, test results, limitations |
 | `docs/ARCHITECTURE.md` | Stack, layering, state model, schema conventions, interfaces |
 | `docs/requirements/` | Requirement index, statuses, challenge-coverage analysis |
-| `docs/guides/` | Content authoring and extension guides |
+| `docs/guides/` | Content authoring, extension, engines, editor, saves and sharing guides |
 | `schemas/` | Generated JSON Schemas for every definition kind and primitive |
 
 ## Requirements
@@ -31,11 +65,16 @@ Node.js 20 or newer (developed on Node 22).
 
 ```bash
 npm install
+npm run app                # build and start the desktop app (Electron)
+npm run dev                # browser build with hot reload at http://localhost:5173
+npm run e2e                # Playwright end-to-end tests (set CHROME_PATH to use an installed Chrome)
 npm run check              # typecheck + all tests + content validation
 npm test                   # tests only
 npm run validate-content   # validate all packs (add -- --safe-mode or -- --verbose)
 npm run demo               # headless demo: positions, pseudo-legal moves, threat maps
 npm run perft              # perft suite (worker threads); add -- --max-nodes 1e9 for all depth-5 counts
+npm run match -- --bot standard:bot_profile/stockfish:elo=1500 --bot standard:bot_profile/builtin:level=6 --games 10
+npm run content:protect    # after intentionally changing content/builtin: update the protected copy
 npm run schemas            # regenerate schemas/
 npm run req:index          # re-index PROJECT_SPEC.md requirements
 npm run progress           # regenerate PROGRESS.md from docs/requirements/status.json

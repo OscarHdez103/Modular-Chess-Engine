@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "name": "Cannons & Horses",
+  "description": "Chess with xiangqi cannons (capture by jumping a screen) and lame-leaping horses. Custom pieces translated for Fairy-Stockfish (the cannon declares exact Betza). A training variant: evaluation bar, move-quality marks and best-move arrows are allowed during play. Bots use the example opening book; a tag group makes horses and cannons minor pieces.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "fairy_pieces"
+  ],
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "startingBoards": [
+    "examples:starting_board/cannons_horses"
+  ],
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws"
+  ],
+  "control": "standard:control/alternating_turns",
+  "clocks": [
+    "standard:clock/unlimited",
+    "standard:clock/bullet_1_0",
+    "standard:clock/blitz_3_2",
+    "standard:clock/blitz_5_3",
+    "standard:clock/rapid_10_0",
+    "standard:clock/rapid_15_10",
+    "standard:clock/classical_30_0",
+    "standard:clock/delay_5_5",
+    "standard:clock/bronstein_5_5"
+  ],
+  "defaultClock": "standard:clock/unlimited",
+  "notation": "standard:notation/san",
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "drawOffers": true,
+  "premoves": {
+    "enabled": true,
+    "multiple": true
+  },
+  "playModes": [
+    "local",
+    "engine",
+    "engineVsEngine"
+  ],
+  "icon": "examples:asset/cannon",
+  "assistance": {
+    "evaluation": true,
+    "moveQuality": true,
+    "suggestions": true
+  },
+  "openingBooks": [
+    "examples:opening_book/cannons_horses"
+  ],
+  "tagGroups": [
+    "examples:tag_group/custom_minors"
+  ],
+  "category": "Fairy pieces"
+}

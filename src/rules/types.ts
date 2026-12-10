@@ -16,6 +16,8 @@ export interface GameAction {
   to?: string;
   /** Choices already made (e.g. { "promotion": "standard:piece/queen" }). */
   choices?: Record<string, string>;
+  /** Choices made with the move's own rule (movement rule "choices"), by key; values as text. */
+  ruleChoices?: Record<string, string>;
   /** Move details (moves only). */
   candidate?: MoveCandidate;
   ability?: string;

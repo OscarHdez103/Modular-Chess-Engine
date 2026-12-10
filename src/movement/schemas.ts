@@ -2,6 +2,7 @@
  * JSON schemas of the movement primitives and the expression contexts they use. Registered into
  * ContentExtensions so the loader validates rules and type-checks their expressions.
  */
+import { TAG_MATCH_SCHEMA } from "../core/tags.js";
 import type { ContentExtensions, PrimitiveSchema } from "../content/extensions.js";
 import { T } from "../expressions/types.js";
 
@@ -51,8 +52,27 @@ const common: Record<string, unknown> = {
   tags: { type: "array", items: { type: "string" }, description: 'Labels on generated moves, e.g. "pawn_move", "double_step" (read by rules such as the fifty-move rule).' },
   consumesTurn: { type: "boolean", default: true },
   mandatory: { type: "boolean", default: false, description: "Interpreted by rulesets (e.g. mandatory capture)." },
-  choices: { description: "Further choices this move requires (interpreted from phase 2).", "x-phase": 2 },
-  onExecute: { type: "array", items: { "x-primitive": "action", type: "object", required: ["type"] }, "x-context": "move", description: "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)." },
+  choices: {
+    type: "array",
+    description: "Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each combination is a separate legal move; the chosen values are $choice.<key> in onExecute. Players are asked when a destination has several.",
+    items: {
+      type: "object",
+      additionalProperties: false,
+      required: ["key"],
+      properties: {
+        key: { type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*$", description: "Name of the choice ($choice.<key>)." },
+        prompt: { type: "string", description: "Question shown to the player." },
+        options: {
+          type: "array",
+          minItems: 1,
+          items: { type: "object", additionalProperties: false, required: ["value"], properties: { value: { anyOf: [{ type: "string" }, { type: "number" }, { type: "boolean" }] }, label: { type: "string" } } },
+          description: "The possible answers.",
+        },
+        optionsFrom: { "x-expression": "list<any>", "x-context": "moveChoice", description: "Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destination, $captured, $state." },
+      },
+    },
+  },
+  onExecute: { type: "array", items: { "x-primitive": "action", type: "object", required: ["type"] }, "x-context": "move", description: "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destination, $path, $captured, $action, $choice — the rule's chosen values by key —, $state)." },
 };
 
 const distance = {
@@ -132,7 +152,7 @@ MOVEMENT_PRIMITIVES.push(
       "coordinated",
       {
         direction: { ...vec, description: "Search direction for the partner (frame applies)." },
-        partner: { type: "object", additionalProperties: false, properties: { tags: { type: "array", items: { type: "string" } }, types: { type: "array", items: { type: "string", "x-ref": { kind: "piece" } } } } },
+        partner: { type: "object", additionalProperties: false, properties: { tags: TAG_MATCH_SCHEMA, types: { type: "array", items: { type: "string", "x-ref": { kind: "piece" } } } } },
         moverTo: { type: "object", additionalProperties: false, properties: { file: { anyOf: [{ type: "string" }, { type: "integer", minimum: 1 }] }, offset: vec } },
         partnerTo: { type: "object", additionalProperties: false, properties: { file: { anyOf: [{ type: "string" }, { type: "integer", minimum: 1 }] }, offset: vec } },
         requireUnmoved: { type: "boolean", default: true },
@@ -171,6 +191,18 @@ export function registerMovement(ext: ContentExtensions): void {
       captured: T.list(T.piece),
       params: T.object,
     },
+  });
+  ext.registerContext({
+    name: "move",
+    description: "the actions of a move (onExecute)",
+    purity: "effectful",
+    bindings: { piece: T.piece, owner: T.nullable(T.player), player: T.player, actingPlayer: T.player, origin: T.cell, destination: T.cell, path: T.list(T.cell), captured: T.list(T.piece), action: T.object, choice: T.nullable(T.object), state: T.state, params: T.object },
+  });
+  ext.registerContext({
+    name: "moveChoice",
+    description: "the answers of a move's choice",
+    purity: "pure",
+    bindings: { piece: T.piece, owner: T.nullable(T.player), player: T.nullable(T.player), origin: T.cell, destination: T.cell, captured: T.list(T.piece), state: T.state, params: T.object },
   });
   ext.registerContext({
     name: "pieceStatic",

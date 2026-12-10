@@ -1,0 +1,1279 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://modular-chess.local/schemas/primitives.modifier.schema.json",
+  "title": "modifier primitives",
+  "oneOf": [
+    {
+      "title": "preventMovement",
+      "description": "The piece cannot move (it can still be captured).",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "preventMovement"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "preventCapture",
+      "description": "The piece moves but cannot capture.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "preventCapture"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "immuneToCapture",
+      "description": "The piece cannot be captured.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "immuneToCapture"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "movementRange",
+      "description": "Changes how far sliding moves reach.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "movementRange"
+        },
+        "delta": {
+          "type": "integer",
+          "description": "Cells added to (or, negative, removed from) every sliding move's range.",
+          "default": -1,
+          "examples": [
+            -1,
+            2
+          ]
+        },
+        "max": {
+          "type": "integer",
+          "description": "Caps sliding range at this many cells.",
+          "minimum": 1,
+          "examples": [
+            2
+          ]
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "addMovementRules",
+      "description": "Adds movement rules while active.",
+      "type": "object",
+      "required": [
+        "type",
+        "movementRules"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "addMovementRules"
+        },
+        "movementRules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "x-primitive": "movement",
+            "x-context": "movement"
+          },
+          "description": "Rules added to the piece's own.",
+          "default": []
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "removeMovementRules",
+      "description": "Removes movement rules (by rule id or rule tag) while active.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "removeMovementRules"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Movement rule ids.",
+          "examples": [
+            [
+              "double_step"
+            ]
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Movement rule tags.",
+          "examples": [
+            [
+              "capture"
+            ]
+          ]
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "materialValue",
+      "description": "Changes the piece's material value (engines, bots, analysis, material display). Applied in order: set, then multiplier, then delta; never below 0.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "materialValue"
+        },
+        "set": {
+          "type": "number",
+          "description": "Replaces the value (0 = worth nothing; no AI gains anything by taking it).",
+          "minimum": 0,
+          "examples": [
+            0,
+            12
+          ]
+        },
+        "multiplier": {
+          "type": "number",
+          "description": "Multiplies the value.",
+          "minimum": 0,
+          "examples": [
+            2,
+            0.5
+          ]
+        },
+        "delta": {
+          "type": "number",
+          "description": "Adds to the value (negative subtracts).",
+          "examples": [
+            3,
+            -1
+          ]
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "appearance",
+      "description": "Changes how the piece looks while active (on top of its own appearance and overlays).",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "appearance"
+        },
+        "tint": {
+          "type": "string",
+          "description": "Fill colour.",
+          "examples": [
+            "#7fd3ff"
+          ]
+        },
+        "opacity": {
+          "type": "number",
+          "description": "0 (invisible) to 1.",
+          "minimum": 0,
+          "maximum": 1,
+          "examples": [
+            0.5
+          ]
+        },
+        "overlay": {
+          "type": "string",
+          "description": "Drawn over the middle of the piece: an emoji or short text, or an image asset id (e.g. my_pack:asset/ice).",
+          "examples": [
+            "❄️",
+            "my_pack:asset/ice"
+          ]
+        },
+        "badge": {
+          "type": "string",
+          "description": "Small corner badge text (a few characters).",
+          "examples": [
+            "2",
+            "⏳"
+          ]
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "visibility",
+      "description": "Hides the piece from other players' view (it still plays by the rules; engines still see it).",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "visibility"
+        },
+        "hiddenFrom": {
+          "enum": [
+            "opponents",
+            "everyone"
+          ],
+          "default": "opponents",
+          "description": "Who does not see it on the board (test mode always shows it, faded)."
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "grantAbility",
+      "description": "Gives an ability while active.",
+      "type": "object",
+      "required": [
+        "type",
+        "ability"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "grantAbility"
+        },
+        "ability": {
+          "type": "string",
+          "x-ref": {
+            "kind": "ability"
+          },
+          "description": "The ability."
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "preventAbilities",
+      "description": "No abilities can be used while active.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "preventAbilities"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "extraActions",
+      "description": "More (or fewer) actions per turn for the affected player.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "extraActions"
+        },
+        "delta": {
+          "type": "integer",
+          "description": "Actions added per turn.",
+          "default": 1,
+          "examples": [
+            1,
+            -1
+          ]
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "ownership",
+      "description": "Temporary control: the piece belongs to another player while active (the original owner is restored when it ends).",
+      "type": "object",
+      "required": [
+        "type",
+        "player"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "ownership"
+        },
+        "player": {
+          "x-expression": "player",
+          "x-context": "condition",
+          "description": "The new owner.",
+          "examples": [
+            "$player"
+          ]
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "blockCell",
+      "description": "The target cell is blocked while active (nothing may enter or pass).",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "blockCell"
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect).",
+          "properties": {
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": {
+                  "kind": "piece"
+                }
+              },
+              "description": "Piece types."
+            },
+            "tags": {
+              "description": "Piece tags.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_:-]+\\*?$"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "any": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    },
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_:-]+\\*?$"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Owners (player ids)."
+            }
+          }
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

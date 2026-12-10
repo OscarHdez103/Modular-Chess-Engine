@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Light-square lover",
+  "icon": "⬜",
+  "description": "Prefers moves that land on light squares, worth about a pawn to it (configurable preference).",
+  "engine": "standard:engine/generic",
+  "selection": {
+    "strategy": "preference",
+    "preference": {
+      "op": "if",
+      "condition": {
+        "op": "eq",
+        "args": [
+          {
+            "op": "mod",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "coalesce",
+                    "args": [
+                      "$destination.x",
+                      0
+                    ]
+                  },
+                  {
+                    "op": "coalesce",
+                    "args": [
+                      "$destination.y",
+                      0
+                    ]
+                  }
+                ]
+              },
+              2
+            ]
+          },
+          1
+        ]
+      },
+      "then": 1,
+      "else": 0
+    },
+    "preferenceWeight": 100
+  },
+  "targetElo": 1300
+}

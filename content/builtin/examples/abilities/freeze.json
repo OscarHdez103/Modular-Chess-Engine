@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:ability/freeze",
+  "name": "Freeze",
+  "description": "Spend 1 mana: an enemy piece cannot move on its owner's next turn.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "icon": "examples:asset/snowflake",
+  "maxUses": 2,
+  "cost": [
+    {
+      "scope": "player",
+      "key": "mana",
+      "amount": 1
+    }
+  ],
+  "targets": [
+    {
+      "name": "victim",
+      "kind": "piece",
+      "from": {
+        "op": "filter",
+        "list": "$state.pieces",
+        "as": "p",
+        "where": {
+          "op": "and",
+          "args": [
+            {
+              "op": "neq",
+              "args": [
+                "$p.owner",
+                "$player"
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                "$p.location",
+                "board"
+              ]
+            },
+            {
+              "op": "not",
+              "value": "$p.royal"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "actions": [
+    {
+      "type": "applyEffect",
+      "effect": "examples:effect/frozen",
+      "target": "$victim"
+    }
+  ]
+}

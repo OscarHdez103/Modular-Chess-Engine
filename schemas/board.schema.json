@@ -568,10 +568,43 @@
                 }
               },
               "tags": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "all": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "any": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "none": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               "players": {
                 "type": "array",

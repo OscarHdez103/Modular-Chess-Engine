@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:expression/material",
+  "name": "Material of a player",
+  "description": "Sum of the material values of $player's pieces (map + sum).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "parameters": [
+    {
+      "name": "player",
+      "type": "player"
+    }
+  ],
+  "returns": "number",
+  "body": {
+    "op": "sum",
+    "list": {
+      "op": "map",
+      "list": {
+        "op": "pieces",
+        "owner": "$player"
+      },
+      "as": "p",
+      "value": "$p.materialValue"
+    }
+  }
+}

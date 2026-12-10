@@ -5,6 +5,7 @@
  */
 import { GridTopology } from "../board/topology.js";
 import { RegionTable, registerRegionPrimitives } from "../board/regions.js";
+import { registerModifierPrimitives } from "../effects/modifiers.js";
 import { resolveOrientation } from "../board/orientation.js";
 import type { Diagnostic } from "../core/diagnostics.js";
 import { DEFAULT_LIMITS, type Limits } from "../core/limits.js";
@@ -12,6 +13,7 @@ import { generateSeed } from "../core/rng.js";
 import { ContentExtensions } from "../content/extensions.js";
 import { ContentManager } from "../content/manager.js";
 import { MigrationRegistry } from "../content/migrations.js";
+import { contentFixups } from "../content/fixups.js";
 import { CURRENT_SCHEMA_VERSION } from "../content/schema/common.js";
 import type { ContentSource } from "../content/loader.js";
 import type { RuleSnapshot } from "../content/snapshot.js";
@@ -53,6 +55,7 @@ export function createRegistries(): Registries {
   extensions.registerContext({ name: "initialization", description: "an initial value (evaluated once at game initialisation)", purity: "effectful", bindings: initBindings });
   extensions.registerContext({ name: "derivedVariable", description: "a derived variable", purity: "pure", bindings: initBindings });
   registerRegionPrimitives(extensions);
+  registerModifierPrimitives(extensions);
   registerMovement(extensions);
   registerRuleEntries(extensions);
   registerPlacementPrimitives(extensions);
@@ -68,12 +71,17 @@ export function createRegistries(): Registries {
   };
   extensions.registerContext({ name: "condition", description: "a game condition", purity: "pure", bindings: gameBindings });
   extensions.registerContext({ name: "action", description: "an action (evaluated when it runs)", purity: "effectful", bindings: gameBindings });
-  extensions.registerContext({ name: "endCondition", description: "an end condition or draw claim", purity: "pure", bindings: { ...gameBindings, player: T.player } });
+  // Only what is really bound where these are evaluated (session end conditions, draw claims, engine objectives).
+  extensions.registerContext({ name: "pieceAppearance", description: "how a piece is drawn (indicators; evaluated after every action)", purity: "pure", bindings: { state: T.state, params: T.object, piece: T.piece, owner: T.nullable(T.player), player: T.nullable(T.player) } });
+  extensions.registerContext({ name: "endCondition", description: "an end condition or draw claim", purity: "pure", bindings: { state: T.state, params: T.object, player: T.player, lastPlayer: T.nullable(T.player), opponents: T.list(T.player) } });
+  // Triggers bind their event's payload (added per trigger) on top of these.
+  extensions.registerContext({ name: "trigger", description: "a trigger's conditions and actions", purity: "effectful", bindings: { state: T.state, params: T.object, player: T.nullable(T.player), event: T.object, trigger: T.any } });
+  extensions.registerContext({ name: "bot", description: "a bot profile setting (evaluated before each of the bot's moves)", purity: "pure", bindings: { ...gameBindings, player: T.player, opponent: T.nullable(T.player), evaluation: T.number } });
   extensions.registerContext({ name: "transformation", description: "a transformation condition", purity: "pure", bindings: { ...gameBindings, piece: T.piece, owner: T.player, player: T.player, origin: T.cell, destination: T.cell } });
   const conditions = createConditionRegistry();
   extensions.conditionExpander = (node, pointer) => conditions.expand(node, pointer);
   const actions = createActionRegistry();
-  for (const a of actions.list()) extensions.registerPrimitive("action", { type: a.type, description: a.description, schema: a.schema, status: "implemented" });
+  for (const a of actions.list()) extensions.registerPrimitive("action", { type: a.type, description: a.description, schema: a.schema, status: "implemented", ...(a.category ? { category: a.category } : {}) });
 
   const events = new EventCatalog();
   extensions.eventBindings = (name) => {
@@ -99,7 +107,7 @@ export function createRegistries(): Registries {
     actions,
     extensions,
     operators: createOperatorRegistry(),
-    migrations: new MigrationRegistry(CURRENT_SCHEMA_VERSION),
+    migrations: contentFixups(new MigrationRegistry(CURRENT_SCHEMA_VERSION)),
     movement,
     events,
   };
@@ -230,7 +238,7 @@ export class Runtime {
       snapshot = r.snapshot;
     }
     const world = new GameWorld(snapshot, startingBoardId, { operators: this.registries.operators, limits: this.limits });
-    world.expandCondition = (n) => this.registries.conditions.expandOrThrow(n);
+    world.expandCondition = memoExpand((n) => this.registries.conditions.expandOrThrow(n));
     const state = createInitialState(world, { seed: opts.seed ?? generateSeed() });
     return new GameInstance(world, state, this.registries);
   }
@@ -267,12 +275,29 @@ export class Runtime {
     }
     for (const k of Object.keys(opts.params ?? {})) if (!(gm.parameters as { key: string }[] | undefined)?.some((p) => p.key === k)) throw new Error(`Gamemode "${gm.name}" has no parameter "${k}"`);
     const world = new GameWorld(snapshot, startingBoard, { operators: this.registries.operators, limits: this.limits, gamemodeId });
-    world.expandCondition = (n) => this.registries.conditions.expandOrThrow(n);
+    world.expandCondition = memoExpand((n) => this.registries.conditions.expandOrThrow(n));
+    // A starting board given as a FEN (no piece list) is set up from it: pieces, side to move,
+    // castling, en passant and move counters.
+    const sbDef = snapshot.definitions[startingBoard] as { fen?: string; pieces?: unknown[] } | undefined;
+    if (typeof sbDef?.fen === "string" && sbDef.fen.trim() && !sbDef.pieces?.length && !opts.setup) {
+      const fen = sbDef.fen;
+      opts = { ...opts, setup: (s) => applyFen(s.world, s.state, s.writer, fen) };
+    }
     const state = createInitialState(world, { seed: opts.seed ?? generateSeed(), params });
     const session = new GameSession(world, state, { actions: this.registries.actions, movement: this.registries.movement, events: this.registries.events }, opts);
     if (opts.start !== false) session.start();
     return session;
   }
+}
+
+/**
+ * Rebuilds a session from a rule snapshot and a game state, e.g. inside an engine worker (the
+ * snapshot is self-contained, so no content needs to be loaded there).
+ */
+export function resumeSession(runtime: Runtime, snapshot: RuleSnapshot, gamemodeId: string, startingBoard: string, state: GameState): GameSession {
+  const world = new GameWorld(snapshot, startingBoard, { operators: runtime.registries.operators, limits: runtime.limits, gamemodeId });
+  world.expandCondition = memoExpand((n) => runtime.registries.conditions.expandOrThrow(n));
+  return GameSession.resume(world, state, { actions: runtime.registries.actions, movement: runtime.registries.movement, events: runtime.registries.events }, { keepEventLog: false });
 }
 
 export class GameInstance {
@@ -300,4 +325,19 @@ function literalRegionNames(node: unknown, out = new Set<string>()): Set<string>
     }
   }
   return out;
+}
+
+/**
+ * Condition expansion is pure for a game (fixed content), and the same content objects are
+ * expanded on every evaluation (end conditions after each searched move): memoised by identity.
+ */
+function memoExpand(f: (n: unknown) => unknown): (n: unknown) => unknown {
+  const memo = new WeakMap<object, unknown>();
+  return (n) => {
+    if (!n || typeof n !== "object") return f(n);
+    if (memo.has(n)) return memo.get(n);
+    const v = f(n);
+    memo.set(n, v);
+    return v;
+  };
 }

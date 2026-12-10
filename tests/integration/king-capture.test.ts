@@ -91,7 +91,8 @@ describe("King Capture", () => {
   });
   it("time-out: opponent wins even with a lone king", async () => {
     const c = fakeClock();
-    const s = await kc("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", { clock: "standard:clock/bullet_1_0", now: c.now });
+    const s = await kc("4k3/8/8/8/8/8/4P3/4K3 b - - 0 1", { clock: "standard:clock/bullet_1_0", now: c.now });
+    play(s, "Kd7");
     c.t += 61_000;
     s.tick();
     expect(s.result).toMatchObject({ status: "won", winners: ["black"] });

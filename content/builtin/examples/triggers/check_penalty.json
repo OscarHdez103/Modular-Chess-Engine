@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "name": "Check costs the engine 300 Elo",
+  "description": "At the start of a turn in check, the player's engine strength drops by 300 Elo (from full strength: 3190). Only matters for bots.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "turn.started",
+  "conditions": [
+    {
+      "type": "expression",
+      "value": "$player.inCheck"
+    }
+  ],
+  "actions": [
+    {
+      "type": "setEngineSettings",
+      "player": "$player",
+      "settings": {
+        "targetElo": {
+          "op": "max",
+          "args": [
+            400,
+            {
+              "op": "subtract",
+              "args": [
+                {
+                  "op": "if",
+                  "condition": {
+                    "op": "eq",
+                    "args": [
+                      {
+                        "op": "get",
+                        "object": "$player.engine",
+                        "key": "targetElo"
+                      },
+                      "max"
+                    ]
+                  },
+                  "then": 3190,
+                  "else": {
+                    "op": "coalesce",
+                    "args": [
+                      {
+                        "op": "get",
+                        "object": "$player.engine",
+                        "key": "targetElo"
+                      },
+                      3190
+                    ]
+                  }
+                },
+                300
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

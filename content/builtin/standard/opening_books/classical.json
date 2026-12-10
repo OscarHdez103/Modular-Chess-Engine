@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "name": "Classical openings",
+  "description": "Common master-level openings with rough relative frequencies (up to 10 plies). Bots follow them while the game matches, choosing continuations by weight with the game's seeded randomness.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "gamemodes": [
+    "standard:gamemode/classic"
+  ],
+  "lines": [
+    {
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+      "weight": 8,
+      "name": "Ruy Lopez, Closed"
+    },
+    {
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4",
+      "weight": 4,
+      "name": "Ruy Lopez, Berlin"
+    },
+    {
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3",
+      "weight": 6,
+      "name": "Italian Game, Giuoco Pianissimo"
+    },
+    {
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7",
+      "weight": 3,
+      "name": "Italian, Two Knights"
+    },
+    {
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6",
+      "weight": 3,
+      "name": "Scotch Game"
+    },
+    {
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4",
+      "weight": 3,
+      "name": "Petrov Defence"
+    },
+    {
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+      "weight": 7,
+      "name": "Sicilian, Najdorf"
+    },
+    {
+      "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5",
+      "weight": 4,
+      "name": "Sicilian, Sveshnikov"
+    },
+    {
+      "moves": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6",
+      "weight": 3,
+      "name": "Sicilian, Taimanov"
+    },
+    {
+      "moves": "e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7",
+      "weight": 2,
+      "name": "Sicilian, Closed"
+    },
+    {
+      "moves": "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7",
+      "weight": 4,
+      "name": "French, Classical"
+    },
+    {
+      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6",
+      "weight": 3,
+      "name": "French, Advance"
+    },
+    {
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+      "weight": 4,
+      "name": "Caro-Kann, Classical"
+    },
+    {
+      "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6",
+      "weight": 3,
+      "name": "Caro-Kann, Advance"
+    },
+    {
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qa5",
+      "weight": 1,
+      "name": "Scandinavian"
+    },
+    {
+      "moves": "e4 g6 d4 Bg7 Nc3 d6",
+      "weight": 1,
+      "name": "Modern Defence"
+    },
+    {
+      "moves": "e4 d6 d4 Nf6 Nc3 g6",
+      "weight": 2,
+      "name": "Pirc Defence"
+    },
+    {
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O",
+      "weight": 7,
+      "name": "Queen's Gambit Declined"
+    },
+    {
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
+      "weight": 5,
+      "name": "Slav Defence"
+    },
+    {
+      "moves": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6",
+      "weight": 3,
+      "name": "Queen's Gambit Accepted"
+    },
+    {
+      "moves": "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O",
+      "weight": 6,
+      "name": "Nimzo-Indian"
+    },
+    {
+      "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O",
+      "weight": 6,
+      "name": "King's Indian"
+    },
+    {
+      "moves": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5",
+      "weight": 4,
+      "name": "Grünfeld"
+    },
+    {
+      "moves": "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6",
+      "weight": 3,
+      "name": "Queen's Indian"
+    },
+    {
+      "moves": "d4 Nf6 c4 c5 d5 e6 Nc3 exd5",
+      "weight": 2,
+      "name": "Benoni"
+    },
+    {
+      "moves": "d4 f5 g3 Nf6 Bg2 g6",
+      "weight": 1,
+      "name": "Dutch, Leningrad"
+    },
+    {
+      "moves": "d4 d5 Nf3 Nf6 Bf4 e6 e3 c5",
+      "weight": 3,
+      "name": "London System"
+    },
+    {
+      "moves": "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5",
+      "weight": 4,
+      "name": "English, Reversed Sicilian"
+    },
+    {
+      "moves": "c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7",
+      "weight": 2,
+      "name": "English, Symmetrical"
+    },
+    {
+      "moves": "Nf3 d5 g3 Nf6 Bg2 c6 O-O Bg4",
+      "weight": 3,
+      "name": "Réti / King's Indian Attack"
+    },
+    {
+      "moves": "Nf3 Nf6 c4 g6 Nc3 Bg7 e4 d6",
+      "weight": 2,
+      "name": "English / King's Indian"
+    }
+  ]
+}

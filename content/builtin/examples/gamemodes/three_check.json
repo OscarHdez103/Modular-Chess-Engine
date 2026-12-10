@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode/three_check",
+  "name": "Three-check",
+  "description": "Standard chess, but giving check three times also wins. Extends standard:gamemode/classic and adds one rule set.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "variant",
+    "win_condition"
+  ],
+  "extends": "standard:gamemode/classic",
+  "icon": "✚",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "examples:ruleset/three_check"
+  ],
+  "category": "Classic variants"
+}

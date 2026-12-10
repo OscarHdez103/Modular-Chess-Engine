@@ -104,5 +104,8 @@
         "standard:trigger/timeout"
       ]
     }
+  ],
+  "tagGroups": [
+    "standard:tag_group/castling_partner"
   ]
 }

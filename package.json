@@ -18,20 +18,40 @@
     "progress": "tsx tools/generate-progress.ts",
     "check": "npm run typecheck && npm test && npm run validate-content",
     "bench": "tsx tools/bench-movement.ts",
-    "perft": "node tools/build-tools.mjs && node .build/tools/perft.mjs"
+    "perft": "node tools/build-tools.mjs && node .build/tools/perft.mjs",
+    "dev": "vite",
+    "build": "vite build && node tools/build-electron.mjs",
+    "app": "npm run build && electron .",
+    "e2e": "playwright test",
+    "content:protect": "tsx tools/protect-builtin.ts",
+    "match": "tsx tools/match.ts",
+    "audit:settings": "tsx tools/settings-audit.ts --md docs/audit/settings.md"
   },
   "dependencies": {
     "@noble/hashes": "^1.8.0",
     "@sinclair/typebox": "^0.34.52",
     "ajv": "^8.20.0",
-    "semver": "^7.8.6"
+    "fairy-stockfish-nnue.wasm": "^1.1.12",
+    "fflate": "^0.8.4",
+    "monaco-editor": "^0.52.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "semver": "^7.8.6",
+    "stockfish": "^19.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/semver": "^7.8.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.6.0",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7",
-    "esbuild": "^0.28.2"
-  }
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  },
+  "main": "dist/electron/main.cjs"
 }

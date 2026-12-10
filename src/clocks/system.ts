@@ -30,6 +30,8 @@ interface ClockMeta {
   type: string;
   paused: boolean;
   flags: { choice: boolean; animation: boolean; engine: boolean; disconnected: string[] };
+  /** With startOn "firstAction": true once the first action has started the clocks. */
+  started?: boolean;
 }
 
 export class ClockSystem implements ClockApi {
@@ -62,6 +64,13 @@ export class ClockSystem implements ClockApi {
 
   enabled(): boolean {
     return !!this.meta && this.meta.type !== "none";
+  }
+
+  /** Display precision from the clock definition ("auto", "seconds", "tenths", "hundredths"). */
+  precision(): string {
+    const id = (this.meta as { definition?: string | null } | undefined)?.definition;
+    const def = id ? this.host.world.def(id) : null;
+    return String((def as { displayPrecision?: string } | null)?.displayPrecision ?? "auto");
   }
 
   /** Sets up clocks from a clock definition (null/"none" = untimed). */
@@ -186,8 +195,28 @@ export class ClockSystem implements ClockApi {
     if (this.host.bus.hasListeners("clock.updated", "after", w.inSimulation)) this.host.emit("clock.updated", "after", {});
   }
 
+  /** True while clocks wait for the first action (clock definition startOn: "firstAction"). */
+  waitingForFirstAction(): boolean {
+    return this.enabled() && this.def()?.startOn === "firstAction" && !this.meta!.started;
+  }
+
+  /**
+   * Called after every committed action. The first one starts clocks configured with
+   * startOn "firstAction", charging the actor firstActionChargeSeconds instead of real time.
+   */
+  noteAction(player: string, turnContinues: boolean): void {
+    if (!this.waitingForFirstAction()) return;
+    const w = this.host.writer;
+    w.set(this.state.clocks, "_meta", { ...(this.meta as object), started: true } as unknown as JsonObject);
+    const key = this.keyOf(player);
+    const e = this.state.clocks[key] as unknown as ClockEntry | undefined;
+    const charge = Number(this.def()?.firstActionChargeSeconds ?? 0) * 1000;
+    if (e && charge) w.set(this.state.clocks, key, { ...e, remainingMs: e.remainingMs - charge } as unknown as JsonObject);
+    if (turnContinues) this.start(player);
+  }
+
   start(player: string): void {
-    if (!this.enabled()) return;
+    if (!this.enabled() || this.waitingForFirstAction()) return;
     const key = this.keyOf(player);
     const e = this.state.clocks[key] as unknown as ClockEntry | undefined;
     if (!e || e.flagged) return;

@@ -223,78 +223,27 @@
       }
     },
     "modifiers": {
+      "description": "What the effect changes while active (each type has its own options).",
+      "default": [],
       "type": "array",
       "items": {
-        "additionalProperties": true,
         "type": "object",
         "required": [
           "type"
         ],
         "properties": {
           "type": {
-            "anyOf": [
-              {
-                "const": "preventMovement",
-                "type": "string"
-              },
-              {
-                "const": "preventCapture",
-                "type": "string"
-              },
-              {
-                "const": "immuneToCapture",
-                "type": "string"
-              },
-              {
-                "const": "movementRange",
-                "type": "string"
-              },
-              {
-                "const": "addMovementRules",
-                "type": "string"
-              },
-              {
-                "const": "removeMovementRules",
-                "type": "string"
-              },
-              {
-                "const": "materialValue",
-                "type": "string"
-              },
-              {
-                "const": "appearance",
-                "type": "string"
-              },
-              {
-                "const": "visibility",
-                "type": "string"
-              },
-              {
-                "const": "grantAbility",
-                "type": "string"
-              },
-              {
-                "const": "extraActions",
-                "type": "string"
-              },
-              {
-                "const": "preventAbilities",
-                "type": "string"
-              },
-              {
-                "const": "ownership",
-                "type": "string"
-              },
-              {
-                "const": "blockCell",
-                "type": "string"
-              }
-            ]
+            "type": "string",
+            "description": "modifier primitive type"
           }
-        }
+        },
+        "x-primitive": "modifier"
       }
     },
     "icon": {
+      "minLength": 1,
+      "description": "Icon on buttons and badges: an emoji (e.g. \"🐉\"), the id of an image asset (e.g. \"mypack:asset/dragon\") or the id of a piece (drawn with that piece's appearance, e.g. \"standard:piece/knight\"). Without it a generated icon is used.",
+      "x-icon": true,
       "type": "string"
     },
     "visibility": {

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode/explosive",
+  "name": "Explosive captures",
+  "description": "Standard chess where captures blow up neighbouring pieces (pawns and kings survive) — a gentle Atomic.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "captures",
+    "triggers"
+  ],
+  "extends": "standard:gamemode/classic",
+  "icon": "💥",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "examples:ruleset/explosive_captures"
+  ],
+  "category": "Rule experiments"
+}

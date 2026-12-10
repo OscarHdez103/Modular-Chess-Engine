@@ -25,6 +25,8 @@ export interface TriggerLogEntry {
   ply: number;
   activated: boolean;
   reason: string;
+  /** The trigger failed (its conditions or actions raised an error; the whole action was undone). */
+  error?: string;
 }
 
 const CHECKPOINTS: Record<string, { event: string; timing: "before" | "after" }> = {
@@ -111,8 +113,13 @@ export class TriggerSystem {
       if (!p?.id || !(def.players as string[]).includes(p.id)) return this.record({ ...base, activated: false, reason: "player not in scope" });
     }
     if (def.conditions !== undefined) {
-      const expr = this.host.world.expandCondition(def.conditions);
-      const ok = this.host.world.evaluator(s, { purity: "pure" }).evaluate(expr, bindings);
+      let ok: unknown;
+      try {
+        const expr = this.host.world.expandCondition(def.conditions);
+        ok = this.host.world.evaluator(s, { purity: "pure" }).evaluate(expr, bindings);
+      } catch (e) {
+        throw this.failure(id, def, event, "conditions", e, base);
+      }
       if (ok !== true) return this.record({ ...base, activated: false, reason: "conditions false" });
     }
     const matches = Number(st._matches ?? 0) + 1;
@@ -123,6 +130,8 @@ export class TriggerSystem {
     this.running.add(id);
     try {
       this.executor.execute(this.host, def.actions, bindings);
+    } catch (e) {
+      throw this.failure(id, def, event, "actions", e, base);
     } finally {
       this.running.delete(id);
     }
@@ -130,6 +139,20 @@ export class TriggerSystem {
     this.setState(id, { ...cur, _activations: activations + 1, _lastPly: s.control.ply, ...(def.every !== undefined ? { _matches: matches } : {}) });
     this.record({ ...base, activated: true, reason: "conditions true" });
     if (this.host.bus.hasListeners("trigger.activated", "after", w.inSimulation)) this.host.emit("trigger.activated", "after", { trigger: id });
+  }
+
+  /**
+   * An error inside a trigger, named after the trigger (an action that fails is undone as a whole,
+   * so without the name nothing would tell which content caused it). Recorded in the trigger log.
+   */
+  private failure(id: string, def: JsonObject, event: GameEvent, part: string, e: unknown, base: Omit<TriggerLogEntry, "activated" | "reason">): Error {
+    const msg = (e as Error).message ?? String(e);
+    if ((e as { triggerFailure?: boolean }).triggerFailure) return e as Error; // already named (nested trigger)
+    const text = `Trigger "${String(def.name ?? id)}" (${id}) failed in its ${part} on ${event.type}: ${msg}`;
+    this.record({ ...base, activated: false, reason: `error in ${part}`, error: msg });
+    const err = new EngineError("trigger.failed", text);
+    (err as { triggerFailure?: boolean }).triggerFailure = true;
+    return err;
   }
 
   private setState(id: string, value: Record<string, JsonValue>): void {

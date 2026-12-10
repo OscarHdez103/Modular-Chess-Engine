@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Custom minor pieces",
+  "description": "Derives the standard \"minor_piece\" tag for pieces tagged \"examples:minor\", so rules written for minor pieces (insufficient material) also apply to horses and cannons. Example of a functional tag interaction.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "tag": "minor_piece",
+  "match": [
+    "examples:minor"
+  ]
+}

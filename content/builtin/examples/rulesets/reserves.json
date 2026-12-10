@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:ruleset/reserves",
+  "name": "Captures go to the reserve",
+  "description": "Captured pieces join the capturer's reserve and may be dropped on any empty cell; players start with 2 mana.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "captures_to_reserve",
+      "type": "modifyMovement",
+      "pieces": {
+        "tags": [
+          "standard"
+        ]
+      },
+      "set": {
+        "capture": {
+          "target": "destination",
+          "outcome": "reserve"
+        }
+      }
+    },
+    {
+      "key": "drops",
+      "type": "drop",
+      "pieces": {}
+    },
+    {
+      "key": "mana",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "mana",
+          "scope": "player",
+          "type": "integer",
+          "default": 2,
+          "min": 0,
+          "description": "Spent on abilities."
+        }
+      ]
+    }
+  ]
+}

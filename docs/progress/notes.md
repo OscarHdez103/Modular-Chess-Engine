@@ -1,9 +1,99 @@
 ## Current phase
 
-**Phase 2 — Rules engine: complete (exit criteria verified 2026-12-03).** Phase 3 (playing
-interface) is next.
+**Patch 2026-12-10 (after 6A):** game-panel messages fade after the next move or 6 s (setting);
+the "viewing an earlier position" banner only with debug information; the built-in engine avoids
+repetition draws when ahead and converts won endgames; bot strength is an approximate Elo only
+(levels removed; the built-in engine's Elo model is interpolated and its weakest settings blunder);
+review explanations describe moves (captures, trades, forks, threats, rescues, development) and
+never show evaluation numbers or winning chances; the movement editor shows computed distances;
+starting-board/board-cell effects work; settings audit (`docs/audit/`). Audit decisions: unused piece
+`colorSource`/`fixedColor`/`abbreviation` and variable `persistence` removed (old files still load),
+`badges` merged into indicators, starting-board `fen` works, movement-rule `choices` and piece
+`animations` implemented.
 
-What runs today (headless; no UI yet):
+**Phase 6A — Persistence, game history and content sharing: complete (2026-12-09).** Phase 6B
+(private player-hosted multiplayer) has not been started; its direction is recorded in
+`docs/ARCHITECTURE.md` §12b and spec §28.
+
+Phase 6A: autosave after every move, named saves, Continue (last unfinished game), a Saved games &
+replays screen (filters, search, previews, rename, export, delete, import), undo/redo in local and
+test games, position comments (saved, shown, exported to PGN), import/export of game files (the
+documented `modular-chess/game` format), PGN (with comments) and FEN, `.mcpack` content-pack
+archives with custom dependencies (bounded, path-safe, never over built-in packs), local profiles
+with avatars and statistics. Saves carry their rule snapshot and are verified by replay on load.
+Also in this phase: piece indicators now render on the game board (the board had its own look
+builder without indicators), variables declared inside piece/player definitions are instantiated
+for starting, created and transformed pieces, and the built-in engine gained a transposition table,
+late-move reductions and check-aware quiescence (tactical regression tests at level 10).
+
+**Phase 5 — Editor: complete, with the refinements below (2026-12-06) and patch 2 (2026-12-08).**
+
+Phase 5 refinements: the editor can be used without memorising JSON, ids or bindings — logic
+summaries with execution order, searchable type pickers showing parameters/examples/usages,
+a visual expression builder with binding autocomplete (types and meanings, event payloads, loop
+variables, parameters, ability targets), argument editors for reusable logic, typed variables, a
+turn-order editor, tab management, pack rename/duplicate/delete with reference updates, composable
+examples, Run last test, and responsive test/analysis layouts. JSON stays available everywhere and
+both views edit the same document losslessly.
+
+**Phase 4 — Engines and play modes: complete (verified 2026-12-05, final fixes the same day).**
+
+Final Phase 4 fixes: engine assistance governed by gamemode `assistance` (off in live Standard
+Chess) and user settings, always permitted in analysis mode; vertical evaluation bar for the
+displayed position (outdated analysis cancelled); move-quality icons on the moved piece;
+strongest compatible engine for analysis at full strength; Elo 0–3600 with native / estimated /
+maximum labels and an engine-data approximation policy; exact Elo entry; consistent `icon`
+property and pack image files for assets; Fairy-Stockfish full/partial/unsupported compatibility
+with validated suggestions and built-in fallback.
+
+Phase 4 completion: engine fixes (no thinking after the game ends; no-legal-action policy; fork
+isolation of rule services), built-in engine in a worker with quiescence/ordering/MCTS,
+Fairy-Stockfish with JSON → variants.ini translation, Elo/max-strength settings with an
+approximation policy, consolidated bot profiles and challenge bots, all move-selection
+strategies, dynamic difficulty, move quality and evaluation, game analysis, rule engine
+requests, playback controls, engine matches (UI + CLI); content: generated IDs, tag selectors
+and tag groups (tag-based castling, promotion, insufficient material, ability grants), gamemode
+icons and recolourable piece art, protected built-in content with restoration.
+
+Phase 4A: `src/engines/` — provider interface (`EngineProvider.analyse` → ranked actions in
+centipawns/mate from the requester's view), data-driven compatibility gating, generic engine
+(iterative-deepening alpha-beta over the session's own legal actions: moves, drops, abilities,
+custom terminal conditions; material/mobility/threat/safety/objective heuristics as data), UCI
+adapter (Stockfish 19 lite WebAssembly: Web Worker in browser/Electron, in-process in Node;
+MultiPV, Skill Level, UCI_Elo, Chess960 castling mapping, moves that do not map to a legal action
+are rejected), bot profiles (difficulty curves, limits, best/random/top-N/weighted selection,
+seeded randomness, think delay), `BotRunner` (async, cancellation, timeouts with legal fallback,
+stale-result rejection). Setup: per-player Human/bot selection with difficulty slider, swap and
+random sides, incompatible bots disabled with reasons. Game: bot indicator, pause/resume, bots act
+through the same validated path as humans; multi-premoves run against engines. Reserve pieces
+are drawn as pieces and can be dragged or clicked onto legal squares; reserve and board
+selections are mutually exclusive.
+
+Phase 3 (3A, 3B, 3C) — Playing interface: complete (verified 2026-12-04).
+
+Phase 3C: premoves only in engine/online games; clocks start after the first move (configurable
+per clock definition); in-game tabbed settings; compact auto-following move list; separate
+time-control card; texture/background/terrain/avatar/font/sound/music/icon assets; ability
+cooldown display; verified that a user content pack (piece with asset art, holed board,
+starting position, clock, theme, parameter, displayed variable) works without code changes.
+
+Phase 3B changes: Cburnett piece set (recolourable); premove chains with future-position
+preview; animated board rotation; click-to-inspect; viewport-fitting game layout with button
+hierarchy (primary/secondary/ghost/danger/icon); redesigned setup (mode cards, mini-board
+preview, grouped time-control chips) and main menu.
+
+## Phase 3A exit criteria
+
+| Criterion | Result |
+|---|---|
+| Playwright e2e: full local game, promotion, castling, premove, arrows | `e2e/play.spec.ts` (15 tests: checkmate game, indicators/selection/illegal drop, castling, promotion popup + underpromotion, premove executed, premove cancelled when illegal, arrows/highlights, keyboard input and board cursor, clocks, King Capture, draw/flip/history, settings persistence, packs, reserves/abilities) |
+| Standard Chess, King Capture and Chess960 playable in the app | e2e tests above; `e2e/electron.spec.ts` starts the Electron app and plays a move |
+
+What runs today:
+
+* `npm run app` (Electron desktop app) or `npm run dev` (browser): main menu, play setup
+  (gamemode, starting board or FEN, clock, generated gamemode settings, seed, player names),
+  game screen, settings, content packs, documentation.
 
 * `npm run check` — typecheck, all automated tests, content validation (all green).
 * `npm run perft` — perft suite on 7 reference positions (worker threads). `-- --max-nodes 1e9`
@@ -16,12 +106,106 @@ What runs today (headless; no UI yet):
 | Criterion | Result |
 |---|---|
 | Perft, initial position, depths 1–5 | 20 / 400 / 8,902 / 197,281 / 4,865,609 — all exact (depth 5 in 33.5 s on 2 cores) |
-| Kiwipete and other reference positions | Depth 4 exact on all 7 positions; depth 5 exact on position 3 (674,624), position 4 and its mirror (15,833,292 each), position 5 (89,941,194). PERFT_LARGE |
+| Kiwipete and other reference positions | Depth 4 exact on all 7 positions; depth 5 exact on position 3 (674,624), position 4 and its mirror (15,833,292 each), position 5 (89,941,194), position 6 (164,075,551), Kiwipete (193,690,690) — all exact |
 | §40 standard-chess cases | `tests/integration/standard-chess.test.ts` (pins, check, double check, mate, stalemate, en passant incl. exposing the king, castling rights/through check/occupied, promotion/underpromotion, 3/5-fold, 50/75-move, dead positions, clocks, offers, resignation, SAN/FEN/PGN) |
 | King Capture to every terminal condition | `tests/integration/king-capture.test.ts` (king captured, no legal action, repetition, 50/75-move, time-out, resignation, agreement) |
 | §40 modularity tests | `tests/integration/modularity.test.ts` + systems, catalogues, rulesets, effects, control/clocks, primitives |
 
 ## Milestone log
+
+* **Phase 5 patch 4 (2026-12-09).** Effect modifiers are typed primitives ("modifier" category,
+  `src/effects/modifiers.ts`) with all their options; `appearance` and `visibility` modifiers are
+  now drawn. Gamemode Test uses the starting board chosen in the overview. Inheritance: editor
+  card (Override / Remove with `$delete` / Restore), New → "Inherit instead of copying". Test mode
+  piece detail (value breakdown, modifiers, moves, JSON) and All variables. Built-in engine: no
+  royal-loss shortcut (only the gamemode's end conditions decide; royal material counts);
+  King Capture / King of the Hill triggers `includeSimulated`. Piece `appearance.indicators`
+  (variable text, conditional images; `pieceAppearance` context). Failed actions: triggers name
+  themselves, sessions record `lastFailure`, the log/notice/Why? tab explain undone moves.
+* **Phase 5 patch 3 (2026-12-09).** Editor text never runs past the right edge (column flex
+  containers no longer wrap — a wrapped column line grew to its widest child; summaries, titles,
+  help, picker details, reference ids and palette names wrap; boards fit the width at ≤ 100 %).
+  Gamemode `pieceValues` (value / multiplier by piece selector) and effect `materialValue`
+  `set`/`multiplier`, used by every evaluation; fixed-value engines are incompatible with them.
+  Player `display` (hidden, showName, showCapturedPieces, piecesCountAsCaptured). Review browsing:
+  analysis starts after a short pause instead of synchronously, and replays use checkpoints.
+* **Phase 5 patch 2 (promotion replay, new-game browser, regions, piece styles, examples) — 2026-12-08.**
+  Promotion analysis bug (reproduced first by `e2e/promotion-review.spec.ts` and
+  `tests/integration/promotion-review.test.ts`, failing before the fix): a promotion played through
+  the board was recorded with the base action's key (no `=piece`) plus a later choice, and replays
+  submitted only the key, so every position after a promotion "could not be rebuilt" (Standard and
+  Explosive, queen and under-promotions). Records now carry the canonical key and `choiceSequence`;
+  `GameSession.replayRecord` is used by analysis, reload and branches; exploring a branch resolves
+  the promotion choice. The "no bestmove after stop within 3 s" message was a separate engine issue
+  (a WASM search that cannot be interrupted): the adapter now restarts the engine. `exactly`
+  condition black screen (reproduced by `e2e/exactly.spec.ts`): required fields were initialised as
+  `""` and the summary threw while rendering; fields now start with values of their type, summaries
+  tolerate half-configured nodes, and error boundaries wrap screens, documents, cards and single
+  fields (with *Try again* / *Edit as JSON*). Lexical scopes (`src/content/scopes.ts`) shared by
+  validation and autocomplete fix `forEach` `as` names flagged "not available here". New-game
+  screen: search, categories (`gamemode.category`, manifest `gamemodeCategory`), tags and starting
+  board cards. Player `pieceColors.style` (auto / light / dark) chooses the recoloured drawing;
+  Player Regions (roles) card and board Region tool explain and link
+  definition, assignment and use. Switched-off packs: identifiers and an Enable pack banner;
+  Standard has no switch. Parameter examples everywhere (validated by
+  `tests/integration/editor-examples.test.ts`).
+* **Phase 5 patch (analysis, engines, packs, rules, editor search).** Review analysis: a
+  stale abort listener in the UCI adapter made every cancelled-after-completion search wait 3 s
+  for a "bestmove" that never came, and the sweep of earlier positions kept being cancelled by the
+  displayed position's deeper search, so historical positions (e.g. after a promotion) stayed
+  unevaluated and were shown as 0.00/depth 0 and misclassified; fixed both, and missing or failed
+  analysis is now "no evaluation" (never 0.00, never classified); resignation/time results no
+  longer replace the final position's evaluation. Explanations name concrete consequences from the
+  engine's lines. Built-in engine: a rejected action is never resubmitted (bounded recovery); the
+  engine now ends a move whose piece a capture reaction removed (cause of the Explosive Captures
+  rejection loop; the example's explosion now runs after the move). Player eliminated on their
+  turn hands the turn on (multiplayer). End-condition and trigger contexts expose only real
+  bindings (`$opponents` added; `game.ended`/`player.eliminated` payloads extended);
+  `outcome.players` is type-checked. Packs: any pack but the required Standard Chess can be
+  switched off (remembered; dependants follow); generated ids normalise file names; draft
+  validation reads binary assets correctly. Player `controller` documented and used by the setup.
+  Editor: Ctrl+F/Ctrl+H (visual with reveal/highlight, JSON via the code editor), compact nested
+  blocks, optional ids. Also fixed: the JSON code editor never started for kinds with nested
+  primitives (infinite recursion building its schema; the plain-text fallback was shown).
+  Escape opens the in-game settings (pass-and-play clocks pause); evaluation-bar labels fit.
+
+* **Phase 5 refinements (understandable logic).** See "Current phase". Engine change:
+  `player.checked` is emitted after every move for each other active player left in check
+  (only when a trigger listens), so Three-check-style rules work as content. Known limits: the
+  expression builder offers the field catalogue's fields for typed bindings; untyped values
+  (`any`, `object`) can still take any path. Turn-order previews show the written sequence (random
+  modes are shuffled during play). Collapsed state of nested expression blocks is not kept per tab.
+
+* **Phase 5B (Phase 5 complete).** Specialised editors: movement (direction grid, presets,
+  behaviour, jumping, copy from pieces), board (cells, regions, terrain, blocked, colour, portals,
+  validation), starting position (palette drag and drop, tools, FEN), condition builder, trigger
+  WHEN/IF/THEN with test, control state machine, clock preview, bot test bench with "why". Test
+  mode (§32): inspector with editable variables, event log with action-chain stepping, move/result
+  explanations, trigger history, controller switching, rewind, seeds, manual triggers/actions,
+  condition tests, simulations; modified games are marked as sandboxes. Editor: folder tree with
+  context menus, drag and drop, cut/copy/paste (ids kept), safe reload, asset browser/import,
+  library and templates, persistent collapsible sections, themed dropdowns, naming fixes, real
+  piece appearance in icons. Known limits: undo in test mode is a replay (rewind), not an
+  in-place undo; simulations use random moves only.
+
+* **Phase 5A (editor core, review analysis).** Content editor with visual (schema-driven,
+  lossless) and JSON (Monaco) editing, file operations, gamemode overview and Test Gamemode
+  sandbox, piece appearance and movement test. Review: three engine lines with continuations,
+  progressive depth, variations without changing the game, Book marks, explanations consistent
+  with marks. Fixed: UCI engines answered "isready" during a stopped search, so its late bestmove
+  and info lines were read as the next search's result ("Engine move e3c5 is not a legal action
+  here"); searches now wait for the stopped search's bestmove. Phase 5 split into 5A/5B.
+
+* **Phase 4 patch (Elo, openings, appearance, examples, move quality).** Bots now play the
+  engine's own `bestmove` (native Elo limiting had been bypassed — bots played at ~full strength).
+  Below-native strength = native minimum + deliberate mistakes strictly worse than the engine's
+  choice. Built-in engine: target Elo through a measured level→Elo table. Elo labels:
+  native / calibrated / estimated / maximum. Opening books (`opening_book` kind, weighted, seeded;
+  classical book for Standard Chess and equivalent gamemodes) and opening variety (near-best window).
+  Best-move arrows (`assistance.suggestions`, setting 0–3). Move quality on winning chances with
+  Brilliant/Great/Forced and reliability guards. Explicit `appearance.glyph`, fill/outline/detail
+  colours per player, player `pieceColors`. Examples: tag group, partial compatibility (Ghost Rooks),
+  opening books and opening bot settings, player colours; docs list where each example lives.
 
 | Date | Milestone | Verification |
 |---|---|---|
@@ -36,7 +220,12 @@ What runs today (headless; no UI yet):
 | 2026-12-02 | 2.8 Clocks (none/countdown/Fischer/delay/Bronstein/hourglass, stages, move limits, team, pauses) | `control-clocks.test.ts`, `systems.test.ts` |
 | 2026-12-02 | 2.9 `GameSession` pipeline | all integration tests |
 | 2026-12-03 | 2.10 Standard Chess content; 2.11 King Capture by overrides; 2.12 FEN/SAN/PGN; 2.13 Chess960 generator | `standard-chess`, `king-capture`, `chess960` tests |
+| 2026-12-03 | 3.x Playing interface: Electron + React/Vite renderer, SVG board, original vector piece set, themes/assets, synthesised sounds, animations, premoves, annotations, clocks, history, reserves/abilities, settings, menu/setup/packs/docs screens | `tests/unit/ui`, `e2e/*.spec.ts` |
+| 2026-12-05 | 4 completion: Fairy-Stockfish, strategies, dynamic difficulty, analysis, matches, tags, generated IDs, built-in protection | `engines.test.ts`, `content-phase4.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts` |
+| 2026-12-04 | 4A Engine providers (generic search, Stockfish WASM over UCI), bot profiles, bot runner, engine play in setup/game UI, reserve drag-and-drop | `engines.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts` |
 | 2026-12-03 | 2.14 Perft suite; 2.15 performance (≈150–300k leaf nodes/s per core with full generic legality, up from ~4k positions/s) | `npm run perft`, `standard-chess.test.ts` |
+| 2026-12-09 | 6A Saves/autosave/Continue, saved-games screen, undo/redo, comments, game/PGN/FEN import-export, .mcpack archives, profiles; board indicators; inline variables; engine search | `save-restore.test.ts`, `import-export.test.ts`, `archives.test.ts`, `persistence-store.test.ts`, `controller-undo.test.ts`, `board-indicators.test.tsx`, `piece-variables.test.ts`, `engine-tactics.test.ts`, `e2e/saves-6a.spec.ts` |
+| 2026-12-10 | Patch: notices, engine repetition/conversion, Elo-only strength, move explanations, computed distances in the editor, start effects, settings audit; FEN starting boards, movement choices, piece animations, badges→indicators, removed unused fields | `engine-tactics.test.ts`, `engines.test.ts`, `review.test.ts`, `start-effects.test.ts`, `starting-fen.test.ts`, `move-choices.test.ts`, `content-fixups.test.ts`, `piece-animation.test.ts`, `e2e/audit-fixes.spec.ts` |
 
 ## Test results
 
@@ -45,19 +234,45 @@ all reference positions and depth 4 on position 3 run in `npm test`; depth 4–5
 
 ## Known limitations and open items
 
-* **No graphical interface yet** (Phase 3). Ability buttons, setup/drafting screens and parameter
-  controls are generated by the UI in Phase 3.
+* Online multiplayer is Phase 6B. Saved games store the full rule snapshot, so a save of a large
+  gamemode can be a few hundred KB.
+* PGN import keeps the main line and its comments; variations and NAGs are dropped.
+* Engines: the built-in engine is a generic search over data-driven rules (≈1–3k positions/s), so
+  it is far weaker than Stockfish; MCTS samples random rule outcomes but there is no explicit
+  expectiminimax over chance nodes. Fairy-Stockfish translation covers leap/ray/hop/lame-leaper
+  movement, standard rules, King Capture and drops — anything else (abilities, triggers, effects,
+  pass-through, computed ranges, holes, wrapping, >2 players) falls back to the built-in engine.
+  Crazyhouse demotion of promoted pieces differs (our rules keep them; Fairy-Stockfish's search
+  assumes demotion — only its evaluation is affected). Fairy-Stockfish needs cross-origin
+  isolation in browsers (provided by the bundled web server and Electron).
+* Elo: native ranges (Stockfish 1320–3190, Fairy-Stockfish 500–2850) use the engine's own
+  limiting and its `bestmove`. Benchmarked (small samples, wide intervals — see engines-and-bots
+  guide): Stockfish 1000–1319 and built-in levels 5–9 are "calibrated"; below 1000 and above the
+  native maximum are "estimated" (700 vs 1000 was not clearly separated in 12 games; 3400 vs 3190
+  and Fairy-Stockfish's below-range policy were not benchmarked). Ratings are relative to
+  Stockfish's UCI_Elo scale, not to human rating lists.
+* Partial Fairy-Stockfish play ignores the listed mechanics: it never proposes ability actions or
+  rule-specific moves the variant lacks, and its evaluations can be wrong where those mechanics
+  matter (marked ≈). Illegal suggestions are discarded; the built-in engine answers if none remain.
+* Analysis of earlier positions replays the game from its start; games whose history needs
+  pending random choices may stop replaying early.
+* Move quality needs the analysis engine to evaluate each position; very fast play can leave
+  moves unclassified until "Analyse game" (which replays the game — games with pending random
+  choices may stop replaying early). (Saved games reuse the same replay.)
+* Challenge "capture every piece before mating" is approximated (capture-first strategy).
+* Premoves are off in local pass-and-play and on against engines (verified end to end).
+* Interface icons cannot be replaced by assets; asset-defined animations and particle effects
+  are not supported. English only.
+* The renderer's Content-Security-Policy allows `unsafe-eval` (Ajv compiles schemas) and
+  `wasm-unsafe-eval` + same-origin workers (bundled Stockfish).
 * **Dead positions** are detected for insufficient material only (K vs K, K+minor vs K,
   same-coloured bishops). Blocked-pawn fortresses and other rare dead positions are not detected,
   so complete FIDE dead-position compliance is not claimed.
-* Engine requests (`requestEvaluation`, `requestRankedMoves`, `requestBotMove`) are created and can
-  be fulfilled, but no engine exists until Phase 4.
 * Searches (`perft`, `applyForSearch`) skip history, position keys and end conditions, and
   committed-only triggers do not fire during simulations (by design: triggers opt in with
   `includeSimulated`).
 * Royal-safety mode `one` protects the primary royal (the first created).
-* Visibility (hidden information) is stored but not enforced (Phase 6). Save/load of sessions,
-  undo/redo and replays are Phase 6.
+* Visibility (hidden information) is stored but not enforced (Phase 6B).
 * The time-out rule against insufficient material uses the `cannot_mate` condition (the opponent
   has only a king or a single minor piece), the usual practical approximation.
 * Schema migrations: framework only (schemaVersion 1 is current).

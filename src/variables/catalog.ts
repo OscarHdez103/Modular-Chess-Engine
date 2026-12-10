@@ -18,7 +18,6 @@ export interface VariableDecl {
   readOnly: boolean;
   visibility: "all" | "owner" | "team" | "none";
   resetOn?: string;
-  persistence: "game" | "transient";
   derived?: unknown;
   label?: string;
   description?: string;
@@ -41,7 +40,6 @@ export function normaliseDecl(raw: Record<string, unknown>, scope: VariableScope
     readOnly: raw.readOnly === true,
     visibility: (raw.visibility as VariableDecl["visibility"] | undefined) ?? "all",
     resetOn: raw.resetOn as string | undefined,
-    persistence: (raw.persistence as VariableDecl["persistence"] | undefined) ?? "game",
     derived: raw.derived,
     label: raw.label as string | undefined,
     description: raw.description as string | undefined,

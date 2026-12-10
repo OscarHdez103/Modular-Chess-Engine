@@ -19,6 +19,37 @@ const strip = (s: unknown) => JSON.parse(JSON.stringify(s));
 for (const kind of DEFINITION_KINDS) await write(`${kind}.schema.json`, { $schema: "http://json-schema.org/draft-07/schema#", ...strip(DEFINITION_SCHEMAS[kind]) });
 await write("manifest.schema.json", { $schema: "http://json-schema.org/draft-07/schema#", ...strip(manifestSchema) });
 
+// Envelope of saved games / replays (the state itself follows src/state/types.ts; see
+// docs/guides/saves-and-sharing.md). Loading also replays and verifies the records.
+await write("game-file.schema.json", {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://modular-chess.local/schemas/game-file.schema.json",
+  title: "Modular Chess saved game / replay (modular-chess/game v1)",
+  type: "object",
+  required: ["format", "version", "meta", "content", "initial", "state", "setup"],
+  properties: {
+    format: { const: "modular-chess/game" },
+    version: { const: 1 },
+    meta: {
+      type: "object",
+      required: ["id", "name", "kind", "createdAt", "updatedAt", "gamemode", "players", "plies"],
+      properties: {
+        id: { type: "string", maxLength: 64 }, name: { type: "string", maxLength: 200 },
+        kind: { enum: ["manual", "autosave", "finished", "imported"] },
+        createdAt: { type: "number" }, updatedAt: { type: "number" },
+        gamemode: { type: "string" }, gamemodeName: { type: "string" }, startingBoard: { type: "string" },
+        players: { type: "array", items: { type: "object", required: ["id", "name"], properties: { id: { type: "string" }, name: { type: "string" }, color: { type: "string" }, controller: { type: "string" } } } },
+        result: { type: ["string", "null"] }, plies: { type: "integer", minimum: 0 }, preview: { type: "string" }, profile: { type: "string" }, tags: { type: "array", items: { type: "string" } },
+      },
+    },
+    content: { type: "object", required: ["snapshot", "gamemode", "startingBoard"], properties: { snapshot: { type: "object", required: ["definitions"] }, gamemode: { type: "string" }, startingBoard: { type: "string" } } },
+    initial: { type: "object", description: "Game state right after the start (GameState)." },
+    state: { type: "object", description: "Game state when saved (GameState; clocks frozen)." },
+    setup: { type: "object", required: ["controllers", "seed", "params", "clock"], properties: { controllers: { type: "object" }, seed: { type: "string" }, params: { type: "object" }, clock: { type: ["string", "null"] }, fen: { type: ["string", "null"] } } },
+    annotations: { type: "object", additionalProperties: { type: "string" }, description: "Comments by position index (after that many actions)." },
+  },
+});
+
 const reg = createRegistries();
 for (const category of reg.extensions.categories()) {
   const prims = reg.extensions.primitiveTypes(category);

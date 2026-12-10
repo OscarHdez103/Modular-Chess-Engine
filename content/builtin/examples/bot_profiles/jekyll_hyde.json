@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Jekyll & Hyde",
+  "icon": "\ud83c\udfad",
+  "description": "Alternates between full strength and very weak play on every move.",
+  "engine": "standard:engine/stockfish",
+  "adjustable": false,
+  "dynamic": {
+    "targetElo": {
+      "op": "if",
+      "condition": {
+        "op": "eq",
+        "args": [
+          {
+            "op": "mod",
+            "args": [
+              "$player.movesMade",
+              2
+            ]
+          },
+          0
+        ]
+      },
+      "then": "max",
+      "else": 600
+    }
+  }
+}

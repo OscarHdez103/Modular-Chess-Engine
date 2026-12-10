@@ -105,6 +105,10 @@
             "default": "any",
             "type": "string"
           },
+          "gamemodeCategory": {
+            "description": "Default New-game category of this pack's gamemodes (each gamemode's own category wins).",
+            "type": "string"
+          },
           "required": {
             "default": true,
             "type": "boolean"

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Time pressure",
+  "icon": "\u23f3",
+  "description": "Plays weakly while it has plenty of time and grows stronger as its clock runs down (about 15 Elo per second less). Needs a timed game; without a clock it plays at full strength.",
+  "engine": "standard:engine/stockfish",
+  "adjustable": false,
+  "dynamic": {
+    "targetElo": {
+      "op": "clamp",
+      "value": {
+        "op": "subtract",
+        "args": [
+          3190,
+          {
+            "op": "multiply",
+            "args": [
+              15,
+              {
+                "op": "divide",
+                "args": [
+                  {
+                    "op": "coalesce",
+                    "args": [
+                      {
+                        "op": "clockRemaining",
+                        "player": "$player"
+                      },
+                      0
+                    ]
+                  },
+                  1000
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "min": 800,
+      "max": 3190
+    }
+  }
+}

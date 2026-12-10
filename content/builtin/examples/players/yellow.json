@@ -13,5 +13,10 @@
   "regions": {
     "promotion": "yellow_promotion",
     "pawnStart": "rank_13"
+  },
+  "pieceColors": {
+    "fill": "#f2cf3c",
+    "outline": "#5a4300",
+    "detail": "#5a4300"
   }
 }

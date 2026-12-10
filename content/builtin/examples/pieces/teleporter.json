@@ -35,5 +35,13 @@
       },
       "threatens": false
     }
-  ]
+  ],
+  "appearance": {
+    "animations": {
+      "move": {
+        "style": "fade",
+        "durationMs": 300
+      }
+    }
+  }
 }

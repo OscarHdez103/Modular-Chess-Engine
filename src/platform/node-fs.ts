@@ -66,6 +66,13 @@ export class NodeFileSystem implements ContentFileSystem {
     if (st.size > MAX_FILE_BYTES) throw new EngineError("fs.too-large", `"${path}" is larger than ${MAX_FILE_BYTES} bytes`);
     return fsp.readFile(abs, "utf8");
   }
+
+  async readBase64(path: string): Promise<string> {
+    const abs = await this.resolve(path, true);
+    const st = await fsp.stat(abs);
+    if (st.size > MAX_FILE_BYTES) throw new EngineError("fs.too-large", `"${path}" is larger than ${MAX_FILE_BYTES} bytes`);
+    return (await fsp.readFile(abs)).toString("base64");
+  }
   async writeText(path: string, text: string): Promise<void> {
     const abs = await this.resolve(path, false);
     await fsp.mkdir(nodePath.dirname(abs), { recursive: true });

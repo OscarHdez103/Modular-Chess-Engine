@@ -180,3 +180,68 @@ export function exportFen(world: GameWorld, state: GameState): string {
   const half = map.halfmoveVariable ? Number(state.vars.game[map.halfmoveVariable] ?? 0) : 0;
   return `${rows.join("/")} ${side} ${castling || "-"} ${ep} ${half} ${state.control.moveNumber}`;
 }
+
+/** A placed piece of a starting board (editor conversions). */
+export interface FenPlacement {
+  type: string;
+  owner: string;
+  cell: string;
+}
+
+/**
+ * Pieces of a FEN placement field on a width × height board (cells named by `cellAt(x, y)`,
+ * y = 0 is the first rank). Pure: used by the editor without a running game.
+ */
+export function placementFromFen(fen: string, map: Pick<FenMapping, "pieces" | "players">, width: number, height: number, cellAt: (x: number, y: number) => string | undefined): FenPlacement[] {
+  const rows = (fen.trim().split(/\s+/)[0] ?? "").split("/");
+  if (rows.length !== height) throw new EngineError("fen.syntax", `FEN has ${rows.length} ranks; the board has ${height}`);
+  const out: FenPlacement[] = [];
+  rows.forEach((row, i) => {
+    const y = height - 1 - i;
+    let x = 0;
+    for (let j = 0; j < row.length; j++) {
+      const ch = row[j]!;
+      if (/\d/.test(ch)) {
+        let num = ch;
+        while (/\d/.test(row[j + 1] ?? "")) num += row[++j];
+        x += Number(num);
+        continue;
+      }
+      const type = map.pieces[ch.toUpperCase()];
+      if (!type) throw new EngineError("fen.syntax", `Unknown FEN piece letter "${ch}"`);
+      const cell = x < width ? cellAt(x, y) : undefined;
+      if (!cell) throw new EngineError("fen.syntax", `Rank ${height - i} is too long`);
+      out.push({ type, owner: ch === ch.toUpperCase() ? map.players[0] : map.players[1], cell });
+      x++;
+    }
+    if (x !== width) throw new EngineError("fen.syntax", `Rank ${height - i} has ${x} squares; the board has ${width}`);
+  });
+  return out;
+}
+
+/** FEN placement field of a piece list, or null when a piece has no FEN letter. */
+export function fenFromPlacement(pieces: FenPlacement[], map: Pick<FenMapping, "pieces" | "players">, width: number, height: number, cellAt: (x: number, y: number) => string | undefined): string | null {
+  const letter = new Map(Object.entries(map.pieces).map(([l, t]) => [t, l]));
+  const at = new Map(pieces.map((p) => [p.cell, p]));
+  const rows: string[] = [];
+  for (let y = height - 1; y >= 0; y--) {
+    let row = "";
+    let empty = 0;
+    for (let x = 0; x < width; x++) {
+      const p = at.get(cellAt(x, y) ?? "");
+      if (!p) {
+        empty++;
+        continue;
+      }
+      const l = letter.get(p.type);
+      const side = map.players.indexOf(p.owner);
+      if (!l || side < 0) return null;
+      if (empty) row += String(empty);
+      empty = 0;
+      row += side === 0 ? l.toUpperCase() : l.toLowerCase();
+    }
+    if (empty) row += String(empty);
+    rows.push(row);
+  }
+  return rows.join("/");
+}

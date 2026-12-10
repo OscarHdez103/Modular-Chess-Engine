@@ -6,13 +6,14 @@
   "author": "Modular Chess Platform",
   "tags": [
     "standard",
-    "minor_piece"
+    "minor_piece",
+    "bishop",
+    "promotion_target"
   ],
   "symbol": "B",
-  "abbreviation": "B",
   "materialValue": 3,
   "appearance": {
-    "colorSource": "owner"
+    "glyph": "bishop"
   },
   "movementRules": [
     {

@@ -4,6 +4,7 @@
  * Holds the board topology and regions, piece-type catalogue and variable declarations.
  * Never re-reads content files.
  */
+import { deriveTags, type TagMatch } from "../core/tags.js";
 import { GridTopology } from "../board/topology.js";
 import { RegionTable } from "../board/regions.js";
 import { EngineError } from "../core/errors.js";
@@ -44,8 +45,18 @@ export class GameWorld {
   readonly playerDefs: JsonObject[];
   readonly variables = new VariableCatalog();
   readonly declarationErrors: string[] = [];
-  /** Rule-level services injected by the rules engine of the game using this world. */
-  services: GameServices | undefined;
+  /**
+   * Rule-level services injected by the rules engine of each game (session) using this world.
+   * Keyed by game state: several sessions share one world (engine searches run on forks), and each
+   * must evaluate inCheck/legal actions against its own position.
+   */
+  private readonly servicesByState = new WeakMap<object, GameServices>();
+  registerServices(state: object, services: GameServices): void {
+    this.servicesByState.set(state, services);
+  }
+  servicesFor(state: object): GameServices | undefined {
+    return this.servicesByState.get(state);
+  }
   /** Expands condition primitives ({ "type": … }) into expressions; installed by the runtime. */
   expandCondition: (node: unknown) => unknown = (node) => node;
   /** Region membership sets cache (static part). */
@@ -65,22 +76,42 @@ export class GameWorld {
     const existing = new Set(this.topology.initialCells().filter((c) => c.exists).map((c) => c.id));
     this.regions = new RegionTable(this.topology, (this.boardDef.regions ?? {}) as never, existing);
 
+    const tagGroups = Object.entries(snapshot.definitions)
+      .filter(([id]) => id.includes(":tag_group/"))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, d]) => ({ tag: String(d.tag), match: d.match as TagMatch }));
     for (const [id, def] of Object.entries(snapshot.definitions)) {
       if (!id.includes(":piece/")) continue;
       this.pieceTypes.set(id, {
         id,
         name: String(def.name),
         symbol: String(def.symbol ?? "?"),
-        tags: (def.tags as string[] | undefined) ?? [],
+        // Declared tags plus the derived tags of the game's tag groups.
+        tags: deriveTags((def.tags as string[] | undefined) ?? [], tagGroups),
         materialValue: Number(def.materialValue ?? 0),
         royal: def.royal === true,
         def,
       });
-      this.declareAll(def.variables, "piece", id, id);
+      // Inline declarations: piece scope (the default) belongs to this type; another scope written
+      // inline (e.g. a player counter declared with the piece that uses it) is declared for the
+      // whole game, like a variable file.
+      for (const raw of (Array.isArray(def.variables) ? def.variables : []) as Record<string, unknown>[]) {
+        const sc = (raw.scope as VariableScope | undefined) ?? "piece";
+        this.declare(raw, sc, id, sc === "piece" || sc === "pieceType" ? id : "");
+      }
       this.declareAll(def.typeVariables, "pieceType", id, id);
     }
+    // Built-in engine-scope variables of every player (bot strength and analysis; spec §13 "Engine").
+    for (const key of ["targetElo", "depth", "timeMs", "nodes", "randomness", "evaluation"]) {
+      this.declare({ key, scope: "engine", type: "any", default: null, description: `Engine setting/result "${key}" (read by bots, set by rules).` }, "engine", "builtin:engine", "");
+    }
     this.playerDefs = (this.startingBoard.players as string[]).map((p) => this.def(p));
-    for (const p of this.playerDefs) this.declareAll(p.variables, "player", String(p.id), String(p.playerId));
+    for (const p of this.playerDefs) {
+      for (const raw of (Array.isArray(p.variables) ? p.variables : []) as Record<string, unknown>[]) {
+        const sc = (raw.scope as VariableScope | undefined) ?? "player";
+        this.declare(raw, sc, String(p.id), sc === "player" ? String(p.playerId) : "");
+      }
+    }
     this.declareAll(this.boardDef.cellVariables, "cell", String(this.boardDef.id), "");
     this.declareAll(this.startingBoard.gameVariables, "game", startingBoardId, "");
     if (this.gamemode) {

@@ -58,17 +58,38 @@ Features are not removed to reach this (spec §37).
 4,865,609) plus Kiwipete and other reference positions; all §40 standard-chess cases; King
 Capture played headlessly to every terminal condition; modularity tests of §40.
 
-## Phase 3 — Playing interface ☐
+## Phase 3A — Application foundation and basic playing interface ☑ (verified 2026-12-04)
 
-Spec: §9, §29, §30 (menu + play setup), §39 (UI settings). Electron shell + React UI; SVG board
-renderer for arbitrary square grids; click/drag moves; legal-move and capture indicators;
-promotion popup; arrows and highlights; premoves; sounds; animations; move history; captured
-pieces; custom variable display from gamemode definitions; dark Chess.com-inspired theme.
+Spec: §9 (asset/theme foundation), §29 (board, indicators, player info, clocks, history,
+captured pieces, results), §30 (main menu, local setup), §39 (settings). Electron + React/Vite,
+reusable SVG board (any grid, holes, custom pieces, player colours), original vector piece set,
+themes, GameSession integration, click-to-move, legal/check indicators, promotion selection.
 
-**Exit criteria:** Playwright e2e: play a full local game, promotion, castling, premove,
-arrows; standard chess and King Capture both playable in the app.
+**Exit criteria:** Standard Chess, King Capture and Chess960 playable locally through the GUI
+(Playwright e2e `e2e/play.spec.ts`, Electron smoke `e2e/electron.spec.ts`).
 
-## Phase 4 — Engines and play modes ☐
+## Phase 3B — Advanced gameplay interactions ☑ (verified 2026-12-04)
+
+Drag and drop, smooth animations, selection/capture/drop-target indicators, animated board
+orientation (flip/rotate the whole board, pieces turn with it), mouse/keyboard/touch input,
+sounds, resignation/draw UI, non-mutating history navigation, premove chains with a preview of
+future piece positions, click-to-inspect pieces, viewport-fitting layout, redesigned menu and
+setup screens. Visual polish remains for Phase 3C.
+
+**Exit criteria:** Playwright e2e `e2e/play.spec.ts` (18 tests incl. premove chains, inspection,
+no-scroll layout at 1024×768/1280×720/1920×1080) and `e2e/electron.spec.ts`.
+
+## Phase 3C — Customization, polish and final Phase 3 verification ☑ (verified 2026-12-04)
+
+Premoves disabled in local pass-and-play (kept for engine/online modes); clocks configurable to
+start after the first action with a first-move charge (`startOn`, `firstActionChargeSeconds`);
+separate time-control card, compact auto-following move list, tabbed in-game settings; asset
+support for textures, backgrounds, terrain, avatars, fonts, theme sounds/music, ability/effect
+icons; ability cooldown display; data-driven content verified end to end with a user pack.
+
+**Exit criteria:** `npm run check` and Playwright `e2e/` (20 tests) green.
+
+## Phase 4 — Engines and play modes ☑ (2026-12-05)
 
 Spec: §26, §27, §28 (local, vs engine, engine vs engine, mixed). Engine-provider interface,
 UCI Stockfish adapter + wasm worker, compatibility gating, generic negamax/alpha-beta engine with
@@ -81,7 +102,51 @@ search, `engineValue` expression readings.
 **Exit criteria:** §40 engine tests; human vs Stockfish; engine vs engine batch; second-best,
 equalizer and dynamic-Elo bots.
 
-## Phase 5 — Editor ☐
+### Phase 4A — Engine integration and basic engine gameplay ☑ (2026-12-04)
+
+Provider interface, compatibility gating, generic engine, Stockfish (WASM, UCI) via Worker/Node
+transports, data-driven engine definitions and bot profiles (best/random/top-N/weighted,
+difficulty curves, limits), async BotRunner (cancel/timeout/stale rejection/fallback), setup
+controller selection (human/bot per player, difficulty, swap/random sides), engine vs engine with
+pause/resume, multi-premoves against engines; reserve drag-and-drop and selection fixes.
+Verified: `tests/integration/engines.test.ts` (13), `e2e/engines.spec.ts` (6), Electron+Stockfish.
+
+### Phase 4B — Completion ☑ (2026-12-05)
+
+Engine fixes: bots stop on any result; positions without legal actions are resolved by the
+gamemode (`noLegalActions`: draw/loss/pass/none) and never searched; rule services registered
+per game state (a search on a fork could previously change the live game's check/legality
+evaluation). Built-in engine improved (quiescence, MVV-LVA, killers, position table, cheap
+centrality term, MCTS mode with stochastic sampling) and moved into a Web Worker. Fairy-Stockfish
+(WebAssembly) with JSON → variants.ini translation. Target-Elo / max-strength UI with documented
+approximation; profiles renamed and consolidated (casual Stockfish removed: strength is a
+setting); generated names follow controllers; autoClaimDraws on by default.
+All selection strategies, dynamic difficulty (profile expressions + engine variables changed by
+rules), candidate groups, move-quality tracking, evaluation bar, game analysis, rule engine
+requests, engine-match screen and `npm run match`, playback speed/step.
+Content: generated identifiers, tag matches (all/any/none, namespaces, wildcards), tag groups,
+tag-based castling/promotion/insufficient material/ability grants/engine weights, gamemode icons
+and recolourable piece art examples, protected built-in content with automatic restoration.
+
+### Phase 4C — Patches ☑ (2026-12-06)
+
+Elo accuracy (bots play the engine's own `bestmove`; below-native mistakes strictly worse than the
+engine's choice; built-in target Elo via measured level table; native/calibrated/estimated labels;
+benchmark tool `tools/elo-bench.ts` with measured results in the engines guide). Opening books
+(weighted, seeded; equivalent gamemodes), opening variety, best-move arrows, recalibrated move
+quality (winning chances; Brilliant/Great/Forced). Explicit piece glyphs and fill/outline/detail
+colours. Example pack additions and an examples index (content basics §11).
+
+**Final fixes (2026-12-05):** assistance rules (gamemode `assistance`, analysis mode, settings),
+vertical evaluation bar for the displayed position, move-quality icons on pieces, analysis with
+the strongest compatible engine, Elo 0–3600 (native/estimated/maximum), asset files and a
+consistent `icon` property, Fairy-Stockfish partial compatibility with validation and fallback.
+
+**Exit criteria met:** §40 engine tests (`engines.test.ts`), human vs Stockfish, engine vs engine
+batch, second-best, equalizer and dynamic-Elo bots (`e2e/engines.spec.ts`, Electron incl.
+Fairy-Stockfish).
+
+## Phase 5 — Editor ☑ (2026-12-06)
 
 Spec: §31, §32. Content tree, file operations, Monaco raw editor, schema-driven forms with
 lossless round-trip, specialised editors (piece, board, starting board, condition, trigger,
@@ -90,13 +155,100 @@ explanations.
 
 **Exit criteria:** §40 editor tests; acceptance criteria 4–12, 19, 20 demonstrated.
 
-## Phase 6 — Persistence and networking ☐
+Split (2026-12-06) into two sub-phases:
 
-Spec: §33, §34, §36, §28 (online). Saves, autosave, replays, undo/redo, PGN, extended formats,
-content packs (import/export archives, safe extraction), private rooms, authoritative server,
-reconnection, spectators, content sync, player views for hidden information.
+### Phase 5A — Editor core and review analysis ☑ (2026-12-06)
 
-**Exit criteria:** §40 persistence & multiplayer tests; acceptance criteria 22, 25, 26, 27.
+Editor screen (tree, tabs, visual/JSON, properties, problems/log, toolbar), workspace with file
+operations (create from scratch or copy, duplicate built-in content into custom packs with
+automatic dependencies, rename/move, change id with reference updates, delete with reference
+warning, search/filter, packs, import/export bundles, undo/redo, validation of unsaved changes),
+schema-driven lossless forms with reference/icon (emoji, asset, piece)/colour/primitive/expression
+widgets, Monaco JSON editor (schema validation, completion of ids and primitive types, format,
+search/replace), gamemode overview with engine compatibility and **Test gamemode** sandbox,
+piece appearance previews and movement-testing board; writable custom content on desktop (IPC)
+and web (storage). Review: stopped-search race fixed (illegal engine moves), structured debug
+log, top-3 lines with continuations, progressive deepening, confident vs candidate arrows,
+analysis variations, Book class, consistent explanations, comparable classification depth.
+Gamemode description clipping fixed.
+
+### Phase 5B — Specialised visual editors and development sandbox ☑ (2026-12-06)
+
+Board editor (cells, gaps, regions, terrain, portals, zoom/pan), starting-board editor (drag and
+drop, palette, mirror/rotate/random, FEN), visual condition/expression builder, trigger and action
+editors, control state-machine editor, clock editor with preview, bot editor with ranked-move
+preview and "why", movement-pattern editor; development mode (§32): inspector, structured event
+log, why-explanations, variable editing, manual triggers/actions, simulations.
+Also: folder tree with context menus, drag and drop and cut/copy/paste (identifiers kept on
+moves), safe reload with external-change detection, asset browser with imports, library of
+templates and "copy from" per section, persistent collapsible panels, themed dropdowns, correct
+singular/plural names, piece icons drawn with each piece's real appearance (and overlays).
+
+### Phase 5 refinements — understandable logic ☑ (2026-12-06)
+
+Tabs (context menu, close others/all, reveal in tree, open file location, drag to reorder, per-tab
+scroll/cursor/mode); pack rename (namespace and references follow), duplicate and delete; plain-
+language summaries of logic definitions with execution order; inline reference previews with
+"copy & use"; searchable categorised type pickers with parameters, examples and usages in content;
+visual expression builder with context-aware binding autocomplete (event payloads, loop variables,
+parameters, ability targets, field paths, `$victim`-style hints); argument editors for reusable
+actions/conditions/expressions; typed variable declarations; turn-order editor; floating panels
+that never clip and close together; composable examples (Three-check, King of the Hill, explosive
+captures, Marseillais, capture bonus, random order and their building blocks); `player.checked` is
+now emitted; Run last test with recent configurations; responsive test/analysis layouts.
+
+### Phase 5 patch — analysis, engine recovery, packs, multiplayer, search ☑ (2026-12-07)
+
+Historical-position analysis (UCI abort fix, sweep scheduling, no-evaluation state, concrete
+explanations); bounded bot recovery after rejected actions and moves ended by capture reactions;
+enable/disable any non-required pack; normalised generated ids; draft asset validation;
+multiplayer elimination turn passing; precise trigger/end-condition bindings; player controller
+semantics in setup; find/replace in the editor; compact nesting; JSON editor start-up fix;
+Escape → settings with clock pause; evaluation-bar and continuation layout.
+
+### Phase 5 patch 2 — promotion replay, game browser, regions, piece styles, examples ☑ (2026-12-08)
+
+Promotion records with canonical keys and choice answers (analysis/branches after promotions);
+engine restart when `stop` is ignored; `exactly` condition crash fixed and error boundaries;
+lexical binding scopes and property autocomplete; searchable, categorised gamemode browser and
+starting-board cards; explicit piece drawing style; region roles explained and navigable in the
+player and board editors; editing switched-off packs; generated, validated parameter examples.
+
+**Exit criteria (Phase 5):** §40 editor tests; acceptance criteria 4–12, 19, 20 demonstrated.
+
+## Phase 6 — Persistence and networking (split into 6A and 6B)
+
+### Phase 6A — Persistence, game history and content sharing ☑ (2026-12-09)
+
+Spec: §33, §36, §34 (saved views), §28 (local profiles). Complete session serialization (state,
+RNG, clocks, pending choices, trigger state, action history with canonical keys and choice
+answers, external engine decisions) with an immutable content snapshot; manual saves, autosaves,
+named slots, resume; saved-games and history screen; replay viewer with navigation, annotations and
+analysis branches; undo/redo in local and sandbox games; import/export of games, replays, PGN and
+FEN; documented extended format; portable content-pack archives with dependencies and assets (safe
+import/export); local profiles, avatars and statistics; serialization reusable by 6B.
+
+**Exit criteria:** §40 persistence tests (save/restore identical state and identical subsequent
+deterministic outcomes, random events, replay accuracy) for standard and complex custom gamemodes;
+acceptance criteria 22 and 25.
+
+**Status:** complete. Exit criteria verified by `tests/integration/save-restore.test.ts` (six
+gamemodes incl. random, reserves/drops, triggers and pending choices: identical state after restore
+and identical continuation; frozen clocks; snapshot independence; tampered/oversized files),
+`import-export.test.ts`, `archives.test.ts` (criterion 25: custom gamemode exported and played
+after import), `controller-undo.test.ts` and `e2e/saves-6a.spec.ts` (criterion 22: save, load,
+replay in the app).
+
+### Phase 6B — Private player-hosted multiplayer ☐
+
+Spec: §28 "Private player-hosted multiplayer" (permanent decision 2026-12-09), §34, §22 (clocks).
+Host lobby (persistent, multiple games, gamemode/setting changes, rematches), invitations,
+guests, spectators, mixed human/bot seats, session content transfer (isolated, validated), host
+validation through the host's GameSession, per-player views, clock sync, reconnection. Direct
+connections only; no dedicated servers, accounts or mandatory services (docs/ARCHITECTURE.md §12b).
+
+**Exit criteria:** §40 multiplayer tests (host validation, content sync, clock sync,
+reconnection, unauthorized modification rejected); acceptance criteria 26 and 27.
 
 ## Phase 7 — Modularity verification and polish ☐
 
@@ -118,3 +270,10 @@ documentation set, UI polish.
 | 2026-12-03 | `appliesTo` player scoping is realised by selectors (`pieces.players`) and trigger `players` (ARCHITECTURE D9). | Same capability without a second, overlapping field (§44 "do not add a property per challenge"). |
 | 2026-12-03 | Added action `setPlayerOrientation`, effect modifier option `movementRange.max`, condition shorthands for cell/player ids, own-turn counter `turnsTaken`. | Gaps found while testing §17–§19 examples (orientation change, freezing ranges of unlimited sliders). |
 | 2026-12-03 | Role coverage is validated per starting board (pieces' region/role names vs. player mappings). | Phase 1 open item. |
+| 2026-12-03 | Theme and asset kinds implemented in Phase 3 (theme colours, asset-based piece images); board textures, backgrounds, avatars, music and particles from assets move to Phase 7 polish. | The playing interface needs themes and piece images; the remaining asset uses are presentation polish. |
+| 2026-12-03 | Play setup accepts an optional FEN start position. | Needed to start from arbitrary positions (spec §12 FEN import) and for interface tests. |
+| 2026-12-03 | Example gamemode `examples:gamemode/reserve_freeze` (reserves, drops, an ability, an effect, a displayed variable). | Exercises the generic ability/drop/variable interface end to end. |
+| 2026-12-04 | Built-in piece art switched to the BSD-licensed Cburnett set (recolourable), at the user's request. | Matches the requested visual style; licence recorded in docs/licenses/THIRD_PARTY.md. |
+| 2026-12-04 | Premove chains are allowed unless a gamemode sets `premoves.multiple: false`. | Requested; previews show future positions. |
+| 2026-12-04 | Premoves are offered only when some opponent is not a local human (engine/online); built-in clocks start after the first move and charge 1 s for it (clock definition fields). | User decision for pass-and-play. |
+| 2026-12-09 | Phase 6 split into 6A (persistence, history, sharing) and 6B (private player-hosted multiplayer); "authoritative server" replaced by the host's game session; no dedicated servers, accounts or mandatory services. | User decision (spec §28 subsection, change log 2026-12-09). |

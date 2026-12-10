@@ -71,6 +71,11 @@
     "license": {
       "type": "string"
     },
+    "required": {
+      "description": "The pack cannot be disabled (the core rules every other pack builds on). Only meaningful for built-in packs.",
+      "default": false,
+      "type": "boolean"
+    },
     "changelog": {
       "type": "array",
       "items": {

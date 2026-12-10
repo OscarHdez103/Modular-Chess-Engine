@@ -223,7 +223,7 @@ describe("protection and robustness (spec §4, §36, §38)", () => {
     };
     const { registry } = await runtimeWith(files, { disabledPacks: ["a"] });
     expect(registry.packs.get("a")!.status).toBe("disabled");
-    expect(registry.packs.get("b")!.status).toBe("error");
+    expect(registry.packs.get("b")!.status).toBe("disabled") // switched off with it, not an error;
     expect(registry.packs.get("b")!.reason).toMatch(/disabled/);
   });
 

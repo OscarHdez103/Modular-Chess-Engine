@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:variable/captures",
+  "name": "Captures made",
+  "description": "A separate variable file with piece scope: every piece of a game that includes it has \"captures\" (read as $piece.vars.captures). Same as declaring it inline on each piece type.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "variable": {
+    "key": "captures",
+    "type": "integer",
+    "scope": "piece",
+    "default": 0,
+    "min": 0,
+    "label": "Captures",
+    "display": {
+      "location": "piece"
+    }
+  }
+}

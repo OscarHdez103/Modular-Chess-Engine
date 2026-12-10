@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:ruleset/three_check",
+  "name": "Three-check",
+  "description": "Declares a per-player counter and the trigger that counts checks.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "checks_given",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "checksGiven",
+          "scope": "player",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "description": "Checks this player has given."
+        }
+      ]
+    },
+    {
+      "key": "three_check",
+      "type": "triggers",
+      "triggers": [
+        "examples:trigger/three_check_counter"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+# Engines and bots
+
+This guide covers playing against the computer, the bundled engines, writing bot profiles
+(strength as an approximate Elo, move-selection strategies, dynamic strength), engine-aware rules, and automated
+engine matches.
+
+## 1. Bundled engines
+
+| Engine | Plays | How |
+|---|---|---|
+| **Stockfish 19** (`standard:engine/stockfish`) | Standard chess rules on the 8×8 board with the six standard pieces (Chess960 included) | Stockfish 19 lite, WebAssembly, in a Web Worker (a worker thread in Node). Position sent as FEN. |
+| **Fairy-Stockfish** (`standard:engine/fairy_stockfish`) | Gamemodes whose JSON translates into a Fairy-Stockfish variant: rectangular boards up to 12×10, custom leaping/riding/hopping pieces, castling with tag-selected partners, promotion options, King Capture, drops | Multi-threaded WebAssembly. Each game is translated into a `variants.ini` section (see §4). Needs cross-origin isolation in a browser (the app and the bundled web server provide it). |
+| **Built-in engine** (`standard:engine/generic`) | Every gamemode, including abilities, triggers, effects and pieces no other engine understands | Searches the game's own legal actions on a copy of the game (iterative-deepening alpha-beta, capture quiescence, move ordering). Runs in a worker in the app. Weaker than Stockfish. |
+
+Existing engines were evaluated before writing search code: Stockfish and Fairy-Stockfish are
+used wherever the rules can be expressed for them; general game-playing systems (Ludii, GGP
+players) cannot run in the app or read this content model, so the built-in engine remains the
+fallback for everything else.
+
+**Compatibility levels.** *Full*: the engine knows every rule. *Partial* (Fairy-Stockfish): it
+plays and evaluates an approximation — e.g. abilities or the gamemode's own triggers ignored,
+pass-through pieces treated as blocked — listed in the setup screen and in the evaluation bar's
+tooltip (shown as ≈). Its suggestions are always validated by the rules engine; illegal ones are
+discarded and the built-in engine answers when nothing usable remains. *Unsupported*: disabled
+with the reasons. Gamemodes control this with `"engineCompatibility": { "allowPartial": false }`
+(never approximate) and `"pieceApproximations": { "<piece id>": "<Betza>" }`; pieces can declare
+`"engine": { "betza": "mRcpR", "exact": true }` (exact → full compatibility).
+
+Engines are otherwise **never** fed games they do not understand. Compatibility is decided from data
+(`compatibility` in the engine definition) against the actual game: the gamemode's rulesets,
+board, pieces, control and any extra triggers or abilities. Incompatible bots are disabled in the
+setup screen with the reason shown; every engine move is mapped back onto the rules engine's
+own legal actions, and a move that is not legal is rejected, never played.
+
+## 2. Playing
+
+**New game → Players:** choose 👤 Human or a bot for each side. Engines (Stockfish,
+Fairy-Stockfish, Built-in engine), challenge bots and casual bots are grouped in the list.
+
+* **Stockfish / Fairy-Stockfish:** a **target Elo** from 0 to 3600 (slider in steps of 50, or type
+  an exact value) and a **Max** switch. Ratings are labelled by how they are realised:
+  * **native** — inside the engine's own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850)
+    the engine limits itself (`UCI_LimitStrength` / `UCI_Elo`) and the bot plays the engine's own
+    `bestmove` (the weakened choice), never simply the top line of its analysis;
+  * **calibrated (≈)** — outside the native range but inside `strength.calibrated`, i.e. backed by
+    the benchmark below;
+  * **estimated (≈)** — below that range the engine plays at its minimum while weaker play is
+    simulated by move selection: an evaluation-weighted choice among its ranked moves (temperature
+    growing towards 0 Elo) plus deliberate random moves (up to 50 % / 35 % at 0 Elo); above it the
+    engine plays at full strength with a move time scaled over the range (Stockfish 50–1500 ms);
+  * **Maximum** — full strength with the profile's limits.
+  The policy is engine data (`strength.offered`, `strength.below`, `strength.above`,
+  `strength.calibrated`). Estimated values are not measured ratings.
+* **Built-in engine:** a **target Elo** from 100 to 1800 (there are no levels). Its Elo model
+  (`strength.model`) gives, at anchor Elo values, the search depth and time, the capture search at
+  the horizon (`quiescence`; 0 means hanging pieces are not seen) and the rate and size of
+  deliberate mistakes; values in between are interpolated. Low settings play like beginners: at
+  ≈100 Elo most moves are deliberate, often costly mistakes (it leaves pieces hanging and misses
+  free material), at ≈600 it still blunders pieces regularly, from ≈1250 it rarely errs.
+
+**Measured strength** (`npx tsx tools/elo-bench.ts`, Standard Chess, Stockfish 19 lite WASM,
+opening book on, ~700 ms per move, games adjudicated at ±7 pawns for 4 plies). Small samples:
+the 95 % intervals are wide, so treat these as sanity checks, not ratings.
+
+| Pairing | Games | Score | Measured Δ (95 % CI) | Nominal Δ |
+|---|---|---|---|---|
+| SF 1320 (native) vs SF 1600 (native) | 16 | 6 % | −470 (−920…−262) | −280 |
+| SF 1500 (native) vs SF 1900 (native) | 16 | 16 % | −293 (−920…−120) | −400 |
+| SF ≈1000 (below native) vs SF 1320 (native) | 12 | 8 % | −417 (−920…−201) | −320 |
+| SF ≈700 vs SF ≈1000 | 12 | 42 % | −58 (−319…144) | −300 |
+| SF ≈400 vs random mover | 12 | 100 % | > +614 | — |
+| Built-in (depth 2, 10 % mistakes) vs SF 1320 | 10 | 40 % | −70 (−389…150) | → anchor 1250 |
+| Built-in (depth 4, 1.5 s) vs SF 1400 | 10 | 65 % | +108 (−104…496) | → anchor 1500 |
+| Built-in ≈600 (old weakest setting) vs built-in ≈1000 | 6 | 8 % | ≈ −400 | → 400 apart |
+| Built-in ≈600 vs random mover | 6 | 100 % | — | random mover ≲ 200 |
+
+Every pairing went the expected way except that 700 vs 1000 was nearly even in 12 games (inside
+the interval). Ratings below 1000 and above 3190 are therefore labelled *estimated*; Stockfish
+1000–1319 and the built-in engine's 1250–1500 are *calibrated* (the built-in measurements were
+repeated on 2026-12-10 after its search improvements; the anchors outside that range are
+extrapolated). Reproduce or extend:
+
+```bash
+npx tsx tools/elo-bench.ts --games 16 --pair stockfish:elo=1000,stockfish:elo=1320 --pair builtin:elo=1250,stockfish:elo=1320
+```
+
+*Below the native minimum* the engine still plays at its minimum (its own weakened `bestmove`);
+with a probability growing as `maxMistakeRate · lin^exponent` (lin = distance below the minimum
+over the offered range) the bot instead plays a deliberate mistake — an evaluation-weighted move
+that is always **worse** than the engine's own choice (temperature `below.temperature`, pawns).
+An earlier version picked among the engine's top lines by evaluation, which made "weaker"
+settings *stronger* than native 1320 (measured: ≈1000 scored 90 % vs 1320); this is why mistakes
+are now strictly worse than the engine's choice. Native levels earlier also played at full
+strength because bots used the top analysis line instead of the engine's `bestmove`; fixed.
+* Names: a player's name follows the chosen controller ("Stockfish · 1800 Elo (target)") until
+  you type your own, which is then kept.
+* **⇅ Swap sides** and **🎲 Random sides**.
+
+**In the game:** the bot's icon and current strength appear in its player bar, with "thinking"
+while it searches. With bots playing each other: ⏸ pause / ▶ resume, ⏯ step (one move while
+paused) and a speed selector. Premoves (also several in a row) work against bots.
+
+**Analysis and assistance.** An evaluation bar (left of the board, oriented with it),
+move-quality icons (on the moved piece and in the move list) and **best-move arrows** (the
+engine's top 1–3 moves, best thickest; Settings → Moves → *Best-move arrows*, 0 = off) are
+external help, so:
+
+* **Live games:** shown only if the gamemode permits them — `"assistance": { "evaluation": true,
+  "moveQuality": true, "suggestions": true }` in the gamemode JSON. Standard Chess and the other bundled gamemodes
+  keep them off (Cannons & Horses allows them as a training example). Absent = off.
+* **Analysis mode** (after the game, or 🔍 Analyse game): always permitted. The displayed position
+  is evaluated first — navigating the move list cancels outdated requests — and the remaining
+  positions are analysed in the background so every move gets its quality.
+* Your settings always apply (Settings → Moves): *Engine analysis* (background evaluation),
+  *Evaluation bar*, *Move-quality marks*.
+
+**Game review.** After a game (or with *Analyse game*), click any move: the board shows that
+position and the panel under the move list shows the analysis engine's **three best lines** with
+their evaluations and predicted continuations. Lines appear quickly and deepen progressively
+(depth shown, spinner while searching). A solid arrow marks the best move only when the engine
+clearly prefers it (reliable depth and ≥ 5 % more winning chances than the second line);
+otherwise the candidates are dashed. **Move a piece** — or click a move of a line — to explore a
+variation: it appears in brackets under the move it starts from, the game itself is unchanged,
+arrow keys step through it, ✕ / *Back to game* / Esc returns. Every mark comes with an
+explanation built from the same numbers (e.g. "Mistake: g4 changes the evaluation from +0.40 to
+−1.50 (−12 % winning chances); best was Nf3 · depth 14"). Inaccuracies, mistakes and blunders
+also name their **concrete consequences**, found by playing out the engine's lines on a copy of
+the game — only what those lines show: the moved piece can simply be taken, a reply wins a piece
+or material, a fork, mate, or the win that was missed ("It missed the fork Qe5, attacking the rook
+and king"). All positions are classified at the same search depth, so marks are comparable; the
+displayed position may be searched deeper. Each continuation stays on one line (… when long).
+
+A position the engine could not analyse is shown as **no evaluation** (never as 0.00) and no move
+is classified from it; a position where the game is over by the rules shows *the game is over
+(checkmate)*. A game ended by resignation, time or agreement is still analysed in its final
+position. Bots whose chosen action the rules reject never submit it again in that position: they
+choose another (bounded) and stop with a message rather than retry endlessly.
+
+**Book moves** (📖) are moves of a recognised opening-book line from the start of the game;
+they are not judged unless the engine finds a clear error.
+
+**Debug information** (Settings → Debug) shows a log of engine, analysis and bot decisions
+(why a bot chose its move, skipped engine lines, analysis depths) under the move list; normal
+play stays uncluttered.
+
+**Move quality** is judged on *winning chances* (expected points, a logistic of the evaluation),
+not raw centipawns, so a 3-pawn drop in a won position is not a blunder while losing a balanced
+game is:
+
+| Class | Mark | Rule (expected-points loss for the mover) |
+|---|---|---|
+| Book | 📖 | follows an opening-book line (unless a clear error) |
+| Brilliant | !! | best or near-best move that sacrifices material (the piece left en prise / given up), position not lost afterwards, reliable search |
+| Great | ! | the only good move: second-best is ≥ 0.20 worse, reliable search |
+| Best | ★ | the engine's top move |
+| Excellent / Good | ✓ | loss < 0.02 / < 0.05 |
+| Inaccuracy | ?! | < 0.10 |
+| Mistake | ? | < 0.20 |
+| Blunder | ?? | ≥ 0.20 |
+| Forced | □ | the only legal action — never judged |
+
+Errors are softened when the position stays decided (still winning or already lost), mate scores
+map to 0/1, and shallow or approximate searches (built-in depth < 3, UCI depth < 10, partial
+compatibility) cannot produce Blunder, Great or Brilliant. Rules live in `src/engines/quality.ts`.
+
+**Openings.** Bots vary their openings: they follow weighted **opening books** (definition kind
+`opening_book`, SAN lines, chosen with the game's seeded randomness — same seed, same game) and,
+for the first plies, pick at random among moves within a tolerance of the best at full strength.
+Books apply to the gamemodes they list, to gamemodes listing them in `openingBooks`, and to
+gamemodes with the same starting boards and rule sets (so a copy of Standard Chess uses the
+classical book). Book moves are checked against legal actions; out of book the engine takes over.
+Profiles tune it with `"openings": { "plies": 8, "tolerance": 25, "useBooks": true, "books": [ids] }`
+or turn it off with `"openings": false`.
+
+Analysis always uses the strongest compatible engine at full strength (Stockfish → Fairy-Stockfish
+→ built-in), independently of any bot's level. Rules that read evaluations (§5) still get them.
+
+**Engine matches** (main menu): pick a gamemode, two bots with strengths, the number of games and
+a move limit; sides alternate; results, scores, wins as first player, endings and average length
+are shown and can be exported as JSON. From the command line:
+
+```bash
+npm run match -- --gamemode standard:gamemode/classic --games 10 \
+  --bot standard:bot_profile/stockfish:elo=1500 --bot standard:bot_profile/builtin:elo=1300 --json out.json
+```
+
+**Resources:** Settings → System → Engine threads / Engine memory (hash) apply to the
+multi-threaded engine. Searches are bounded by their time/depth/node limits, cancelled when the
+position changes or the game ends, and time out with a legal fallback move.
+
+## 3. Bot profiles (tutorial)
+
+A bot profile says *how* a bot uses an engine. Minimal profile (the id may be omitted; see the
+content guide):
+
+```json
+{ "schemaVersion": 1, "name": "Club player", "icon": "🎓", "engine": "standard:engine/stockfish",
+  "targetElo": 1600, "description": "A solid club player." }
+```
+
+Fields: `engine`, `icon`, `category` (`engine`, `challenge`, `casual`), `targetElo` / `maxStrength`
+(every engine), `adjustable` (setup may change the strength),
+`limits` (`depth`, `timeMs`, `nodes`), `selection`, `randomness` (deliberate-mistake chance),
+`evaluation` (built-in engine weights), `dynamic`, `candidateGroups`, `personality.thinkDelayMs`,
+`compatibleGamemodes`.
+
+### Move-selection strategies (`selection.strategy`)
+
+| Strategy | Plays | Options |
+|---|---|---|
+| `best` | The best move | `mistake`: what a deliberate mistake plays (`random`, `worst`, `secondBest`) |
+| `nthBest` | The n-th best (`n: 2` = second best) | `n` |
+| `random` | Any legal action | |
+| `randomTopN` / `randomWorstN` | A random one of the best / worst n | `n` |
+| `weightedRank` | Random, weighted by rank | `temperature` |
+| `weightedEval` | Random, weighted by evaluation (softmax) | `temperature` (pawns) |
+| `targetEval` | The move whose evaluation is closest to a target (0 = equalizer) | `target` (centipawns, bot's view) |
+| `matchQuality` | A move losing as much as the opponent's last move did (imitation) | |
+| `captureHighest` | The capture of the most valuable piece (else the best move) | |
+| `preference` | Best by evaluation + `preferenceWeight` × an expression | `preference`, `preferenceWeight` |
+| `condition` | The best move satisfying a condition (else the best move) | `condition` |
+
+Strategies that need every move ranked ask the engine for all of them (MultiPV). If fewer moves
+exist than a strategy asks for, the last available one is used; with no ranking at all the first
+legal action is played (deterministic fallbacks). Random choices use a seeded generator.
+
+### Dynamic strength
+
+`dynamic` expressions are evaluated before each of the bot's moves. Bindings: `$player` (the bot),
+`$opponent`, `$evaluation` (the bot's last score, centipawns), `$state`, `$params`. Player fields
+such as `$player.movesMade`, `$opponent.lastMoveQuality` and `$player.evaluation` are available.
+
+```json
+"dynamic": { "targetElo": { "op": "clamp", "min": 400, "max": 3190,
+  "value": { "op": "subtract", "args": [3000, { "op": "multiply", "args": [50, "$player.movesMade"] }] } } }
+```
+
+`targetElo` may also be `"max"`. Other keys: `randomness`, `depth`, `timeMs`, `nodes`.
+Rules can change a bot too: the bot's strength is stored in the player's engine variables
+(`targetElo`, `depth`, `timeMs`, `nodes`, `randomness`), which the
+`setEngineSettings` action sets — e.g. a trigger that lowers a bot's Elo by 300 whenever it is
+checked.
+
+Piece-specific settings search the actions of matching pieces with their own limits:
+
+```json
+"candidateGroups": [{ "pieces": { "tags": ["pawn"] }, "limits": { "depth": 1 } }]
+```
+
+The examples pack contains challenge bots built this way: Second-best, Equalizer, Weakening
+Stockfish, Warming up, Jekyll & Hyde, Mercy, Occasional blunderer, Mirror, Capture hunter,
+Careless pawns, Light-square lover.
+
+## 4. Engine definitions (integration guide)
+
+```json
+{ "schemaVersion": 1, "name": "My UCI engine", "provider": "uci",
+  "uci": { "binary": "stockfish-lite", "eloOptions": { "limit": "UCI_LimitStrength", "elo": "UCI_Elo", "min": 1320, "max": 3190 } },
+  "capabilities": { "evaluate": true, "multiPV": 500, "limits": ["depth", "timeMs", "nodes"], "nonMovementActions": false },
+  "compatibility": { "rulesets": ["standard:ruleset/core", "…"], "boards": ["standard:board/classic"], "pieceTypes": ["standard:piece/king", "…"], "requiresFen": true },
+  "defaultLimits": { "timeMs": 700 } }
+```
+
+* `provider`: `uci` (external engine through a platform transport) or `generic` (built-in).
+* `uci.binary`: a bundled build (`stockfish-lite`, `fairy-stockfish`); `uci.variants: "fairy"`
+  translates gamemodes for Fairy-Stockfish; `uci.options` sets UCI options once.
+* `strength.offered` / `below` / `above` / `calibrated`: the Elo approximation policy outside a
+  native Elo range. `strength.model`: engines without native Elo limiting — anchors
+  `{ elo, depth, timeMs, quiescence, mistakeRate, mistakeTemperature }`, interpolated.
+* `compatibility`: `anyGamemode`, `gamemodes`, `rulesets` (exact set), `boards`, `pieceTypes`,
+  `requiresFen`, or `translator: "fairy"`.
+* `heuristics` (built-in engine): `material`, `centrality`, `mobility`, `threats`, `safety`,
+  `quiescence`, `tagWeights` (material multipliers by tag), `objective` (an expression adding
+  centipawns for the player to move — e.g. reward reaching a goal region).
+
+**How the built-in engine decides.** It searches the game's own legal actions (iterative deepening
+alpha-beta with a position table, late-move reductions and a capture search at the horizon that
+also answers checks), and scores positions by material (each piece's `materialValue` × 100,
+adjusted by `tagWeights`), centralisation and the optional weights above plus `objective`. Game
+ends come only from the gamemode's own end conditions. When the gamemode draws by repetition, a
+position that already occurred counts as a draw inside the search, so the side that is ahead
+avoids repeating moves; with a lead of 4 pawns or more it is also rewarded for driving the weaker
+side's royal piece to the edge and approaching it, so won endgames are finished instead of drawn.
+
+In code, an engine is an `EngineProvider` (`src/engines/types.ts`): `analyse(request)` returns
+actions ranked from the requesting player's view (centipawns; mate scores kept distinct), and must
+honour `limits`, `multiPV`, `restrictTo` and the abort signal. Platforms provide UCI transports
+(`src/platform/web/uci-worker.ts`, `src/platform/node-uci.ts`).
+
+**Fairy-Stockfish translation** (`src/engines/fairy.ts`): standard pieces map to their letters;
+custom pieces become Betza notation — leaps (`W F D N A H C Z G` atoms with directional subsets of
+orthogonal/diagonal atoms), rays (`R`, `B`, limited `W3`), move-only `m` / capture-only `c`,
+cannon hops (`mRcpR`) and lame leapers (`nN` from a xiangqi-style path) — or use the piece's
+`engine.betza`. Exactly translatable rule entries: check rules, castling, en passant, promotion,
+draw rules, King Capture extinction, drops. In partial mode the translator simplifies the rest
+(triggers, abilities, effects, unknown rule entries and movement options are ignored; computed
+ranges become unlimited; restricted drops become unrestricted). Hard limits (unsupported): more
+than two players, non-grid or wrapping boards, holes, boards over 12×10, custom royal pieces,
+turn orders other than one action per turn.
+
+## 5. Engine-aware rules
+
+* **Evaluations**: `$player.evaluation` (centipawns from that player's view, null until
+  analysed); event `engine.evaluation_updated`.
+* **Move quality**: `$player.lastMoveQuality` (`best` … `blunder`), `$player.lastMoveLoss`;
+  `$state.lastMove.analysis`; event `engine.move_quality`.
+* Assistance shown to players is governed by the gamemode's `assistance` (§2).
+* **Engine requests** (actions): `requestEvaluation`, `requestRankedMoves`, `requestBotMove`
+  (`storeIn` a variable; `requestBotMove` plays the engine's move — engine-controlled phases),
+  `setEngineSettings`. The analysis engine answers them asynchronously; results arrive with
+  `engine.analysis_completed`. A gamemode may name its `analysisEngine`.
+
+Example — a gamemode trigger that stores the evaluation at the start of each turn:
+
+```json
+{ "schemaVersion": 1, "name": "Ask the engine", "event": "turn.started",
+  "actions": [{ "type": "requestEvaluation", "storeIn": { "scope": "game", "key": "eval" } }] }
+```
+
+## 6. Positions without legal actions
+
+If the player to act has no legal action and no ruleset end condition decided the game, the
+gamemode's `noLegalActions` policy applies: `{ "result": "draw" }` (default), `"loss"`, `"pass"`
+(the turn passes) or `"none"`. Engines never search such positions, so a bot can never "think
+forever".
+
+## 7. Replaying moves with choices (promotion) and unresponsive engines
+
+A move that needs a choice (promotion piece, a `requestChoice`) is recorded with its **canonical
+key** (`e7e8=standard:piece/knight`) and the answers in order (`choiceSequence`). Analysis, branches,
+reloading and takebacks replay records through `replayRecord`, which submits the key and answers any
+pending choice from the record, so review, engine evaluation and exploring after a promotion (queen
+or under-promotion) work in every gamemode. Exploring a branch with a promotion uses the promotion
+dialog's answer (queen when played by the engine without one).
+
+If an engine does not answer `stop` with a `bestmove` within 3 s (some WebAssembly builds cannot
+interrupt a long search), the adapter logs it, terminates that engine process and starts a fresh
+one for the next request instead of waiting on the stuck one.
+
+**Browsing a review never waits for the engine.** Showing another position only records it; the
+position is rebuilt and searched shortly after you stop stepping (120 ms), and evaluations and
+lines appear when ready. Replays keep a saved position every 8 moves, so going back (or sweeping the
+game backwards) replays at most a few moves instead of the whole game.

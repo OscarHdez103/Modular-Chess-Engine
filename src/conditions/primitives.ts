@@ -2,6 +2,7 @@
  * Condition primitives of spec §14, each expanded into expressions.
  * Parameter values are expressions (literals, "$references" or operations).
  */
+import { TAG_MATCH_SCHEMA } from "../core/tags.js";
 import type { ConditionPrimitive, ConditionRegistry } from "./registry.js";
 
 const expr = (description: string, type = "any") => ({ description, "x-expression": type });
@@ -36,8 +37,8 @@ export const CONDITION_PRIMITIVES: ConditionPrimitive[] = [
   { type: "none", category: "logic", description: "No condition is true.", schema: schema("none", { conditions: conditionList }, ["conditions"]), expand: (n, sub) => not(or(...(n.conditions as unknown[]).map(sub))) },
   { type: "not", category: "logic", description: "Negation.", schema: schema("not", { condition: { "x-condition": true } }, ["condition"]), expand: (n, sub) => not(sub(n.condition)) },
   {
-    type: "exactly", category: "logic", description: "Exactly N conditions are true.",
-    schema: schema("exactly", { count: expr("N", "integer"), conditions: conditionList }, ["count", "conditions"]),
+    type: "exactly", category: "logic", description: "Exactly N of the listed conditions are true (e.g. exactly 1 of 2: one or the other, not both).",
+    schema: schema("exactly", { count: { ...expr("How many of the conditions must be true (exactly).", "integer"), default: 1, examples: [1, 2] }, conditions: { ...conditionList, default: [true, false], examples: [[{ type: "check", player: "$player" }, { type: "pieceHasMoved", piece: "$piece" }]] } }, ["count", "conditions"]),
     expand: (n, sub) => ({ op: "eq", args: [count({ op: "filter", list: (n.conditions as unknown[]).map(sub), as: "c", where: "$c" }), n.count] }),
   },
   { type: "compare", category: "logic", description: "Compares two expressions.", schema: schema("compare", { left: expr("Left."), operator, right: expr("Right.") }, ["left", "right"]), expand: (n) => cmp(n.left, n.operator, n.right), example: { type: "compare", left: "$piece.moveCount", operator: "equal", right: 0 } },
@@ -68,9 +69,9 @@ export const CONDITION_PRIMITIVES: ConditionPrimitive[] = [
   { type: "pieceOwner", category: "piece", description: "The piece belongs to the player.", schema: schema("pieceOwner", { ...pieceParam, ...playerParam }), expand: (n) => ({ op: "eq", args: [get(piece(n), "owner"), player(n)] }) },
   { type: "pieceColor", category: "piece", description: "The piece has the display colour.", schema: schema("pieceColor", { ...pieceParam, color: expr("Colour.", "string") }, ["color"]), expand: (n) => ({ op: "eq", args: [get(piece(n), "color"), n.color] }) },
   {
-    type: "pieceHasTag", category: "piece", description: "The piece type has any (or all) of the tags.",
-    schema: schema("pieceHasTag", { ...pieceParam, tags: { type: "array", items: { type: "string" }, minItems: 1 }, mode: { enum: ["any", "all"], default: "any" } }, ["tags"]),
-    expand: (n) => ({ op: n.mode === "all" ? "all" : "any", list: n.tags, as: "tag", where: { op: "contains", list: get(piece(n), "tags"), value: "$tag" } }),
+    type: "pieceHasTag", category: "piece", description: "The piece type matches the tags: a list with mode any (default) or all, or a {all, any, none} match. A trailing * matches a namespace prefix.",
+    schema: schema("pieceHasTag", { ...pieceParam, tags: TAG_MATCH_SCHEMA, mode: { enum: ["any", "all"], default: "any" } }, ["tags"]),
+    expand: (n) => ({ op: "matchTags", tags: get(piece(n), "tags"), match: Array.isArray(n.tags) && n.mode === "all" ? { all: n.tags } : n.tags }),
   },
   { type: "pieceAt", category: "piece", description: "The piece is on the cell.", schema: schema("pieceAt", { ...pieceParam, ...cellParam() }, ["cell"]), expand: (n) => ({ op: "eq", args: [get(piece(n), "cell"), n.cell] }) },
   { type: "pieceInRegion", category: "piece", description: "The piece is inside a region (role names resolved via the owner).", schema: schema("pieceInRegion", { ...pieceParam, region: expr("Region name or role.", "string") }, ["region"]), expand: (n) => ({ op: "inRegion", cell: get(piece(n), "cell"), region: n.region, player: get(piece(n), "owner") }), example: { type: "pieceInRegion", piece: "$movingPiece", region: "pawnStart" } },

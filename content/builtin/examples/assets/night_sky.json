@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:asset/night_sky",
+  "name": "Night sky",
+  "description": "Window background (original SVG).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "type": "svg",
+  "data": "<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900'><defs><radialGradient id='r' cx='70%' cy='20%' r='90%'><stop offset='0' stop-color='#2b3556'/><stop offset='1' stop-color='#0d1020'/></radialGradient></defs><rect width='1600' height='900' fill='url(#r)'/><g fill='#fff' opacity='.6'><circle cx='120' cy='80' r='2'/><circle cx='400' cy='150' r='1.5'/><circle cx='760' cy='60' r='2'/><circle cx='1100' cy='200' r='1.5'/><circle cx='1400' cy='90' r='2'/><circle cx='300' cy='700' r='1.5'/><circle cx='900' cy='800' r='2'/><circle cx='1500' cy='600' r='1.5'/></g></svg>"
+}

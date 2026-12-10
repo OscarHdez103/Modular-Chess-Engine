@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode/random_order",
+  "name": "Random turn order",
+  "description": "Standard chess, but the order of the players is shuffled every round, so a player sometimes moves twice in a row. Only the control definition differs.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "turn_order",
+    "random"
+  ],
+  "extends": "standard:gamemode/classic",
+  "icon": "🎲",
+  "control": "examples:control/random_order",
+  "category": "Rule experiments"
+}

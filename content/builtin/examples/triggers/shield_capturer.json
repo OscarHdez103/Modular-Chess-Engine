@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:trigger/shield_capturer",
+  "name": "Capturer is shielded",
+  "description": "The capturing piece becomes immune to capture for two of its owner's turns (applyEffect on $capturingPiece).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "piece.captured",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "neq",
+      "args": [
+        "$capturingPiece",
+        null
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "applyEffect",
+      "effect": "examples:effect/shielded",
+      "target": "$capturingPiece"
+    }
+  ]
+}

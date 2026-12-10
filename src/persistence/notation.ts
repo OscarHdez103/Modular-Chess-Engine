@@ -56,6 +56,8 @@ export function sanBase(world: GameWorld, state: GameState, def: NotationDef, ac
     else dis = action.from!;
   }
   let s = `${sym}${dis}${capture ? x : ""}${action.to}`;
+  // A movement rule's own choices: "[value]" (the last part of an id), so every variant has its own notation.
+  for (const v of Object.values(action.ruleChoices ?? {})) s += `[${v.split("/").pop()}]`;
   for (const choice of Object.values(action.choices ?? {})) {
     if (choice !== "none") s += `${def.promotionPrefix ?? "="}${pieceSymbol(world, def, choice)}`;
   }

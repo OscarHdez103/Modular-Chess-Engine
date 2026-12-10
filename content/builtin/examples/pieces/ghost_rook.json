@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "id": "examples:piece/ghost_rook",
   "name": "Ghost Rook",
-  "description": "Slides like a rook but passes through friendly pieces. Demonstrates pass-through.",
+  "description": "Slides like a rook but passes through friendly pieces. Demonstrates pass-through. Tagged \"rook\", so it castles like a rook (standard castling partners are selected by tag).",
   "author": "Modular Chess Platform",
   "tags": [
-    "example"
+    "example",
+    "rook"
   ],
   "symbol": "G",
   "materialValue": 6,
@@ -27,5 +28,20 @@
         }
       }
     }
-  ]
+  ],
+  "appearance": {
+    "glyph": "rook",
+    "colors": {
+      "white": {
+        "fill": "#dfefff",
+        "outline": "#5a7fa8",
+        "detail": "#5a7fa8"
+      },
+      "black": {
+        "fill": "#24304a",
+        "outline": "#a9c4ea",
+        "detail": "#a9c4ea"
+      }
+    }
+  }
 }

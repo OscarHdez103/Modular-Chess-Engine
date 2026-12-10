@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode/marseillais",
+  "name": "Marseillais (double move)",
+  "description": "Two moves per turn (one on White's first turn). Only the control definition differs from standard chess.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "variant",
+    "turn_order"
+  ],
+  "extends": "standard:gamemode/classic",
+  "icon": "⏩",
+  "control": "examples:control/marseillais",
+  "category": "Classic variants"
+}

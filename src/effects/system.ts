@@ -7,10 +7,11 @@
  * are interpreted by other systems through this module's queries:
  *
  *   preventMovement · preventCapture · immuneToCapture · movementRange{delta} ·
- *   addMovementRules{movementRules} · removeMovementRules{ids,tags} · materialValue{delta} ·
+ *   addMovementRules{movementRules} · removeMovementRules{ids,tags} · materialValue{set?,multiplier?,delta?} ·
  *   appearance{tint,badge,…} · visibility{…} · grantAbility{ability} · extraActions{delta} ·
  *   preventAbilities · ownership{player} (temporary control) · blockCell (cells)
  */
+import { matchesSelector, type PieceSelector } from "../rules/compile.js";
 import { ActionError, type ActionHost, type EffectApi, type EffectTarget } from "../actions/types.js";
 import type { ActionExecutor } from "../actions/executor.js";
 import { EngineError } from "../core/errors.js";
@@ -191,10 +192,7 @@ export class EffectSystem implements EffectApi {
       }
       for (const m of (def.modifiers ?? []) as EffectModifier[]) {
         if (filterPiece && m.pieces) {
-          const sel = m.pieces as { types?: string[]; tags?: string[] };
-          const tags = this.rt.host.world.pieceType(filterPiece.type).tags;
-          if (sel.types && !sel.types.includes(filterPiece.type)) continue;
-          if (sel.tags && !sel.tags.some((t) => tags.includes(t))) continue;
+          if (!matchesSelector(m.pieces as PieceSelector, filterPiece, this.rt.host.world.pieceType(filterPiece.type).tags)) continue;
         }
         for (let i = 0; i < Math.max(1, inst.stacks); i++) {
           out.push(m);

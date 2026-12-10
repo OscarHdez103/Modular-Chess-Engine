@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:action/count_check",
+  "name": "Count a check",
+  "description": "Adds 1 to the player variable checksGiven of $player and declares them the winner at 3 (Three-check).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "parameters": [
+    {
+      "name": "player"
+    }
+  ],
+  "actions": [
+    {
+      "type": "modifyVariable",
+      "scope": "player",
+      "key": "checksGiven",
+      "target": "$player",
+      "operation": "add",
+      "value": 1
+    },
+    {
+      "type": "if",
+      "condition": {
+        "type": "compare",
+        "left": {
+          "op": "variable",
+          "scope": "player",
+          "key": "checksGiven",
+          "target": "$player"
+        },
+        "operator": "greaterOrEqual",
+        "right": 3
+      },
+      "then": [
+        {
+          "type": "declareWinner",
+          "players": "$player",
+          "reason": "three checks"
+        }
+      ]
+    }
+  ]
+}

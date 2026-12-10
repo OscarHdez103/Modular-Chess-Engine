@@ -13,5 +13,11 @@
   "regions": {
     "promotion": "blue_promotion",
     "pawnStart": "file_b"
+  },
+  "pieceColors": {
+    "fill": "#3b6fd6",
+    "outline": "#0d2350",
+    "detail": "#e8f0ff",
+    "style": "light"
   }
 }

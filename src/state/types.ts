@@ -107,6 +107,32 @@ export interface ActionRecord {
   player: PlayerId | null;
   kind: string;
   data: JsonObject;
+  /** Engine analysis of this action (move quality), added asynchronously after it was played. */
+  analysis?: MoveAnalysis;
+}
+
+export interface MoveAnalysis {
+  /** book · brilliant · great · best · excellent · good · forced · inaccuracy · mistake · blunder */
+  quality: string;
+  /** Centipawns lost against the engine's best action (≥ 0). */
+  loss: number;
+  /** Evaluation before / after, centipawns from the mover's view. */
+  before: number;
+  after: number;
+  /** Key of the engine's preferred action. */
+  best: string | null;
+  /** The engine's preferred action in notation, and the search depth of the comparison. */
+  bestSan?: string | null;
+  depth?: number;
+  /** Opening line name when the action is a book move. */
+  book?: string | null;
+  /** Concrete consequences shown by the engine's lines (material lost, forks, mates, missed wins). */
+  notes?: string[];
+  /** What the move does in chess terms (captures, threats, forks, development…). */
+  does?: string[];
+  /** What the engine's preferred move would have done (for moves that were not it). */
+  bestDoes?: string[];
+  engine: string;
 }
 
 export interface GameResult {

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Castling partners",
+  "description": "Pieces a king may castle with: anything tagged \"rook\" (and anything declaring castling_partner directly). Add the \"rook\" tag to a custom piece to let it castle like a rook.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "tag": "castling_partner",
+  "match": [
+    "rook"
+  ]
+}

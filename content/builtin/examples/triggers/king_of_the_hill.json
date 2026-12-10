@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:trigger/king_of_the_hill",
+  "name": "King reaches the hill",
+  "description": "A king that reaches d4, e4, d5 or e5 wins. Combines the event binding $movingPiece with a reusable condition that takes an argument.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "piece.moved",
+  "includeSimulated": true,
+  "conditions": {
+    "type": "all",
+    "conditions": [
+      {
+        "type": "expression",
+        "value": "$movingPiece.royal"
+      },
+      {
+        "type": "ref",
+        "condition": "examples:condition/in_center",
+        "args": {
+          "cell": "$to"
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "type": "declareWinner",
+      "players": "$movingPiece.owner",
+      "reason": "king of the hill"
+    }
+  ]
+}

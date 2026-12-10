@@ -2,13 +2,22 @@
  * Schemas of the rule-level definition kinds (Phase 2). Polymorphic nodes use registered
  * primitives: "x-primitive": "action" | "rule"; conditions use "x-condition".
  */
+import { TAG_MATCH_SCHEMA } from "../../core/tags.js";
 import { Type } from "@sinclair/typebox";
 import { DefinitionRef, CompositionRef, Expr, Primitive, definitionSchema } from "./common.js";
 import { VariableDeclaration } from "./variable-decl.js";
 
 const Cond = (description: string, context = "condition") => Type.Unsafe<unknown>({ "x-condition": true, "x-context": context, description });
 const Actions = (description: string, context = "action") => Type.Array(Primitive("action"), { description, "x-context": context });
+/** Small icon of a definition: an emoji, or the id of an image asset (svg/png/…); without it a fallback is generated. */
+export const IconRef = (what: string) => Type.String({ minLength: 1, description: `Icon ${what}: an emoji (e.g. "🐉"), the id of an image asset (e.g. "mypack:asset/dragon") or the id of a piece (drawn with that piece's appearance, e.g. "standard:piece/knight"). Without it a generated icon is used.`, "x-icon": true });
+
 const Ids = (kind: Parameters<typeof DefinitionRef>[0], description: string) => Type.Array(DefinitionRef(kind), { description, default: [] });
+
+const Selector = Type.Object(
+  { types: Type.Optional(Type.Array(DefinitionRef("piece"))), tags: Type.Optional(Type.Unsafe<unknown>({ ...TAG_MATCH_SCHEMA })), players: Type.Optional(Type.Array(Type.String())) },
+  { additionalProperties: false, description: "Pieces matching all given filters." },
+);
 
 export const Parameter = Type.Object(
   {
@@ -30,7 +39,7 @@ export const gamemodeSchema = definitionSchema(
   "Gamemode",
   "Combines boards, players, rulesets, control, clocks, triggers, effects, abilities and parameters into a playable game.",
   {
-    icon: Type.Optional(Type.String()),
+    icon: Type.Optional(IconRef("on the gamemode card (default: a generated icon and mini-board)")),
     preview: Type.Optional(Type.String()),
     version: Type.Optional(Type.String({ default: "1.0.0" })),
     players: Type.Array(DefinitionRef("player"), { minItems: 1, description: "Player configurations (must match the starting boards' players)." }),
@@ -46,11 +55,20 @@ export const gamemodeSchema = definitionSchema(
     gameVariables: Type.Optional(Type.Array(VariableDeclaration, { description: "Inline variable declarations (any scope)." })),
     effects: Type.Optional(Ids("effect", "Effects available in this gamemode.")),
     abilities: Type.Optional(Ids("ability", "Abilities available in this gamemode.")),
-    abilityGrants: Type.Optional(Type.Array(Type.Object({ ability: DefinitionRef("ability"), players: Type.Optional(Type.Array(Type.String())) }, { additionalProperties: false }), { description: "Abilities every (or listed) player starts with." })),
+    abilityGrants: Type.Optional(Type.Array(Type.Object({ ability: DefinitionRef("ability"), players: Type.Optional(Type.Array(Type.String())), pieces: Type.Optional(Selector) }, { additionalProperties: false }), { description: "Abilities every (or listed) player starts with; with `pieces`, every matching piece (e.g. by tag) has the ability instead." })),
     notation: Type.Optional(Type.Union([DefinitionRef("notation"), Type.Null()])),
     parameters: Type.Optional(Type.Array(Parameter, { description: "Settings the play screen offers (read as $params.<key>)." })),
     customEvents: Type.Optional(Type.Array(Type.Object({ type: Type.String({ pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" }), description: Type.Optional(Type.String()), payload: Type.Optional(Type.Record(Type.String(), Type.String())) }, { additionalProperties: false }))),
     drawOffers: Type.Optional(Type.Boolean({ default: true })),
+    noLegalActions: Type.Optional(
+      Type.Object(
+        {
+          result: Type.Optional(Type.Union([Type.Literal("draw"), Type.Literal("loss"), Type.Literal("pass"), Type.Literal("none")], { default: "draw" })),
+          reason: Type.Optional(Type.String()),
+        },
+        { additionalProperties: false, description: "What happens when the player(s) to act have no legal action and no ruleset end condition decided the game. Default: draw." },
+      ),
+    ),
     premoves: Type.Optional(Type.Object({ enabled: Type.Boolean({ default: true }), multiple: Type.Optional(Type.Boolean({ default: false })) }, { additionalProperties: false })),
     display: Type.Optional(
       Type.Object(
@@ -63,7 +81,7 @@ export const gamemodeSchema = definitionSchema(
                   key: Type.String(),
                   label: Type.String(),
                   format: Type.Optional(Type.String({ description: 'e.g. "{value} Elo".' })),
-                  icon: Type.Optional(Type.String()),
+                  icon: Type.Optional(IconRef("next to the value")),
                   location: Type.Optional(Type.Union([Type.Literal("playerBar"), Type.Literal("sidebar"), Type.Literal("piece"), Type.Literal("header")], { default: "sidebar" })),
                 },
                 { additionalProperties: false },
@@ -79,15 +97,51 @@ export const gamemodeSchema = definitionSchema(
     playModes: Type.Optional(Type.Array(Type.String(), { description: '"local", "engine", "engineVsEngine", "online".' })),
     engineRequirements: Type.Optional(Type.Object({ variant: Type.Optional(Type.String({ description: 'UCI variant name if an external engine supports it (e.g. "chess").' })), standardChessCompatible: Type.Optional(Type.Boolean()) }, { additionalProperties: false })),
     botProfiles: Type.Optional(Ids("bot_profile", "Suggested bots.")),
+    tagGroups: Type.Optional(Ids("tag_group", "Tag groups (derived tags) active in this gamemode.")),
+    openingBooks: Type.Optional(Ids("opening_book", "Opening books bots use in this gamemode (unless a bot profile names its own).")),
+    assistance: Type.Optional(
+      Type.Object(
+        {
+          evaluation: Type.Optional(Type.Boolean({ default: false, description: "Show the engine evaluation bar during live games." })),
+          moveQuality: Type.Optional(Type.Boolean({ default: false, description: "Show move-quality marks (?!, ?, ??) during live games." })),
+          suggestions: Type.Optional(Type.Boolean({ default: false, description: "Show the engine's best moves (arrows) during live games." })),
+        },
+        { additionalProperties: false, description: "Engine assistance permitted during live games (external help: off unless allowed). Analysis mode (after the game) always permits both; the player's display settings still apply. Engine requests made by the rules themselves are unaffected." },
+      ),
+    ),
+    engineCompatibility: Type.Optional(
+      Type.Object(
+        {
+          allowPartial: Type.Optional(Type.Boolean({ default: true, description: "Engines may analyse/play an approximation of this gamemode when they cannot express every rule (moves are always validated; evaluations are marked approximate)." })),
+          pieceApproximations: Type.Optional(Type.Record(Type.String(), Type.String(), { description: "Piece type → Betza notation used by Fairy-Stockfish in partial mode (e.g. { \"examples:piece/ghost_rook\": \"R\" })." })),
+        },
+        { additionalProperties: false },
+      ),
+    ),
+    analysisEngine: Type.Optional(DefinitionRef("engine", { description: "Engine for evaluations, move quality and rule engine requests (default: the strongest compatible bundled engine)." })),
     recommended: Type.Optional(Type.Record(Type.String(), Type.Unsafe<unknown>({}))),
+    pieceValues: Type.Optional(
+      Type.Array(
+        Type.Object(
+          {
+            pieces: Type.Optional(Type.Object(Selector.properties, { additionalProperties: false, description: "Which pieces (types, tags, owners); all pieces when omitted." })),
+            value: Type.Optional(Type.Number({ minimum: 0, description: "Material value these pieces get in this gamemode (replaces the piece's materialValue; 0 = worth nothing, so no AI gains anything by taking it)." })),
+            multiplier: Type.Optional(Type.Number({ minimum: 0, description: "Multiplies the value (after value, if both are given)." })),
+          },
+          { additionalProperties: false },
+        ),
+        {
+          description:
+            "Piece values for this gamemode, used everywhere material counts: the built-in engine and bots, analysis and move explanations, material displays and the materialValue fields of expressions. Entries apply in order; effects (materialValue modifiers) apply on top. UCI engines (Stockfish) keep their own values.",
+          examples: [[{ pieces: { types: ["standard:piece/queen"] }, value: 12 }, { pieces: { tags: { any: ["pawn"] } }, value: 0 }]],
+        },
+      ),
+    ),
+    category: Type.Optional(Type.String({ description: "Where the New game screen lists this gamemode (e.g. \"Classic variants\", \"Fairy pieces\", \"Multiplayer\"). Without it: the pack's gamemodeCategory, else the pack's name.", examples: ["Classic variants", "Fairy pieces", "Multiplayer", "Rule experiments"] })),
     visibility: Type.Optional(Type.Unsafe<unknown>({ "x-phase": 6, description: "Hidden-information rules (interpreted from phase 6)." })),
   },
 );
 
-const Selector = Type.Object(
-  { types: Type.Optional(Type.Array(DefinitionRef("piece"))), tags: Type.Optional(Type.Array(Type.String())), players: Type.Optional(Type.Array(Type.String())) },
-  { additionalProperties: false, description: "Pieces matching all given filters." },
-);
 
 export const rulesetSchema = definitionSchema(
   "ruleset",
@@ -96,6 +150,7 @@ export const rulesetSchema = definitionSchema(
   {
     includes: Type.Optional(Type.Array(CompositionRef("ruleset"), { description: "Rulesets merged before this one." })),
     rules: Type.Array(Primitive("rule"), { description: "Rule entries. Same key = replace; type \"disable\" = remove." }),
+    tagGroups: Type.Optional(Ids("tag_group", "Tag groups (derived tags) this ruleset relies on.")),
   },
 );
 
@@ -159,6 +214,8 @@ export const clockSchema = definitionSchema("clock", "Clock", "A time control.",
   incrementSeconds: Type.Optional(Type.Number({ minimum: 0 })),
   delaySeconds: Type.Optional(Type.Number({ minimum: 0 })),
   incrementOn: Type.Optional(Type.Union([Type.Literal("turnCompleted"), Type.Literal("never")])),
+  startOn: Type.Optional(Type.Union([Type.Literal("gameStart"), Type.Literal("firstAction")], { default: "gameStart", description: "When clocks begin to run: at game start, or only once the first action has been committed." })),
+  firstActionChargeSeconds: Type.Optional(Type.Number({ minimum: 0, default: 0, description: "With startOn firstAction: time charged to the player who made the first action." })),
   moveLimitSeconds: Type.Optional(Type.Number({ minimum: 0, description: "Per-move time limit." })),
   stages: Type.Optional(Type.Array(Type.Object({ afterMoves: Type.Integer({ minimum: 1 }), addSeconds: Type.Optional(Type.Number()), incrementSeconds: Type.Optional(Type.Number()) }, { additionalProperties: false }))),
   shared: Type.Optional(Type.Union([Type.Literal("player"), Type.Literal("team")], { default: "player" })),
@@ -177,13 +234,13 @@ export const effectSchema = definitionSchema("effect", "Effect", "A temporary or
   expireOn: Type.Optional(Type.Array(Type.String(), { description: "Event types that remove the effect from their target." })),
   onApply: Type.Optional(Actions("Run when applied.")),
   onExpire: Type.Optional(Actions("Run when it ends.")),
-  modifiers: Type.Optional(Type.Array(Type.Object({ type: Type.Union(["preventMovement", "preventCapture", "immuneToCapture", "movementRange", "addMovementRules", "removeMovementRules", "materialValue", "appearance", "visibility", "grantAbility", "extraActions", "preventAbilities", "ownership", "blockCell"].map((x) => Type.Literal(x))) }, { additionalProperties: true }))),
-  icon: Type.Optional(Type.String()),
+  modifiers: Type.Optional(Type.Array(Primitive("modifier"), { description: "What the effect changes while active (each type has its own options).", default: [] })),
+  icon: Type.Optional(IconRef("on buttons and badges")),
   visibility: Type.Optional(Type.Union([Type.Literal("all"), Type.Literal("owner"), Type.Literal("none")])),
 });
 
 export const abilitySchema = definitionSchema("ability", "Ability", "A special action available to players or pieces.", {
-  icon: Type.Optional(Type.String()),
+  icon: Type.Optional(IconRef("on buttons and badges")),
   activation: Type.Optional(Cond("Available only when true (bindings $player, $source).")),
   targets: Type.Optional(Type.Array(Type.Object({ name: Type.String(), kind: Type.Union(["piece", "cell", "player", "direction", "option"].map((x) => Type.Literal(x))), from: Expr("list<any>", { "x-context": "condition" }), filter: Type.Optional(Cond("Bindings: $candidate and earlier targets.")) }, { additionalProperties: false }))),
   cost: Type.Optional(Type.Array(Type.Object({ scope: Type.Union([Type.Literal("player"), Type.Literal("piece")]), key: Type.String(), amount: Expr("number", { "x-context": "condition" }) }, { additionalProperties: false }))),
@@ -216,4 +273,241 @@ export const notationSchema = definitionSchema("notation", "Notation", "Move not
       { additionalProperties: false },
     ),
   ),
+});
+
+const Color = (d: string) => Type.Optional(Type.String({ description: d }));
+export const themeSchema = definitionSchema("theme", "Theme", "Board and interface colours (spec §29); the play screen lists every valid theme.", {
+  board: Type.Object(
+    {
+      light: Type.String({ description: "Light square colour." }),
+      dark: Type.String({ description: "Dark square colour." }),
+      coordinates: Color("Coordinate label colour (defaults to the opposite square colour)."),
+      lastMove: Color("Highlight for the last move's cells."),
+      selected: Color("Selected piece cell."),
+      check: Color("Royal piece in check."),
+      legalDot: Color("Legal destination marker."),
+      capture: Color("Capture ring."),
+      premove: Color("Premove highlight."),
+      arrow: Color("Default arrow colour."),
+      markers: Type.Optional(Type.Array(Type.String(), { description: "Right-click highlight colours (plain, shift, ctrl, alt)." })),
+      hole: Color("Colour of nonexistent cells (default: transparent)."),
+      texture: Type.Optional(DefinitionRef("asset", { description: "Image drawn over the board squares." })),
+      textureOpacity: Type.Optional(Type.Number({ minimum: 0, maximum: 1, default: 0.35 })),
+      terrain: Type.Optional(Type.Record(Type.String(), DefinitionRef("asset"), { description: "Cell terrain name → image drawn on such cells." })),
+      blocked: Color("Colour of blocked cells."),
+    },
+    { additionalProperties: false },
+  ),
+  ui: Type.Optional(
+    Type.Object(
+      { backgroundImage: Type.Optional(DefinitionRef("asset", { description: "Window background image." })), font: Type.Optional(Type.String({ description: "CSS font-family for the interface." })), background: Color("Window background."), panel: Color("Panels."), panelAlt: Color("Secondary panels."), text: Color("Main text."), muted: Color("Secondary text."), accent: Color("Primary buttons."), danger: Color("Destructive actions.") },
+      { additionalProperties: false },
+    ),
+  ),
+  sounds: Type.Optional(Type.Record(Type.String(), DefinitionRef("asset"), { description: "Sound cue (move, capture, check, castle, promote, start, end, lowTime, illegal, ability, notify, premove) → sound asset id." })),
+  music: Type.Optional(DefinitionRef("asset", { description: "Sound looped as background music (music volume setting)." })),
+  pieceStyle: Type.Optional(Type.Object({ light: Color("Fill of first-player pieces."), dark: Color("Fill of second-player pieces."), outline: Color("Outline colour.") }, { additionalProperties: false })),
+});
+
+export const tagGroupSchema = definitionSchema(
+  "tag_group",
+  "Tag group",
+  "A reusable tag selector that names a derived tag: every piece type whose tags satisfy `match` also carries `tag` in games that include the group (through a ruleset's or gamemode's tagGroups). Example: castling_partner = any of [rook].",
+  {
+    tag: Type.String({ pattern: "^[a-z0-9_:-]+$", description: "The derived tag, e.g. \"castling_partner\" or \"mypack:flyer\"." }),
+    match: Type.Unsafe<unknown>({ ...TAG_MATCH_SCHEMA }),
+  },
+);
+
+export const openingBookSchema = definitionSchema(
+  "opening_book",
+  "Opening book",
+  "Weighted opening lines in the gamemode's notation (SAN). Bots follow a line while the game matches it, choosing among continuations by weight with the game's seeded randomness.",
+  {
+    gamemodes: Type.Array(DefinitionRef("gamemode"), { minItems: 1, description: "Gamemodes the lines are valid for." }),
+    lines: Type.Array(
+      Type.Object(
+        {
+          moves: Type.String({ minLength: 1, description: 'Space-separated SAN moves from the start, e.g. "e4 e5 Nf3 Nc6 Bb5".' }),
+          weight: Type.Optional(Type.Number({ minimum: 0, default: 1, description: "Relative frequency." })),
+          name: Type.Optional(Type.String()),
+        },
+        { additionalProperties: false },
+      ),
+      { minItems: 1 },
+    ),
+  },
+);
+
+export const assetSchema = definitionSchema("asset", "Asset", "An image or sound used by pieces, effects and themes. Inline SVG/data or a file inside the pack.", {
+  type: Type.Union([Type.Literal("svg"), Type.Literal("image"), Type.Literal("sound")]),
+  data: Type.Optional(Type.String({ description: "Inline SVG markup (type svg) or a data: URL." })),
+  file: Type.Optional(Type.String({ description: "Pack-relative file path (desktop app)." })),
+  viewBox: Type.Optional(Type.String({ description: "viewBox for inline SVG fragments, default \"0 0 100 100\"." })),
+  recolor: Type.Optional(Type.Boolean({ default: true, description: "Replace currentColor with the owner's colour." })),
+});
+
+const Limits = Type.Object(
+  {
+    depth: Type.Optional(Type.Integer({ minimum: 1, maximum: 64, description: "Search depth in plies." })),
+    timeMs: Type.Optional(Type.Integer({ minimum: 10, maximum: 600000, description: "Time per move in milliseconds." })),
+    nodes: Type.Optional(Type.Integer({ minimum: 1, description: "Node budget." })),
+  },
+  { additionalProperties: false },
+);
+
+const Heuristics = Type.Object(
+  {
+    material: Type.Optional(Type.Number({ description: "Weight of material (piece materialValue × 100 centipawns)." })),
+    centrality: Type.Optional(Type.Number({ description: "Centipawns per step towards the board centre." })),
+    mobility: Type.Optional(Type.Number({ description: "Centipawns ×100 per extra pseudo-legal action (costly)." })),
+    threats: Type.Optional(Type.Number()),
+    safety: Type.Optional(Type.Number()),
+    quiescence: Type.Optional(Type.Integer({ minimum: 0, maximum: 12, description: "Capture-search depth beyond the nominal depth." })),
+    algorithm: Type.Optional(Type.Union([Type.Literal("alphabeta"), Type.Literal("mcts")], { description: "alphabeta (default; paranoid search for more than two players) or mcts (Monte Carlo Tree Search; samples random rule outcomes)." })),
+    playoutPlies: Type.Optional(Type.Integer({ minimum: 0, maximum: 200, description: "MCTS playout length before the heuristic evaluation." })),
+    tagWeights: Type.Optional(Type.Array(Type.Object({ tags: Type.Unsafe<unknown>({ ...TAG_MATCH_SCHEMA }), multiplier: Type.Number() }, { additionalProperties: false }), { description: "Material multipliers for pieces whose tags match (e.g. value pieces tagged mypack:valuable twice as much)." })),
+    objective: Type.Optional(Expr("number", { "x-context": "endCondition", description: "Extra score (centipawns) for $player, the player to move." })),
+  },
+  { additionalProperties: false },
+);
+
+export const engineSchema = definitionSchema("engine", "Engine provider", "An analysis/search provider (spec §26): the built-in generic engine or an external UCI engine such as Stockfish or Fairy-Stockfish, with the rules it is authoritative for.", {
+  provider: Type.Union([Type.Literal("generic"), Type.Literal("uci")], { description: "generic: the application's own search over its legal actions; uci: an external engine speaking UCI." }),
+  icon: Type.Optional(IconRef("shown with the engine")),
+  uci: Type.Optional(
+    Type.Object(
+      {
+        binary: Type.String({ description: 'Engine build to load: "stockfish-lite" or "fairy-stockfish".' }),
+        chess960Option: Type.Optional(Type.Boolean({ description: "Send UCI_Chess960 for gamemodes listed in chess960Gamemodes." })),
+        chess960Gamemodes: Type.Optional(Type.Array(Type.String())),
+        variants: Type.Optional(Type.Union([Type.Literal("fairy")], { description: "fairy: translate compatible gamemodes into a Fairy-Stockfish variant configuration (variants.ini)." })),
+        eloOptions: Type.Optional(Type.Object({ limit: Type.String(), elo: Type.String(), min: Type.Integer(), max: Type.Integer() }, { additionalProperties: false, description: "Engine-supported Elo limiting (e.g. UCI_LimitStrength/UCI_Elo 1320–3190)." })),
+        options: Type.Optional(Type.Record(Type.String(), Type.Union([Type.String(), Type.Number(), Type.Boolean()]), { description: "Extra UCI options set once (e.g. Threads, Hash)." })),
+      },
+      { additionalProperties: false },
+    ),
+  ),
+  strength: Type.Optional(
+    Type.Object(
+      {
+        offered: Type.Optional(Type.Object({ min: Type.Integer({ minimum: 0 }), max: Type.Integer({ maximum: 4000 }) }, { additionalProperties: false, description: "Elo values offered to players. Outside the engine's native range (eloOptions) strength is estimated by the policy below and labelled as such." })),
+        below: Type.Optional(
+          Type.Object(
+            {
+              strategy: Type.Optional(Type.Union([Type.Literal("weightedEval"), Type.Literal("best")])),
+              temperature: Type.Optional(Type.Tuple([Type.Number(), Type.Number()], { description: "weightedEval temperature (pawns) at the native minimum and at offered.min." })),
+              maxMistakeRate: Type.Optional(Type.Number({ minimum: 0, maximum: 1, description: "Random-move probability at offered.min (0 at the native minimum)." })),
+              exponent: Type.Optional(Type.Number({ minimum: 0.1, default: 2, description: "Curve shape: weakening grows as (distance below the native minimum / offered range)^exponent." })),
+            },
+            { additionalProperties: false },
+          ),
+        ),
+        above: Type.Optional(Type.Object({ timeMs: Type.Optional(Type.Tuple([Type.Integer(), Type.Integer()], { description: "Full-strength move time at the native maximum and at offered.max." })) }, { additionalProperties: false })),
+        model: Type.Optional(
+          Type.Array(
+            Type.Object(
+              {
+                elo: Type.Integer({ minimum: 0, maximum: 4000 }),
+                depth: Type.Optional(Type.Integer({ minimum: 1, description: "Search depth (plies)." })),
+                timeMs: Type.Optional(Type.Integer({ minimum: 10, description: "Time per move." })),
+                quiescence: Type.Optional(Type.Integer({ minimum: 0, description: "Capture search at the horizon (0: hanging pieces are not seen)." })),
+                mistakeRate: Type.Optional(Type.Number({ minimum: 0, maximum: 1, description: "Chance of a deliberate mistake per move." })),
+                mistakeTemperature: Type.Optional(Type.Number({ minimum: 0.05, description: "How costly mistakes are (pawns): higher picks worse moves more often." })),
+              },
+              { additionalProperties: false },
+            ),
+            { minItems: 1, description: "Engines without native Elo limiting: settings at anchor Elo values, interpolated in between. Players choose an approximate Elo between the first and last anchor; the last is full strength." },
+          ),
+        ),
+        calibrated: Type.Optional(Type.Object({ min: Type.Integer(), max: Type.Integer() }, { additionalProperties: false, description: "Elo values backed by benchmark measurements (labelled calibrated; others are labelled estimated)." })),
+        approximateDownTo: Type.Optional(Type.Integer({ minimum: 0, description: "Legacy: same as offered.min." })),
+        maxMistakeRate: Type.Optional(Type.Number({ minimum: 0, maximum: 1, description: "Legacy: same as below.maxMistakeRate." })),
+      },
+      { additionalProperties: false, description: "How requested Elo maps onto the engine (spec §27 R27.40–R27.41)." },
+    ),
+  ),
+  capabilities: Type.Object(
+    {
+      evaluate: Type.Boolean({ default: true }),
+      multiPV: Type.Integer({ minimum: 1, default: 1, description: "Most ranked moves returned per search." }),
+      limits: Type.Array(Type.Union([Type.Literal("depth"), Type.Literal("timeMs"), Type.Literal("nodes")])),
+      nonMovementActions: Type.Boolean({ default: false, description: "Can choose drops, abilities, passes." }),
+    },
+    { additionalProperties: false },
+  ),
+  compatibility: Type.Object(
+    {
+      anyGamemode: Type.Optional(Type.Boolean({ description: "Works for every gamemode (generic engines)." })),
+      gamemodes: Type.Optional(Type.Array(DefinitionRef("gamemode"), { description: "Gamemodes whose rules the engine implements exactly." })),
+      boards: Type.Optional(Type.Array(DefinitionRef("board"), { description: "Boards it understands." })),
+      pieceTypes: Type.Optional(Type.Array(DefinitionRef("piece"), { description: "The only piece types it understands." })),
+      requiresFen: Type.Optional(Type.Boolean({ description: "Positions must be expressible as FEN." })),
+      rulesets: Type.Optional(Type.Array(DefinitionRef("ruleset"), { description: "The gamemode must use exactly these rulesets (the rules the engine implements)." })),
+      translator: Type.Optional(Type.Union([Type.Literal("fairy")], { description: "Compatibility is decided by translating the gamemode (fairy: Fairy-Stockfish variants.ini); untranslatable rules are reported." })),
+    },
+    { additionalProperties: false },
+  ),
+  defaultLimits: Type.Optional(Limits),
+  heuristics: Type.Optional(Heuristics),
+});
+
+const StrategyNames = ["best", "nthBest", "random", "randomTopN", "randomWorstN", "weightedRank", "weightedEval", "weighted", "targetEval", "matchQuality", "captureHighest", "preference", "condition"];
+
+export const botProfileSchema = definitionSchema("bot_profile", "Bot profile", "How a bot uses an engine (spec §27): strength (approximate Elo), limits, move selection, dynamic strength and personality.", {
+  engine: DefinitionRef("engine"),
+  icon: Type.Optional(IconRef("shown in the player list and player bar")),
+  avatar: Type.Optional(DefinitionRef("asset")),
+  category: Type.Optional(Type.Union([Type.Literal("engine"), Type.Literal("challenge"), Type.Literal("casual")], { description: "Grouping in the setup screen." })),
+  adjustable: Type.Optional(Type.Boolean({ default: true, description: "The play setup may change the strength." })),
+  targetElo: Type.Optional(Type.Integer({ description: "Initial target Elo. An approximate, requested strength, never a measured rating." })),
+  maxStrength: Type.Optional(Type.Boolean({ description: "Start at full strength." })),
+  limits: Type.Optional(Limits),
+  selection: Type.Optional(
+    Type.Object(
+      {
+        strategy: Type.Union(StrategyNames.map((x) => Type.Literal(x)), { default: "best", description: "best · nthBest (n) · random · randomTopN (n) · randomWorstN (n) · weightedRank (temperature) · weightedEval (temperature, pawns) · targetEval (target cp; 0 = equalizer) · matchQuality (imitate the opponent's last move quality) · captureHighest · preference (expression) · condition (filter)." }),
+        n: Type.Optional(Type.Integer({ minimum: 1, description: "nthBest: which rank (2 = second best); randomTopN/randomWorstN: how many." })),
+        temperature: Type.Optional(Type.Number({ minimum: 0.01 })),
+        target: Type.Optional(Type.Number({ description: "targetEval: centipawns from the bot's view (0 = equal)." })),
+        preference: Type.Optional(Expr("number", { "x-context": "condition", description: "preference: score per candidate ($action, $piece, $destination, $player); added × preferenceWeight." })),
+        preferenceWeight: Type.Optional(Type.Number({ description: "Centipawns per preference unit (default 100)." })),
+        condition: Type.Optional(Type.Unsafe<unknown>({ "x-condition": true, "x-context": "condition", description: "condition: only actions satisfying it ($action, $piece, $destination, $player); otherwise the best action." })),
+        mistake: Type.Optional(Type.Union([Type.Literal("random"), Type.Literal("worst"), Type.Literal("secondBest")], { description: "What a deliberate mistake (randomness) plays." })),
+      },
+      { additionalProperties: false },
+    ),
+  ),
+  randomness: Type.Optional(Type.Number({ minimum: 0, maximum: 1, description: "Chance of a deliberate mistake on any move." })),
+  evaluation: Type.Optional(Heuristics),
+  dynamic: Type.Optional(
+    Type.Object(
+      {
+        targetElo: Type.Optional(Expr("any", { "x-context": "bot", description: "Elo (or \"max\") recomputed before every move. Bindings: $player (the bot), $opponent, $evaluation (cp, bot's view), $state." })),
+        randomness: Type.Optional(Expr("number", { "x-context": "bot" })),
+        depth: Type.Optional(Expr("number", { "x-context": "bot" })),
+        timeMs: Type.Optional(Expr("number", { "x-context": "bot" })),
+        nodes: Type.Optional(Expr("number", { "x-context": "bot" })),
+      },
+      { additionalProperties: false, description: "Dynamic strength (R27.17/R27.38). Rules can also change the player's engine variables with setEngineSettings." },
+    ),
+  ),
+  candidateGroups: Type.Optional(Type.Array(Type.Object({ pieces: Selector, limits: Type.Optional(Limits) }, { additionalProperties: false }), { description: "Piece-specific search settings: actions of matching pieces are searched with these limits." })),
+  openings: Type.Optional(
+    Type.Union([
+      Type.Literal(false),
+      Type.Object(
+        {
+          books: Type.Optional(Type.Array(DefinitionRef("opening_book"), { description: "Books to use (default: every book listing the gamemode)." })),
+          useBooks: Type.Optional(Type.Boolean({ default: true })),
+          plies: Type.Optional(Type.Integer({ minimum: 0, maximum: 40, default: 8, description: "Variety window: during the first plies, without a book move, choose randomly among moves within `tolerance` of the best." })),
+          tolerance: Type.Optional(Type.Integer({ minimum: 0, maximum: 300, default: 25, description: "Centipawns." })),
+        },
+        { additionalProperties: false },
+      ),
+    ], { description: "Opening variety (default on). false: always play the engine's own first choice." }),
+  ),
+  personality: Type.Optional(Type.Object({ thinkDelayMs: Type.Optional(Type.Integer({ minimum: 0, description: "Minimum time before the bot moves." })) }, { additionalProperties: false })),
+  compatibleGamemodes: Type.Optional(Type.Array(DefinitionRef("gamemode"))),
+  information: Type.Optional(Type.Union([Type.Literal("full"), Type.Literal("player")], { default: "full", description: "Whether the bot sees the full game state or only its player's view (hidden information, phase 6)." })),
 });

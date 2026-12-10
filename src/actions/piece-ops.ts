@@ -4,6 +4,8 @@
  * same (same events, same outcomes).
  */
 import { makeRef } from "../expressions/values.js";
+import { isDynamic } from "../expressions/syntax.js";
+import { deepClone, type JsonValue } from "../core/json.js";
 import { createPiece, movePiece, placePiece, takeOffBoard } from "../state/mutations.js";
 import type { CellId, PieceId, PlayerId } from "../state/types.js";
 import type { ActionHost } from "./types.js";
@@ -126,9 +128,33 @@ export function resolvePlacement(host: ActionHost, cell: CellId, policy: Occupie
   }
 }
 
+/**
+ * Initial values of the piece variables declared for `type` (inline on the piece definition, or in
+ * piece-scope variable files) that `existing` does not have yet; expression defaults are evaluated
+ * with $piece and $owner bound.
+ */
+export function pieceVarDefaults(host: ActionHost, type: string, pieceId: PieceId, owner: PlayerId | null, existing: Record<string, unknown> = {}): Record<string, never> {
+  const out: Record<string, never> = {};
+  const decls = host.world.variables.list("piece", type).filter((d) => d.derived === undefined && !(d.key in existing));
+  if (!decls.length) return out;
+  const ev = host.world.evaluator(host.state, { purity: "pure" });
+  const bindings = { state: makeRef("state", "state"), params: host.state.params, piece: makeRef("piece", pieceId), owner: owner ? makeRef("player", owner) : null };
+  for (const d of decls) {
+    try {
+      out[d.key] = (isDynamic(d.default) ? ev.evaluate(d.default as never, bindings as never) : deepClone(d.default as JsonValue)) as never;
+    } catch (e) {
+      throw new ActionError(`Initial value of piece variable "${d.key}" (${type}) failed: ${(e as Error).message}`, "variables");
+    }
+  }
+  return out;
+}
+
 export function createPieceAt(host: ActionHost, spec: { type: string; owner: PlayerId | null; cell: CellId | null; vars?: Record<string, never> }): PieceId {
   host.world.pieceType(spec.type); // validates the type
   const id = createPiece(host.writer, { type: spec.type, owner: spec.owner, cell: spec.cell, vars: spec.vars });
+  // Declared variables of the new piece start at their initial values (given values win).
+  const defaults = pieceVarDefaults(host, spec.type, id, spec.owner, spec.vars ?? {});
+  if (Object.keys(defaults).length) host.writer.set(host.state.pieces[id]!, "vars", { ...defaults, ...host.state.pieces[id]!.vars });
   if (host.bus.hasListeners("piece.created", "after", host.writer.inSimulation)) host.emit("piece.created", "after", { piece: pr(id), cell: cr(spec.cell) });
   return id;
 }
@@ -158,10 +184,13 @@ export function transformPiece(host: ActionHost, pieceId: PieceId, toType: strin
   w.set(p, "type", target);
   w.set(p, "transformations", [...p.transformations, { from, to: target, ply: host.state.control.ply }]);
   if (!preserve) {
-    const vars: Record<string, never> = {};
-    for (const d of host.world.variables.list("piece", target).filter((x) => x.source === target)) vars[d.key] = d.default as never;
-    w.set(p, "vars", vars);
+    // Reset: only the new type's variables, at their initial values.
+    w.set(p, "vars", pieceVarDefaults(host, target, pieceId, p.owner));
     w.set(p, "effects", []);
+  } else {
+    // Kept: existing values stay; variables only the new type declares are added.
+    const add = pieceVarDefaults(host, target, pieceId, p.owner, p.vars);
+    if (Object.keys(add).length) w.set(p, "vars", { ...p.vars, ...add });
   }
   if (host.bus.hasListeners("piece.transformed", "after", w.inSimulation)) host.emit("piece.transformed", "after", { piece: pr(pieceId), fromType: makeRef("pieceType", from), toType: makeRef("pieceType", target) });
   return true;

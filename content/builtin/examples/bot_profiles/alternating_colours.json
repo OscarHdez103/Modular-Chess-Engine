@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Colour alternator",
+  "icon": "🏁",
+  "description": "Must alternate between light-square and dark-square destinations; when no such move exists it plays its best move (explicit fallback of the condition strategy).",
+  "engine": "standard:engine/generic",
+  "selection": {
+    "strategy": "condition",
+    "condition": {
+      "type": "expression",
+      "value": {
+        "op": "let",
+        "bindings": {
+          "prev": {
+            "op": "last",
+            "list": {
+              "op": "filter",
+              "list": "$state.history",
+              "as": "h",
+              "where": {
+                "op": "eq",
+                "args": [
+                  "$h.player",
+                  "$player.id"
+                ]
+              }
+            }
+          }
+        },
+        "in": {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                "$prev",
+                null
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                "$destination",
+                null
+              ]
+            },
+            {
+              "op": "not",
+              "value": {
+                "op": "eq",
+                "args": [
+                  {
+                    "op": "get",
+                    "object": {
+                      "op": "cell",
+                      "id": "$prev.data.to"
+                    },
+                    "key": "color"
+                  },
+                  "$destination.color"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "targetElo": 1200
+}

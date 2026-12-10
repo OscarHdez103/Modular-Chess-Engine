@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Mercy",
+  "icon": "\ud83e\udd1d",
+  "description": "Plays at full strength while behind, and eases off to about 1400 Elo once it is winning by more than two pawns (evaluation-based strength).",
+  "engine": "standard:engine/stockfish",
+  "adjustable": false,
+  "dynamic": {
+    "targetElo": {
+      "op": "if",
+      "condition": {
+        "op": "compare",
+        "left": "$evaluation",
+        "operator": "greater",
+        "right": 200
+      },
+      "then": 1400,
+      "else": "max"
+    }
+  }
+}

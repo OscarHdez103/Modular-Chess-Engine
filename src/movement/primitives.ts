@@ -2,6 +2,7 @@
  * Built-in movement primitives: leap, ray, path, teleport, coordinated (castling-style moves of
  * several pieces) and multiStage.
  */
+import { tagsMatch, type TagMatch } from "../core/tags.js";
 import { fileIndex, type Vec } from "../board/topology.js";
 import { EngineError } from "../core/errors.js";
 import { isDynamic } from "../expressions/syntax.js";
@@ -180,7 +181,7 @@ export const coordinated: MovementPrimitiveImpl = {
   generate(rule, ctx) {
     const raw = rule.raw as {
       direction: Vec;
-      partner?: { tags?: string[]; types?: string[] };
+      partner?: { tags?: TagMatch; types?: string[] };
       moverTo: { file?: string | number; offset?: Vec };
       partnerTo: { file?: string | number; offset?: Vec };
       requireUnmoved?: boolean;
@@ -204,7 +205,7 @@ export const coordinated: MovementPrimitiveImpl = {
       const p = ctx.state.occupancy[next] !== undefined ? ctx.state.pieces[ctx.state.occupancy[next]!]! : null;
       if (!p || p.owner !== piece.owner) continue;
       const t = ctx.world.pieceType(p.type);
-      const tagOk = !raw.partner?.tags || raw.partner.tags.some((x) => t.tags.includes(x));
+      const tagOk = tagsMatch(raw.partner?.tags, t.tags);
       const typeOk = !raw.partner?.types || raw.partner.types.includes(p.type);
       if (tagOk && typeOk) {
         partner = p;
@@ -241,7 +242,7 @@ export const coordinated: MovementPrimitiveImpl = {
       for (const c of [moverTo, partnerTo]) if (c !== ctx.origin && c !== partner.cell && ctx.status(c) !== "empty") return;
     }
     if (!premove && raw.requireUnthreatened !== false) {
-      const services = ctx.world.services;
+      const services = ctx.world.servicesFor(ctx.state);
       if (!services) throw new EngineError("movement.services", "Castling-style attack checks need a game session");
       const cellsToCheck: CellId[] = [];
       const sx = Math.sign(mt[0] - o[0]);

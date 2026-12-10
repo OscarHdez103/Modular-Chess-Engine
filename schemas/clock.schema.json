@@ -127,6 +127,26 @@
         }
       ]
     },
+    "startOn": {
+      "default": "gameStart",
+      "description": "When clocks begin to run: at game start, or only once the first action has been committed.",
+      "anyOf": [
+        {
+          "const": "gameStart",
+          "type": "string"
+        },
+        {
+          "const": "firstAction",
+          "type": "string"
+        }
+      ]
+    },
+    "firstActionChargeSeconds": {
+      "minimum": 0,
+      "default": 0,
+      "description": "With startOn firstAction: time charged to the player who made the first action.",
+      "type": "number"
+    },
     "moveLimitSeconds": {
       "minimum": 0,
       "description": "Per-move time limit.",

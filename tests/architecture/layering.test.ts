@@ -41,7 +41,7 @@ const FORBIDDEN_IN_CORE = [/^node:/, /^fs$/, /^path$/, /^react/, /^electron/, /^
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = path.join(dir, f);
-    return statSync(p).isDirectory() ? files(p) : p.endsWith(".ts") ? [p] : [];
+    return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(p) ? [p] : [];
   });
 }
 

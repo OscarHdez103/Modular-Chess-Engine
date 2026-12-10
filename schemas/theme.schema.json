@@ -2,29 +2,36 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://modular-chess.local/schemas/theme.schema.json",
   "title": "Theme",
-  "description": "Theme. Body accepted and preserved; interpreted from phase 3.",
-  "additionalProperties": true,
+  "description": "Board and interface colours (spec §29); the play screen lists every valid theme.",
+  "additionalProperties": false,
+  "examples": [],
   "x-kind": "theme",
-  "x-phase": 3,
   "type": "object",
   "required": [
     "schemaVersion",
     "id",
-    "name"
+    "name",
+    "board"
   ],
   "properties": {
     "schemaVersion": {
       "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
       "type": "integer"
     },
     "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:theme/example\". Independent of the file name.",
       "type": "string"
     },
     "name": {
       "minLength": 1,
+      "description": "Display name.",
       "type": "string"
     },
     "description": {
+      "description": "Description shown in the editor and menus.",
       "type": "string"
     },
     "author": {
@@ -40,6 +47,7 @@
       }
     },
     "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
       "anyOf": [
         {
           "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
@@ -52,6 +60,187 @@
           "type": "null"
         }
       ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "board": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "light",
+        "dark"
+      ],
+      "properties": {
+        "light": {
+          "description": "Light square colour.",
+          "type": "string"
+        },
+        "dark": {
+          "description": "Dark square colour.",
+          "type": "string"
+        },
+        "coordinates": {
+          "description": "Coordinate label colour (defaults to the opposite square colour).",
+          "type": "string"
+        },
+        "lastMove": {
+          "description": "Highlight for the last move's cells.",
+          "type": "string"
+        },
+        "selected": {
+          "description": "Selected piece cell.",
+          "type": "string"
+        },
+        "check": {
+          "description": "Royal piece in check.",
+          "type": "string"
+        },
+        "legalDot": {
+          "description": "Legal destination marker.",
+          "type": "string"
+        },
+        "capture": {
+          "description": "Capture ring.",
+          "type": "string"
+        },
+        "premove": {
+          "description": "Premove highlight.",
+          "type": "string"
+        },
+        "arrow": {
+          "description": "Default arrow colour.",
+          "type": "string"
+        },
+        "markers": {
+          "description": "Right-click highlight colours (plain, shift, ctrl, alt).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hole": {
+          "description": "Colour of nonexistent cells (default: transparent).",
+          "type": "string"
+        },
+        "texture": {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "asset"
+          },
+          "description": "Image drawn over the board squares.",
+          "type": "string"
+        },
+        "textureOpacity": {
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.35,
+          "type": "number"
+        },
+        "terrain": {
+          "description": "Cell terrain name → image drawn on such cells.",
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {
+              "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+              "x-ref": {
+                "kind": "asset"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "blocked": {
+          "description": "Colour of blocked cells.",
+          "type": "string"
+        }
+      }
+    },
+    "ui": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "backgroundImage": {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "asset"
+          },
+          "description": "Window background image.",
+          "type": "string"
+        },
+        "font": {
+          "description": "CSS font-family for the interface.",
+          "type": "string"
+        },
+        "background": {
+          "description": "Window background.",
+          "type": "string"
+        },
+        "panel": {
+          "description": "Panels.",
+          "type": "string"
+        },
+        "panelAlt": {
+          "description": "Secondary panels.",
+          "type": "string"
+        },
+        "text": {
+          "description": "Main text.",
+          "type": "string"
+        },
+        "muted": {
+          "description": "Secondary text.",
+          "type": "string"
+        },
+        "accent": {
+          "description": "Primary buttons.",
+          "type": "string"
+        },
+        "danger": {
+          "description": "Destructive actions.",
+          "type": "string"
+        }
+      }
+    },
+    "sounds": {
+      "description": "Sound cue (move, capture, check, castle, promote, start, end, lowTime, illegal, ability, notify, premove) → sound asset id.",
+      "type": "object",
+      "patternProperties": {
+        "^(.*)$": {
+          "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+          "x-ref": {
+            "kind": "asset"
+          },
+          "type": "string"
+        }
+      }
+    },
+    "music": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "x-ref": {
+        "kind": "asset"
+      },
+      "description": "Sound looped as background music (music volume setting).",
+      "type": "string"
+    },
+    "pieceStyle": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "light": {
+          "description": "Fill of first-player pieces.",
+          "type": "string"
+        },
+        "dark": {
+          "description": "Fill of second-player pieces.",
+          "type": "string"
+        },
+        "outline": {
+          "description": "Outline colour.",
+          "type": "string"
+        }
+      }
     }
   }
 }

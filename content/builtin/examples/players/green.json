@@ -13,5 +13,11 @@
   "regions": {
     "promotion": "green_promotion",
     "pawnStart": "file_m"
+  },
+  "pieceColors": {
+    "fill": "#3c9a4a",
+    "outline": "#234c26",
+    "detail": "#234c26",
+    "style": "light"
   }
 }

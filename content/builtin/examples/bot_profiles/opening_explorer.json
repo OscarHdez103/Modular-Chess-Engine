@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "name": "Opening explorer",
+  "icon": "📖",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "category": "engine",
+  "description": "Stockfish that stays in the opening book longer and varies its early moves more (any move within 40 cp of the best during the first 12 plies). Strength stays adjustable.",
+  "engine": "standard:engine/stockfish",
+  "openings": {
+    "plies": 12,
+    "tolerance": 40
+  }
+}

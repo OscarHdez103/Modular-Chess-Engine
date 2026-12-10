@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Equalizer",
+  "icon": "\u2696\ufe0f",
+  "description": "Stockfish that picks the move keeping the evaluation closest to equal (0.00) \u2014 it neither wins nor loses on purpose.",
+  "engine": "standard:engine/stockfish",
+  "maxStrength": true,
+  "adjustable": false,
+  "selection": {
+    "strategy": "targetEval",
+    "target": 0
+  },
+  "limits": {
+    "depth": 10
+  }
+}

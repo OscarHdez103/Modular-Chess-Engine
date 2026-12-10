@@ -6,6 +6,7 @@
  *
  * Fail-soft: problems become diagnostics; nothing throws for bad content.
  */
+import { scopeAt, scopesByPointer } from "./scopes.js";
 import semver from "semver";
 import { DiagnosticBag, type Diagnostic } from "../core/diagnostics.js";
 import { KIND_FOLDERS, parseId, type DefinitionKind } from "../core/ids.js";
@@ -68,7 +69,8 @@ export async function loadContent(options: LoadOptions): Promise<ContentRegistry
         diags.error("content.duplicate-pack", `Pack "${info.id}" is defined twice (${existing.fs.label}/${existing.folder} and ${source.fs.label}/${folder}); the second copy is ignored.`, { packId: info.id });
         continue;
       }
-      if (!info.builtin && disabled.has(info.id)) {
+      // Any pack can be disabled except a built-in pack marked "required" (Standard Chess).
+      if (disabled.has(info.id) && !(info.builtin && (info.manifest as { required?: boolean } | null)?.required)) {
         info.status = "disabled";
         info.reason = "disabled by the user";
       }
@@ -82,6 +84,15 @@ export async function loadContent(options: LoadOptions): Promise<ContentRegistry
     changed = false;
     for (const pack of packs.values()) {
       if (pack.status !== "loaded" || !pack.manifest) continue;
+      const off = Object.keys(pack.manifest.dependencies ?? {}).find((d) => packs.get(d)?.status === "disabled");
+      if (off) {
+        // A dependency switched off by the user switches this pack off too (not an error).
+        pack.status = "disabled";
+        pack.reason = `needs pack "${off}", which is disabled`;
+        diags.info("content.pack-dependency-disabled", `Pack "${pack.id}" is not loaded: it needs pack "${off}", which is disabled.`, { packId: pack.id });
+        changed = true;
+        continue;
+      }
       const reason = dependencyProblem(pack, packs);
       if (reason) {
         pack.status = "error";
@@ -330,9 +341,21 @@ async function parseDefinition(pack: PackInfo, file: string, migrations: Migrati
     return null;
   }
   const raw = parsed.value as JsonObject;
-  const id = raw.id;
+  let id = raw.id;
+  let generated = false;
+  if (id === undefined) {
+    // Automatic identifier: <pack>:<kind>/<path inside the kind folder, without .json>.
+    const auto = generateId(pack.id, file);
+    if ("error" in auto) {
+      diags.error("content.missing-id", `${file} has no "id" and none can be generated: ${auto.error} Add an explicit id like "${pack.id}:piece/example", or store the file in a kind folder (pieces/, boards/, …).`, where);
+      return null;
+    }
+    id = auto.id;
+    generated = true;
+    raw.id = id;
+  }
   if (typeof id !== "string") {
-    diags.error("content.missing-id", `${file} has no "id". Every definition needs a namespaced id like "${pack.id}:piece/example".`, where);
+    diags.error("content.missing-id", `${file}: "id" must be a string like "${pack.id}:piece/example".`, where);
     return null;
   }
   const pid = parseId(id);
@@ -346,8 +369,15 @@ async function parseDefinition(pack: PackInfo, file: string, migrations: Migrati
   }
   const expectedFolder = KIND_FOLDERS[pid.kind];
   const entryDiags: Diagnostic[] = [];
+  if (generated) entryDiags.push({ severity: "info", code: "content.generated-id", message: `No "id" given; using the generated identifier "${id}" (from the pack, folder and file name). Give an explicit id if the file may be renamed or moved.` });
   if (!file.split("/").includes(expectedFolder)) {
     entryDiags.push({ severity: "info", code: "content.folder-hint", message: `${pid.kind} "${id}" is stored outside a "${expectedFolder}" folder. This is allowed; folders are only for organisation.` });
+  }
+  if (pid.kind === "asset" && typeof raw.file === "string" && raw.data === undefined) {
+    // Image files inside the pack become data URLs (SVG as markup), so every platform can show them.
+    const loaded = await loadAssetFile(pack, file, raw.file);
+    if ("data" in loaded) raw.data = loaded.data;
+    else entryDiags.push({ severity: "warning", code: "content.asset-file", message: loaded.error });
   }
   const up = migrations.upgrade(pid.kind, raw);
   if ("error" in up) {
@@ -442,9 +472,17 @@ function validateEntry(
     }
   };
 
-  // Names introduced dynamically by actions (let, storeAs, as) and trigger event payloads.
+  // Names introduced by the logic itself (forEach/repeat/requestChoice/let/createPiece…): lexical, by pointer.
+  const scopes = scopesByPointer(data);
+  const localNames = (pointer: string): Record<string, ExprType> =>
+    Object.fromEntries(Object.entries(scopeAt(scopes, pointer)).map(([k, t]) => {
+      try {
+        return [k, parseType(t)];
+      } catch {
+        return [k, T.any];
+      }
+    }));
   const dynamicNames: Record<string, ExprType> = {};
-  collectDynamicNames(data, dynamicNames);
   // Parameters of reusable action definitions are bound when the definition is called.
   if (e.kind === "action" && Array.isArray(data.parameters)) for (const p of data.parameters as { name?: unknown }[]) if (typeof p?.name === "string") dynamicNames[p.name] = T.any;
   // Ability targets are bound by name for later targets, filters and the ability's actions.
@@ -489,7 +527,12 @@ function validateEntry(
       return;
     }
     const result = checkExpression(o.operators, value, expected, {
-      bindings: { ...(ctx?.bindings ?? {}), ...(contextName === "condition" || contextName === "action" || contextName === "endCondition" ? { ...dynamicNames, ...eventTypes } : {}), ...(extraBindings ?? {}) },
+      // A trigger's conditions and actions see only what the trigger binds: its event payload and the trigger basics.
+      bindings: {
+        ...(e.kind === "trigger" && (contextName === "condition" || contextName === "action") ? (o.extensions.context("trigger")?.bindings ?? ctx?.bindings ?? {}) : (ctx?.bindings ?? {})),
+        ...(contextName === "condition" || contextName === "action" || contextName === "endCondition" ? { ...dynamicNames, ...eventTypes, ...localNames(pointer) } : {}),
+        ...(extraBindings ?? {}),
+      },
       purity: purityOverride ?? ctx?.purity ?? "pure",
       expressionSignature: signature,
       contextName: ctx?.description,
@@ -563,18 +606,6 @@ function validateEntry(
 }
 
 /** Names bound by actions for later actions: let bindings, storeAs, as, forEach.as. */
-function collectDynamicNames(node: unknown, out: Record<string, ExprType>): void {
-  if (Array.isArray(node)) {
-    for (const n of node) collectDynamicNames(n, out);
-    return;
-  }
-  if (!isPlainObject(node)) return;
-  if (node.type === "let" && isPlainObject(node.bindings)) for (const k of Object.keys(node.bindings)) out[k] = T.any;
-  if (typeof node.type === "string" && typeof node.storeAs === "string") out[node.storeAs] = T.any;
-  if (typeof node.type === "string" && typeof node.as === "string" && !("op" in node)) out[node.as] = T.any;
-  for (const v of Object.values(node)) if (v && typeof v === "object") collectDynamicNames(v, out);
-}
-
 /** References inside condition syntax: "pieceType"/"types" piece ids, "effect", "condition", "definition". */
 function collectConditionRefs(node: unknown, pointer: string, add: (r: ReferenceInfo) => void): void {
   if (Array.isArray(node)) {
@@ -623,3 +654,62 @@ function subFs(fs: ContentFileSystem, folder: string): ContentFileSystem {
 }
 
 export { CURRENT_SCHEMA_VERSION, joinPath };
+
+/** Folder names that imply a definition kind (the conventional plural, the kind itself, and aliases). */
+const FOLDER_KINDS: Record<string, DefinitionKind> = (() => {
+  const m: Record<string, DefinitionKind> = { bots: "bot_profile" };
+  for (const [kind, folder] of Object.entries(KIND_FOLDERS) as [DefinitionKind, string][]) {
+    m[folder] = kind;
+    m[kind] = kind;
+  }
+  return m;
+})();
+
+/**
+ * Generated identifier for a definition without an explicit id (predictable: same file → same id).
+ * The kind comes from the nearest kind folder in the path; the rest of the path names it:
+ * "pieces/fairy/amazon.json" in pack "mine" → "mine:piece/fairy/amazon".
+ */
+export function generateId(packId: string, file: string): { id: string } | { error: string } {
+  const parts = file.replace(/\\/g, "/").split("/");
+  const name = parts.pop()!;
+  if (!name.endsWith(".json")) return { error: "only .json files are definitions." };
+  const i = parts.map((p) => FOLDER_KINDS[p]).findIndex(Boolean);
+  if (i < 0) return { error: "the file is not inside a kind folder." };
+  const kind = FOLDER_KINDS[parts[i]!]!;
+  // File and folder names become id segments: lower case, other characters as "_" ("Ghost Rook-2.json" → "ghost_rook_2").
+  const seg = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]+/g, "_") || "_";
+  const path = [...parts.slice(i + 1), name.slice(0, -5)].map(seg).join("/");
+  const id = `${packId}:${kind}/${path}`;
+  if (!parseId(id)) return { error: `"${id}" would not be a valid identifier (use lowercase letters, digits and _ in folder and file names).` };
+  return { id };
+}
+
+const IMAGE_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", wav: "audio/wav", ogg: "audio/ogg", mp3: "audio/mpeg" };
+
+/**
+ * Reads an asset's `file` (relative to the asset definition's folder, or to the pack root when it
+ * starts with "/"). SVG files are inlined as markup; other images/sounds become base64 data URLs.
+ */
+async function loadAssetFile(pack: PackInfo, defFile: string, ref: string): Promise<{ data: string } | { error: string }> {
+  const dir = defFile.includes("/") ? defFile.slice(0, defFile.lastIndexOf("/")) : "";
+  const parts = (ref.startsWith("/") ? ref.slice(1) : dir ? `${dir}/${ref}` : ref).split("/");
+  const norm: string[] = [];
+  for (const p of parts) {
+    if (p === "..") norm.pop();
+    else if (p && p !== ".") norm.push(p);
+  }
+  const path = norm.join("/");
+  const ext = path.split(".").pop()!.toLowerCase();
+  try {
+    if (ext === "svg") return { data: await pack.fs.readText(path) };
+    const mime = IMAGE_TYPES[ext];
+    if (!mime) return { error: `Asset file "${ref}": unsupported type .${ext} (use svg, png, jpg, gif, webp, wav, ogg or mp3).` };
+    const fs = pack.fs as ContentFileSystem & { readBase64?(p: string): Promise<string> };
+    const b64 = fs.readBase64 ? await fs.readBase64(path) : (await pack.fs.readText(path)).trim();
+    if (!/^[A-Za-z0-9+/=\s]+$/.test(b64)) return { error: `Asset file "${ref}" could not be read as binary on this platform.` };
+    return { data: `data:${mime};base64,${b64.replace(/\s/g, "")}` };
+  } catch {
+    return { error: `Asset file "${ref}" was not found (looked for "${path}" in the pack).` };
+  }
+}

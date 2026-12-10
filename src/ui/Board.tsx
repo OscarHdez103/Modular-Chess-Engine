@@ -1,0 +1,575 @@
+/**
+ * SVG board for any 2-D grid topology (holes, blocked cells, arbitrary sizes, rotation).
+ * Interaction: click-to-move, drag and drop (mouse, pen, touch via pointer events), keyboard
+ * cursor, right-click/drag annotations, premoves. Annotations never touch game state.
+ */
+import { buildPieceLook } from "./indicators.js";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type KeyboardEvent as RKeyboardEvent } from "react";
+import { jumpKeyframes, pieceAnimations } from "./piece-animation.js";
+import type { GameAction } from "../rules/types.js";
+import type { GameState } from "../state/types.js";
+import type { GameWorld } from "../state/world.js";
+import type { GameController } from "./controller.js";
+import { PieceShape, type PieceLook, type PieceSet } from "./pieces.js";
+
+export interface BoardTheme {
+  light: string;
+  dark: string;
+  coordinates?: string;
+  lastMove: string;
+  selected: string;
+  check: string;
+  legalDot: string;
+  capture: string;
+  premove: string;
+  arrow: string;
+  markers: string[];
+  hole?: string;
+  blocked: string;
+  pieceLight?: string;
+  pieceDark?: string;
+  outline: string;
+  /** Image (data URL) drawn over the squares. */
+  texture?: string;
+  textureOpacity?: number;
+  /** Terrain name → image drawn on cells with that terrain. */
+  terrain?: Record<string, string>;
+}
+
+export interface BoardProps {
+  /** Whose view (indicators visible to the owner only, hidden pieces); null = everyone. */
+  viewer?: string | null;
+  /** Test mode: hidden pieces are drawn faded. */
+  testMode?: boolean;
+  controller: GameController;
+  world: GameWorld;
+  state: GameState;
+  theme: BoardTheme;
+  pieceSet: PieceSet;
+  rotation: number;
+  animationMs: number;
+  showLegal: boolean;
+  showCoordinates: boolean;
+  showLastMove: boolean;
+  showCheck: boolean;
+  arrowColors: string[];
+  annotateTouch: boolean;
+  /** Extra clickable targets (drops, ability targets). */
+  extraTargets?: { cells: Map<string, () => void>; capture?: Set<string> };
+  /** Several actions share the destination: ask the user (spec §29). */
+  onAmbiguous: (actions: GameAction[], done: (a: GameAction | null) => void) => void;
+  /** A premove needs a choice (promotion piece). */
+  onPremoveChoice: (actions: GameAction[], done: (choice: string | null) => void) => void;
+  lastMove: { from: string | null; to: string | null } | null;
+  /** Cells whose piece is drawn faded (real position of a piece shown at its premove target). */
+  ghostCells?: Set<string>;
+  /** Any piece clicked (own or not) is offered for inspection; null when clicking an empty cell. */
+  onInspect?: (pieceId: string | null) => void;
+  /** A selection outside the board (reserve piece, ability) is active: the board drops its own. */
+  externalSelection?: boolean;
+  /** Cell under a piece being dragged in from outside the board (reserve drag-and-drop). */
+  externalHover?: string | null;
+  /** Engine suggestions drawn as arrows (best first: thicker and more opaque). */
+  suggestions?: { from: string; to: string; label: string; kind?: "best" | "candidate" }[];
+  /** Move-quality icon on the moved piece (analysis), drawn at the cell's upper-right corner. */
+  badge?: { cell: string; symbol: string; color: string; title: string; quality: string } | null;
+  /** Lets the host map screen points to cells (drag-and-drop from outside the board). */
+  apiRef?: { current: { cellAt(pt: { clientX: number; clientY: number }): string | null } | null };
+}
+
+const S = 100;
+
+interface Annotation {
+  arrows: { from: string; to: string; color: string }[];
+  marks: Map<string, string>;
+}
+
+export function Board(p: BoardProps) {
+  const { world, state, controller: ctl } = p;
+  const topo = world.topology;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ cell: string; x: number; y: number; moved: boolean } | null>(null);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [hoverCell, setHoverCell] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Annotation>({ arrows: [], marks: new Map() });
+  const rightStart = useRef<{ cell: string; color: string } | null>(null);
+  const [rightPreview, setRightPreview] = useState<{ from: string; to: string; color: string } | null>(null);
+
+  // Geometry ---------------------------------------------------------------------------------
+  const geo = useMemo(() => {
+    const ids = Object.keys(state.board.cells);
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const id of ids) {
+      const c = topo.coordOf(id);
+      if (!c) continue;
+      minX = Math.min(minX, c[0]); maxX = Math.max(maxX, c[0]);
+      minY = Math.min(minY, c[1]); maxY = Math.max(maxY, c[1]);
+    }
+    const W = maxX - minX + 1;
+    const H = maxY - minY + 1;
+    const full = ((p.rotation % 360) + 360) % 360;
+    // Orientation changes are shown as a visual rotation of the whole board (pieces turn with
+    // it). Only quarter turns of non-square boards change the layout itself.
+    const r = full % 180 !== 0 && W !== H ? full : 0;
+    const visual = full - r;
+    const cols = r % 180 === 0 ? W : H;
+    const rows = r % 180 === 0 ? H : W;
+    const pos = (id: string): [number, number] => {
+      const c = topo.coordOf(id)!;
+      const x = c[0] - minX;
+      const y = c[1] - minY;
+      switch (r) {
+        case 90: return [y, x];
+        case 180: return [W - 1 - x, y];
+        case 270: return [H - 1 - y, W - 1 - x];
+        default: return [x, H - 1 - y];
+      }
+    };
+    const byPos = new Map<string, string>();
+    for (const id of ids) if (topo.coordOf(id)) byPos.set(pos(id).join(","), id);
+    /** Position as seen on screen after the visual rotation (for labels and keyboard navigation). */
+    const seen = (id: string): [number, number] => {
+      const [c, rr] = pos(id);
+      switch (visual) {
+        case 90: return [rows - 1 - rr, c];
+        case 180: return [cols - 1 - c, rows - 1 - rr];
+        case 270: return [rr, cols - 1 - c];
+        default: return [c, rr];
+      }
+    };
+    const bySeen = new Map<string, string>();
+    for (const id of ids) if (topo.coordOf(id)) bySeen.set(seen(id).join(","), id);
+    return { ids, cols, rows, pos, byPos, minX, minY, visual, seen, bySeen };
+  }, [state.board.cells, topo, p.rotation]);
+
+  // Accumulated angle so each orientation change animates the short way round.
+  const angleRef = useRef<number | null>(null);
+  if (angleRef.current === null) angleRef.current = geo.visual;
+  else {
+    const cur = angleRef.current;
+    let d = (((geo.visual - cur) % 360) + 360) % 360;
+    if (d > 180) d -= 360;
+    angleRef.current = cur + d;
+  }
+  const angle = angleRef.current;
+
+  const center = (id: string): [number, number] => {
+    const [c, r] = geo.pos(id);
+    return [c * S + S / 2, r * S + S / 2];
+  };
+
+  // Targets ----------------------------------------------------------------------------------
+  const sel = selected ?? drag?.cell ?? null;
+  const targets = useMemo(() => (sel ? ctl.targetsFrom(sel) : { actions: [] as GameAction[], premove: false }), [sel, ctl, ctl.version]);
+  const targetCells = useMemo(() => {
+    const m = new Map<string, GameAction[]>();
+    for (const a of targets.actions) {
+      const cells = [a.to!, ...(a.candidate?.partners.map((x) => x.from) ?? [])].filter(Boolean) as string[];
+      for (const c of cells) m.set(c, [...(m.get(c) ?? []), a]);
+    }
+    return m;
+  }, [targets]);
+
+  useEffect(() => {
+    if (p.externalSelection) setSelected(null);
+  }, [p.externalSelection]);
+
+  useEffect(() => {
+    // Selection is stale after the position changes (e.g. the opponent moved).
+    if (selected && !ctl.targetsFrom(selected).actions.length) setSelected(null);
+  }, [ctl.version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Acting -----------------------------------------------------------------------------------
+  const perform = (from: string, to: string) => {
+    const acts = targetCells.get(to) ?? [];
+    setSelected(null);
+    if (!acts.length) return false;
+    const owner = state.pieces[state.occupancy[from] ?? ""]?.owner ?? undefined;
+    if (targets.premove) {
+      const withChoices = acts.filter((a) => a.choices && Object.keys(a.choices).length);
+      const a0 = acts[0]!;
+      const partners = (a0.candidate?.partners ?? []).map((x) => ({ pieceId: x.pieceId, from: x.from, to: x.to }));
+      const queue = (choice?: string) => ctl.queuePremove({ player: owner!, pieceId: a0.piece!, partners, from, to: a0.to!, ...(choice ? { choice } : {}) });
+      if (withChoices.length > 1 && !ctl.options.autoQueen) p.onPremoveChoice(withChoices, (c) => c && queue(c));
+      else queue();
+      return true;
+    }
+    const groups = new Map<string, GameAction[]>();
+    for (const a of acts) {
+      const g = a.key.split("=")[0]!;
+      groups.set(g, [...(groups.get(g) ?? []), a]);
+    }
+    if (groups.size > 1) {
+      p.onAmbiguous(acts, (a) => a && ctl.play(a.choices ? { from: a.from!, to: a.to! } : a.key, { player: a.player }));
+      return true;
+    }
+    const first = acts[0]!;
+    ctl.play(acts.length > 1 ? { from: first.from!, to: first.to! } : first.key, { player: first.player });
+    return true;
+  };
+
+  /** Pointer → board coordinates (viewBox units), undoing the visual rotation. */
+  const svgPoint = (e: { clientX: number; clientY: number }): [number, number] => {
+    const rect = svgRef.current!.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * geo.cols * S;
+    const y = ((e.clientY - rect.top) / rect.height) * geo.rows * S;
+    const cx = (geo.cols * S) / 2;
+    const cy = (geo.rows * S) / 2;
+    const a = (-geo.visual * Math.PI) / 180;
+    return [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)];
+  };
+  const cellAt = (e: { clientX: number; clientY: number }): string | null => {
+    if (!svgRef.current) return null;
+    const [x, y] = svgPoint(e);
+    if (x < 0 || y < 0 || x >= geo.cols * S || y >= geo.rows * S) return null;
+    return geo.byPos.get(`${Math.floor(x / S)},${Math.floor(y / S)}`) ?? null;
+  };
+  if (p.apiRef) p.apiRef.current = { cellAt };
+  const markerColor = (e: { shiftKey: boolean; ctrlKey: boolean; altKey: boolean; metaKey: boolean }) => {
+    const colors = p.arrowColors.length ? p.arrowColors : p.theme.markers;
+    const i = e.shiftKey ? 1 : e.ctrlKey || e.metaKey ? 2 : e.altKey ? 3 : 0;
+    return colors[i] ?? colors[0] ?? p.theme.arrow;
+  };
+
+  const click = (cell: string) => {
+    const extra = p.extraTargets?.cells.get(cell);
+    if (extra) {
+      extra();
+      setSelected(null);
+      return;
+    }
+    if (selected && targetCells.has(cell) && perform(selected, cell)) return;
+    if (selected === cell) return setSelected(null);
+    if (ctl.targetsFrom(cell).actions.length) setSelected(cell);
+    else setSelected(null);
+  };
+
+  const onPointerDown = (e: RPointerEvent<SVGSVGElement>) => {
+    const cell = cellAt(e);
+    if (e.button === 2 || (p.annotateTouch && e.pointerType !== "mouse")) {
+      if (cell) rightStart.current = { cell, color: markerColor(e) };
+      return;
+    }
+    if (e.button !== 0) return;
+    setNotes({ arrows: [], marks: new Map() });
+    if (!cell) return setSelected(null);
+    p.onInspect?.(state.occupancy[cell] ?? null);
+    svgRef.current?.setPointerCapture(e.pointerId);
+    const extra = p.extraTargets?.cells.get(cell);
+    if (extra) return click(cell);
+    if (selected && targetCells.has(cell)) return click(cell);
+    if (ctl.targetsFrom(cell).actions.length) {
+      const [x, y] = svgPoint(e);
+      setDrag({ cell, x, y, moved: false });
+      if (selected !== cell) setSelected(cell);
+      else setSelected(null); // second press on the selected piece toggles it off unless dragged
+      return;
+    }
+    setSelected(null);
+  };
+  const onPointerMove = (e: RPointerEvent<SVGSVGElement>) => {
+    if (rightStart.current) {
+      const cell = cellAt(e);
+      if (cell && cell !== rightStart.current.cell) setRightPreview({ from: rightStart.current.cell, to: cell, color: rightStart.current.color });
+      return;
+    }
+    if (!drag) return;
+    const [x, y] = svgPoint(e);
+    setHoverCell(cellAt(e));
+    setDrag({ ...drag, x, y, moved: drag.moved || Math.hypot(x - center(drag.cell)[0], y - center(drag.cell)[1]) > S * 0.2 });
+  };
+  const onPointerUp = (e: RPointerEvent<SVGSVGElement>) => {
+    if (rightStart.current) {
+      const start = rightStart.current;
+      rightStart.current = null;
+      setRightPreview(null);
+      const cell = cellAt(e);
+      if (!cell) return;
+      setNotes((n) => {
+        if (cell === start.cell) {
+          const marks = new Map(n.marks);
+          if (marks.get(cell) === start.color) marks.delete(cell);
+          else marks.set(cell, start.color);
+          return { ...n, marks };
+        }
+        const exists = n.arrows.findIndex((a) => a.from === start.cell && a.to === cell && a.color === start.color);
+        const arrows = exists >= 0 ? n.arrows.filter((_, i) => i !== exists) : [...n.arrows.filter((a) => !(a.from === start.cell && a.to === cell)), { from: start.cell, to: cell, color: start.color }];
+        return { ...n, arrows };
+      });
+      return;
+    }
+    if (!drag) return;
+    const d = drag;
+    setDrag(null);
+    if (!d.moved) {
+      if (selected === null && ctl.targetsFrom(d.cell).actions.length) setSelected(d.cell);
+      return;
+    }
+    const cell = cellAt(e);
+    if (cell && cell !== d.cell && targetCells.has(cell)) {
+      perform(d.cell, cell);
+    } else setSelected(d.cell); // invalid drop: piece slides back, stays selected
+  };
+
+  const onKey = (e: RKeyboardEvent<SVGSVGElement>) => {
+    const vRows = geo.visual % 180 === 0 ? geo.rows : geo.cols;
+    const cur = cursor ?? selected ?? geo.bySeen.get(`0,${vRows - 1}`) ?? geo.ids[0]!;
+    const [c, r] = geo.seen(cur);
+    const go = (dc: number, dr: number) => {
+      const id = geo.bySeen.get(`${c + dc},${r + dr}`);
+      if (id) setCursor(id);
+      e.preventDefault();
+    };
+    if (e.key === "ArrowLeft") return go(-1, 0);
+    if (e.key === "ArrowRight") return go(1, 0);
+    if (e.key === "ArrowUp") return go(0, -1);
+    if (e.key === "ArrowDown") return go(0, 1);
+    if (e.key === "Enter" || e.key === " ") {
+      click(cur);
+      setCursor(cur);
+      e.preventDefault();
+    }
+    if (e.key === "Escape") {
+      setSelected(null);
+      setNotes({ arrows: [], marks: new Map() });
+    }
+  };
+
+  // Rendering --------------------------------------------------------------------------------
+  const t = p.theme;
+  const currentPlayer = state.control.currentPlayer;
+  const checkCells = new Set<string>();
+  if (p.showCheck && ctl.live && currentPlayer && !state.result) {
+    try {
+      if (ctl.session.inCheck(currentPlayer)) for (const k of ctl.session.rules.royalsOf(currentPlayer)) if (k.cell) checkCells.add(k.cell);
+    } catch {
+      /* no royal concept in this gamemode */
+    }
+  }
+  const premoveCells = new Set(ctl.premoves.flatMap((pm) => [pm.from, pm.to]));
+  // The same look as every other piece drawing (indicators, effects, player style), once per render.
+  const looks = new Map<string, PieceLook>();
+  const lookOf = (pieceId: string): PieceLook => {
+    let l = looks.get(pieceId);
+    if (!l) looks.set(pieceId, (l = buildPieceLook(ctl.session, state, t, pieceId, p.viewer ?? null, !!p.testMode)));
+    return l;
+  };
+  const coordLabel = (id: string, which: "file" | "rank") => {
+    const m = /^([a-z]+)(\d+)$/.exec(id);
+    return m ? (which === "file" ? m[1]! : m[2]!) : "";
+  };
+
+  // Pieces covered by a premoved piece are drawn first, so the premoved piece is on top.
+  const pieces = Object.values(state.pieces)
+    .filter((pc) => pc.location === "board" && pc.cell && state.board.cells[pc.cell])
+    .sort((a, b) => Number(state.occupancy[a.cell!] === a.id) - Number(state.occupancy[b.cell!] === b.id));
+  const animOf = (type: string) => pieceAnimations(world, type, p.animationMs);
+
+  // Per-piece animations (appearance.animations): jumps, fades, appearing and disappearing pieces.
+  const pieceEls = useRef(new Map<string, SVGGElement>());
+  const lastSeen = useRef<Map<string, { cell: string; type: string; look: PieceLook; at: [number, number] }> | null>(null);
+  const [ghosts, setGhosts] = useState<{ id: string; type: string; look: PieceLook; at: [number, number]; style: "fade" | "shrink"; ms: number }[]>([]);
+  useLayoutEffect(() => {
+    const prev = lastSeen.current;
+    const now = new Map(pieces.map((pc) => [pc.id, { cell: pc.cell!, type: pc.type, look: lookOf(pc.id), at: center(pc.cell!) }]));
+    lastSeen.current = now;
+    if (!prev || p.animationMs <= 0) return;
+    const gone: typeof ghosts = [];
+    for (const [id, was] of prev) {
+      if (now.has(id)) continue;
+      const a = animOf(was.type).disappear;
+      if (a.style !== "none" && a.durationMs > 0) gone.push({ id, type: was.type, look: was.look, at: was.at, style: a.style, ms: a.durationMs });
+    }
+    if (gone.length) {
+      setGhosts((g) => [...g.filter((x) => !gone.some((y) => y.id === x.id)), ...gone]);
+      const ms = Math.max(...gone.map((g) => g.ms));
+      setTimeout(() => setGhosts((g) => g.filter((x) => !gone.some((y) => y.id === x.id))), ms + 30);
+    }
+    for (const [id, cur] of now) {
+      const el = pieceEls.current.get(id);
+      if (!el || typeof el.animate !== "function") continue;
+      const before = prev.get(id);
+      const an = animOf(cur.type);
+      if (!before) {
+        if (an.appear.style === "fade") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: an.appear.durationMs, easing: "ease-out" });
+        else if (an.appear.style === "grow") {
+          const [x, y] = [cur.at[0] - S / 2, cur.at[1] - S / 2];
+          const at = (k: number) => `translate(${x + (S / 2) * (1 - k)}px, ${y + (S / 2) * (1 - k)}px) scale(${k})`;
+          el.animate([{ transform: at(0.2), opacity: 0 }, { transform: at(1), opacity: 1 }], { duration: an.appear.durationMs, easing: "ease-out" });
+        }
+        continue;
+      }
+      if (before.cell === cur.cell) continue;
+      const half = S / 2;
+      if (an.move.style === "jump") el.animate(jumpKeyframes([before.at[0] - half, before.at[1] - half], [cur.at[0] - half, cur.at[1] - half], S), { duration: an.move.durationMs, easing: an.move.easing });
+      else if (an.move.style === "fade") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: an.move.durationMs, easing: "ease-in" });
+    }
+  });
+  return (
+    <svg
+      ref={svgRef}
+      className="board"
+      viewBox={`0 0 ${geo.cols * S} ${geo.rows * S}`}
+      style={{ maxWidth: "100%", aspectRatio: `${geo.cols} / ${geo.rows}`, touchAction: "none" }}
+      tabIndex={0}
+      role="grid"
+      aria-label="Chess board"
+      data-testid="board"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onContextMenu={(e) => e.preventDefault()}
+      onKeyDown={onKey}
+    >
+      <g
+        className="board-rot"
+        style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${(geo.cols * S) / 2}px ${(geo.rows * S) / 2}px`, transition: p.animationMs > 0 ? "transform 450ms ease-in-out" : "none" }}
+      >
+      {geo.ids.map((id) => {
+        const [c, r] = geo.pos(id);
+        const cs = state.board.cells[id]!;
+        const co = topo.coordOf(id)!;
+        const light = (co[0] - geo.minX + co[1] - geo.minY) % 2 === 1;
+        if (!cs.exists) return t.hole ? <rect key={id} x={c * S} y={r * S} width={S} height={S} fill={t.hole} /> : null;
+        const fills: string[] = [];
+        if (p.showLastMove && p.lastMove && (p.lastMove.from === id || p.lastMove.to === id)) fills.push(t.lastMove);
+        if (sel === id) fills.push(t.selected);
+        if (premoveCells.has(id)) fills.push(t.premove);
+        const mark = notes.marks.get(id);
+        const hover = (drag?.moved && hoverCell === id && targetCells.has(id)) || (p.externalHover === id && !!p.extraTargets?.cells.has(id));
+        return (
+          <g key={id} data-cell={id} role="gridcell" aria-label={`${id}${state.occupancy[id] && !lookOf(state.occupancy[id]!).hidden ? ` ${lookOf(state.occupancy[id]!).label}` : ""}`}>
+            <rect x={c * S} y={r * S} width={S} height={S} fill={light ? t.light : t.dark} />
+            {cs.terrain && t.terrain?.[cs.terrain] && <image href={t.terrain[cs.terrain]} x={c * S} y={r * S} width={S} height={S} preserveAspectRatio="xMidYMid slice" />}
+            {cs.blocked && <path d={`M${c * S + 15} ${r * S + 15}l70 70M${c * S + 85} ${r * S + 15}l-70 70`} stroke={t.blocked} strokeWidth={10} />}
+            {fills.map((f, i) => <rect key={i} x={c * S} y={r * S} width={S} height={S} fill={f} />)}
+            {checkCells.has(id) && <circle cx={c * S + S / 2} cy={r * S + S / 2} r={S * 0.5} fill={`url(#check)`} />}
+            {hover && <rect x={c * S + 3} y={r * S + 3} width={S - 6} height={S - 6} fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth={6} />}
+            {mark && <rect x={c * S + 4} y={r * S + 4} width={S - 8} height={S - 8} fill="none" stroke={mark} strokeWidth={8} rx={6} />}
+            {cursor === id && <rect x={c * S + 3} y={r * S + 3} width={S - 6} height={S - 6} fill="none" stroke="#4aa3ff" strokeWidth={6} strokeDasharray="12 6" />}
+          </g>
+        );
+      })}
+      <defs>
+        <radialGradient id="check">
+          <stop offset="0%" stopColor={t.check} />
+          <stop offset="70%" stopColor={t.check} stopOpacity={0.4} />
+          <stop offset="100%" stopColor={t.check} stopOpacity={0} />
+        </radialGradient>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="context-stroke" />
+        </marker>
+        <marker id="arrowhead-suggest" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#2f7fd1" />
+        </marker>
+      </defs>
+      {t.texture && <image href={t.texture} x={0} y={0} width={geo.cols * S} height={geo.rows * S} preserveAspectRatio="xMidYMid slice" opacity={t.textureOpacity ?? 0.35} style={{ pointerEvents: "none", mixBlendMode: "multiply" }} />}
+      {pieces.map((pc) => {
+        const lk = lookOf(pc.id);
+        if (lk.hidden) return null; // hidden from this viewer (visibility modifier)
+        const dragging = drag?.moved && drag.cell === pc.cell;
+        const [cx, cy] = dragging ? [drag!.x, drag!.y] : center(pc.cell!);
+        return (
+          <g
+            key={pc.id}
+            data-piece={pc.id}
+            data-piece-cell={pc.cell!}
+            ref={(el) => {
+              if (el) pieceEls.current.set(pc.id, el);
+              else pieceEls.current.delete(pc.id);
+            }}
+            style={{
+              transform: `translate(${cx - S / 2}px, ${cy - S / 2}px)`,
+              transition: (() => {
+                const m = animOf(pc.type).move;
+                return dragging || m.style !== "slide" || m.durationMs <= 0 ? "none" : `transform ${m.durationMs}ms ${m.easing}`;
+              })(),
+              pointerEvents: "none",
+            }}
+          >
+            <g style={{ transform: `rotate(${-angle}deg)`, transformOrigin: `${S / 2}px ${S / 2}px`, transition: p.animationMs > 0 ? "transform 450ms ease-in-out" : "none", opacity: p.ghostCells?.has(pc.cell!) ? 0.35 : 1 }}>
+              <PieceShape world={world} look={lk} set={p.pieceSet} />
+            </g>
+          </g>
+        );
+      })}
+      {ghosts.map((g) => (
+        <g key={`ghost-${g.id}`} data-ghost={g.id} style={{ transform: `translate(${g.at[0] - S / 2}px, ${g.at[1] - S / 2}px)`, pointerEvents: "none" }}>
+          <g style={{ transformOrigin: `${S / 2}px ${S / 2}px`, animation: `${g.style === "shrink" ? "piece-shrink" : "piece-fade"} ${g.ms}ms ease-in forwards` }}>
+            <PieceShape world={world} look={g.look} set={p.pieceSet} />
+          </g>
+        </g>
+      ))}
+      {p.showLegal &&
+        [...targetCells.keys()].map((id) => {
+          const [x, y] = center(id);
+          const occupied = state.occupancy[id] !== undefined && targetCells.get(id)!.some((a) => a.captures.length > 0 || a.to !== id);
+          const color = targets.premove ? t.premove : occupied ? t.capture : t.legalDot;
+          return occupied ? (
+            <circle key={`t${id}`} data-target={id} cx={x} cy={y} r={S * 0.44} fill="none" stroke={color} strokeWidth={S * 0.09} />
+          ) : (
+            <circle key={`t${id}`} data-target={id} cx={x} cy={y} r={S * 0.16} fill={color} />
+          );
+        })}
+      {p.extraTargets &&
+        [...p.extraTargets.cells.keys()].map((id) => {
+          const [x, y] = center(id);
+          return p.extraTargets!.capture?.has(id) ? <circle key={`x${id}`} data-target={id} cx={x} cy={y} r={S * 0.44} fill="none" stroke={t.capture} strokeWidth={S * 0.09} /> : <rect key={`x${id}`} data-target={id} x={x - S * 0.15} y={y - S * 0.15} width={S * 0.3} height={S * 0.3} rx={4} fill={t.legalDot} />;
+        })}
+      {(p.suggestions ?? []).map((a, i) => {
+        if (!state.board.cells[a.from] || !state.board.cells[a.to] || a.from === a.to) return null;
+        const [x1, y1] = center(a.from);
+        const [x2, y2] = center(a.to);
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const ex = x2 - ((x2 - x1) / len) * S * 0.3;
+        const ey = y2 - ((y2 - y1) / len) * S * 0.3;
+        return (
+          <line key={`s${i}`} data-suggestion={`${a.from}-${a.to}`} data-rank={i + 1} data-kind={a.kind ?? "best"} x1={x1} y1={y1} x2={ex} y2={ey} stroke="#2f7fd1" strokeWidth={S * (a.kind === "candidate" ? 0.1 : i === 0 ? 0.2 : 0.13)} strokeDasharray={a.kind === "candidate" ? `${S * 0.18} ${S * 0.12}` : undefined} strokeLinecap="round" markerEnd="url(#arrowhead-suggest)" opacity={a.kind === "candidate" ? 0.55 - i * 0.12 : i === 0 ? 0.85 : 0.45} pointerEvents="none">
+            <title>{a.label}</title>
+          </line>
+        );
+      })}
+      {[...notes.arrows, ...(rightPreview ? [rightPreview] : [])].map((a, i) => {
+        const [x1, y1] = center(a.from);
+        const [x2, y2] = center(a.to);
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const ex = x2 - ((x2 - x1) / len) * S * 0.3;
+        const ey = y2 - ((y2 - y1) / len) * S * 0.3;
+        return <line key={`a${i}`} data-arrow={`${a.from}-${a.to}`} x1={x1} y1={y1} x2={ex} y2={ey} stroke={a.color} strokeWidth={S * 0.18} strokeLinecap="round" markerEnd="url(#arrowhead)" opacity={0.85} />;
+      })}
+      </g>
+      {p.badge && state.board.cells[p.badge.cell] && (() => {
+        const [vc, vr] = geo.seen(p.badge.cell);
+        const r = S * 0.2;
+        return (
+          <g data-quality-badge={p.badge.quality} data-badge-cell={p.badge.cell} pointerEvents="none">
+            <title>{p.badge.title}</title>
+            <circle cx={vc * S + S - r * 0.9} cy={vr * S + r * 0.9} r={r} fill={p.badge.color} stroke="#fff" strokeWidth={S * 0.03} />
+            <text x={vc * S + S - r * 0.9} y={vr * S + r * 0.9} dy="0.35em" textAnchor="middle" fontSize={r * (p.badge.symbol.length > 1 ? 1.05 : 1.35)} fontWeight={800} fill="#fff">{p.badge.symbol}</text>
+          </g>
+        );
+      })()}
+      {p.showCoordinates &&
+        geo.ids.flatMap((id) => {
+          if (!state.board.cells[id]!.exists) return [];
+          const [vc, vr] = geo.seen(id);
+          const vRows = geo.visual % 180 === 0 ? geo.rows : geo.cols;
+          const co = topo.coordOf(id)!;
+          const light = (co[0] - geo.minX + co[1] - geo.minY) % 2 === 1;
+          const fill = t.coordinates ?? (light ? t.dark : t.light);
+          const out = [];
+          if (vc === 0) out.push(<text key={`r${id}`} className="coord" x={vc * S + 6} y={vr * S + 22} fontSize={20} fontWeight={700} fill={fill}>{coordLabel(id, "rank")}</text>);
+          if (vr === vRows - 1) out.push(<text key={`f${id}`} className="coord" x={vc * S + S - 18} y={vr * S + S - 8} fontSize={20} fontWeight={700} fill={fill}>{coordLabel(id, "file")}</text>);
+          return out;
+        })}
+    </svg>
+  );
+}
+
+function isLightish(color: string): boolean {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(color.trim());
+  if (!m) return /white|ivory|#fff/i.test(color);
+  const [r, g, b] = [m[1], m[2], m[3]].map((h) => parseInt(h!, 16));
+  return 0.299 * r! + 0.587 * g! + 0.114 * b! > 150;
+}

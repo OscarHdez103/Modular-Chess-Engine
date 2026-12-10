@@ -88,8 +88,59 @@
       "description": "Colour name or CSS colour, e.g. \"white\", \"#d33\".",
       "type": "string"
     },
+    "pieceColors": {
+      "additionalProperties": false,
+      "description": "Default piece colours of this player (fill, outline, detail); themes may still restyle white/black.",
+      "type": "object",
+      "properties": {
+        "fill": {
+          "description": "Body colour (currentColor in SVG assets).",
+          "type": "string"
+        },
+        "outline": {
+          "description": "Border colour (var(--outline)).",
+          "type": "string"
+        },
+        "detail": {
+          "description": "Inner lines and details (var(--detail)); default: contrasting with the fill.",
+          "type": "string"
+        },
+        "style": {
+          "default": "auto",
+          "description": "Which built-in piece drawing is recoloured: the white set's or the black set's. Fill, outline and detail colour it in either case.",
+          "anyOf": [
+            {
+              "title": "Automatic (from the fill's brightness)",
+              "description": "Light fills (brightness above 50 %) use the white-piece drawing, darker fills the black-piece drawing.",
+              "const": "auto",
+              "type": "string"
+            },
+            {
+              "title": "White-piece drawing",
+              "description": "Always draw the built-in pieces like the white set (dark inner lines on the fill), whatever the colour.",
+              "const": "light",
+              "type": "string"
+            },
+            {
+              "title": "Black-piece drawing",
+              "description": "Always draw the built-in pieces like the black set (light inner lines on the fill), whatever the colour.",
+              "const": "dark",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
     "pieceColor": {
       "description": "Piece-set colour key (defaults to color).",
+      "type": "string"
+    },
+    "avatar": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "x-ref": {
+        "kind": "asset"
+      },
+      "description": "Avatar image shown on the player bar.",
       "type": "string"
     },
     "team": {
@@ -174,25 +225,36 @@
     },
     "controller": {
       "default": "any",
+      "description": "Who plays this seat by default. It sets what the game setup offers for the seat; the choice made at setup (human or a bot profile) overrides it for that game, and the setController action can change it during play.",
       "anyOf": [
         {
+          "title": "Human or bot (chosen at setup)",
+          "description": "Default: a person plays this seat; the game setup may give it to a bot instead.",
+          "const": "any",
+          "type": "string"
+        },
+        {
+          "title": "Human only",
+          "description": "Always a person: the game setup offers no bots for this seat.",
           "const": "human",
           "type": "string"
         },
         {
+          "title": "Bot by default",
+          "description": "The game setup starts with a bot on this seat (which bot, or a person instead, can still be chosen there).",
           "const": "bot",
           "type": "string"
         },
         {
-          "const": "remote",
-          "type": "string"
-        },
-        {
+          "title": "Nobody — the rules act",
+          "description": "No one plays this seat (e.g. a neutral side): it only acts through the rules (triggers, automatic phases). The setup shows it as automatic.",
           "const": "automation",
           "type": "string"
         },
         {
-          "const": "any",
+          "title": "Remote player (online)",
+          "description": "Reserved for online play (Phase 7); locally it is played like 'Human only'.",
+          "const": "remote",
           "type": "string"
         }
       ]
@@ -382,6 +444,33 @@
           "kind": "ability"
         },
         "type": "string"
+      }
+    },
+    "display": {
+      "additionalProperties": false,
+      "description": "How the player appears in the game interface (presentation only: rules, turns and engines are unchanged).",
+      "type": "object",
+      "properties": {
+        "hidden": {
+          "default": false,
+          "description": "Not shown as someone playing: no player bar, not listed in the new-game seats (it keeps its definition's controller; use controller \"automation\" for a seat only the rules move), not named in results. It still plays by the rules.",
+          "type": "boolean"
+        },
+        "showName": {
+          "default": true,
+          "description": "Show this player's name (player bar, results, messages show its colour swatch / \"a player\" instead).",
+          "type": "boolean"
+        },
+        "showCapturedPieces": {
+          "default": true,
+          "description": "List the pieces this player captured (and its material lead) in its player bar.",
+          "type": "boolean"
+        },
+        "piecesCountAsCaptured": {
+          "default": true,
+          "description": "This player's pieces appear among the pieces other players took, and count in material comparisons. Off: taking them shows nothing.",
+          "type": "boolean"
+        }
       }
     }
   }

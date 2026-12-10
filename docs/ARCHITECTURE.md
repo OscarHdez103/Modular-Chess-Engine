@@ -333,14 +333,58 @@ Features are not removed for speed; work is avoided where it provably cannot cha
   Measured on the 2-core build machine: start position depth 5 (4,865,609) in ~34 s; position 4
   depth 5 (15.8 M) in ~3 min; position 5 depth 5 (89.9 M) in ~18 min.
 
-### 8.2 Interfaces still to come
+### 8.2 Engines and bots (Phase 4)
 
-```ts
-interface Controller { id; kind: "human" | "bot" | "remote" | "automation"; requestAction(view, legal): Promise<GameAction> }  // Phase 3/4
-interface EngineProvider { capabilities(); supports(snapshot, state); analyse(request, signal): Promise<AnalysisResult>; dispose() } // Phase 4
+```text
+src/engines/types.ts      EngineProvider: analyse(session, player, limits, multiPV, restrictTo, signal) → ranked actions
+src/engines/compat.ts     data-driven compatibility (rulesets/boards/pieces/control/triggers, or a translator)
+src/engines/generic.ts    built-in engine: alpha-beta over the session's own legal actions (fork)
+src/engines/uci.ts        UCI provider (Stockfish, Fairy-Stockfish); engine moves mapped onto legal actions
+src/engines/fairy.ts      gamemode JSON → Fairy-Stockfish variants.ini / FEN / move mapping
+src/engines/bots.ts       bot settings (Elo, approximation, levels) and move-selection strategies
+src/engines/runner.ts     BotRunner: async searches, dynamic settings, cancellation, timeouts, stale rejection
+src/engines/analysis.ts   AnalysisService: evaluations, move quality, rule engine requests; analyseGame
+src/engines/batch.ts      engine-versus-engine matches and statistics
+src/platform/engine-host.ts   built-in engine behind a message port (Web Worker)
+src/platform/web/uci-worker.ts, src/platform/node-uci.ts   UCI transports
 ```
 
+Providers never change game state: they read the session or a fork, and every chosen action is
+submitted through the session like a human's. Rule services (`inCheck`, legal actions) are
+registered per game state on the shared `GameWorld`, so a search on a fork cannot affect how the
+live game evaluates its conditions. In the app the built-in engine runs in a worker
+(`resumeSession` rebuilds the game from its self-contained rule snapshot + state); UCI engines run
+in workers (Fairy-Stockfish needs cross-origin isolation: COOP/COEP headers in the web build,
+the SharedArrayBuffer feature switch in Electron).
+
 The UI, editor, bots and network server all talk to a `GameSession`; none of them mutate state.
+
+## 8.3 Playing interface (Phase 3)
+
+```text
+src/platform/web/main.tsx      renderer entry (web build and Electron renderer): platform services
+src/platform/electron/*.ts     Electron main (filesystem: settings, content/custom) + preload bridge
+src/ui/App.tsx                 screens: menu, play setup, settings, content packs, docs, game
+src/ui/controller.ts           GameController: session wrapper (snapshots, premoves, clocks, cues)
+src/ui/Board.tsx               SVG board for any grid (holes, rotation), pointer/keyboard input
+src/ui/GameScreen.tsx          player bars, clocks, history, actions, abilities, reserves, dialogs
+src/ui/pieces.tsx, theme.ts, sound.ts, settings.ts
+```
+
+* The interface never changes game state directly: every action goes through `GameSession`
+  (`submit`, `resolveChoice`, `resign`, …). Annotations, selection and premove queues are UI
+  state. Premoves are validated against the authoritative state when they execute.
+* Everything shown is derived from content: legal targets from `RulesEngine`, choices from
+  `pendingChoice`, ability buttons from legal ability actions, reserves from piece locations,
+  custom statistics from the gamemode's `display.variables`, setup controls from `parameters`.
+* Built-in packs are bundled into the renderer from the protected copy
+  (`resources/protected/builtin-content.json`); the `content/builtin` folder is checked and restored
+  from it at start (`src/platform/builtin-guard.ts`). Custom packs come from `content/custom`
+  through the desktop bridge (or localStorage in a browser).
+* CSP allows `unsafe-eval` only because Ajv compiles schemas to functions, and `wasm-unsafe-eval`
+  plus same-origin workers for the bundled engines; no remote code loads.
+* Tests: `tests/unit/ui` (controller), `e2e/*.spec.ts` (Playwright against the production
+  renderer bundle and the Electron app).
 
 ## 9. Determinism and randomness
 
@@ -363,6 +407,68 @@ Each of the 50 challenge mechanics is mapped to primitives in
 `docs/requirements/challenge-coverage.md`. Missing primitives discovered there are added to the
 roadmap before the relevant phase starts.
 
+## 12a. Persistence, history and sharing (Phase 6A)
+
+Modules (all core-layer, no platform APIs) live in `src/persistence/`:
+
+* `save.ts` — the **extended game format** `modular-chess/game` v1 (documented in
+  `docs/guides/saves-and-sharing.md`). A saved game holds the rule snapshot (every resolved
+  definition, assets inlined), the gamemode and starting board, the state right after the start,
+  the current state, the setup (seats, seed, parameters, clock, FEN) and annotations. Saving
+  freezes running clocks. Loading (`restoreGame`) never trusts the stored state: it rebuilds the
+  game from the initial state by replaying every recorded action (choices, random outcomes and
+  engine-made moves are in the records), compares the result with the stored state (clocks,
+  per-move analysis and the logging counter excluded) and uses the replayed state if they differ.
+  The history of states it produces seeds the controller (review, undo) without replaying again.
+* `store.ts` — `KeyValueStore` (desktop: JSON files under the user data folder through IPC
+  `kv:*` with a key whitelist; browser: IndexedDB, memory fallback), `GameLibrary` (index +
+  one entry per game, per-kind limits, oldest autosaves pruned), `ProfileStore` (local profiles,
+  avatars as emoji or ≤200 KB raster data URLs, statistics counted once per game).
+* `pgn.ts` / `importers.ts` — PGN export (with comments) and import (main line + comments;
+  variations dropped), FEN positions, and re-import of game files (always with a new id).
+* `archive.ts` — `.mcpack` archives (zip via fflate) with an index, the packs and their custom
+  dependencies. Reading is bounded (entry count, per-file and total size checked after
+  decompression, ratio), paths are normalised and confined to listed packs, file types are
+  allow-listed, built-in packs are never written and existing custom packs are replaced only when
+  the user chooses "update".
+
+`GameSession.restoreState` replaces the state in place (writer version bump, caches cleared,
+clocks rebased to now) — undo/redo and loading use it, and it is the primitive Phase 6B will use to
+apply host snapshots. `GameSession.replayRecord` replays one history record (with its choice
+sequence), which is how saves, analysis replays and future reconnection rebuild a game.
+
+## 12b. Multiplayer direction (Phase 6B; decision recorded 2026-12-09)
+
+Private, player-hosted play; no project-run servers (spec §28 "Private player-hosted
+multiplayer").
+
+* **Host authority.** The host's existing `GameSession` is the referee: guests send action
+  requests (`{key}` / choice values), the host validates them exactly like local input, applies
+  them and broadcasts results. Clocks run on the host; guests display host time plus latency
+  compensation. Randomness only happens on the host.
+* **Per-player views.** The host sends each guest a filtered state (hidden information removed
+  according to visibility rules) — never the full state to everyone.
+* **Session content.** Guests receive the game's `RuleSnapshot` (already self-contained, assets
+  inlined) as isolated session content; it is validated with the same loaders and limits as
+  imported packs and is never written into the guest's packs.
+* **Transport, behind one interface** (`SessionTransport`: send/receive ordered messages, close),
+  independent of Electron so other clients can implement it:
+  1. WebRTC data channels with **manual signalling** — the host's offer and the guest's answer are
+     exchanged as invitation codes (copy/paste, QR, any chat app). No signalling server.
+  2. Optional ICE servers the user enters (e.g. a STUN server they trust); none is built in
+     silently. Without STUN, connections work on the same network and many home routers.
+  3. Direct WebSocket listener on the host (desktop) for LAN, port forwarding or VPN overlays the
+     players already use (Tailscale, ZeroTier…).
+* **Honest limits.** Without a relay (TURN) a share of connections cannot be established —
+  symmetric NAT, carrier-grade NAT (common on mobile networks) and strict firewalls. Published
+  measurements put STUN-only failure at roughly 10–25% of peer pairs. The UI will say so and
+  suggest the alternatives above (including a user-provided TURN server) instead of promising
+  universal connectivity.
+* **Lobby.** A host lobby object owns participants (players, spectators, bots run on the host),
+  seat assignment and a sequence of games (rematch, gamemode changes) over one connection.
+* **Security.** Invitation codes carry a random secret; messages are size- and rate-limited and
+  schema-validated; guests can only request actions for their own seats.
+
 ## 12. Decision log
 
 | # | Date | Decision |
@@ -379,3 +485,5 @@ roadmap before the relevant phase starts.
 | D10 | 2026-12-03 | Royal-safety shortcut and reverse attack scans, guarded by explicit preconditions and a differential test (§8.1). |
 | D11 | 2026-12-03 | The initial player opens the round: the turn order is rotated to start with them so rounds are complete. |
 | D12 | 2026-12-03 | `movementRange` modifiers: `delta` counts unlimited rays from the board's longest line; `max` caps absolutely. |
+| D13 | 2026-12-09 | Saves store the rule snapshot plus initial state and records; loading replays and verifies instead of trusting the stored state. |
+| D14 | 2026-12-09 | Multiplayer is private and player-hosted: host GameSession is authoritative; WebRTC with manual signalling, optional user ICE servers, direct LAN/WebSocket; no project-run servers (§12b). |

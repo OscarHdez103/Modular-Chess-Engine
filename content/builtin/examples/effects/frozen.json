@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:effect/frozen",
+  "name": "Frozen",
+  "description": "The piece cannot move during its owner's next turn.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "target": "piece",
+  "duration": {
+    "unit": "ownerTurns",
+    "amount": 1
+  },
+  "stacking": "refresh",
+  "icon": "examples:asset/snowflake",
+  "modifiers": [
+    {
+      "type": "preventMovement"
+    }
+  ]
+}

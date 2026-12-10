@@ -2,29 +2,36 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://modular-chess.local/schemas/bot_profile.schema.json",
   "title": "Bot profile",
-  "description": "Bot profile. Body accepted and preserved; interpreted from phase 4.",
-  "additionalProperties": true,
+  "description": "How a bot uses an engine (spec §27): strength, limits, move selection, dynamic difficulty and personality.",
+  "additionalProperties": false,
+  "examples": [],
   "x-kind": "bot_profile",
-  "x-phase": 4,
   "type": "object",
   "required": [
     "schemaVersion",
     "id",
-    "name"
+    "name",
+    "engine"
   ],
   "properties": {
     "schemaVersion": {
       "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
       "type": "integer"
     },
     "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:bot_profile/example\". Independent of the file name.",
       "type": "string"
     },
     "name": {
       "minLength": 1,
+      "description": "Display name.",
       "type": "string"
     },
     "description": {
+      "description": "Description shown in the editor and menus.",
       "type": "string"
     },
     "author": {
@@ -40,6 +47,7 @@
       }
     },
     "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
       "anyOf": [
         {
           "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
@@ -50,6 +58,523 @@
         },
         {
           "type": "null"
+        }
+      ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "engine": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "x-ref": {
+        "kind": "engine"
+      },
+      "type": "string"
+    },
+    "icon": {
+      "minLength": 1,
+      "description": "Icon shown in the player list and player bar: an emoji (e.g. \"🐉\"), the id of an image asset (e.g. \"mypack:asset/dragon\") or the id of a piece (drawn with that piece's appearance, e.g. \"standard:piece/knight\"). Without it a generated icon is used.",
+      "x-icon": true,
+      "type": "string"
+    },
+    "avatar": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "x-ref": {
+        "kind": "asset"
+      },
+      "type": "string"
+    },
+    "category": {
+      "description": "Grouping in the setup screen.",
+      "anyOf": [
+        {
+          "const": "engine",
+          "type": "string"
+        },
+        {
+          "const": "challenge",
+          "type": "string"
+        },
+        {
+          "const": "casual",
+          "type": "string"
+        }
+      ]
+    },
+    "difficulty": {
+      "description": "Initial difficulty (engines with a difficulty scale).",
+      "type": "integer"
+    },
+    "adjustable": {
+      "default": true,
+      "description": "The play setup may change the strength.",
+      "type": "boolean"
+    },
+    "targetElo": {
+      "description": "Initial target Elo (engines with Elo limiting). A requested strength, never a measured rating.",
+      "type": "integer"
+    },
+    "maxStrength": {
+      "description": "Start at full strength (Elo engines).",
+      "type": "boolean"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "depth": {
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Search depth in plies.",
+          "type": "integer"
+        },
+        "timeMs": {
+          "minimum": 10,
+          "maximum": 600000,
+          "description": "Time per move in milliseconds.",
+          "type": "integer"
+        },
+        "nodes": {
+          "minimum": 1,
+          "description": "Node budget.",
+          "type": "integer"
+        }
+      }
+    },
+    "selection": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "strategy"
+      ],
+      "properties": {
+        "strategy": {
+          "default": "best",
+          "description": "best · nthBest (n) · random · randomTopN (n) · randomWorstN (n) · weightedRank (temperature) · weightedEval (temperature, pawns) · targetEval (target cp; 0 = equalizer) · matchQuality (imitate the opponent's last move quality) · captureHighest · preference (expression) · condition (filter).",
+          "anyOf": [
+            {
+              "const": "best",
+              "type": "string"
+            },
+            {
+              "const": "nthBest",
+              "type": "string"
+            },
+            {
+              "const": "random",
+              "type": "string"
+            },
+            {
+              "const": "randomTopN",
+              "type": "string"
+            },
+            {
+              "const": "randomWorstN",
+              "type": "string"
+            },
+            {
+              "const": "weightedRank",
+              "type": "string"
+            },
+            {
+              "const": "weightedEval",
+              "type": "string"
+            },
+            {
+              "const": "weighted",
+              "type": "string"
+            },
+            {
+              "const": "targetEval",
+              "type": "string"
+            },
+            {
+              "const": "matchQuality",
+              "type": "string"
+            },
+            {
+              "const": "captureHighest",
+              "type": "string"
+            },
+            {
+              "const": "preference",
+              "type": "string"
+            },
+            {
+              "const": "condition",
+              "type": "string"
+            }
+          ]
+        },
+        "n": {
+          "minimum": 1,
+          "description": "nthBest: which rank (2 = second best); randomTopN/randomWorstN: how many.",
+          "type": "integer"
+        },
+        "temperature": {
+          "minimum": 0.01,
+          "type": "number"
+        },
+        "target": {
+          "description": "targetEval: centipawns from the bot's view (0 = equal).",
+          "type": "number"
+        },
+        "preference": {
+          "x-expression": "number",
+          "x-context": "condition",
+          "description": "preference: score per candidate ($action, $piece, $destination, $player); added × preferenceWeight."
+        },
+        "preferenceWeight": {
+          "description": "Centipawns per preference unit (default 100).",
+          "type": "number"
+        },
+        "condition": {
+          "x-condition": true,
+          "x-context": "condition",
+          "description": "condition: only actions satisfying it ($action, $piece, $destination, $player); otherwise the best action."
+        },
+        "mistake": {
+          "description": "What a deliberate mistake (randomness) plays.",
+          "anyOf": [
+            {
+              "const": "random",
+              "type": "string"
+            },
+            {
+              "const": "worst",
+              "type": "string"
+            },
+            {
+              "const": "secondBest",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "randomness": {
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Chance of a deliberate mistake on any move.",
+      "type": "number"
+    },
+    "evaluation": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "material": {
+          "description": "Weight of material (piece materialValue × 100 centipawns).",
+          "type": "number"
+        },
+        "centrality": {
+          "description": "Centipawns per step towards the board centre.",
+          "type": "number"
+        },
+        "mobility": {
+          "description": "Centipawns ×100 per extra pseudo-legal action (costly).",
+          "type": "number"
+        },
+        "threats": {
+          "type": "number"
+        },
+        "safety": {
+          "type": "number"
+        },
+        "quiescence": {
+          "minimum": 0,
+          "maximum": 12,
+          "description": "Capture-search depth beyond the nominal depth.",
+          "type": "integer"
+        },
+        "algorithm": {
+          "description": "alphabeta (default; paranoid search for more than two players) or mcts (Monte Carlo Tree Search; samples random rule outcomes).",
+          "anyOf": [
+            {
+              "const": "alphabeta",
+              "type": "string"
+            },
+            {
+              "const": "mcts",
+              "type": "string"
+            }
+          ]
+        },
+        "playoutPlies": {
+          "minimum": 0,
+          "maximum": 200,
+          "description": "MCTS playout length before the heuristic evaluation.",
+          "type": "integer"
+        },
+        "tagWeights": {
+          "description": "Material multipliers for pieces whose tags match (e.g. value pieces tagged mypack:valuable twice as much).",
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "tags",
+              "multiplier"
+            ],
+            "properties": {
+              "tags": {
+                "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "all": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "any": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "none": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "multiplier": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "objective": {
+          "x-expression": "number",
+          "x-context": "endCondition",
+          "description": "Extra score (centipawns) for $player, the player to move."
+        }
+      }
+    },
+    "dynamic": {
+      "additionalProperties": false,
+      "description": "Dynamic difficulty (R27.17/R27.38). Rules can also change the player's engine variables with setEngineSettings.",
+      "type": "object",
+      "properties": {
+        "targetElo": {
+          "x-expression": "any",
+          "x-context": "bot",
+          "description": "Elo (or \"max\") recomputed before every move. Bindings: $player (the bot), $opponent, $evaluation (cp, bot's view), $state."
+        },
+        "difficulty": {
+          "x-expression": "number",
+          "x-context": "bot"
+        },
+        "randomness": {
+          "x-expression": "number",
+          "x-context": "bot"
+        },
+        "depth": {
+          "x-expression": "number",
+          "x-context": "bot"
+        },
+        "timeMs": {
+          "x-expression": "number",
+          "x-context": "bot"
+        },
+        "nodes": {
+          "x-expression": "number",
+          "x-context": "bot"
+        }
+      }
+    },
+    "candidateGroups": {
+      "description": "Piece-specific search settings: actions of matching pieces are searched with these limits.",
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pieces"
+        ],
+        "properties": {
+          "pieces": {
+            "additionalProperties": false,
+            "description": "Pieces matching all given filters.",
+            "type": "object",
+            "properties": {
+              "types": {
+                "type": "array",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+                  "x-ref": {
+                    "kind": "piece"
+                  },
+                  "type": "string"
+                }
+              },
+              "tags": {
+                "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "all": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "any": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "none": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "players": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "limits": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "depth": {
+                "minimum": 1,
+                "maximum": 64,
+                "description": "Search depth in plies.",
+                "type": "integer"
+              },
+              "timeMs": {
+                "minimum": 10,
+                "maximum": 600000,
+                "description": "Time per move in milliseconds.",
+                "type": "integer"
+              },
+              "nodes": {
+                "minimum": 1,
+                "description": "Node budget.",
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "openings": {
+      "description": "Opening variety (default on). false: always play the engine's own first choice.",
+      "anyOf": [
+        {
+          "const": false,
+          "type": "boolean"
+        },
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "books": {
+              "description": "Books to use (default: every book listing the gamemode).",
+              "type": "array",
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+                "x-ref": {
+                  "kind": "opening_book"
+                },
+                "type": "string"
+              }
+            },
+            "useBooks": {
+              "default": true,
+              "type": "boolean"
+            },
+            "plies": {
+              "minimum": 0,
+              "maximum": 40,
+              "default": 8,
+              "description": "Variety window: during the first plies, without a book move, choose randomly among moves within `tolerance` of the best.",
+              "type": "integer"
+            },
+            "tolerance": {
+              "minimum": 0,
+              "maximum": 300,
+              "default": 25,
+              "description": "Centipawns.",
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "personality": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "thinkDelayMs": {
+          "minimum": 0,
+          "description": "Minimum time before the bot moves.",
+          "type": "integer"
+        }
+      }
+    },
+    "compatibleGamemodes": {
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "gamemode"
+        },
+        "type": "string"
+      }
+    },
+    "information": {
+      "default": "full",
+      "description": "Whether the bot sees the full game state or only its player's view (hidden information, phase 6).",
+      "anyOf": [
+        {
+          "const": "full",
+          "type": "string"
+        },
+        {
+          "const": "player",
+          "type": "string"
         }
       ]
     }

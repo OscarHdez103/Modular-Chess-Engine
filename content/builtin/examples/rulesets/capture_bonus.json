@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:ruleset/capture_bonus",
+  "name": "Capture bonus",
+  "description": "A capture gives an extra turn and shields the capturing piece. Triggers run in the order listed (both have priority 0).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "capture_bonus",
+      "type": "triggers",
+      "triggers": [
+        "examples:trigger/extra_turn_on_capture",
+        "examples:trigger/shield_capturer"
+      ]
+    }
+  ]
+}

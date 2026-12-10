@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode/king_of_the_hill",
+  "name": "King of the Hill",
+  "description": "Standard chess; bringing your king to one of the four centre squares wins.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "variant",
+    "win_condition"
+  ],
+  "extends": "standard:gamemode/classic",
+  "icon": "⛰️",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "examples:ruleset/king_of_the_hill"
+  ],
+  "category": "Classic variants"
+}

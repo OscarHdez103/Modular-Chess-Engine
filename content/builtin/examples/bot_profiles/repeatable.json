@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Repeatable",
+  "icon": "🔁",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "category": "engine",
+  "description": "Built-in engine with opening books and variety turned off: with the same seed it plays the same game every time (useful for tests and puzzles).",
+  "engine": "standard:engine/generic",
+  "openings": false
+}

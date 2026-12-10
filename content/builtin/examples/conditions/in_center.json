@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:condition/in_center",
+  "name": "Cell is in the centre",
+  "description": "True when $cell is one of d4, e4, d5, e5. Pass the cell as an argument: {\"type\": \"ref\", \"condition\": \"examples:condition/in_center\", \"args\": {\"cell\": \"$to\"}}.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "parameters": [
+    {
+      "name": "cell",
+      "type": "cell",
+      "description": "The cell to test."
+    }
+  ],
+  "condition": {
+    "type": "expression",
+    "value": {
+      "op": "contains",
+      "list": [
+        "d4",
+        "e4",
+        "d5",
+        "e5"
+      ],
+      "value": "$cell.id"
+    }
+  }
+}

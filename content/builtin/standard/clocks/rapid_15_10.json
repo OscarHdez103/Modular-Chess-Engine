@@ -15,5 +15,7 @@
     "animations": false,
     "engine": false,
     "disconnection": true
-  }
+  },
+  "startOn": "firstAction",
+  "firstActionChargeSeconds": 1
 }

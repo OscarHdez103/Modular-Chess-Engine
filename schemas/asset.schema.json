@@ -2,29 +2,36 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://modular-chess.local/schemas/asset.schema.json",
   "title": "Asset",
-  "description": "Asset. Body accepted and preserved; interpreted from phase 3.",
-  "additionalProperties": true,
+  "description": "An image or sound used by pieces, effects and themes. Inline SVG/data or a file inside the pack.",
+  "additionalProperties": false,
+  "examples": [],
   "x-kind": "asset",
-  "x-phase": 3,
   "type": "object",
   "required": [
     "schemaVersion",
     "id",
-    "name"
+    "name",
+    "type"
   ],
   "properties": {
     "schemaVersion": {
       "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
       "type": "integer"
     },
     "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:asset/example\". Independent of the file name.",
       "type": "string"
     },
     "name": {
       "minLength": 1,
+      "description": "Display name.",
       "type": "string"
     },
     "description": {
+      "description": "Description shown in the editor and menus.",
       "type": "string"
     },
     "author": {
@@ -40,6 +47,7 @@
       }
     },
     "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
       "anyOf": [
         {
           "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
@@ -52,6 +60,43 @@
           "type": "null"
         }
       ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "type": {
+      "anyOf": [
+        {
+          "const": "svg",
+          "type": "string"
+        },
+        {
+          "const": "image",
+          "type": "string"
+        },
+        {
+          "const": "sound",
+          "type": "string"
+        }
+      ]
+    },
+    "data": {
+      "description": "Inline SVG markup (type svg) or a data: URL.",
+      "type": "string"
+    },
+    "file": {
+      "description": "Pack-relative file path (desktop app).",
+      "type": "string"
+    },
+    "viewBox": {
+      "description": "viewBox for inline SVG fragments, default \"0 0 100 100\".",
+      "type": "string"
+    },
+    "recolor": {
+      "default": true,
+      "description": "Replace currentColor with the owner's colour.",
+      "type": "boolean"
     }
   }
 }

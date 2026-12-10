@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Occasional blunderer",
+  "icon": "\ud83c\udfaf",
+  "description": "Full-strength Stockfish with a 5% chance on every move of deliberately playing a random legal move.",
+  "engine": "standard:engine/stockfish",
+  "maxStrength": true,
+  "randomness": 0.05,
+  "selection": {
+    "strategy": "best",
+    "mistake": "random"
+  },
+  "adjustable": false
+}

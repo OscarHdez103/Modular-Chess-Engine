@@ -3,6 +3,7 @@
  * parameters, a static type rule, a purity class and an evaluator (spec §6, §44 checklist).
  * The editor builds its expression builder from these specs.
  */
+import type { TagMatch } from "../core/tags.js";
 import type { Limits } from "../core/limits.js";
 import type { Rng } from "../core/rng.js";
 import type { DefinitionKind } from "../core/ids.js";
@@ -67,6 +68,8 @@ export interface OperatorSpec {
   result(api: CheckApi): ExprType;
   evaluate(api: EvalApi): unknown;
   example?: unknown;
+  /** More examples, each demonstrating other parameters or combinations (shown in the editor). */
+  examples?: { label: string; value: unknown }[];
 }
 
 /**
@@ -80,7 +83,7 @@ export interface ExpressionHost {
   cellById(id: string): Ref | null;
   offsetCell(cell: Ref, vector: [number, number]): Ref | null;
   regionCells(region: string, player: Ref | null): Ref[];
-  pieces(filter: { owner?: string | null; type?: string | null; tag?: string | null; region?: string | null }): Ref[];
+  pieces(filter: { owner?: string | null; type?: string | null; tag?: string | null; tags?: TagMatch | null; region?: string | null }): Ref[];
   memoGet(key: string): { found: boolean; value?: unknown };
   memoSet(key: string, value: unknown): void;
   /** Evaluate a registered engine-evaluation reading (Phase 4); null when unavailable. */

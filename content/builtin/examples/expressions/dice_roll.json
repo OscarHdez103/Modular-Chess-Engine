@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:expression/dice_roll",
+  "name": "Dice roll",
+  "description": "A random whole number from 1 to 6. Random, so only usable where randomness is allowed (actions, initial values).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "parameters": [],
+  "returns": "integer",
+  "purity": "effectful",
+  "body": {
+    "op": "randomInt",
+    "min": 1,
+    "max": 6
+  }
+}

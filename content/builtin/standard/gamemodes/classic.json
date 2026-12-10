@@ -5,7 +5,8 @@
   "description": "Classical chess under FIDE Laws, built entirely from modular definitions.",
   "author": "Modular Chess Platform",
   "tags": [
-    "standard"
+    "standard",
+    "classic"
   ],
   "players": [
     "standard:player/white",
@@ -43,13 +44,13 @@
       "label": "Automatically claim draws (casual)",
       "description": "Threefold repetition and the 50-move rule end the game without a claim.",
       "type": "boolean",
-      "default": false
+      "default": true
     }
   ],
   "drawOffers": true,
   "premoves": {
     "enabled": true,
-    "multiple": false
+    "multiple": true
   },
   "playModes": [
     "local",
@@ -60,5 +61,14 @@
   "engineRequirements": {
     "variant": "chess",
     "standardChessCompatible": true
-  }
+  },
+  "assistance": {
+    "evaluation": false,
+    "moveQuality": false
+  },
+  "icon": "♔",
+  "openingBooks": [
+    "standard:opening_book/classical"
+  ],
+  "category": "Standard"
 }

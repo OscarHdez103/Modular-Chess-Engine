@@ -9,6 +9,8 @@
  *   history record → ply++ → pending choice? (stop) → control.afterAction (turn flow) →
  *   clocks.press → position key (repetition) → end conditions → commit
  */
+import { log } from "../core/log.js";
+import type { PieceSelector } from "../rules/compile.js";
 import { ActionExecutor, type ActionRegistry } from "../actions/executor.js";
 import { transformPiece } from "../actions/piece-ops.js";
 import type { ActionHost, ChoiceApi, ChoiceRequest, EngineApi, EngineRequest, PresentationApi, PresentationItem, ResultApi, RuleToggleApi } from "../actions/types.js";
@@ -27,7 +29,7 @@ import { exportFen } from "../persistence/fen.js";
 import { compileRulesets } from "../rules/compile.js";
 import { RulesEngine } from "../rules/engine.js";
 import { actionSummary, shortKey, type GameAction } from "../rules/types.js";
-import type { GameState } from "../state/types.js";
+import type { ActionRecord, GameResult, GameState, MoveAnalysis } from "../state/types.js";
 import type { GameWorld } from "../state/world.js";
 import { StateWriter } from "../state/writer.js";
 import { TriggerSystem } from "../triggers/system.js";
@@ -48,6 +50,8 @@ export interface SessionOptions {
 export interface SubmitResult {
   ok: boolean;
   error?: string;
+  /** The action was legal but failed while running (content error: trigger, action, variable…) and was undone. */
+  failed?: boolean;
   action?: GameAction;
   san?: string;
   pendingChoice?: JsonValue;
@@ -58,7 +62,7 @@ export type MoveInput = GameAction | string | { from: string; to: string; choice
 interface PendingChoice {
   id: string;
   player: string;
-  kind: "transformation" | "request";
+  kind: "transformation" | "request" | "move";
   prompt: string;
   options: { value: JsonValue; label: string }[];
   // transformation
@@ -83,6 +87,10 @@ export class GameSession {
   readonly executor: ActionExecutor;
   readonly host: ActionHost;
   readonly effects: EffectSystem;
+  private endCache = new Map<string, ReturnType<RulesEngine["entries"]>>();
+  private endCacheSource: unknown = null;
+  /** The last legal action that failed while running and was undone (content errors). */
+  lastFailure: { ply: number; player: string; key: string; san: string; error: string; at: number } | null = null;
   readonly movement: MovementGenerator;
   readonly rules: RulesEngine;
   readonly control: ControlSystem;
@@ -97,7 +105,7 @@ export class GameSession {
   private positionKeyCache: { version: number; key: string } | null = null;
   private started = false;
 
-  constructor(readonly world: GameWorld, readonly state: GameState, registries: { actions: ActionRegistry; movement: MovementRegistry; events: EventCatalog }, private readonly options: SessionOptions = {}) {
+  constructor(readonly world: GameWorld, readonly state: GameState, private readonly registries: { actions: ActionRegistry; movement: MovementRegistry; events: EventCatalog }, private readonly options: SessionOptions = {}) {
     this.now = options.now ?? (() => Date.now());
     const gm = world.gamemode;
     if (!gm) throw new EngineError("session.no-gamemode", "A game session needs a gamemode");
@@ -163,10 +171,12 @@ export class GameSession {
     this.clocks = new ClockSystem(host, this.now);
     host.clocks = this.clocks;
     const grants: Record<string, string[]> = {};
-    for (const g of (gm.abilityGrants ?? []) as { ability: string; players?: string[] }[]) {
-      for (const p of g.players ?? state.playerOrder) (grants[p] ??= []).push(g.ability);
+    const pieceGrants: { ability: string; pieces: PieceSelector; players?: string[] }[] = [];
+    for (const g of (gm.abilityGrants ?? []) as unknown as { ability: string; players?: string[]; pieces?: PieceSelector }[]) {
+      if (g.pieces) pieceGrants.push({ ability: g.ability, pieces: g.pieces, ...(g.players ? { players: g.players } : {}) });
+      else for (const p of g.players ?? state.playerOrder) (grants[p] ??= []).push(g.ability);
     }
-    this.abilities = new AbilitySystem(host, this.executor, this.effects, () => state.control.phase, grants);
+    this.abilities = new AbilitySystem(host, this.executor, this.effects, () => state.control.phase, grants, pieceGrants);
     this.rules = new RulesEngine(
       {
         world,
@@ -197,6 +207,33 @@ export class GameSession {
   // ───────────────────────── setup ─────────────────────────
 
   /** Starts the game: clocks, control (first player, phase), initial position, end checks. */
+  /**
+   * For searches: evaluates the end conditions in the current (simulated) position and returns
+   * the result they would declare. Must be called inside a simulation (it is rolled back).
+   */
+  endResultForSearch(): GameResult | null {
+    if (!this.writer.inSimulation) throw new EngineError("session.search", "endResultForSearch must run inside a simulation");
+    if (!this.state.result) this.evaluateEndConditions("afterAction");
+    return this.state.result;
+  }
+
+  /**
+   * Independent copy of this game (same rules, cloned state) for searches and analysis: engines
+   * explore it freely without touching the authoritative session.
+   */
+  /** A session continuing from an existing state (engine workers, restored games). */
+  static resume(world: GameWorld, state: GameState, registries: { actions: ActionRegistry; movement: MovementRegistry; events: EventCatalog }, options: SessionOptions = {}): GameSession {
+    const s = new GameSession(world, state, registries, options);
+    s.started = true;
+    return s;
+  }
+
+  fork(): GameSession {
+    const copy = new GameSession(this.world, structuredClone(this.state), this.registries, { ...this.options, keepEventLog: false, now: this.now });
+    copy.started = true;
+    return copy;
+  }
+
   start(): void {
     if (this.started) throw new EngineError("session.started", "The game has already started");
     this.started = true;
@@ -212,6 +249,18 @@ export class GameSession {
         const t = ie.targetKind;
         const id = t === "piece" ? `p${Number(ie.target) + 1}` : t === "cell" && Array.isArray(ie.target) ? this.world.topology.idAt(ie.target as [number, number])! : String(ie.target ?? "");
         this.effects.apply(ie.effect, t === "game" ? { kind: "game" } : { kind: t as "piece", id }, {});
+      }
+      // Effects written on a board cell or on a placed piece of the starting board.
+      const topo = this.world.topology as unknown as { resolveId?(ref: unknown): string };
+      for (const c of (this.world.boardDef.cells ?? []) as { at: unknown; effects?: string[] }[]) {
+        if (!c.effects?.length || !topo.resolveId) continue;
+        const id = topo.resolveId(c.at);
+        for (const e of c.effects) this.effects.apply(e, { kind: "cell", id }, {});
+      }
+      for (const pl of (sb.pieces ?? []) as { cell: unknown; effects?: string[] }[]) {
+        if (!pl.effects?.length || !topo.resolveId) continue;
+        const id = this.state.occupancy[topo.resolveId(pl.cell)];
+        if (id) for (const e of pl.effects) this.effects.apply(e, { kind: "piece", id }, {});
       }
       this.host.emit("game.initialized", "after", {});
       const ctl = (sb.control ?? {}) as { currentPlayer?: string; phase?: string; moveNumber?: number };
@@ -317,6 +366,19 @@ export class GameSession {
       const bySan = legal.filter((x) => normaliseSan(this.sanOf(x, legal)) === want);
       if (bySan.length === 1) return { action: bySan[0]! };
       if (bySan.length > 1) return { error: `"${input}" is ambiguous`, ambiguousChoices: bySan };
+      // Over-specified notation (e.g. "Ngf6" when only one knight can go to f6, common in PGN):
+      // the piece letter, destination and given origin file/rank must single out one action.
+      const m = /^([A-Z])([a-z]*)(\d*)x?([a-z]+\d+)(.*)$/.exec(want);
+      if (m && (m[2] || m[3])) {
+        const [, sym, file, rank, to, rest] = m;
+        const hits = legal.filter((x) => {
+          if (x.kind !== "move" || x.to !== to || !x.from) return false;
+          const san = normaliseSan(this.sanOf(x, legal));
+          const fm = /^([a-z]+)(\d+)$/.exec(x.from);
+          return san.startsWith(sym!) && san.endsWith(`${to}${rest}`) && (!file || fm?.[1] === file) && (!rank || fm?.[2] === rank);
+        });
+        if (hits.length === 1) return { action: hits[0]! };
+      }
       return { error: `"${input}" is not a legal action` };
     }
     if ("kind" in input && "key" in input) {
@@ -327,7 +389,7 @@ export class GameSession {
     let matches = legal.filter((a) => a.from === m.from && (a.to === m.to || a.candidate?.partners.some((pp) => pp.from === m.to)));
     if (m.choice) matches = matches.filter((a) => Object.values(a.choices ?? {}).includes(m.choice!));
     if (matches.length === 0) return { error: `No legal action from ${m.from} to ${m.to}` };
-    const groups = new Set(matches.map((a) => a.key.split("=")[0]));
+    const groups = new Set(matches.map((a) => a.key.split(/[=#]/)[0]));
     if (groups.size > 1) return { error: `Several different actions go from ${m.from} to ${m.to}; submit one by key`, ambiguousChoices: matches };
     if (matches.length > 1) return { ambiguousChoices: matches };
     return { action: matches[0]! };
@@ -344,6 +406,10 @@ export class GameSession {
     const r = this.resolveAction(input, opts.player);
     let action = r.action;
     let deferChoice = false;
+    if (!action && r.ambiguousChoices?.length && r.ambiguousChoices.some((a) => a.ruleChoices) && typeof input === "object" && "from" in input) {
+      // A move whose own rule asks a choice (and possibly a promotion): ask which variant, then play it.
+      return this.askMoveVariant(r.ambiguousChoices);
+    }
     if (!action && r.ambiguousChoices?.length) {
       // Same move, different choices (e.g. promotion piece): play it and ask for the choice.
       action = { ...r.ambiguousChoices[0]!, choices: undefined, key: r.ambiguousChoices[0]!.key.split("=")[0]! };
@@ -371,10 +437,11 @@ export class GameSession {
         const pieceType = action.piece ? this.state.pieces[action.piece]?.type ?? null : null;
         if (this.bus.hasListeners("move.requested", "after", false)) this.host.emit("move.requested", "after", { move: actionSummary(action) });
         const { pending } = this.rules.execute(action, { simulated: false });
-        const record = { ply: this.state.control.ply, player: action.player, kind: action.kind, data: { key: action.key, piece: action.piece ?? null, pieceType, from: action.from ?? null, to: action.to ?? null, tags: action.tags, captures: action.captures, choices: (action.choices ?? {}) as JsonObject, san, ability: action.ability ?? null } as unknown as JsonObject };
+        const record = { ply: this.state.control.ply, player: action.player, kind: action.kind, data: { key: action.key, piece: action.piece ?? null, pieceType, from: action.from ?? null, to: action.to ?? null, tags: action.tags, captures: action.captures, choices: (action.choices ?? {}) as JsonObject, ...(action.ruleChoices ? { ruleChoices: action.ruleChoices as JsonObject } : {}), san, ability: action.ability ?? null } as unknown as JsonObject };
         w.push(this.state.history.actions, record);
         w.set(this.state.control, "ply", this.state.control.ply + 1);
         this.clearDrawOfferAfterMove(action.player);
+        this.emitChecks(action.player);
         const consumes = action.consumesTurn ?? action.candidate?.consumesTurn ?? true;
         if (pending.length) {
           const t = pending[0]!;
@@ -397,11 +464,25 @@ export class GameSession {
       });
     } catch (e) {
       this.bus.endRoot();
-      return { ok: false, error: (e as Error).message };
+      const error = (e as Error).message;
+      // A legal action that failed while running: everything it did is undone. Say why (log, test
+      // mode, the player's notice) — otherwise the move would just silently not happen.
+      this.lastFailure = { ply: this.state.control.ply, player: action.player, key: action.key, san, error, at: Date.now() };
+      log("rules", "error", `${san || action.key} by ${action.player} failed and was undone: ${error}`);
+      return { ok: false, failed: true, error };
     }
     w.commit();
     san = this.finishSan(san);
     return { ok: true, action, san, pendingChoice: this.state.control.pendingChoice };
+  }
+
+  /** Emits player.checked for every other active player whose royal piece is now attacked (only when listened to). */
+  private emitChecks(actor: string): void {
+    if (!this.bus.hasListeners("player.checked", "after", false)) return;
+    for (const p of this.state.playerOrder) {
+      if (p === actor || this.state.players[p]?.status !== "active" || this.rules.royalsOf(p).length === 0 || !this.rules.inCheck(p)) continue;
+      this.host.emit("player.checked", "after", { affectedPlayer: makeRef("player", p), checkers: this.rules.checkers(p).map((id) => makeRef("piece", id)) });
+    }
   }
 
   /** Adds check/mate marks to the last history record. */
@@ -425,6 +506,7 @@ export class GameSession {
 
   private afterAction(actor: string, consumes: boolean): void {
     const advanced = this.control.afterAction(consumes);
+    if (!this.state.result) this.clocks.noteAction(actor, !advanced);
     if (this.state.result) this.clocksStopAll();
     else if (advanced) this.clocks.press(actor, this.state.control.currentPlayer);
     this.recordPosition();
@@ -432,6 +514,32 @@ export class GameSession {
   }
 
   // ───────────────────────── choices ─────────────────────────
+
+  /** Asks which of several variants of the same move to play (movement-rule choices). */
+  private askMoveVariant(variants: GameAction[]): SubmitResult {
+    const a0 = variants[0]!;
+    const piece = this.state.pieces[a0.piece!]!;
+    const specs = a0.candidate ? this.rules.ruleChoiceOptions(a0.candidate, piece) : [];
+    const label = (a: GameAction) =>
+      [
+        ...Object.entries(a.ruleChoices ?? {}).map(([k, v]) => specs.find((x) => x.key === k)?.options.find((o) => o.value === v)?.label ?? v),
+        ...Object.values(a.choices ?? {}).map((v) => (v === "none" ? "no change" : String(this.world.snapshot.definitions[v]?.name ?? v))),
+      ].join(" · ");
+    this.writer.transaction(() =>
+      this.setPending({
+        id: this.writer.nextId("event", "choice"),
+        player: a0.player,
+        kind: "move",
+        prompt: specs.map((x) => x.prompt).join(" · ") || "Choose",
+        options: variants.map((a) => ({ value: a.key, label: label(a) })),
+        resume: false,
+        consumes: false,
+        actor: a0.player,
+      }),
+    );
+    this.writer.commit();
+    return { ok: true, pendingChoice: this.state.control.pendingChoice };
+  }
 
   private setPending(p: PendingChoice): void {
     this.writer.set(this.state.control, "pendingChoice", p as unknown as JsonValue);
@@ -461,22 +569,70 @@ export class GameSession {
     if (this.bus.hasListeners("choice.requested", "after", false)) this.host.emit("choice.requested", "after", { choice: { prompt: c.prompt, player: c.player } });
   }
 
+  /**
+   * Plays a recorded action again, answering the choices it raised as they were answered (e.g. the
+   * promotion piece): rebuilding a position from history must use this, not the bare key.
+   */
+  replayRecord(rec: ActionRecord, opts2: { allowPending?: boolean } = {}): SubmitResult {
+    const d = rec.data as { key?: string; choices?: Record<string, JsonValue>; choiceSequence?: JsonValue[]; from?: string | null; to?: string | null };
+    const key = String(d.key ?? "");
+    const opts = rec.player ? { player: rec.player } : {};
+    let answers = d.choiceSequence ?? Object.values(d.choices ?? {});
+    let r = this.submit(key, opts);
+    if (!r.ok && answers.length) {
+      // A move whose choice (e.g. the promotion piece) was asked after it was played is recorded
+      // with its key without the choice: play the legal action carrying the recorded choice.
+      const same = this.legalActions(rec.player ?? undefined).filter((a) => a.key.split("=")[0] === key);
+      const chosen = same.find((a) => JSON.stringify(Object.values(a.choices ?? {})) === JSON.stringify(Object.values(d.choices ?? {})));
+      if (chosen) {
+        r = this.submit(chosen, opts);
+        answers = answers.slice(Object.keys(chosen.choices ?? {}).length);
+      }
+    }
+    if (!r.ok && !answers.length && d.from && d.to && this.legalActions(rec.player ?? undefined).some((a) => a.key.split("=")[0] === key)) {
+      // Played while its choice was still open (e.g. saved during the promotion dialog): ask it again.
+      r = this.submit({ from: d.from, to: d.to }, opts);
+    }
+    if (!r.ok) return r;
+    for (const v of answers) {
+      if (!this.pendingChoice) break;
+      const c = this.resolveChoice(v);
+      if (!c.ok) return c;
+    }
+    return this.pendingChoice && !opts2.allowPending ? { ok: false, error: "The recorded action asks a choice that was not recorded" } : r;
+  }
+
   resolveChoice(value: unknown, player?: string): SubmitResult {
     const p = this.pendingChoice;
     if (!p) return { ok: false, error: "No choice is pending" };
     if (player && player !== p.player) return { ok: false, error: `It is ${p.player}'s choice` };
     const opt = p.options.find((o) => JSON.stringify(o.value) === JSON.stringify(value) || refId(o.value) === refId(value));
     if (!opt) return { ok: false, error: `"${String(refId(value) ?? JSON.stringify(value))}" is not one of the options` };
+    if (p.kind === "move") {
+      // The chosen variant of the move is played now (nothing was played before the question).
+      this.writer.transaction(() => {
+        this.writer.set(this.state.control, "pendingChoice", null);
+        this.clocks.setFlag("choice", false);
+      });
+      this.writer.commit();
+      return this.submit(String(opt.value), { player: p.player });
+    }
     try {
       this.writer.transaction(() => {
         this.bus.beginRoot(this.writer.nextId("action", "a"));
         this.writer.set(this.state.control, "pendingChoice", null);
         this.clocks.setFlag("choice", false);
+        // Every answer is kept, in order, on the record it followed: replays answer the same way.
+        const rec = this.state.history.actions.at(-1);
+        if (rec) this.writer.set(rec.data, "choiceSequence", [...((rec.data.choiceSequence as JsonValue[] | undefined) ?? []), opt.value as JsonValue]);
         if (p.kind === "transformation") {
           if (opt.value !== "none") transformPiece(this.host, p.piece!, String(opt.value), p.preserve === true);
           const last = this.state.history.actions.at(-1);
           if (last) {
             this.writer.set(last.data, "choices", { ...(last.data.choices as JsonObject), [p.key!]: opt.value });
+            // The record now names the action that was actually played (the same key as the legal
+            // action with this choice), so replays, engines and branches recognise it.
+            this.writer.set(last.data, "key", `${String(last.data.key)}=${String(opt.value)}`);
             this.writer.set(last.data, "san", `${last.data.san}${opt.value !== "none" ? `=${this.world.pieceType(String(opt.value)).symbol}` : ""}`);
           }
         } else {
@@ -488,7 +644,10 @@ export class GameSession {
       });
     } catch (e) {
       this.bus.endRoot();
-      return { ok: false, error: (e as Error).message };
+      const error = (e as Error).message;
+      this.lastFailure = { ply: this.state.control.ply, player: String(this.state.control.currentPlayer ?? ""), key: `choice ${JSON.stringify(value)}`, san: "", error, at: Date.now() };
+      log("rules", "error", `Choice ${JSON.stringify(value)} failed and was undone: ${error}`);
+      return { ok: false, failed: true, error };
     }
     this.writer.commit();
     if (p.kind === "transformation") {
@@ -553,7 +712,8 @@ export class GameSession {
       } else if (status === "drawn" && pl.status === "active") this.writer.set(pl, "status", "drawn");
     }
     if (!this.writer.inSimulation) this.clocksStopAll();
-    this.host.emit("game.ended", "after", { result: { status, winners, losers, reason } });
+    const refs = (ids: string[]) => ids.map((id) => makeRef("player", id));
+    this.host.emit("game.ended", "after", { result: { status, winners, losers, reason }, winners: refs(winners), losers: refs(losers), reason, status });
   }
 
   private lose(players: string[], reason: string): void {
@@ -566,7 +726,8 @@ export class GameSession {
     const pl = this.state.players[player];
     if (!pl || pl.status !== "active") return;
     this.writer.set(pl, "status", "eliminated");
-    this.host.emit("player.eliminated", "after", { affectedPlayer: makeRef("player", player), reason });
+    const last = this.state.history.actions.at(-1)?.player ?? null;
+    this.host.emit("player.eliminated", "after", { affectedPlayer: makeRef("player", player), reason, lastPlayer: last ? makeRef("player", last) : null, remainingPlayers: this.active().map((p) => makeRef("player", p)) });
     const act = this.active();
     if (act.length <= 1 && !this.state.result) {
       this.declareResult("won", act, reason);
@@ -579,16 +740,39 @@ export class GameSession {
     for (const p of this.state.playerOrder) this.clocks.stop(p);
   }
 
+  /**
+   * Bindings of end conditions, draw claims and engine objectives: $player (the player to act or
+   * claiming), $lastPlayer (who made the last move), $opponents (the other active players).
+   */
+  endBindings(player: string | null): Record<string, unknown> {
+    const s = this.state;
+    const last = s.history.actions.at(-1);
+    return {
+      state: STATE_REF,
+      params: s.params,
+      player: player ? makeRef("player", player) : null,
+      lastPlayer: last?.player ? makeRef("player", last.player) : null,
+      opponents: this.active().filter((p) => p !== player).map((p) => makeRef("player", p)),
+    };
+  }
+
   /** Evaluates ruleset end conditions at a checkpoint (highest priority first). */
   evaluateEndConditions(checkpoint: string): void {
     if (this.state.result) return;
     const s = this.state;
     const player = s.control.currentPlayer;
     const last = s.history.actions.at(-1);
-    const entries = this.rules.entries("endCondition").filter((e) => ((e.raw.checkpoint as string | undefined) ?? "afterAction") === checkpoint);
-    entries.sort((a, b) => Number(b.raw.priority ?? 0) - Number(a.raw.priority ?? 0));
+    // Enabled end conditions of this checkpoint by priority (cached while the enabled set is the same).
+    const all = this.rules.entries("endCondition");
+    let entries = this.endCache.get(checkpoint);
+    if (!entries || this.endCacheSource !== all) {
+      if (this.endCacheSource !== all) this.endCache.clear();
+      this.endCacheSource = all;
+      entries = all.filter((e) => ((e.raw.checkpoint as string | undefined) ?? "afterAction") === checkpoint).sort((a, b) => Number(b.raw.priority ?? 0) - Number(a.raw.priority ?? 0));
+      this.endCache.set(checkpoint, entries);
+    }
     const ev = this.world.evaluator(s, { purity: "pure" });
-    const bindings = { state: STATE_REF, params: s.params, player: player ? makeRef("player", player) : null, lastPlayer: last?.player ? makeRef("player", last.player) : null };
+    const bindings = this.endBindings(player);
     for (const e of entries) {
       const ok = ev.evaluate(this.world.expandCondition(e.raw.condition), bindings) === true;
       if (!ok) continue;
@@ -617,7 +801,51 @@ export class GameSession {
             throw new EngineError("session.end-condition", `End condition "${e.key}" has unknown result "${out.result}"`);
         }
       });
-      if (this.state.result || out.result === "eliminate") return;
+      if (this.state.result) return;
+      if (out.result === "eliminate") break;
+    }
+    // A player eliminated while it is their turn hands the turn on; the new player's position is
+    // checked in turn (they may be checkmated too). Bounded by the number of players.
+    if (!this.state.result && this.passFromEliminated(checkpoint)) return;
+    if (checkpoint === "afterAction" && !this.writer.inSimulation) this.resolveNoLegalActions();
+  }
+
+  private passDepth = 0;
+  private passFromEliminated(checkpoint: string): boolean {
+    if (this.passDepth > this.state.playerOrder.length) return false;
+    let moved = false;
+    this.writer.transaction(() => (moved = this.control.passFromInactive()));
+    if (!moved) return false;
+    this.passDepth++;
+    try {
+      this.evaluateEndConditions(checkpoint);
+    } finally {
+      this.passDepth--;
+    }
+    return true;
+  }
+
+  /**
+   * Safety net when the rulesets declare no outcome for a player who cannot act (a custom
+   * gamemode without a stalemate rule, a frozen army …). The gamemode's `noLegalActions` policy
+   * decides — `pass` (skip the turn), `draw`, `loss` or `none` — so the game never hangs. Rulesets'
+   * own end conditions (checkmate, stalemate …) always take precedence.
+   */
+  private resolveNoLegalActions(): void {
+    const policy = (this.world.gamemode?.noLegalActions ?? {}) as { result?: string; reason?: string };
+    const result = policy.result ?? "draw";
+    if (result === "none") return;
+    for (let guard = 0; guard <= this.state.playerOrder.length; guard++) {
+      if (this.state.result || this.pendingChoice) return;
+      const acting = this.actingPlayers();
+      if (!acting.length || acting.some((p) => this.rules.legal(p).length > 0)) return;
+      const reason = policy.reason ?? "no legal action";
+      if (result === "pass" && guard < this.state.playerOrder.length - 1) {
+        this.writer.transaction(() => this.control.finishTurn());
+        continue;
+      }
+      this.writer.transaction(() => (result === "loss" ? this.lose(acting, reason) : this.declareResult("drawn", [], reason)));
+      return;
     }
   }
 
@@ -630,7 +858,7 @@ export class GameSession {
     const check = (): string | null => {
       const ev = this.world.evaluator(this.state, { purity: "pure" });
       for (const c of claims) {
-        if (ev.evaluate(this.world.expandCondition(c.raw.condition), { state: STATE_REF, params: this.state.params, player: makeRef("player", player) }) === true) return String(c.raw.reason ?? c.key);
+        if (ev.evaluate(this.world.expandCondition(c.raw.condition), this.endBindings(player)) === true) return String(c.raw.reason ?? c.key);
       }
       return null;
     };
@@ -649,6 +877,16 @@ export class GameSession {
     this.writer.transaction(() => this.declareResult("drawn", [], reason));
     this.writer.commit();
     return { drawn: true, reason, movePlayed: true };
+  }
+
+  /** Reason of a draw the player could claim right now (without claiming), or null. */
+  claimableDraw(player: string): string | null {
+    if (this.state.result || player !== this.currentPlayer) return null;
+    const ev = this.world.evaluator(this.state, { purity: "pure" });
+    for (const c of this.rules.entries("drawClaim")) {
+      if (ev.evaluate(this.world.expandCondition(c.raw.condition), this.endBindings(player)) === true) return String(c.raw.reason ?? c.key);
+    }
+    return null;
   }
 
   offerDraw(player: string): { ok: boolean; error?: string } {
@@ -714,6 +952,42 @@ export class GameSession {
     this.writer.commit();
   }
 
+  /** Pauses or resumes every clock (e.g. while a local game's settings are open). */
+  setClocksPaused(paused: boolean): void {
+    if (!this.started || this.state.result || !this.clocks.enabled()) return;
+    this.writer.transaction(() => (paused ? this.clocks.pause() : this.clocks.resume()));
+    this.writer.commit();
+  }
+
+  /**
+   * Replaces the whole game state with `snapshot` (undo/redo, loading): every part — pieces,
+   * variables, effects, clocks, RNG, pending choices, history — comes from it. Running clocks
+   * restart from now (time spent while the game was stored does not count).
+   */
+  restoreState(snapshot: GameState): void {
+    if (this.writer.inSimulation) throw new EngineError("session.restore", "Cannot restore a position during a search");
+    const copy = structuredClone(snapshot) as unknown as Record<string, unknown>;
+    const st = this.state as unknown as Record<string, unknown>;
+    for (const k of Object.keys(st)) if (!(k in copy)) delete st[k];
+    for (const [k, v] of Object.entries(copy)) st[k] = v;
+    this.writer.version++;
+    this.positionKeyCache = null;
+    this.rebaseClocks();
+  }
+
+  /** Running clocks count from now (after restoring or loading a stored position). */
+  rebaseClocks(): void {
+    const now = this.now();
+    for (const [k, e] of Object.entries(this.state.clocks)) {
+      if (k !== "_meta" && e && typeof e === "object" && typeof (e as { lastUpdate?: unknown }).lastUpdate === "number") (e as { lastUpdate: number }).lastUpdate = now;
+    }
+  }
+
+  /** Whether the clocks are paused. */
+  get clocksPaused(): boolean {
+    return !!(this.state.clocks._meta as { paused?: boolean } | undefined)?.paused;
+  }
+
   /** Fulfils an engine request created by an engine action (Phase 4 providers call this). */
   fulfilEngineRequest(id: string, result: JsonValue): void {
     const req = this.engineRequests.get(id);
@@ -722,6 +996,42 @@ export class GameSession {
     this.writer.transaction(() => {
       if (req.storeIn) modifyVariable(this.world.variables, this.writer, req.storeIn.scope as VariableScope, req.storeIn.key, req.storeIn.target ?? req.player, "set", result);
       this.host.emit("engine.analysis_completed", "after", { analysis: result, player: req.player ? makeRef("player", req.player) : null });
+    });
+    this.writer.commit();
+  }
+
+  /** Records engine analysis of a committed action (move quality, R26.9) and announces it. */
+  annotateAction(index: number, analysis: MoveAnalysis): void {
+    const rec = this.state.history.actions[index];
+    if (!rec || rec.analysis) return;
+    this.writer.transaction(() => {
+      this.writer.set(rec as unknown as JsonObject, "analysis", analysis as unknown as JsonValue);
+      if (rec.player) this.host.emit("engine.move_quality", "after", { player: makeRef("player", rec.player), quality: analysis.quality, loss: analysis.loss });
+    });
+    this.writer.commit();
+  }
+
+  /** Stores the analysis engine's evaluation of the current position, per player (centipawns, R6.35). */
+  recordEvaluation(scores: Record<string, number>): void {
+    this.writer.transaction(() => {
+      for (const [p, v] of Object.entries(scores)) {
+        if (!this.state.players[p]) continue;
+        const bag = this.state.vars.engine;
+        if (!bag[p]) this.writer.set(bag, p, {});
+        this.writer.set(bag[p]!, "evaluation", Math.round(v));
+      }
+      for (const [p, v] of Object.entries(scores)) if (this.state.players[p]) this.host.emit("engine.evaluation_updated", "after", { player: makeRef("player", p), evaluation: Math.round(v) });
+    });
+    this.writer.commit();
+  }
+
+  /** Sets engine-scope settings of a player (initial bot strength; readable/modifiable by rules). */
+  setEngineSettings(player: string, values: Record<string, JsonValue>): void {
+    if (!this.state.players[player]) return;
+    this.writer.transaction(() => {
+      const bag = this.state.vars.engine;
+      if (!bag[player]) this.writer.set(bag, player, {});
+      for (const [k, v] of Object.entries(values)) this.writer.set(bag[player]!, k, v);
     });
     this.writer.commit();
   }

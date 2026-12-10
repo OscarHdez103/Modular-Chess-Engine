@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:bot_profile/fairy_stockfish",
+  "name": "Fairy-Stockfish",
+  "description": "Strong play in custom variants it can understand (custom boards and pieces, King Capture, drops). Choose a target rating or maximum strength.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "engine": "standard:engine/fairy_stockfish",
+  "icon": "\ud83e\uddda",
+  "category": "engine",
+  "targetElo": 1800,
+  "personality": {
+    "thinkDelayMs": 250
+  }
+}

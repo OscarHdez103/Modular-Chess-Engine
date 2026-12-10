@@ -159,7 +159,7 @@ export function createInitialState(world: GameWorld, options: InitialStateOption
       init(world.variables.list("player", pid), players[pid]!.vars, overrides.players?.[pid], { ...base, player: makeRef("player", pid) }, `Player "${pid}"`);
     }
     for (const typeId of [...world.pieceTypes.keys()].sort()) {
-      const decls = world.variables.list("pieceType" as VariableScope, typeId).filter((d) => d.source === typeId);
+      const decls = world.variables.list("pieceType" as VariableScope, typeId);
       if (decls.length) {
         state.vars.pieceType[typeId] = {};
         init(decls, state.vars.pieceType[typeId]!, undefined, base, `Piece type "${typeId}"`);
@@ -188,7 +188,7 @@ export function createInitialState(world: GameWorld, options: InitialStateOption
       if (state.occupancy[cellId] !== undefined) return problems.push(`${where}: the cell is already occupied.`);
       const pieceId = createPiece(w, { type: pl.type, owner: pl.owner, cell: cellId, color: pl.color ?? null });
       const piece = state.pieces[pieceId]!;
-      init(world.variables.list("piece", pl.type).filter((d) => d.source === pl.type), piece.vars, pl.vars, { ...base, piece: makeRef("piece", pieceId), owner: makeRef("player", pl.owner) }, where);
+      init(world.variables.list("piece", pl.type), piece.vars, pl.vars, { ...base, piece: makeRef("piece", pieceId), owner: makeRef("player", pl.owner) }, where);
       return undefined;
     });
 
@@ -202,7 +202,7 @@ export function createInitialState(world: GameWorld, options: InitialStateOption
     for (const id of Object.keys(state.pieces)) {
       if (before.has(id)) continue;
       const p = state.pieces[id]!;
-      init(world.variables.list("piece", p.type).filter((d) => d.source === p.type), p.vars, undefined, { ...base, piece: makeRef("piece", id), owner: p.owner ? makeRef("player", p.owner) : null }, `Generated piece ${id}`);
+      init(world.variables.list("piece", p.type), p.vars, undefined, { ...base, piece: makeRef("piece", id), owner: p.owner ? makeRef("player", p.owner) : null }, `Generated piece ${id}`);
     }
 
     // Reserves.
@@ -214,7 +214,7 @@ export function createInitialState(world: GameWorld, options: InitialStateOption
       for (let i = 0; i < (r.count ?? 1); i++) {
         const id = createPiece(w, { type: r.type, owner: r.player });
         takeOffBoard(w, id, "reserve", r.player);
-        init(world.variables.list("piece", r.type).filter((d) => d.source === r.type), state.pieces[id]!.vars, undefined, { ...base, piece: makeRef("piece", id), owner: makeRef("player", r.player) }, `Reserve piece ${id}`);
+        init(world.variables.list("piece", r.type), state.pieces[id]!.vars, undefined, { ...base, piece: makeRef("piece", id), owner: makeRef("player", r.player) }, `Reserve piece ${id}`);
       }
     }
   });

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode/capture_bonus",
+  "name": "Capture bonus",
+  "description": "Capturing gives an extra turn and shields the capturing piece for two turns.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "captures",
+    "extra_turns"
+  ],
+  "extends": "standard:gamemode/classic",
+  "icon": "🎁",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "examples:ruleset/capture_bonus"
+  ],
+  "category": "Rule experiments"
+}

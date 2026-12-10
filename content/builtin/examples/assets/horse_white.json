@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:asset/horse_white",
+  "name": "Horse (white side)",
+  "description": "Per-colour piece art: fixed colours, not recoloured (recolor: false).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "type": "svg",
+  "viewBox": "0 0 100 100",
+  "recolor": false,
+  "data": "<path d='M30 85 L34 60 Q22 52 26 38 L40 18 L46 26 Q62 22 72 36 Q80 50 74 62 L68 85 Z' fill='#f4ead2' stroke='#3b2f1e' stroke-width='4' stroke-linejoin='round'/><circle cx='44' cy='36' r='4' fill='#3b2f1e'/><path d='M50 26 Q60 34 62 48' fill='none' stroke='#3b2f1e' stroke-width='3'/>"
+}

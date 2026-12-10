@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:theme/high_contrast",
+  "name": "High contrast",
+  "description": "Strong contrast for low vision.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "board": {
+    "light": "#ffffff",
+    "dark": "#3d5a99",
+    "coordinates": "#000000",
+    "lastMove": "rgba(255,215,0,0.7)",
+    "selected": "rgba(255,215,0,0.7)",
+    "check": "rgba(255,0,0,0.9)",
+    "legalDot": "rgba(255,140,0,0.9)",
+    "capture": "rgba(255,140,0,0.9)",
+    "premove": "rgba(200,0,200,0.6)",
+    "arrow": "rgba(255,140,0,0.9)",
+    "markers": [
+      "rgba(255,0,0,0.85)",
+      "rgba(0,200,0,0.85)",
+      "rgba(0,120,255,0.85)",
+      "rgba(255,200,0,0.85)"
+    ],
+    "blocked": "#000000"
+  },
+  "ui": {
+    "background": "#000000",
+    "panel": "#111111",
+    "panelAlt": "#222222",
+    "text": "#ffffff",
+    "muted": "#dddddd",
+    "accent": "#ffd700",
+    "danger": "#ff4040"
+  },
+  "pieceStyle": {
+    "light": "#ffffff",
+    "dark": "#000000",
+    "outline": "#ff8c00"
+  }
+}

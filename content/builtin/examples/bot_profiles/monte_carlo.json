@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Monte Carlo",
+  "icon": "🎰",
+  "description": "The built-in engine using Monte Carlo Tree Search: it samples random continuations (including random rule outcomes) instead of a full minimax search. Works in every gamemode.",
+  "engine": "standard:engine/generic",
+  "evaluation": {
+    "algorithm": "mcts",
+    "playoutPlies": 6
+  },
+  "limits": {
+    "timeMs": 1500
+  },
+  "targetElo": 1300
+}

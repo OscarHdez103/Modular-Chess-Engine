@@ -5,7 +5,9 @@
   "description": "Fischer random chess: standard rules with a randomised back rank; castling puts king and rook on the standard castled files.",
   "author": "Modular Chess Platform",
   "tags": [
-    "example"
+    "example",
+    "variant",
+    "random_setup"
   ],
   "players": [
     "standard:player/white",
@@ -33,7 +35,13 @@
       "key": "autoClaimDraws",
       "label": "Automatically claim draws (casual)",
       "type": "boolean",
-      "default": false
+      "default": true
     }
-  ]
+  ],
+  "assistance": {
+    "evaluation": false,
+    "moveQuality": false
+  },
+  "icon": "🎲",
+  "category": "Classic variants"
 }

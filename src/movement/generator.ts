@@ -10,6 +10,7 @@
  * Determinism: candidates are produced in rule order, then vector order, then distance order.
  * Purity: generation never writes state.
  */
+import { tagsMatch } from "../core/tags.js";
 import { expandSymmetry, toAbsolute, type Symmetry } from "../board/orientation.js";
 import type { Vec } from "../board/topology.js";
 import { EngineError, LimitExceededError } from "../core/errors.js";
@@ -20,13 +21,13 @@ import { stepCell } from "../state/queries.js";
 import { occupantRelation, type OccupantRelation } from "../state/relations.js";
 import type { CellId, GameState, PieceInstance } from "../state/types.js";
 import type { GameWorld } from "../state/world.js";
-import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate } from "./types.js";
+import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate, MoveChoiceSpec } from "./types.js";
 
 export type CellStatusView = "nonexistent" | "blocked" | "inaccessible" | "empty" | "occupied";
 
 export type CandidateInput = Omit<
   MoveCandidate,
-  "pieceId" | "ruleId" | "ruleKey" | "ruleIndex" | "ruleType" | "tags" | "consumesTurn" | "mandatory" | "requiresChoice" | "notation" | "onExecute" | "relocate" | "captureOutcome" | "partners" | "stages"
+  "pieceId" | "ruleId" | "ruleKey" | "ruleIndex" | "ruleType" | "tags" | "consumesTurn" | "mandatory" | "choices" | "notation" | "onExecute" | "relocate" | "captureOutcome" | "partners" | "stages"
 > &
   Partial<Pick<MoveCandidate, "partners" | "stages" | "relocate">>;
 
@@ -106,7 +107,7 @@ export function compileRule(r: Record<string, unknown>, index: number, source: s
     tags: (r.tags as string[] | undefined) ?? [],
     consumesTurn: r.consumesTurn !== false,
     mandatory: r.mandatory === true,
-    requiresChoice: r.choices !== undefined,
+    choices: Array.isArray(r.choices) && r.choices.length ? (r.choices as MoveChoiceSpec[]) : null,
     notation: typeof r.notation === "string" ? r.notation : null,
     onExecute: Array.isArray(r.onExecute) ? r.onExecute : null,
     simple: false,
@@ -240,7 +241,7 @@ export class MovementGenerator {
       if (c.blocked) return "blocked";
       if (c.occupancy) {
         const o = c.occupancy;
-        if ((o.types && !o.types.includes(piece.type)) || (o.tags && !o.tags.some((t) => pieceTags.includes(t))) || (o.players && (!piece.owner || !o.players.includes(piece.owner)))) return "blocked";
+        if ((o.types && !o.types.includes(piece.type)) || (o.tags && !tagsMatch(o.tags, pieceTags)) || (o.players && (!piece.owner || !o.players.includes(piece.owner)))) return "blocked";
       }
       if (c.inaccessibleUntilPly !== null && ply < c.inaccessibleUntilPly) return "inaccessible";
       if (cell === vacated) return "empty";
@@ -312,7 +313,7 @@ export class MovementGenerator {
           tags: rule.tags,
           consumesTurn: rule.consumesTurn,
           mandatory: rule.mandatory,
-          requiresChoice: rule.requiresChoice,
+          choices: rule.choices,
           notation: rule.notation,
           onExecute: rule.onExecute,
           relocate: c.relocate ?? rule.relocate,

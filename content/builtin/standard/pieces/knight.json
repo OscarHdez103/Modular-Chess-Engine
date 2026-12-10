@@ -6,13 +6,14 @@
   "author": "Modular Chess Platform",
   "tags": [
     "standard",
-    "minor_piece"
+    "minor_piece",
+    "knight",
+    "promotion_target"
   ],
   "symbol": "N",
-  "abbreviation": "N",
   "materialValue": 3,
   "appearance": {
-    "colorSource": "owner"
+    "glyph": "knight"
   },
   "movementRules": [
     {

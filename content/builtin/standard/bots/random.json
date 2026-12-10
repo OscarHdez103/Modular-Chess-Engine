@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:bot_profile/random",
+  "name": "Random mover",
+  "description": "Plays a random legal action every turn. Works in every gamemode; useful for testing.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "engine": "standard:engine/generic",
+  "icon": "🎲",
+  "category": "casual",
+  "adjustable": false,
+  "selection": {
+    "strategy": "random"
+  },
+  "limits": {
+    "depth": 1
+  },
+  "personality": {
+    "thinkDelayMs": 300
+  }
+}

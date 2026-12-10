@@ -14,6 +14,8 @@ export interface PgnGame {
   moves: string[];
   /** Result token from the movetext ("1-0", "0-1", "1/2-1/2", "*"). */
   result: string;
+  /** Main-line comments by position index (0 = before the first move, n = after the n-th move). */
+  comments?: Record<number, string>;
 }
 
 const SEVEN_TAG_ROSTER = ["Event", "Site", "Date", "Round", "White", "Black", "Result"];
@@ -33,7 +35,7 @@ function escapeTag(v: string): string {
 }
 
 /** Writes the game as PGN. `headers` override or extend the generated tags. */
-export function exportPgn(session: GameSession, headers: Record<string, string> = {}): string {
+export function exportPgn(session: GameSession, headers: Record<string, string> = {}, comments?: ReadonlyMap<number, string>): string {
   const s = session.state;
   const result = resultToken(session);
   const names = s.playerOrder.map((p) => String(session.world.snapshot.definitions[s.players[p]!.definition]?.name ?? p));
@@ -70,9 +72,10 @@ export function exportPgn(session: GameSession, headers: Record<string, string> 
   const tokens: string[] = [];
   const twoPlayer = s.playerOrder.length === 2;
   let index = blackFirst ? 1 : 0;
-  for (const rec of s.history.actions) {
+  if (comments?.get(0)) tokens.push(`{${pgnComment(comments.get(0)!)}}`);
+  s.history.actions.forEach((rec, i) => {
     const san = String((rec.data as { san?: string }).san ?? "");
-    if (!san) continue;
+    if (!san) return;
     if (twoPlayer) {
       if (index % 2 === 0) tokens.push(`${moveNo}.`);
       else if (tokens.length === 0) tokens.push(`${moveNo}...`);
@@ -80,7 +83,9 @@ export function exportPgn(session: GameSession, headers: Record<string, string> 
       if (index % 2 === 1) moveNo++;
       index++;
     } else tokens.push(san);
-  }
+    const c = comments?.get(i + 1);
+    if (c) tokens.push(`{${pgnComment(c)}}`);
+  });
   tokens.push(result);
   // Wrap movetext at 80 columns.
   const text: string[] = [];
@@ -117,28 +122,45 @@ export function parsePgn(text: string): PgnGame {
     headers[m[1]!] = m[2]!.replace(/\\(["\\])/g, "$1");
   }
   rest = lines.slice(i).join("\n");
-  // Remove comments, variations (nested), NAGs, line comments.
-  rest = rest.replace(/\{[^}]*\}/g, " ").replace(/;[^\n]*/g, " ");
+  // Main-line comments are kept (by position); variations (nested), NAGs and line comments are removed.
+  rest = rest.replace(/;[^\n]*/g, " ");
   let depth = 0;
-  let movetext = "";
-  for (const ch of rest) {
-    if (ch === "(") depth++;
-    else if (ch === ")") depth = Math.max(0, depth - 1);
-    else if (depth === 0) movetext += ch;
-  }
   const moves: string[] = [];
+  const comments: Record<number, string> = {};
   let result = headers.Result ?? "*";
-  for (let tok of movetext.split(/\s+/)) {
-    if (!tok) continue;
-    if (/^\$\d+$/.test(tok)) continue;
-    if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok)) {
-      result = tok;
-      continue;
+  let tok = "";
+  const flush = () => {
+    let t = tok;
+    tok = "";
+    if (!t || /^\$\d+$/.test(t)) return;
+    if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)) {
+      result = t;
+      return;
     }
-    tok = tok.replace(/^\d+\.(\.\.)?/, "");
-    if (!tok) continue;
-    moves.push(tok);
+    t = t.replace(/^\d+\.(\.\.)?/, "");
+    if (t) moves.push(t);
+  };
+  for (let k = 0; k < rest.length; k++) {
+    const ch = rest[k]!;
+    if (ch === "{") {
+      const end = rest.indexOf("}", k + 1);
+      const text = rest.slice(k + 1, end < 0 ? rest.length : end).replace(/\s+/g, " ").trim();
+      if (depth === 0) {
+        flush();
+        if (text) comments[moves.length] = comments[moves.length] ? `${comments[moves.length]} ${text}` : text.slice(0, 2000);
+      }
+      k = end < 0 ? rest.length : end;
+    } else if (ch === "(") {
+      flush();
+      depth++;
+    } else if (ch === ")") depth = Math.max(0, depth - 1);
+    else if (depth === 0) {
+      if (/\s/.test(ch)) flush();
+      else tok += ch;
+    }
   }
+  flush();
+  if (Object.keys(comments).length) return { headers, moves, result, comments };
   return { headers, moves, result };
 }
 
@@ -164,4 +186,9 @@ export function replayPgn(game: PgnGame, create: (gamemodeId: string, fen: strin
     if (session.pendingChoice) return { session, game, error: { index: i, move: mv, message: "the move needs a choice that the notation did not give" } };
   }
   return { session, game };
+}
+
+/** PGN comment text: braces are not allowed inside a comment. */
+function pgnComment(t: string): string {
+  return t.replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
 }

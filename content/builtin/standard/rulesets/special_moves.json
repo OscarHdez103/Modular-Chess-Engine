@@ -136,8 +136,8 @@
       "type": "addMovement",
       "description": "King and an unmoved castling partner move together; squares between must be empty and the king may not leave, cross or enter attacked squares.",
       "pieces": {
-        "types": [
-          "standard:piece/king"
+        "tags": [
+          "king"
         ]
       },
       "movementRules": [
@@ -202,7 +202,7 @@
     {
       "key": "promotion",
       "type": "transformation",
-      "description": "A pawn reaching its owner's promotion region becomes a queen, rook, bishop or knight (player's choice).",
+      "description": "A pawn reaching its owner's promotion region becomes a queen, rook, bishop or knight (player's choice), or any other piece type of the game tagged promotion_target.",
       "pieces": {
         "tags": [
           "pawn"
@@ -222,7 +222,10 @@
       ],
       "mode": "mandatory",
       "preserveState": false,
-      "tag": "promotion"
+      "tag": "promotion",
+      "optionTags": [
+        "promotion_target"
+      ]
     }
   ]
 }

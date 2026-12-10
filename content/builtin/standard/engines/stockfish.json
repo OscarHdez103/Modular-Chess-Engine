@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:engine/stockfish",
+  "name": "Stockfish 19",
+  "description": "The world-class open-source chess engine (Stockfish 19 lite, WebAssembly). Only for standard chess rules on the 8×8 board with the standard pieces (Chess960 included).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "provider": "uci",
+  "uci": {
+    "binary": "stockfish-lite",
+    "eloOptions": {
+      "limit": "UCI_LimitStrength",
+      "elo": "UCI_Elo",
+      "min": 1320,
+      "max": 3190
+    }
+  },
+  "capabilities": {
+    "evaluate": true,
+    "multiPV": 500,
+    "limits": [
+      "depth",
+      "timeMs",
+      "nodes"
+    ],
+    "nonMovementActions": false
+  },
+  "compatibility": {
+    "rulesets": [
+      "standard:ruleset/core",
+      "standard:ruleset/special_moves",
+      "standard:ruleset/royal_safety",
+      "standard:ruleset/victory",
+      "standard:ruleset/draws"
+    ],
+    "boards": [
+      "standard:board/classic"
+    ],
+    "pieceTypes": [
+      "standard:piece/king",
+      "standard:piece/queen",
+      "standard:piece/rook",
+      "standard:piece/bishop",
+      "standard:piece/knight",
+      "standard:piece/pawn"
+    ],
+    "requiresFen": true
+  },
+  "defaultLimits": {
+    "timeMs": 700
+  },
+  "icon": "🐟",
+  "strength": {
+    "offered": {
+      "min": 0,
+      "max": 3600
+    },
+    "below": {
+      "temperature": [
+        0.5,
+        3
+      ],
+      "maxMistakeRate": 0.5,
+      "exponent": 1.5
+    },
+    "above": {
+      "timeMs": [
+        50,
+        1500
+      ]
+    },
+    "calibrated": {
+      "min": 1000,
+      "max": 1319
+    }
+  }
+}

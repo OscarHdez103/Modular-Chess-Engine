@@ -17,10 +17,14 @@ export interface ContentFileSystem {
   readonly label: string;
   list(dir: string): Promise<DirEntry[]>;
   readText(path: string): Promise<string>;
+  /** Binary files as base64 (optional; memory file systems store binaries as base64 text). */
+  readBase64?(path: string): Promise<string>;
   writeText(path: string, text: string): Promise<void>;
   remove(path: string): Promise<void>;
   mkdir(path: string): Promise<void>;
   exists(path: string): Promise<boolean>;
+  /** Replaces all contents with a fresh copy from storage, without writing back (editor reload). */
+  resetTo?(files: Record<string, string>): void;
 }
 
 export class PathSecurityError extends EngineError {
@@ -64,6 +68,9 @@ export class ReadOnlyFileSystem implements ContentFileSystem {
   readText(path: string) {
     return this.inner.readText(path);
   }
+  readBase64(path: string): Promise<string> {
+    return this.inner.readBase64 ? this.inner.readBase64(path) : this.inner.readText(path);
+  }
   exists(path: string) {
     return this.inner.exists(path);
   }
@@ -102,6 +109,9 @@ export class SubFileSystem implements ContentFileSystem {
   readText(path: string) {
     return this.inner.readText(this.p(path));
   }
+  readBase64(path: string): Promise<string> {
+    return this.inner.readBase64 ? this.inner.readBase64(this.p(path)) : this.inner.readText(this.p(path));
+  }
   writeText(path: string, text: string) {
     return this.inner.writeText(this.p(path), text);
   }
@@ -113,5 +123,67 @@ export class SubFileSystem implements ContentFileSystem {
   }
   exists(path: string) {
     return this.inner.exists(this.p(path));
+  }
+}
+
+/**
+ * Read-only view of a file system with some files replaced or added (the editor validates and
+ * tests unsaved documents this way without writing them).
+ */
+export class OverlayFileSystem implements ContentFileSystem {
+  readonly readOnly = true;
+  private readonly files: Map<string, string>;
+  constructor(
+    private readonly inner: ContentFileSystem,
+    overrides: Record<string, string>,
+  ) {
+    this.files = new Map(Object.entries(overrides).map(([p, t]) => [safeRelativePath(p), t]));
+  }
+  get label(): string {
+    return `${this.inner.label} (with unsaved changes)`;
+  }
+  async list(dir: string): Promise<DirEntry[]> {
+    const d = safeRelativePath(dir);
+    let base: DirEntry[] = [];
+    try {
+      base = await this.inner.list(d);
+    } catch {
+      base = [];
+    }
+    const out = new Map(base.map((e) => [e.name, e]));
+    const prefix = d ? `${d}/` : "";
+    for (const f of this.files.keys()) {
+      if (!f.startsWith(prefix)) continue;
+      const rest = f.slice(prefix.length);
+      const name = rest.split("/")[0]!;
+      if (!out.has(name)) out.set(name, { name, kind: rest.includes("/") ? "dir" : "file" });
+    }
+    if (!out.size && !base.length && d && ![...this.files.keys()].some((f) => f.startsWith(prefix))) return this.inner.list(d);
+    return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  async readText(path: string): Promise<string> {
+    const p = safeRelativePath(path);
+    return this.files.get(p) ?? this.inner.readText(p);
+  }
+  async readBase64(path: string): Promise<string> {
+    // Same rules as the file system underneath: memory file systems keep binaries as base64 text.
+    const p = safeRelativePath(path);
+    const own = this.files.get(p);
+    if (own !== undefined) return own.trim();
+    return this.inner.readBase64 ? this.inner.readBase64(p) : (await this.inner.readText(p)).trim();
+  }
+  async writeText(): Promise<void> {
+    throw new EngineError("fs.read-only", "This view is read-only");
+  }
+  async remove(): Promise<void> {
+    throw new EngineError("fs.read-only", "This view is read-only");
+  }
+  async mkdir(): Promise<void> {
+    throw new EngineError("fs.read-only", "This view is read-only");
+  }
+  async exists(path: string): Promise<boolean> {
+    const p = safeRelativePath(path);
+    if (this.files.has(p) || [...this.files.keys()].some((f) => f.startsWith(`${p}/`))) return true;
+    return this.inner.exists(p);
   }
 }

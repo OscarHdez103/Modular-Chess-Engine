@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:trigger/extra_turn_on_capture",
+  "name": "Extra turn after a capture",
+  "description": "Whoever captures moves again. Shows an event binding ($actingPlayer) and calling a reusable action with an argument.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "piece.captured",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "neq",
+      "args": [
+        "$capturingPiece",
+        null
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "call",
+      "action": "examples:action/extra_turn",
+      "args": {
+        "player": "$actingPlayer"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:theme/midnight",
+  "name": "Midnight",
+  "description": "Blue board with a grain texture over a night-sky background; shows texture, background and font assets.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "board": {
+    "light": "#d6dbe8",
+    "dark": "#5c6f9a",
+    "lastMove": "rgba(120,200,255,0.45)",
+    "selected": "rgba(120,200,255,0.45)",
+    "check": "rgba(255,80,80,0.85)",
+    "legalDot": "rgba(10,20,60,0.25)",
+    "capture": "rgba(10,20,60,0.25)",
+    "premove": "rgba(200,120,255,0.5)",
+    "arrow": "rgba(255,200,60,0.85)",
+    "blocked": "#222b44",
+    "texture": "examples:asset/grain",
+    "textureOpacity": 0.25
+  },
+  "ui": {
+    "backgroundImage": "examples:asset/night_sky",
+    "font": "Georgia, 'Times New Roman', serif",
+    "background": "#141a2e",
+    "panel": "#1c2338",
+    "panelAlt": "#2a3350",
+    "text": "#eef2ff",
+    "muted": "#a9b3d1",
+    "accent": "#5b8def",
+    "danger": "#ff5c6c"
+  },
+  "pieceStyle": {
+    "light": "#ffffff",
+    "dark": "#000000",
+    "outline": "#000000"
+  }
+}

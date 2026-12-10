@@ -211,9 +211,9 @@
       },
       "example": {
         "op": "call",
-        "expression": "standard:expression/forward_rank",
+        "expression": "examples:expression/pieces_left",
         "args": {
-          "piece": "$piece"
+          "player": "$player"
         }
       }
     },
@@ -974,6 +974,64 @@
       }
     },
     {
+      "op": "matchTags",
+      "category": "state",
+      "purity": "pure",
+      "description": "True if a tag list satisfies a tag match (a list = any; {all, any, none}; trailing * = prefix).",
+      "params": {
+        "tags": {
+          "kind": "expr",
+          "required": true,
+          "description": "Tags to test, e.g. $piece.tags.",
+          "type": "list<string>"
+        },
+        "match": {
+          "kind": "literal",
+          "required": true,
+          "description": "Tag match.",
+          "schema": {
+            "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_:-]+\\*?$"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "all": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  "any": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  "none": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "op": "max",
       "category": "math",
       "purity": "pure",
@@ -1199,8 +1257,52 @@
         "tag": {
           "kind": "expr",
           "required": false,
-          "description": "Tag filter.",
+          "description": "Tag filter (one tag; a trailing * matches a prefix).",
           "type": "string|null"
+        },
+        "tags": {
+          "kind": "literal",
+          "required": false,
+          "description": "Tag match: a list (any) or {all, any, none}.",
+          "schema": {
+            "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_:-]+\\*?$"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "all": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  "any": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  "none": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  }
+                }
+              }
+            ]
+          }
         },
         "region": {
           "kind": "expr",
@@ -1208,6 +1310,10 @@
           "description": "Region filter (owner-relative role names allowed when owner is given).",
           "type": "string|null"
         }
+      },
+      "example": {
+        "op": "pieces",
+        "owner": "$player"
       }
     },
     {

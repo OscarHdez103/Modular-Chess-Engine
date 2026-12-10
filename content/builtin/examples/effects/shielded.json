@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:effect/shielded",
+  "name": "Shielded",
+  "description": "The piece cannot be captured during its owner's next two turns.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "target": "piece",
+  "duration": {
+    "unit": "ownerTurns",
+    "amount": 2
+  },
+  "stacking": "refresh",
+  "icon": "🛡️",
+  "modifiers": [
+    {
+      "type": "immuneToCapture"
+    }
+  ]
+}

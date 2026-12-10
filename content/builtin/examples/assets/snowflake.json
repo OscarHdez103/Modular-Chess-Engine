@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:asset/snowflake",
+  "name": "Snowflake",
+  "description": "Icon for freezing effects (original SVG).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "type": "svg",
+  "viewBox": "0 0 100 100",
+  "data": "<g stroke='#7fd3ff' stroke-width='8' stroke-linecap='round' fill='none'><path d='M50 8v84M14 29l72 42M14 71l72-42'/><path d='M38 14l12 12 12-12M38 86l12-12 12 12M10 45l17 5-5 17M90 55l-17-5 5-17M22 82l5-17-17-5M78 18l-5 17 17 5'/></g>"
+}

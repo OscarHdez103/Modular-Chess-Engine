@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:theme/brown",
+  "name": "Brown",
+  "description": "Classic wood colours.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "board": {
+    "light": "#f0d9b5",
+    "dark": "#b58863",
+    "lastMove": "rgba(205,210,106,0.75)",
+    "selected": "rgba(20,85,30,0.5)",
+    "check": "rgba(235,64,52,0.85)",
+    "legalDot": "rgba(20,85,30,0.35)",
+    "capture": "rgba(20,85,30,0.35)",
+    "premove": "rgba(20,30,85,0.5)",
+    "arrow": "rgba(21,120,27,0.8)",
+    "markers": [
+      "rgba(235,97,80,0.8)",
+      "rgba(172,206,89,0.8)",
+      "rgba(82,176,220,0.8)",
+      "rgba(255,170,0,0.8)"
+    ],
+    "blocked": "#6b5440"
+  },
+  "ui": {
+    "background": "#302e2b",
+    "panel": "#262522",
+    "panelAlt": "#3c3a37",
+    "text": "#ffffff",
+    "muted": "#bababa",
+    "accent": "#81b64c",
+    "danger": "#e02828"
+  },
+  "pieceStyle": {
+    "light": "#ffffff",
+    "dark": "#000000",
+    "outline": "#000000"
+  }
+}

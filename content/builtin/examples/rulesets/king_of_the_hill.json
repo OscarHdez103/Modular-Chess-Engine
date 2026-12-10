@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:ruleset/king_of_the_hill",
+  "name": "King of the Hill",
+  "description": "Standard rules plus: a king on a centre square wins.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "king_of_the_hill",
+      "type": "triggers",
+      "triggers": [
+        "examples:trigger/king_of_the_hill"
+      ]
+    }
+  ]
+}

@@ -66,6 +66,9 @@
       "type": "string"
     },
     "icon": {
+      "minLength": 1,
+      "description": "Icon on buttons and badges: an emoji (e.g. \"🐉\"), the id of an image asset (e.g. \"mypack:asset/dragon\") or the id of a piece (drawn with that piece's appearance, e.g. \"standard:piece/knight\"). Without it a generated icon is used.",
+      "x-icon": true,
       "type": "string"
     },
     "activation": {

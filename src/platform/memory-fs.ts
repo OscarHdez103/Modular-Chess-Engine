@@ -65,3 +65,40 @@ export class MemoryFileSystem implements ContentFileSystem {
     return this.files.has(p) || this.dirs.has(p);
   }
 }
+
+/**
+ * A memory file system that reports every change (the editor's custom content): the desktop app
+ * writes the change to disk, the browser build to local storage.
+ */
+export class PersistedFileSystem extends MemoryFileSystem {
+  constructor(
+    label: string,
+    initial: Record<string, string>,
+    private readonly persist: { write(path: string, text: string): Promise<void> | void; remove(path: string): Promise<void> | void; mkdir?(path: string): Promise<void> | void },
+  ) {
+    super(label, initial);
+  }
+  override async writeText(path: string, text: string): Promise<void> {
+    await super.writeText(path, text);
+    await this.persist.write(safeRelativePath(path), text);
+  }
+  override async remove(path: string): Promise<void> {
+    await super.remove(path);
+    await this.persist.remove(safeRelativePath(path));
+  }
+  override async mkdir(path: string): Promise<void> {
+    await super.mkdir(path);
+    await this.persist.mkdir?.(safeRelativePath(path));
+  }
+  resetTo(files: Record<string, string>): void {
+    const self = this as unknown as { files: Map<string, string>; dirs: Set<string> };
+    self.files.clear();
+    self.dirs.clear();
+    self.dirs.add("");
+    for (const [p, t] of Object.entries(files)) this.writeSync(p, t);
+  }
+  /** All files (path → text) — used to persist the whole tree in the browser. */
+  snapshotFiles(): Record<string, string> {
+    return Object.fromEntries((this as unknown as { files: Map<string, string> }).files);
+  }
+}

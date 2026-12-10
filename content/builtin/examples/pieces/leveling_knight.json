@@ -43,5 +43,27 @@
         }
       }
     }
-  ]
+  ],
+  "appearance": {
+    "glyph": "knight",
+    "colors": {
+      "default": {
+        "detail": "#c9a227"
+      }
+    },
+    "indicators": [
+      {
+        "text": "$piece.vars.level",
+        "position": "topRight",
+        "preview": "0",
+        "background": "#c9a227",
+        "color": "#1b1b1b"
+      }
+    ],
+    "animations": {
+      "move": {
+        "style": "jump"
+      }
+    }
+  }
 }

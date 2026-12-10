@@ -14,8 +14,24 @@ export interface Migration {
   migrate(def: JsonObject): JsonObject;
 }
 
+/**
+ * A same-version fix-up for a setting that was merged into another or removed: applied on every
+ * load (files keep working; the editor saves the new form).
+ */
+export interface Fixup {
+  kind: DefinitionKind | "*";
+  description: string;
+  /** Returns the fixed definition, or null when nothing applies. */
+  fix(def: JsonObject): JsonObject | null;
+}
+
 export class MigrationRegistry {
   private readonly list: Migration[] = [];
+  private readonly fixups: Fixup[] = [];
+
+  registerFixup(f: Fixup): void {
+    this.fixups.push(f);
+  }
   constructor(readonly currentVersion: number) {}
 
   register(m: Migration): void {
@@ -37,6 +53,14 @@ export class MigrationRegistry {
       cur = { ...m.migrate(cur), schemaVersion: version + 1 };
       applied.push(m.description);
       version++;
+    }
+    for (const f of this.fixups) {
+      if (f.kind !== "*" && f.kind !== kind) continue;
+      const next = f.fix(cur);
+      if (next) {
+        cur = next;
+        applied.push(f.description);
+      }
     }
     return { def: cur, applied };
   }

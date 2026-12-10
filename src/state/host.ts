@@ -2,6 +2,7 @@
  * GameHost: implements the expression language's read-only view of a game
  * (expressions/catalog.ts is the contract; tests verify every field is implemented).
  */
+import { tagsMatch, type TagMatch } from "../core/tags.js";
 import { ExpressionError } from "../core/errors.js";
 import type { JsonValue } from "../core/json.js";
 import type { ExpressionHost, GameServices } from "../expressions/registry.js";
@@ -27,7 +28,7 @@ export class GameHost implements ExpressionHost {
   }
 
   get services(): GameServices | undefined {
-    return this.world.services;
+    return this.world.servicesFor(this.state);
   }
 
   cellInRegion(cell: Ref, region: string, player: Ref | null): boolean {
@@ -114,6 +115,21 @@ export class GameHost implements ExpressionHost {
       case "effects": return p.effects.map((e) => e.effect);
       case "pieces": return Object.values(this.state.pieces).filter((x) => x.location === "board" && x.owner === id).map((x) => makeRef("piece", x.id));
       case "vars": return this.varsView("player", id, p.vars);
+      case "movesMade": return this.state.history.actions.reduce((n, a) => n + (a.player === id ? 1 : 0), 0);
+      case "turnsTaken": return p.turnsTaken ?? 0;
+      case "engine": return (this.state.vars.engine[id] ?? {}) as JsonValue;
+      case "evaluation": return (this.state.vars.engine[id]?.evaluation as number | undefined) ?? null;
+      case "lastMoveQuality":
+      case "lastMoveLoss": {
+        const a = this.state.history.actions;
+        for (let i = a.length - 1; i >= 0; i--) {
+          if (a[i]!.player !== id) continue;
+          const an = a[i]!.analysis;
+          if (!an) return null;
+          return field === "lastMoveQuality" ? an.quality : an.loss;
+        }
+        return null;
+      }
     }
     throw new ExpressionError(`player has no field "${field}"`);
   }
@@ -291,7 +307,7 @@ export class GameHost implements ExpressionHost {
       .map((id) => makeRef("cell", id));
   }
 
-  pieces(filter: { owner?: string | null; type?: string | null; tag?: string | null; region?: string | null }): Ref[] {
+  pieces(filter: { owner?: string | null; type?: string | null; tag?: string | null; tags?: TagMatch | null; region?: string | null }): Ref[] {
     let regionSet: ReadonlySet<string> | null = null;
     if (filter.region) regionSet = this.world.regions.get(this.resolveRegionName(filter.region, filter.owner ?? null));
     const out: Ref[] = [];
@@ -299,7 +315,8 @@ export class GameHost implements ExpressionHost {
       if (p.location !== "board") continue;
       if (filter.owner && p.owner !== filter.owner) continue;
       if (filter.type && p.type !== filter.type) continue;
-      if (filter.tag && !this.world.pieceType(p.type).tags.includes(filter.tag)) continue;
+      if (filter.tag && !tagsMatch([filter.tag], this.world.pieceType(p.type).tags)) continue;
+      if (filter.tags && !tagsMatch(filter.tags, this.world.pieceType(p.type).tags)) continue;
       if (regionSet && (!p.cell || !regionSet.has(p.cell))) continue;
       out.push(makeRef("piece", p.id));
     }

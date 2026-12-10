@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:asset/grain",
+  "name": "Grain texture",
+  "description": "Subtle diagonal grain laid over the board (original SVG).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "type": "svg",
+  "data": "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><defs><pattern id='g' width='12' height='12' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'><rect width='12' height='12' fill='#fff'/><path d='M0 0v12' stroke='#c9c2b8' stroke-width='3'/></pattern></defs><rect width='200' height='200' fill='url(#g)'/></svg>"
+}

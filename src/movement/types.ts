@@ -48,7 +48,8 @@ export interface MoveCandidate {
   tags: string[];
   consumesTurn: boolean;
   mandatory: boolean;
-  requiresChoice: boolean;
+  /** Choices the player makes with a move of this rule (raw specs; see movement schema "choices"). */
+  choices: MoveChoiceSpec[] | null;
   /** Notation override (e.g. "O-O"). */
   notation: string | null;
   /** Actions executed with the move (from the rule's onExecute). */
@@ -99,7 +100,7 @@ export interface CompiledRule {
   tags: string[];
   consumesTurn: boolean;
   mandatory: boolean;
-  requiresChoice: boolean;
+  choices: MoveChoiceSpec[] | null;
   notation: string | null;
   onExecute: unknown[] | null;
   /** True if the rule has no dynamic parts (enables fast attack detection). */
@@ -107,4 +108,12 @@ export interface CompiledRule {
   raw: Record<string, unknown>;
   /** Per-orientation absolute vector cache. */
   absCache: Map<string, Vec[]>;
+}
+
+/** A choice made with a move: a value from `options` (or computed by `optionsFrom`). */
+export interface MoveChoiceSpec {
+  key: string;
+  prompt?: string;
+  options?: { value: string | number | boolean; label?: string }[];
+  optionsFrom?: unknown;
 }

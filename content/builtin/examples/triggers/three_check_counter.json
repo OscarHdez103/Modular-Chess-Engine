@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:trigger/three_check_counter",
+  "name": "Count checks (Three-check)",
+  "description": "Every check counts for the checking player; the third check wins. $affectedPlayer is the checked player, $actingPlayer the one who gave check.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "player.checked",
+  "actions": [
+    {
+      "type": "call",
+      "action": "examples:action/count_check",
+      "args": {
+        "player": "$actingPlayer"
+      }
+    }
+  ]
+}

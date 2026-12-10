@@ -21,6 +21,12 @@ export interface PrimitiveSchema {
   schema: Record<string, unknown>;
   /** Implementation phase marker; primitives that are declared but not executable yet say so. */
   status?: "implemented" | "planned";
+  /** Grouping in the editor's type selector (e.g. piece, board, control). */
+  category?: string;
+  /** A small valid instance (shown and insertable in the editor). */
+  example?: unknown;
+  /** More instances demonstrating other parameters. */
+  examples?: { label: string; value: unknown }[];
 }
 
 export interface ExpressionContext {

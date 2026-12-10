@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:control/random_order",
+  "name": "Random order each round",
+  "description": "Each round the order of the players is shuffled: sometimes a player moves twice in a row (turn order as a sequence + orderMode).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "initialPlayer": "white",
+  "turnOrder": [
+    "white",
+    "black"
+  ],
+  "orderMode": "randomEachRound",
+  "actionsPerTurn": 1,
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move"
+      ]
+    }
+  ]
+}

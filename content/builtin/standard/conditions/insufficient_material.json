@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "standard:condition/insufficient_material",
   "name": "Insufficient material (dead position)",
-  "description": "No pawns, rooks or queens, and either at most one minor piece or only bishops all on the same colour. Other dead positions (e.g. fully blocked pawn chains) are not detected.",
+  "description": "Only kings and minor pieces remain, and either at most one minor piece or only bishops all on the same colour. Selected by tags (king, minor_piece, bishop), so any other piece \u2014 including custom pieces \u2014 counts as mating material. Other dead positions (e.g. fully blocked pawn chains) are not detected.",
   "author": "Modular Chess Platform",
   "tags": [
     "standard"
@@ -12,14 +12,25 @@
     "type": "all",
     "conditions": [
       {
-        "type": "pieceCount",
-        "tag": "pawn",
-        "value": 0
-      },
-      {
-        "type": "pieceCount",
-        "tag": "major_piece",
-        "value": 0
+        "type": "expression",
+        "value": {
+          "op": "eq",
+          "args": [
+            {
+              "op": "count",
+              "list": {
+                "op": "pieces",
+                "tags": {
+                  "none": [
+                    "king",
+                    "minor_piece"
+                  ]
+                }
+              }
+            },
+            0
+          ]
+        }
       },
       {
         "type": "any",
@@ -34,9 +45,27 @@
             "type": "all",
             "conditions": [
               {
-                "type": "pieceCount",
-                "pieceType": "standard:piece/knight",
-                "value": 0
+                "type": "expression",
+                "value": {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "op": "count",
+                      "list": {
+                        "op": "pieces",
+                        "tags": {
+                          "all": [
+                            "minor_piece"
+                          ],
+                          "none": [
+                            "bishop"
+                          ]
+                        }
+                      }
+                    },
+                    0
+                  ]
+                }
               },
               {
                 "type": "expression",
@@ -51,10 +80,9 @@
                           "op": "map",
                           "list": {
                             "op": "pieces",
-                            "type": {
-                              "op": "pieceType",
-                              "id": "standard:piece/bishop"
-                            }
+                            "tags": [
+                              "bishop"
+                            ]
                           },
                           "as": "b",
                           "value": "$b.cell.color"

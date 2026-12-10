@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "Crazyhouse drops",
+  "description": "Captured pieces join the capturer's reserve and may be dropped on any empty cell instead of moving.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "captures_to_reserve",
+      "type": "modifyMovement",
+      "pieces": {
+        "tags": [
+          "standard"
+        ]
+      },
+      "set": {
+        "capture": {
+          "target": "destination",
+          "outcome": "reserve"
+        }
+      }
+    },
+    {
+      "key": "drops",
+      "type": "drop",
+      "pieces": {}
+    }
+  ]
+}

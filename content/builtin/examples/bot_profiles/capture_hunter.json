@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Capture hunter",
+  "icon": "🗡️",
+  "description": "The built-in engine, but whenever it can capture it takes the most valuable piece available. Works in every gamemode.",
+  "engine": "standard:engine/generic",
+  "selection": {
+    "strategy": "captureHighest"
+  },
+  "targetElo": 1200
+}

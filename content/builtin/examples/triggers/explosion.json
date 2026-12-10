@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:trigger/explosion",
+  "name": "Captures explode",
+  "description": "After a capturing move, the pieces around the destination are removed (not pawns or kings, and not the capturing piece, which stands at the centre) — an Atomic-style blast. Runs on move.executed (after), so the move is complete: $to is the destination and $move.captures lists the captured pieces.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "move.executed",
+  "actions": [
+    {
+      "type": "call",
+      "action": "examples:action/explode",
+      "args": {
+        "cell": "$to"
+      }
+    }
+  ],
+  "timing": "after",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "gt",
+      "args": [
+        {
+          "op": "count",
+          "list": "$move.captures"
+        },
+        0
+      ]
+    }
+  }
+}

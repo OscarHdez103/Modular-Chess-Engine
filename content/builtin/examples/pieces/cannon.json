@@ -6,7 +6,8 @@
   "author": "Modular Chess Platform",
   "tags": [
     "example",
-    "hopper"
+    "hopper",
+    "examples:minor"
   ],
   "symbol": "C",
   "materialValue": 4.5,
@@ -50,5 +51,17 @@
         "enemy": true
       }
     }
-  ]
+  ],
+  "appearance": {
+    "asset": "examples:asset/cannon",
+    "animations": {
+      "disappear": {
+        "style": "shrink"
+      }
+    }
+  },
+  "engine": {
+    "betza": "mRcpR",
+    "exact": true
+  }
 }

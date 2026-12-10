@@ -9786,11 +9786,21 @@
     "subsection": null,
     "leadIn": null,
     "kind": "paragraph",
+    "text": "Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification \"difficulty\" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly.",
+    "hash": "0c82757a09d9"
+  },
+  {
+    "id": "R27.43",
+    "section": 27,
+    "sectionTitle": "Bot profiles",
+    "subsection": null,
+    "leadIn": null,
+    "kind": "paragraph",
     "text": "Bots must not block the graphical interface while computing moves.",
     "hash": "2150db619fa8"
   },
   {
-    "id": "R27.43",
+    "id": "R27.44",
     "section": 27,
     "sectionTitle": "Bot profiles",
     "subsection": null,
@@ -10003,6 +10013,296 @@
     "id": "R28.21",
     "section": 28,
     "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "#### Private player-hosted multiplayer (permanent architectural decision, 2026-12-09)",
+    "hash": "1c9128e9b66b"
+  },
+  {
+    "id": "R28.22",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "This application is for personal use and playing privately with friends. Multiplayer is therefore",
+    "hash": "52cc756cc15c"
+  },
+  {
+    "id": "R28.23",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "player-hosted; these requirements override any conflicting networking requirement elsewhere in this",
+    "hash": "3dca6947d8e0"
+  },
+  {
+    "id": "R28.24",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "specification (references to \"authoritative servers\" or \"server-side validation\" mean the host's",
+    "hash": "79a999139c40"
+  },
+  {
+    "id": "R28.25",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": "game session, not separate infrastructure):",
+    "kind": "bullet",
+    "text": "Private, player-hosted multiplayer over direct peer-to-peer (or equivalent direct) connections.",
+    "hash": "e4b06f467819"
+  },
+  {
+    "id": "R28.26",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": "game session, not separate infrastructure):",
+    "kind": "bullet",
+    "text": "No dedicated authoritative servers, public matchmaking, public lobby directories, mandatory",
+    "hash": "45a98f510e63"
+  },
+  {
+    "id": "R28.27",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "accounts or login systems; no required paid services or recurring infrastructure costs. No",
+    "hash": "31232ad67827"
+  },
+  {
+    "id": "R28.28",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "third-party service may be introduced silently or made mandatory.",
+    "hash": "02d8843e781b"
+  },
+  {
+    "id": "R28.29",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "The application remains fully functional offline for local play.",
+    "hash": "32403a3633f7"
+  },
+  {
+    "id": "R28.30",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Friends connect through invitations, connection information or another intuitive private",
+    "hash": "8048f1e79af9"
+  },
+  {
+    "id": "R28.31",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "mechanism.",
+    "hash": "5fe32de339a5"
+  },
+  {
+    "id": "R28.32",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "The host creates a persistent private lobby in which friends play multiple games, change",
+    "hash": "95626ed3751d"
+  },
+  {
+    "id": "R28.33",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "gamemodes, adjust settings and rematch without reconnecting.",
+    "hash": "0e5c78e21e19"
+  },
+  {
+    "id": "R28.34",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "More than two participants, spectators and mixed human/bot players are supported.",
+    "hash": "7de58fa995c5"
+  },
+  {
+    "id": "R28.35",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Only the host needs the required content packs: the required definitions, dependencies and assets",
+    "hash": "a74709b5fa8a"
+  },
+  {
+    "id": "R28.36",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "are transferred to guests as validated, isolated session content. Guests install nothing manually,",
+    "hash": "594cc8e97562"
+  },
+  {
+    "id": "R28.37",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "and transferred content never overwrites their own packs.",
+    "hash": "b1d22babacdf"
+  },
+  {
+    "id": "R28.38",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Simple local profiles (username, avatar, game history, statistics) without accounts or external",
+    "hash": "acca321c8f19"
+  },
+  {
+    "id": "R28.39",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "databases.",
+    "hash": "fbd968035008"
+  },
+  {
+    "id": "R28.40",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Networking is independent of Electron-specific functionality so future mobile clients can join.",
+    "hash": "9b9e92d4ac4f"
+  },
+  {
+    "id": "R28.41",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Connections are private and authenticated to the invited participants; every incoming message,",
+    "hash": "b8db7514ebf2"
+  },
+  {
+    "id": "R28.42",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "content item and action is validated.",
+    "hash": "87cbcf58d6d8"
+  },
+  {
+    "id": "R28.43",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Hidden-information rules hold: each guest receives only the information they may see (§34).",
+    "hash": "cfd3d6211f4b"
+  },
+  {
+    "id": "R28.44",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "The host's existing GameSession coordinates game state, clocks and validation. This is not a",
+    "hash": "a4eaeb2f8de3"
+  },
+  {
+    "id": "R28.45",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "dedicated server and requires no separate infrastructure.",
+    "hash": "f02e0210efa7"
+  },
+  {
+    "id": "R28.46",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Direct connections cannot be guaranteed across every home network, NAT and firewall without",
+    "hash": "95c499de30b6"
+  },
+  {
+    "id": "R28.47",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "relay infrastructure. The application must state these limitations honestly, prefer",
+    "hash": "54e7d34ee294"
+  },
+  {
+    "id": "R28.48",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "infrastructure-free options (same network, manual port forwarding, user-chosen optional relays or",
+    "hash": "eba1148d0dd7"
+  },
+  {
+    "id": "R28.49",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "paragraph",
+    "text": "VPN-style overlays the players already use) and never promise universal connectivity.",
+    "hash": "eb9c36b5cf28"
+  },
+  {
+    "id": "R28.50",
+    "section": 28,
+    "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
     "leadIn": null,
     "kind": "bullet",
@@ -10010,7 +10310,7 @@
     "hash": "9b374eb92f6b"
   },
   {
-    "id": "R28.22",
+    "id": "R28.51",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10020,7 +10320,7 @@
     "hash": "e48e3ab13369"
   },
   {
-    "id": "R28.23",
+    "id": "R28.52",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10030,7 +10330,7 @@
     "hash": "a9445105eb8e"
   },
   {
-    "id": "R28.24",
+    "id": "R28.53",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10040,7 +10340,7 @@
     "hash": "c046b70eb920"
   },
   {
-    "id": "R28.25",
+    "id": "R28.54",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10050,7 +10350,7 @@
     "hash": "cabb058f9e65"
   },
   {
-    "id": "R28.26",
+    "id": "R28.55",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10060,7 +10360,7 @@
     "hash": "b728d043286a"
   },
   {
-    "id": "R28.27",
+    "id": "R28.56",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10070,7 +10370,7 @@
     "hash": "02255050b8f6"
   },
   {
-    "id": "R28.28",
+    "id": "R28.57",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10080,7 +10380,7 @@
     "hash": "3dc8f9787e80"
   },
   {
-    "id": "R28.29",
+    "id": "R28.58",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10090,7 +10390,7 @@
     "hash": "d36d549dc961"
   },
   {
-    "id": "R28.30",
+    "id": "R28.59",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10100,7 +10400,7 @@
     "hash": "dd918caccfff"
   },
   {
-    "id": "R28.31",
+    "id": "R28.60",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10110,7 +10410,7 @@
     "hash": "bca8b2b45999"
   },
   {
-    "id": "R28.32",
+    "id": "R28.61",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Mixed controllers",
@@ -15566,8 +15866,8 @@
     "subsection": "Persistence and multiplayer tests",
     "leadIn": "Verify:",
     "kind": "bullet",
-    "text": "Server-side move validation.",
-    "hash": "d63f28fbda9b"
+    "text": "Host-side move validation (the host's game session; no dedicated server).",
+    "hash": "aad25a09aa15"
   },
   {
     "id": "R40.74",
@@ -16444,27 +16744,27 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6A — persistence, history and content sharing:",
     "kind": "bullet",
-    "text": "Saves.",
-    "hash": "0e315666cdf2"
+    "text": "Saves (manual, autosave, slots, resume) with immutable content snapshots.",
+    "hash": "76a7c288e10e"
   },
   {
     "id": "R42.61",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6A — persistence, history and content sharing:",
     "kind": "bullet",
-    "text": "Replays.",
-    "hash": "91cff4f8fcdc"
+    "text": "Replays, history, annotations and analysis branches.",
+    "hash": "1ac4e2d61203"
   },
   {
     "id": "R42.62",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6A — persistence, history and content sharing:",
     "kind": "bullet",
     "text": "Undo and redo.",
     "hash": "c8766819b5b9"
@@ -16474,53 +16774,73 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6A — persistence, history and content sharing:",
     "kind": "bullet",
-    "text": "Content packs.",
-    "hash": "019944805728"
+    "text": "Content-pack archives and import/export of games, PGN and FEN.",
+    "hash": "8104e73cd20d"
   },
   {
     "id": "R42.64",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6A — persistence, history and content sharing:",
     "kind": "bullet",
-    "text": "Import and export.",
-    "hash": "7cac8df24ac5"
+    "text": "Local profiles and statistics.",
+    "hash": "71e78449706c"
   },
   {
     "id": "R42.65",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6A — persistence, history and content sharing:",
     "kind": "bullet",
-    "text": "Private online multiplayer.",
-    "hash": "d1661626d2fa"
+    "text": "Session serialization reusable for networking.",
+    "hash": "e55fbd284b41"
   },
   {
     "id": "R42.66",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6B — private player-hosted multiplayer (§28 \"Private player-hosted multiplayer\"):",
     "kind": "bullet",
-    "text": "Reconnection.",
-    "hash": "36b513e22519"
+    "text": "Host lobbies, invitations, guests, spectators and mixed human/bot seats.",
+    "hash": "557d74f7dc72"
   },
   {
     "id": "R42.67",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 6: Persistence and networking",
-    "leadIn": null,
+    "leadIn": "Phase 6B — private player-hosted multiplayer (§28 \"Private player-hosted multiplayer\"):",
     "kind": "bullet",
-    "text": "Authoritative networking.",
-    "hash": "6334d55f1161"
+    "text": "Session content transfer to guests.",
+    "hash": "9e6e1b1ba7d8"
   },
   {
     "id": "R42.68",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 6: Persistence and networking",
+    "leadIn": "Phase 6B — private player-hosted multiplayer (§28 \"Private player-hosted multiplayer\"):",
+    "kind": "bullet",
+    "text": "Host-validated actions, clock synchronization and per-player views.",
+    "hash": "908ca414427c"
+  },
+  {
+    "id": "R42.69",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 6: Persistence and networking",
+    "leadIn": "Phase 6B — private player-hosted multiplayer (§28 \"Private player-hosted multiplayer\"):",
+    "kind": "bullet",
+    "text": "Reconnection.",
+    "hash": "36b513e22519"
+  },
+  {
+    "id": "R42.70",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16530,7 +16850,7 @@
     "hash": "f39226ba5f47"
   },
   {
-    "id": "R42.69",
+    "id": "R42.71",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16540,7 +16860,7 @@
     "hash": "32e1927da6db"
   },
   {
-    "id": "R42.70",
+    "id": "R42.72",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16550,7 +16870,7 @@
     "hash": "78e1310d584a"
   },
   {
-    "id": "R42.71",
+    "id": "R42.73",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16560,7 +16880,7 @@
     "hash": "0b90654ae749"
   },
   {
-    "id": "R42.72",
+    "id": "R42.74",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16570,7 +16890,7 @@
     "hash": "21e5a66261b7"
   },
   {
-    "id": "R42.73",
+    "id": "R42.75",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16580,7 +16900,7 @@
     "hash": "7da070f7523a"
   },
   {
-    "id": "R42.74",
+    "id": "R42.76",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16590,7 +16910,7 @@
     "hash": "6d19d613c3f0"
   },
   {
-    "id": "R42.75",
+    "id": "R42.77",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16600,7 +16920,7 @@
     "hash": "cec8d23c2e97"
   },
   {
-    "id": "R42.76",
+    "id": "R42.78",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -16866,8 +17186,8 @@
     "subsection": null,
     "leadIn": "The project should only be considered complete when the following requirements are satisfied:",
     "kind": "numbered",
-    "text": "Private multiplayer validates actions against an authoritative game state.",
-    "hash": "a5cef0431fe3"
+    "text": "Private multiplayer validates actions against the host's game session (player-hosted; no dedicated servers).",
+    "hash": "3400cd133128"
   },
   {
     "id": "R43.27",

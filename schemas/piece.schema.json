@@ -114,6 +114,22 @@
       "default": 0,
       "type": "number"
     },
+    "engine": {
+      "additionalProperties": false,
+      "description": "Hints for external engines.",
+      "type": "object",
+      "properties": {
+        "betza": {
+          "description": "Betza notation for Fairy-Stockfish (e.g. \"mRcpR\"). Used when the movement rules cannot be translated automatically.",
+          "type": "string"
+        },
+        "exact": {
+          "default": false,
+          "description": "true: the Betza is exactly this piece's movement (full compatibility); false: an approximation (partial compatibility).",
+          "type": "boolean"
+        }
+      }
+    },
     "royal": {
       "description": "Royal pieces are protected by royal-safety rules (spec §20).",
       "default": false,
@@ -132,7 +148,7 @@
           "type": "string"
         },
         "assetsByColor": {
-          "description": "Sprite per player colour (overrides asset).",
+          "description": "Sprite per player (key: player id such as \"white\", or player colour), overriding asset.",
           "type": "object",
           "patternProperties": {
             "^(.*)$": {
@@ -141,6 +157,84 @@
                 "kind": "asset"
               },
               "type": "string"
+            }
+          }
+        },
+        "glyph": {
+          "description": "Use a glyph of the built-in vector piece set (recoloured per player).",
+          "anyOf": [
+            {
+              "const": "king",
+              "type": "string"
+            },
+            {
+              "const": "queen",
+              "type": "string"
+            },
+            {
+              "const": "rook",
+              "type": "string"
+            },
+            {
+              "const": "bishop",
+              "type": "string"
+            },
+            {
+              "const": "knight",
+              "type": "string"
+            },
+            {
+              "const": "pawn",
+              "type": "string"
+            }
+          ]
+        },
+        "colors": {
+          "description": "Fill, outline and detail colours per player, overriding the player's and the theme's.",
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {
+              "additionalProperties": false,
+              "description": "Colours for one player (key: player id, or \"default\").",
+              "type": "object",
+              "properties": {
+                "fill": {
+                  "description": "Body colour (currentColor in SVG assets).",
+                  "type": "string"
+                },
+                "outline": {
+                  "description": "Border colour (var(--outline)).",
+                  "type": "string"
+                },
+                "detail": {
+                  "description": "Inner lines and details (var(--detail)); default: contrasting with the fill.",
+                  "type": "string"
+                },
+                "style": {
+                  "default": "auto",
+                  "description": "Which built-in piece drawing is recoloured: the white set's or the black set's. Fill, outline and detail colour it in either case.",
+                  "anyOf": [
+                    {
+                      "title": "Automatic (from the fill's brightness)",
+                      "description": "Light fills (brightness above 50 %) use the white-piece drawing, darker fills the black-piece drawing.",
+                      "const": "auto",
+                      "type": "string"
+                    },
+                    {
+                      "title": "White-piece drawing",
+                      "description": "Always draw the built-in pieces like the white set (dark inner lines on the fill), whatever the colour.",
+                      "const": "light",
+                      "type": "string"
+                    },
+                    {
+                      "title": "Black-piece drawing",
+                      "description": "Always draw the built-in pieces like the black set (light inner lines on the fill), whatever the colour.",
+                      "const": "dark",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
             }
           }
         },
@@ -180,6 +274,7 @@
           }
         },
         "badges": {
+          "description": "Images shown on the piece while `when` holds (same as indicators with only an asset).",
           "type": "array",
           "items": {
             "additionalProperties": false,
@@ -197,7 +292,135 @@
               },
               "when": {
                 "x-expression": "boolean",
-                "x-context": "pieceStatic"
+                "x-context": "pieceAppearance"
+              }
+            }
+          }
+        },
+        "indicators": {
+          "description": "Things drawn on the piece that follow the game: numbers or text from variables (a 3-Check counter on the king), images shown while a condition holds. Recomputed after every action.",
+          "examples": [
+            [
+              {
+                "text": "$piece.vars.checksLeft",
+                "position": "topRight",
+                "preview": "3"
+              }
+            ]
+          ],
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "text": {
+                "x-expression": "any",
+                "x-context": "pieceAppearance",
+                "description": "Text or number shown, recomputed as the game goes, e.g. \"$piece.vars.checksLeft\" (bindings: $piece, $owner, $player = the owner, $state, $params).",
+                "examples": [
+                  "$piece.vars.checksLeft",
+                  "⚡"
+                ]
+              },
+              "asset": {
+                "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+                "x-ref": {
+                  "kind": "asset"
+                },
+                "description": "An image or SVG asset shown instead of (or behind) the text.",
+                "type": "string"
+              },
+              "when": {
+                "x-condition": true,
+                "x-context": "pieceAppearance",
+                "description": "Shown only while true (bindings: $piece, $owner, $player, $state)."
+              },
+              "position": {
+                "default": "topRight",
+                "description": "Where on the piece.",
+                "anyOf": [
+                  {
+                    "const": "center",
+                    "type": "string"
+                  },
+                  {
+                    "const": "top",
+                    "type": "string"
+                  },
+                  {
+                    "const": "bottom",
+                    "type": "string"
+                  },
+                  {
+                    "const": "topLeft",
+                    "type": "string"
+                  },
+                  {
+                    "const": "topRight",
+                    "type": "string"
+                  },
+                  {
+                    "const": "bottomLeft",
+                    "type": "string"
+                  },
+                  {
+                    "const": "bottomRight",
+                    "type": "string"
+                  }
+                ]
+              },
+              "size": {
+                "minimum": 0.1,
+                "maximum": 1,
+                "default": 0.38,
+                "description": "Size relative to the cell.",
+                "type": "number"
+              },
+              "shape": {
+                "default": "circle",
+                "description": "Background shape behind the text.",
+                "anyOf": [
+                  {
+                    "const": "circle",
+                    "type": "string"
+                  },
+                  {
+                    "const": "square",
+                    "type": "string"
+                  },
+                  {
+                    "const": "none",
+                    "type": "string"
+                  }
+                ]
+              },
+              "background": {
+                "default": "#d63b3b",
+                "description": "Background colour (CSS).",
+                "type": "string"
+              },
+              "color": {
+                "default": "#ffffff",
+                "description": "Text colour (CSS).",
+                "type": "string"
+              },
+              "visibleTo": {
+                "default": "all",
+                "description": "Who sees it.",
+                "anyOf": [
+                  {
+                    "const": "all",
+                    "type": "string"
+                  },
+                  {
+                    "const": "owner",
+                    "type": "string"
+                  }
+                ]
+              },
+              "preview": {
+                "description": "Text shown in editor previews (no game running), e.g. \"3\".",
+                "type": "string"
               }
             }
           }
@@ -229,7 +452,7 @@
       }
     },
     "variables": {
-      "description": "Per-instance variables (scope piece), e.g. health, level.",
+      "description": "Variables declared with this piece. Without a scope (or scope \"piece\") every piece of this type gets its own copy, e.g. health or level, read as $piece.vars.<key>. Another scope (player, game, team…) declares that variable for the whole game, like a variable file. Starting boards may give placed pieces other initial values.",
       "type": "array",
       "items": {
         "additionalProperties": false,

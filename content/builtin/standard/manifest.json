@@ -7,6 +7,7 @@
   "description": "Protected built-in definitions of standard chess. Read-only: duplicate into a custom pack to modify.",
   "author": "Modular Chess Platform",
   "license": "MIT",
+  "required": true,
   "changelog": [
     {
       "version": "1.0.0",

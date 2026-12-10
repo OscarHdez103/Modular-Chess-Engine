@@ -135,6 +135,16 @@ export class StateWriter {
     }
   }
 
+  /** Async-friendly simulation: begin…end must be paired; end rolls everything back. */
+  beginSimulation(): number {
+    this.simulationDepth++;
+    return this.mark();
+  }
+  endSimulation(mark: number): void {
+    this.simulationDepth--;
+    this.rollbackTo(mark);
+  }
+
   /**
    * Drops journal entries up to the current point (called by the session after an action is
    * committed and recorded in history). Rollback can no longer cross this point.

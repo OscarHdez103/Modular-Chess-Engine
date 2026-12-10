@@ -7,6 +7,7 @@
  * consumes a turn, and the actions it runs. Every valid activation is a legal GameAction, so the
  * UI can generate buttons/targeting and bots can consider abilities like any other action.
  */
+import { matchesSelector, type PieceSelector } from "../rules/compile.js";
 import type { ActionExecutor } from "../actions/executor.js";
 import { ActionError, type ActionHost } from "../actions/types.js";
 import { EngineError, LimitExceededError } from "../core/errors.js";
@@ -34,6 +35,8 @@ export class AbilitySystem implements AbilityProvider {
     private readonly phase: () => string,
     /** Player abilities granted by the gamemode (player → ability ids). */
     private readonly grants: Record<string, string[]>,
+    /** Piece abilities granted by the gamemode to pieces matching a selector (e.g. by tag). */
+    private readonly pieceGrants: { ability: string; pieces: PieceSelector; players?: string[] }[] = [],
   ) {}
 
   private def(id: string): JsonObject {
@@ -58,7 +61,9 @@ export class AbilitySystem implements AbilityProvider {
     if (this.effects.playerModifiers(player).some((m) => m.type === "preventAbilities")) return [];
     for (const p of Object.values(s.pieces)) {
       if (p.location !== "board" || p.owner !== player) continue;
-      for (const a of (this.host.world.pieceType(p.type).def.abilities ?? []) as string[]) add(a, p.id);
+      const t = this.host.world.pieceType(p.type);
+      for (const a of (t.def.abilities ?? []) as string[]) add(a, p.id);
+      for (const g of this.pieceGrants) if ((!g.players || g.players.includes(player)) && matchesSelector(g.pieces, p, t.tags)) add(g.ability, p.id);
       for (const m of this.effects.pieceModifiers(p)) if (m.type === "grantAbility") add(String(m.ability), p.id);
     }
     return out;
@@ -90,6 +95,19 @@ export class AbilitySystem implements AbilityProvider {
       if (typeof have !== "number" || have < amount) return false;
     }
     return true;
+  }
+
+  /** Display status of every ability available to a player (remaining uses / cooldown turns). */
+  status(player: string): { ability: string; source: string | null; usesLeft: number | null; cooldownLeft: number; affordable: boolean }[] {
+    const s = this.host.state;
+    return this.available(player).map(({ ability, source }) => {
+      const def = this.def(ability);
+      const use = s.abilityUses[this.usesKey(ability, player, source)];
+      const usesLeft = def.maxUses !== undefined ? Math.max(0, Number(def.maxUses) - (use?.uses ?? 0)) : null;
+      const since = use ? (s.players[player]?.turnsTaken ?? 0) - use.lastTurn : Infinity;
+      const cooldownLeft = def.cooldownTurns !== undefined && use ? Math.max(0, Number(def.cooldownTurns) - since + 1) : 0;
+      return { ability, source, usesLeft, cooldownLeft, affordable: this.canAfford(def, player, source) };
+    });
   }
 
   legal(player: string): GameAction[] {

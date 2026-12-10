@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:engine/fairy_stockfish",
+  "name": "Fairy-Stockfish",
+  "description": "Stockfish for chess variants (WebAssembly, multi-threaded). Plays gamemodes whose JSON rules translate into a Fairy-Stockfish variant: custom boards up to 12×10, custom leaping/riding/hopping pieces, King Capture, drops. Rules it cannot express (abilities, triggers, effects …) make it unavailable.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "provider": "uci",
+  "icon": "🧚",
+  "uci": {
+    "binary": "fairy-stockfish",
+    "variants": "fairy",
+    "eloOptions": {
+      "limit": "UCI_LimitStrength",
+      "elo": "UCI_Elo",
+      "min": 500,
+      "max": 2850
+    },
+    "options": {
+      "Threads": 2,
+      "Hash": 32
+    }
+  },
+  "strength": {
+    "offered": {
+      "min": 0,
+      "max": 3600
+    },
+    "below": {
+      "temperature": [
+        0.5,
+        3
+      ],
+      "maxMistakeRate": 0.5,
+      "exponent": 1.5
+    },
+    "above": {
+      "timeMs": [
+        80,
+        2000
+      ]
+    }
+  },
+  "capabilities": {
+    "evaluate": true,
+    "multiPV": 500,
+    "limits": [
+      "depth",
+      "timeMs",
+      "nodes"
+    ],
+    "nonMovementActions": true
+  },
+  "compatibility": {
+    "translator": "fairy"
+  },
+  "defaultLimits": {
+    "timeMs": 800
+  }
+}

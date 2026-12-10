@@ -188,6 +188,22 @@ export class ControlSystem implements ControlApi {
     this.beginTurn(next);
   }
 
+  /**
+   * The current player is no longer active (eliminated between turns, e.g. checkmated in a game of
+   * more than two players): play passes to the next player the turn order allows. Returns true if
+   * the turn moved on.
+   */
+  passFromInactive(): boolean {
+    const s = this.state;
+    const cur = s.control.currentPlayer;
+    if (!cur || s.result || this.active(cur) || this.def.skipEliminated === false) return false;
+    this.setMachine("turnEndRequested", false);
+    const next = this.nextFrom(cur, true);
+    if (!next) this.w.set(s.control, "currentPlayer", null);
+    else this.beginTurn(next);
+    return true;
+  }
+
   /** Next player after `from` in turn order, skipping inactive and skip-turn players. */
   private nextFrom(from: string, emitRounds: boolean): string | null {
     const s = this.state;

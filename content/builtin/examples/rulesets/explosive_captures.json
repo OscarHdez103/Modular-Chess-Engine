@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:ruleset/explosive_captures",
+  "name": "Explosive captures",
+  "description": "Captures blow up the surrounding pieces (pawns and kings survive).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "explosion",
+      "type": "triggers",
+      "triggers": [
+        "examples:trigger/explosion"
+      ]
+    }
+  ]
+}

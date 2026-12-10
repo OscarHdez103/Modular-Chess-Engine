@@ -310,7 +310,8 @@ describe("clocks", () => {
   });
   it("time-out against a lone king is a draw", async () => {
     const c = fakeClock();
-    const s = await fen("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", { clock: "standard:clock/bullet_1_0", now: c.now });
+    const s = await fen("4k3/8/8/8/8/8/4P3/4K3 b - - 0 1", { clock: "standard:clock/bullet_1_0", now: c.now });
+    play(s, "Kd7"); // first move starts the clocks
     c.t += 61_000;
     s.tick();
     expect(s.result).toMatchObject({ status: "drawn", reason: "time-out vs insufficient material" });
@@ -320,14 +321,31 @@ describe("clocks", () => {
     const s = await game(CLASSIC, { clock: "standard:clock/blitz_3_2", now: c.now });
     c.t += 5_000;
     play(s, "e4");
-    expect(s.clocks.remaining("white")).toBe(180_000 - 5_000 + 2_000);
+    expect(s.clocks.remaining("white")).toBe(180_000 - 1_000 + 2_000); // first move costs the configured 1 s
+    c.t += 4_000;
+    play(s, "e5");
+    expect(s.clocks.remaining("black")).toBe(180_000 - 4_000 + 2_000);
   });
   it("a move after the flag fell is refused", async () => {
     const c = fakeClock();
     const s = await game(CLASSIC, { clock: "standard:clock/bullet_1_0", now: c.now });
+    play(s, "e4");
     c.t += 61_000;
-    expect(s.submit("e4").ok).toBe(false);
-    expect(s.result?.reason).toBe("time-out");
+    expect(s.submit("e5").ok).toBe(false);
+    expect(s.result).toMatchObject({ reason: "time-out", winners: ["white"] });
+  });
+  it("clocks wait for the first move (startOn: firstAction)", async () => {
+    const c = fakeClock();
+    const s = await game(CLASSIC, { clock: "standard:clock/bullet_1_0", now: c.now });
+    c.t += 120_000;
+    s.tick();
+    expect(s.result).toBeNull();
+    expect(s.clocks.remaining("white")).toBe(60_000);
+    play(s, "e4");
+    expect(s.clocks.remaining("white")).toBe(59_000);
+    c.t += 2_000;
+    s.tick();
+    expect(s.clocks.remaining("black")).toBe(58_000);
   });
 });
 

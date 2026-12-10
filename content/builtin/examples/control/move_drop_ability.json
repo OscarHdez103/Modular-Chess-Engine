@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:control/move_drop_ability",
+  "name": "Move, drop or use an ability",
+  "description": "White begins; each turn one move, drop or ability.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "initialPlayer": "white",
+  "actionsPerTurn": 1,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move",
+        "drop",
+        "ability"
+      ]
+    }
+  ]
+}

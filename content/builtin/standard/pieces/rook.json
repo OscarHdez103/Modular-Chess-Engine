@@ -7,13 +7,13 @@
   "tags": [
     "standard",
     "major_piece",
-    "castling_partner"
+    "rook",
+    "promotion_target"
   ],
   "symbol": "R",
-  "abbreviation": "R",
   "materialValue": 5,
   "appearance": {
-    "colorSource": "owner"
+    "glyph": "rook"
   },
   "movementRules": [
     {

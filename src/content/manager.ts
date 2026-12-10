@@ -24,6 +24,11 @@ export class ContentManager {
     this.disabled = new Set(options.disabledPacks ?? []);
   }
 
+  /** The content sources (the editor validates unsaved changes against copies of them). */
+  get sources(): readonly ContentSource[] {
+    return this.options.sources;
+  }
+
   get registry(): ContentRegistry {
     if (!this.current) throw new Error("Content has not been loaded yet; call reload() first");
     return this.current;

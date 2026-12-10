@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:piece/sower",
+  "name": "Sower",
+  "description": "Steps one square orthogonally (never captures). With every move its player chooses whether to leave a pawn behind on the square it left — a movement rule with a choice.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "symbol": "W",
+  "materialValue": 2,
+  "movementRules": [
+    {
+      "id": "step",
+      "type": "leap",
+      "vectors": [
+        [
+          0,
+          1
+        ]
+      ],
+      "symmetry": "rotate4",
+      "destination": {
+        "empty": true,
+        "enemy": false
+      },
+      "capture": "none",
+      "threatens": false,
+      "choices": [
+        {
+          "key": "plant",
+          "prompt": "Leave a pawn behind?",
+          "options": [
+            {
+              "value": "pawn",
+              "label": "Leave a pawn"
+            },
+            {
+              "value": "none",
+              "label": "Just move"
+            }
+          ]
+        }
+      ],
+      "onExecute": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "compare",
+            "left": "$choice.plant",
+            "operator": "equal",
+            "right": "pawn"
+          },
+          "then": [
+            {
+              "type": "createPiece",
+              "pieceType": "standard:piece/pawn",
+              "owner": "$owner",
+              "cell": "$origin"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "appearance": {
+    "glyph": "pawn",
+    "colors": {
+      "default": {
+        "detail": "#3c9a3c"
+      }
+    },
+    "animations": {
+      "move": {
+        "easing": "bounce"
+      }
+    }
+  }
+}

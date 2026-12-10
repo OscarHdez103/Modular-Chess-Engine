@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "name": "Cannons & horses",
+  "description": "The standard army with xiangqi cannons instead of bishops and xiangqi horses instead of knights.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "board": "standard:board/classic",
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "pieces": [
+    {
+      "type": "standard:piece/rook",
+      "owner": "white",
+      "cell": "a1"
+    },
+    {
+      "type": "examples:piece/horse",
+      "owner": "white",
+      "cell": "b1"
+    },
+    {
+      "type": "examples:piece/cannon",
+      "owner": "white",
+      "cell": "c1"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "white",
+      "cell": "d1"
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "white",
+      "cell": "e1"
+    },
+    {
+      "type": "examples:piece/cannon",
+      "owner": "white",
+      "cell": "f1"
+    },
+    {
+      "type": "examples:piece/horse",
+      "owner": "white",
+      "cell": "g1"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "white",
+      "cell": "h1"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "a2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "b2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "c2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "d2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "e2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "f2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "g2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "h2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "a7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "b7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "c7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "d7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "e7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "f7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "g7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "h7"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "black",
+      "cell": "a8"
+    },
+    {
+      "type": "examples:piece/horse",
+      "owner": "black",
+      "cell": "b8"
+    },
+    {
+      "type": "examples:piece/cannon",
+      "owner": "black",
+      "cell": "c8"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "black",
+      "cell": "d8"
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "black",
+      "cell": "e8"
+    },
+    {
+      "type": "examples:piece/cannon",
+      "owner": "black",
+      "cell": "f8"
+    },
+    {
+      "type": "examples:piece/horse",
+      "owner": "black",
+      "cell": "g8"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "black",
+      "cell": "h8"
+    }
+  ]
+}

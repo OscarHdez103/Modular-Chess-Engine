@@ -151,9 +151,45 @@
       }
     },
     {
+      "name": "pieceAppearance",
+      "purity": "pure",
+      "description": "how a piece is drawn (indicators and badges; evaluated after every action)",
+      "bindings": {
+        "state": "state",
+        "params": "object",
+        "piece": "piece",
+        "owner": "player|null",
+        "player": "player|null"
+      }
+    },
+    {
       "name": "endCondition",
       "purity": "pure",
       "description": "an end condition or draw claim",
+      "bindings": {
+        "state": "state",
+        "params": "object",
+        "player": "player",
+        "lastPlayer": "player|null",
+        "opponents": "list<player>"
+      }
+    },
+    {
+      "name": "trigger",
+      "purity": "effectful",
+      "description": "a trigger's conditions and actions",
+      "bindings": {
+        "state": "state",
+        "params": "object",
+        "player": "player|null",
+        "event": "object",
+        "trigger": "any"
+      }
+    },
+    {
+      "name": "bot",
+      "purity": "pure",
+      "description": "a bot profile setting (evaluated before each of the bot's moves)",
       "bindings": {
         "state": "state",
         "params": "object",
@@ -191,7 +227,9 @@
         "analysis": "any",
         "assignment": "object",
         "order": "list<string>",
-        "cells": "list<cell>"
+        "cells": "list<cell>",
+        "opponent": "player|null",
+        "evaluation": "number"
       }
     },
     {

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:condition/first_move",
+  "name": "Piece has not moved yet",
+  "description": "True while $piece has never moved. Reuse it with {\"type\": \"ref\", \"condition\": \"examples:condition/first_move\"}.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "condition": {
+    "type": "compare",
+    "left": "$piece.moveCount",
+    "operator": "equal",
+    "right": 0
+  }
+}

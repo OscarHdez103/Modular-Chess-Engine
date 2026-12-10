@@ -3,6 +3,7 @@
  * Adding an operator: register an OperatorSpec here (or from another module) — the checker,
  * evaluator, JSON schema export and editor pick it up automatically.
  */
+import { TAG_MATCH_SCHEMA, tagsMatch, type TagMatch } from "../core/tags.js";
 import type { EvalApi, OperatorRegistry, OperatorSpec } from "./registry.js";
 import { T, arithmeticResult, elementType, isComparable, isNumeric, normaliseType, typeToString, withoutNull, type ExprType } from "./types.js";
 import { isCoordinate, isRef, makeRef, refId, valuesEqual, type Ref } from "./values.js";
@@ -104,7 +105,7 @@ export const CORE_OPERATORS: OperatorSpec[] = [
       for (const [k, v] of Object.entries((api.literal("args") ?? {}) as Record<string, unknown>)) args[k] = api.evalWith(v, {});
       return api.callExpression(api.literal("expression") as string, args);
     },
-    example: { op: "call", expression: "standard:expression/forward_rank", args: { piece: "$piece" } },
+    example: { op: "call", expression: "examples:expression/pieces_left", args: { player: "$player" } },
   },
   {
     op: "once",
@@ -732,17 +733,39 @@ export const CORE_OPERATORS: OperatorSpec[] = [
     params: {
       owner: { kind: "expr", type: T.nullable(T.player), description: "Owner filter." },
       type: { kind: "expr", type: T.nullable(T.pieceType), description: "Piece-type filter." },
-      tag: { kind: "expr", type: T.nullable(T.string), description: "Tag filter." },
+      tag: { kind: "expr", type: T.nullable(T.string), description: "Tag filter (one tag; a trailing * matches a prefix)." },
+      tags: { kind: "literal", schema: TAG_MATCH_SCHEMA as never, description: "Tag match: a list (any) or {all, any, none}." },
       region: { kind: "expr", type: T.nullable(T.string), description: "Region filter (owner-relative role names allowed when owner is given)." },
     },
     result: () => T.list(T.piece),
+    example: { op: "pieces", owner: "$player" },
+    examples: [
+      { label: "One player's pawns", value: { op: "pieces", owner: "$player", type: { op: "pieceType", id: "standard:piece/pawn" } } },
+      { label: "Royal pieces of everyone (by tag)", value: { op: "pieces", tag: "royal" } },
+      { label: "Tag match: pieces that are pawns or knights but not royal", value: { op: "pieces", tags: { any: ["pawn", "knight"], none: ["royal"] } } },
+      { label: "Pieces in a region (a role, resolved through the owner)", value: { op: "pieces", owner: "$player", region: "promotion" } },
+      { label: "Pieces in a named board region", value: { op: "pieces", region: "center" } },
+    ],
     evaluate: (api) =>
       api.host.pieces({
         owner: refId(api.arg("owner")),
         type: refId(api.arg("type")),
         tag: api.arg("tag") as string | null,
+        tags: (api.literal("tags") as TagMatch | undefined) ?? null,
         region: api.arg("region") as string | null,
       }),
+  },
+  {
+    op: "matchTags", category: "state", purity: "pure", description: "True if a tag list satisfies a tag match (a list = any; {all, any, none}; trailing * = prefix).",
+    params: {
+      tags: { kind: "expr", type: T.list(T.string), required: true, description: "Tags to test, e.g. $piece.tags." },
+      match: { kind: "literal", schema: TAG_MATCH_SCHEMA as never, required: true, description: "Tag match." },
+    },
+    result: () => T.boolean,
+    evaluate: (api) => {
+      const tags = api.arg("tags");
+      return Array.isArray(tags) && tagsMatch(api.literal("match") as TagMatch, tags as string[]);
+    },
   },
   {
     op: "regionCells", category: "board", purity: "pure", description: "Cells of a named board region. With `player`, role names (e.g. \"promotion\") are resolved through the player's region mapping.",

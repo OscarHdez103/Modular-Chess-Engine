@@ -7,13 +7,14 @@
  * King Capture reuse standard chess and override only royal safety, castling restrictions and
  * end conditions — no engine code per gamemode.
  */
+import { tagsMatch, type TagMatch } from "../core/tags.js";
 import { EngineError } from "../core/errors.js";
 import type { JsonObject } from "../core/json.js";
 import type { RuleSnapshot } from "../content/snapshot.js";
 
 export interface PieceSelector {
   types?: string[];
-  tags?: string[];
+  tags?: TagMatch;
   players?: string[];
 }
 
@@ -70,7 +71,7 @@ export function compileRulesets(snapshot: RuleSnapshot, rulesetIds: string[]): C
 export function matchesSelector(sel: PieceSelector | undefined, piece: { type: string; owner: string | null }, tags: readonly string[]): boolean {
   if (!sel) return true;
   if (sel.types && !sel.types.includes(piece.type)) return false;
-  if (sel.tags && !sel.tags.some((t) => tags.includes(t))) return false;
+  if (sel.tags && !tagsMatch(sel.tags, tags)) return false;
   if (sel.players && (!piece.owner || !sel.players.includes(piece.owner))) return false;
   return true;
 }

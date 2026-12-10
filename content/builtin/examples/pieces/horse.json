@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "id": "examples:piece/horse",
   "name": "Horse",
-  "description": "Knight-like move along a path that can be blocked (xiangqi horse): one orthogonal step, then one diagonal step outward.",
+  "description": "Knight-like move along a path that can be blocked (xiangqi horse): one orthogonal step, then one diagonal step outward. Appearance: one fixed-colour image per player (assetsByColor).",
   "author": "Modular Chess Platform",
   "tags": [
-    "example"
+    "example",
+    "examples:minor"
   ],
   "symbol": "H",
   "materialValue": 3,
@@ -25,5 +26,11 @@
       ],
       "symmetry": "rotate8"
     }
-  ]
+  ],
+  "appearance": {
+    "assetsByColor": {
+      "white": "examples:asset/horse_white",
+      "black": "examples:asset/horse_black"
+    }
+  }
 }

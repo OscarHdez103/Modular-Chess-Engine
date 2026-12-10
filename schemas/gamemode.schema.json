@@ -69,6 +69,9 @@
       "type": "string"
     },
     "icon": {
+      "minLength": 1,
+      "description": "Icon on the gamemode card (default: a generated icon and mini-board): an emoji (e.g. \"🐉\"), the id of an image asset (e.g. \"mypack:asset/dragon\") or the id of a piece (drawn with that piece's appearance, e.g. \"standard:piece/knight\"). Without it a generated icon is used.",
+      "x-icon": true,
       "type": "string"
     },
     "preview": {
@@ -379,7 +382,7 @@
       }
     },
     "abilityGrants": {
-      "description": "Abilities every (or listed) player starts with.",
+      "description": "Abilities every (or listed) player starts with; with `pieces`, every matching piece (e.g. by tag) has the ability instead.",
       "type": "array",
       "items": {
         "additionalProperties": false,
@@ -399,6 +402,68 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "pieces": {
+            "additionalProperties": false,
+            "description": "Pieces matching all given filters.",
+            "type": "object",
+            "properties": {
+              "types": {
+                "type": "array",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+                  "x-ref": {
+                    "kind": "piece"
+                  },
+                  "type": "string"
+                }
+              },
+              "tags": {
+                "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "all": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "any": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "none": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "players": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
             }
           }
         }
@@ -535,6 +600,37 @@
       "default": true,
       "type": "boolean"
     },
+    "noLegalActions": {
+      "additionalProperties": false,
+      "description": "What happens when the player(s) to act have no legal action and no ruleset end condition decided the game. Default: draw.",
+      "type": "object",
+      "properties": {
+        "result": {
+          "default": "draw",
+          "anyOf": [
+            {
+              "const": "draw",
+              "type": "string"
+            },
+            {
+              "const": "loss",
+              "type": "string"
+            },
+            {
+              "const": "pass",
+              "type": "string"
+            },
+            {
+              "const": "none",
+              "type": "string"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
     "premoves": {
       "additionalProperties": false,
       "type": "object",
@@ -599,6 +695,9 @@
                 "type": "string"
               },
               "icon": {
+                "minLength": 1,
+                "description": "Icon next to the value: an emoji (e.g. \"🐉\"), the id of an image asset (e.g. \"mypack:asset/dragon\") or the id of a piece (drawn with that piece's appearance, e.g. \"standard:piece/knight\"). Without it a generated icon is used.",
+                "x-icon": true,
                 "type": "string"
               },
               "location": {
@@ -665,11 +764,199 @@
         "type": "string"
       }
     },
+    "tagGroups": {
+      "description": "Tag groups (derived tags) active in this gamemode.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "tag_group"
+        },
+        "type": "string"
+      }
+    },
+    "openingBooks": {
+      "description": "Opening books bots use in this gamemode (unless a bot profile names its own).",
+      "default": [],
+      "type": "array",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+        "x-ref": {
+          "kind": "opening_book"
+        },
+        "type": "string"
+      }
+    },
+    "assistance": {
+      "additionalProperties": false,
+      "description": "Engine assistance permitted during live games (external help: off unless allowed). Analysis mode (after the game) always permits both; the player's display settings still apply. Engine requests made by the rules themselves are unaffected.",
+      "type": "object",
+      "properties": {
+        "evaluation": {
+          "default": false,
+          "description": "Show the engine evaluation bar during live games.",
+          "type": "boolean"
+        },
+        "moveQuality": {
+          "default": false,
+          "description": "Show move-quality marks (?!, ?, ??) during live games.",
+          "type": "boolean"
+        },
+        "suggestions": {
+          "default": false,
+          "description": "Show the engine's best moves (arrows) during live games.",
+          "type": "boolean"
+        }
+      }
+    },
+    "engineCompatibility": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "allowPartial": {
+          "default": true,
+          "description": "Engines may analyse/play an approximation of this gamemode when they cannot express every rule (moves are always validated; evaluations are marked approximate).",
+          "type": "boolean"
+        },
+        "pieceApproximations": {
+          "description": "Piece type → Betza notation used by Fairy-Stockfish in partial mode (e.g. { \"examples:piece/ghost_rook\": \"R\" }).",
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "analysisEngine": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "x-ref": {
+        "kind": "engine"
+      },
+      "description": "Engine for evaluations, move quality and rule engine requests (default: the strongest compatible bundled engine).",
+      "type": "string"
+    },
     "recommended": {
       "type": "object",
       "patternProperties": {
         "^(.*)$": {}
       }
+    },
+    "pieceValues": {
+      "description": "Piece values for this gamemode, used everywhere material counts: the built-in engine and bots, analysis and move explanations, material displays and the materialValue fields of expressions. Entries apply in order; effects (materialValue modifiers) apply on top. UCI engines (Stockfish) keep their own values.",
+      "examples": [
+        [
+          {
+            "pieces": {
+              "types": [
+                "standard:piece/queen"
+              ]
+            },
+            "value": 12
+          },
+          {
+            "pieces": {
+              "tags": {
+                "any": [
+                  "pawn"
+                ]
+              }
+            },
+            "value": 0
+          }
+        ]
+      ],
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "additionalProperties": false,
+            "description": "Which pieces (types, tags, owners); all pieces when omitted.",
+            "type": "object",
+            "properties": {
+              "types": {
+                "type": "array",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+                  "x-ref": {
+                    "kind": "piece"
+                  },
+                  "type": "string"
+                }
+              },
+              "tags": {
+                "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "all": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "any": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "none": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "players": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "value": {
+            "minimum": 0,
+            "description": "Material value these pieces get in this gamemode (replaces the piece's materialValue; 0 = worth nothing, so no AI gains anything by taking it).",
+            "type": "number"
+          },
+          "multiplier": {
+            "minimum": 0,
+            "description": "Multiplies the value (after value, if both are given).",
+            "type": "number"
+          }
+        }
+      }
+    },
+    "category": {
+      "description": "Where the New game screen lists this gamemode (e.g. \"Classic variants\", \"Fairy pieces\", \"Multiplayer\"). Without it: the pack's gamemodeCategory, else the pack's name.",
+      "examples": [
+        "Classic variants",
+        "Fairy pieces",
+        "Multiplayer",
+        "Rule experiments"
+      ],
+      "type": "string"
     },
     "visibility": {
       "x-phase": 6,

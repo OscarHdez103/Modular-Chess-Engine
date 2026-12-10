@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:condition/gave_check",
+  "name": "Opponent is in check",
+  "description": "True when any opponent of $player is in check (uses a list filter and any).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "building-block"
+  ],
+  "condition": {
+    "type": "expression",
+    "value": {
+      "op": "any",
+      "list": "$state.activePlayers",
+      "as": "p",
+      "where": {
+        "op": "and",
+        "args": [
+          {
+            "op": "neq",
+            "args": [
+              "$p",
+              "$player"
+            ]
+          },
+          "$p.inCheck"
+        ]
+      }
+    }
+  }
+}

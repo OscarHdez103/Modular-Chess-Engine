@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:bot_profile/stockfish",
+  "name": "Stockfish",
+  "description": "World-class strength for standard chess and Chess960. Choose a target rating (Elo) or maximum strength. Below 1320 its rating is approximated with deliberate mistakes.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "engine": "standard:engine/stockfish",
+  "icon": "\ud83d\udc1f",
+  "category": "engine",
+  "maxStrength": true,
+  "personality": {
+    "thinkDelayMs": 250
+  }
+}

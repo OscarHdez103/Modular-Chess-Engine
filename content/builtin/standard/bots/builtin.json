@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "standard:bot_profile/builtin",
+  "name": "Built-in engine",
+  "description": "Plays every gamemode — including abilities, triggers and custom pieces no other engine understands — by searching the game's own rules. Strength set as an approximate Elo; weaker than Stockfish.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "engine": "standard:engine/generic",
+  "icon": "⚙️",
+  "category": "engine",
+  "personality": {
+    "thinkDelayMs": 250
+  },
+  "targetElo": 1300
+}

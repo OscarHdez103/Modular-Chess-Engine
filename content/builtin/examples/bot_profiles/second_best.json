@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example",
+    "challenge"
+  ],
+  "category": "challenge",
+  "name": "Second-best",
+  "icon": "\ud83e\udd48",
+  "description": "Stockfish that always plays its second-highest-ranked move.",
+  "engine": "standard:engine/stockfish",
+  "maxStrength": true,
+  "adjustable": false,
+  "selection": {
+    "strategy": "nthBest",
+    "n": 2
+  },
+  "limits": {
+    "depth": 10
+  }
+}

@@ -12,6 +12,7 @@
  *
  * Nothing here knows about a particular gamemode: every behaviour comes from compiled rulesets.
  */
+import { tagsMatch, type TagMatch } from "../core/tags.js";
 import { toAbsolute } from "../board/orientation.js";
 import type { ActionExecutor } from "../actions/executor.js";
 import { capturePiece, dropFromReserve, movePieceTo, moveTogether, transformPiece } from "../actions/piece-ops.js";
@@ -19,7 +20,7 @@ import { ActionError, type ActionHost } from "../actions/types.js";
 import { EngineError } from "../core/errors.js";
 import type { JsonObject } from "../core/json.js";
 import type { GameServices } from "../expressions/registry.js";
-import { makeRef } from "../expressions/values.js";
+import { makeRef, refId } from "../expressions/values.js";
 import type { EffectModifier, EffectSystem } from "../effects/system.js";
 import { compileRule, compileRules, recomputeSimple, type MovementGenerator, type RuleProvider } from "../movement/generator.js";
 import type { CompiledRule, MoveCandidate } from "../movement/types.js";
@@ -81,7 +82,7 @@ export class RulesEngine implements RuleProvider, GameServices {
     // The arithmetic attack test is only valid on plain grids (no wrapping, links or occupancy rules).
     this.simpleTopology = !topo.wrapX && !topo.wrapY && !topo.hasLinks && !Object.values(ctx.host.state.board.cells).some((c) => c.occupancy);
     ctx.movement.provider = this;
-    ctx.world.services = this;
+    ctx.world.registerServices(ctx.host.state, this);
   }
 
   private get state(): GameState {
@@ -528,8 +529,45 @@ export class RulesEngine implements RuleProvider, GameServices {
         if (!Array.isArray(v)) throw new EngineError("rules.transformation", `optionsFrom of "${e.key}" must produce a list of piece types`);
         options = v.map((x) => (typeof x === "string" ? x : (x as { id: string }).id));
       }
+      if (e.raw.optionTags !== undefined) {
+        const extra = [...this.optionTypesFor(e.raw.optionTags as TagMatch)].filter((t) => !options.includes(t));
+        options = [...options, ...extra];
+      }
       if (options.length === 0) continue;
       out.push({ entry: e, options, mode: (e.raw.mode as Transformation["mode"]) ?? "mandatory", preserve: e.raw.preserveState === true });
+    }
+    return out;
+  }
+
+  /** Options of each choice a movement rule asks with this move (values as text). */
+  ruleChoiceOptions(c: MoveCandidate, piece: PieceInstance): { key: string; prompt: string; options: { value: string; raw: unknown; label: string }[] }[] {
+    if (!c.choices) return [];
+    const world = this.ctx.world;
+    let ev: ReturnType<typeof world.evaluator> | null = null;
+    const out: { key: string; prompt: string; options: { value: string; raw: unknown; label: string }[] }[] = [];
+    for (const spec of c.choices) {
+      let opts: { value: unknown; label?: string }[] = spec.options ?? [];
+      if (spec.optionsFrom !== undefined) {
+        ev ??= world.evaluator(this.state, { purity: "pure" });
+        const v = ev.evaluate(spec.optionsFrom, {
+          state: STATE_REF,
+          params: this.state.params,
+          piece: makeRef("piece", piece.id),
+          owner: piece.owner ? makeRef("player", piece.owner) : null,
+          player: piece.owner ? makeRef("player", piece.owner) : null,
+          origin: makeRef("cell", c.from),
+          destination: makeRef("cell", c.to),
+          captured: c.captures.map((x) => makeRef("piece", x)),
+        });
+        if (!Array.isArray(v)) throw new EngineError("rules.move-choice", `optionsFrom of choice "${spec.key}" must produce a list`);
+        opts = v.map((x) => ({ value: x }));
+      }
+      const options = opts.map((o) => {
+        const id = refId(o.value);
+        const text = id ?? (typeof o.value === "string" ? o.value : JSON.stringify(o.value));
+        return { value: text, raw: o.value, label: o.label ?? text };
+      });
+      if (options.length) out.push({ key: spec.key, prompt: spec.prompt ?? spec.key, options });
     }
     return out;
   }
@@ -537,7 +575,20 @@ export class RulesEngine implements RuleProvider, GameServices {
   private moveActions(player: string, piece: PieceInstance, c: MoveCandidate): GameAction[] {
     const tags = c.captures.length ? [...c.tags, "capture"] : c.tags;
     const base: GameAction = { kind: "move", key: "", player, piece: piece.id, from: c.from, to: c.to, candidate: c, tags, captures: c.captures };
-    const keyBase = `m:${piece.id}:${c.from}:${c.to}:${c.ruleKey}:${c.captures.join(",")}:${c.stages.join(",")}`;
+    const keyBase0 = `m:${piece.id}:${c.from}:${c.to}:${c.ruleKey}:${c.captures.join(",")}:${c.stages.join(",")}`;
+    // A movement rule's own choices: one action per combination (key suffix "#key:value").
+    const ruleVariants = this.ruleChoiceOptions(c, piece).reduce<{ choices: Record<string, string>; key: string }[]>(
+      (vs, ch) => vs.flatMap((v) => ch.options.map((o) => ({ choices: { ...v.choices, [ch.key]: o.value }, key: `${v.key}#${ch.key}:${o.value}` }))),
+      [{ choices: {}, key: keyBase0 }],
+    );
+    if (ruleVariants.length > 1 || Object.keys(ruleVariants[0]!.choices).length) {
+      return ruleVariants.flatMap((rv) => this.moveActionsWith({ ...base, ...(Object.keys(rv.choices).length ? { ruleChoices: rv.choices } : {}) }, piece, c, rv.key));
+    }
+    return this.moveActionsWith(base, piece, c, keyBase0);
+  }
+
+  private moveActionsWith(base: GameAction, piece: PieceInstance, c: MoveCandidate, keyBase: string): GameAction[] {
+    const tags = base.tags;
     const all = this.transformationsFor(c, piece);
     const transforms = all.filter((t) => t.mode === "mandatory" || t.mode === "optional");
     if (transforms.length === 0) {
@@ -663,6 +714,14 @@ export class RulesEngine implements RuleProvider, GameServices {
    */
   forceSimulation = false;
 
+  /** Piece types of this game whose tags match (strongest first). */
+  private optionTypesFor(match: TagMatch): string[] {
+    const w = this.ctx.world;
+    return Object.keys(w.snapshot.definitions)
+      .filter((id) => id.includes(":piece/") && tagsMatch(match, w.pieceType(id).tags))
+      .sort((a, b) => w.pieceType(b).materialValue - w.pieceType(a).materialValue || a.localeCompare(b));
+  }
+
   /** Drops cached legal actions (tests and tools that toggle engine options). */
   invalidate(): void {
     this.legalCache = null;
@@ -739,13 +798,14 @@ export class RulesEngine implements RuleProvider, GameServices {
   }
 
   /** Geometric moves for premoves (level 5): blockers and occupancy ignored; validated on execution. */
-  premoves(player: string): GameAction[] {
-    const s = this.state;
+  /** Geometric candidates (spec §29 premoves), optionally for a hypothetical position. */
+  premoves(player: string, position?: GameState): GameAction[] {
+    const s = position ?? this.state;
     const out: GameAction[] = [];
     for (const id in s.pieces) {
       const p = s.pieces[id]!;
       if (p.location !== "board" || p.owner !== player) continue;
-      for (const c of this.ctx.movement.generate(s, p.id, "premoves")) out.push({ kind: "move", key: `pm:${p.id}:${c.from}:${c.to}`, player, piece: p.id, from: c.from, to: c.to, tags: c.tags, captures: [] });
+      for (const c of this.ctx.movement.generate(s, p.id, "premoves")) out.push({ kind: "move", key: `pm:${p.id}:${c.from}:${c.to}`, player, piece: p.id, from: c.from, to: c.to, tags: c.tags, captures: [], candidate: c });
     }
     return out;
   }
@@ -781,12 +841,28 @@ export class RulesEngine implements RuleProvider, GameServices {
     // Transformations were evaluated against this same position when the action was generated;
     // actions are only valid for the position they were generated in, so reuse them.
     const transforms = this.generatedTransforms.get(a) ?? this.transformationsFor(c, piece);
+    // The rule's own choices, as typed values ($choice.<key> in onExecute).
+    let chosen: Record<string, unknown> | null = null;
+    if (c.choices) {
+      chosen = {};
+      for (const ch of this.ruleChoiceOptions(c, piece)) {
+        const v = a.ruleChoices?.[ch.key];
+        const opt = v === undefined ? ch.options[0] : ch.options.find((o) => o.value === v);
+        if (!opt) throw new ActionError(`"${v}" is not an allowed choice for ${ch.key}`, "move");
+        chosen[ch.key] = opt.raw;
+      }
+    }
     for (const victim of c.captures) {
       if (this.immune(victim)) throw new ActionError("The target is immune to capture", "move");
       const v = host.state.pieces[victim]!;
       const vacate = c.relocate && v.cell === c.to;
       const ok = capturePiece(host, victim, piece.id, c.captureOutcome, { capturingPlayer: a.player, vacate });
       if (!ok && vacate) throw new ActionError("Capture prevented", "move");
+    }
+    // A reaction to a capture (a trigger) may have removed the moving piece: the move ends there.
+    if (host.state.pieces[piece.id]?.location !== "board") {
+      if (host.bus.hasListeners("move.executed", "after", host.writer.inSimulation)) host.emit("move.executed", "after", moveInfo());
+      return { pending };
     }
     if (c.relocate) {
       if (c.partners.length) moveTogether(host, [{ pieceId: piece.id, to: c.to }, ...c.partners.map((p) => ({ pieceId: p.pieceId, to: p.to }))]);
@@ -803,6 +879,7 @@ export class RulesEngine implements RuleProvider, GameServices {
         path: c.path.map((x) => makeRef("cell", x)),
         captured: c.captures.map((x) => makeRef("piece", x)),
         action: actionSummary(a),
+        choice: chosen,
       });
     }
     for (const t of transforms) {
@@ -835,11 +912,21 @@ export class RulesEngine implements RuleProvider, GameServices {
   positionCount(): number {
     return this.ctx.positionCount();
   }
+  /**
+   * A piece's material value: its type's materialValue, then the gamemode's pieceValues (in order),
+   * then effects (materialValue modifiers: `set` replaces, `delta` adds, `multiplier` scales).
+   */
   materialValue(pieceId: string): number {
     const p = this.state.pieces[pieceId]!;
-    let v = this.ctx.world.pieceType(p.type).materialValue;
-    for (const m of this.ctx.effects.pieceModifiers(p)) if (m.type === "materialValue") v += Number(m.delta ?? 0);
-    return v;
+    const world = this.ctx.world;
+    let v = pieceTypeValue(world, p);
+    for (const m of this.ctx.effects.pieceModifiers(p)) {
+      if (m.type !== "materialValue") continue;
+      if (typeof m.set === "number") v = m.set;
+      if (typeof m.multiplier === "number") v *= m.multiplier;
+      v += Number(m.delta ?? 0);
+    }
+    return Math.max(0, v);
   }
 
   clockRemaining(player: string): number | null {
@@ -858,6 +945,7 @@ function moveIdentity(a: GameAction): string {
     if (c.captureOutcome !== "remove") k += `|o:${c.captureOutcome}`;
   }
   if (a.choices) for (const key in a.choices) k += `|${key}=${a.choices[key]}`;
+  if (a.ruleChoices) for (const key in a.ruleChoices) k += `|#${key}=${a.ruleChoices[key]}`;
   return k;
 }
 
@@ -944,3 +1032,15 @@ export function applyEffectModifiers(rules: CompiledRule[], mods: EffectModifier
 }
 
 export type { JsonObject };
+
+/** A piece's value before effects: its type's materialValue adjusted by the gamemode's pieceValues. */
+export function pieceTypeValue(world: { pieceType(t: string): { materialValue: number; tags: readonly string[] }; gamemode: JsonObject | null }, p: { type: string; owner: string | null }): number {
+  const t = world.pieceType(p.type);
+  let v = t.materialValue;
+  for (const e of ((world.gamemode?.pieceValues ?? []) as { pieces?: PieceSelector; value?: number; multiplier?: number }[])) {
+    if (e.pieces && !matchesSelector(e.pieces, p, t.tags)) continue;
+    if (typeof e.value === "number") v = e.value;
+    if (typeof e.multiplier === "number") v *= e.multiplier;
+  }
+  return v;
+}

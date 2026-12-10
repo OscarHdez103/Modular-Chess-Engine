@@ -1,30 +1,39 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://modular-chess.local/schemas/engine.schema.json",
-  "title": "Engine provider configuration",
-  "description": "Engine provider configuration. Body accepted and preserved; interpreted from phase 4.",
-  "additionalProperties": true,
+  "title": "Engine provider",
+  "description": "An analysis/search provider (spec §26): the built-in generic engine or an external UCI engine such as Stockfish or Fairy-Stockfish, with the rules it is authoritative for.",
+  "additionalProperties": false,
+  "examples": [],
   "x-kind": "engine",
-  "x-phase": 4,
   "type": "object",
   "required": [
     "schemaVersion",
     "id",
-    "name"
+    "name",
+    "provider",
+    "capabilities",
+    "compatibility"
   ],
   "properties": {
     "schemaVersion": {
       "minimum": 1,
+      "description": "Version of this definition's schema (enables migrations).",
+      "default": 1,
       "type": "integer"
     },
     "id": {
+      "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+      "description": "Stable namespaced identifier, e.g. \"mypack:engine/example\". Independent of the file name.",
       "type": "string"
     },
     "name": {
       "minLength": 1,
+      "description": "Display name.",
       "type": "string"
     },
     "description": {
+      "description": "Description shown in the editor and menus.",
       "type": "string"
     },
     "author": {
@@ -40,6 +49,7 @@
       }
     },
     "extends": {
+      "description": "Inherit from another definition of the same kind; properties given here override it.",
       "anyOf": [
         {
           "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
@@ -52,6 +62,534 @@
           "type": "null"
         }
       ]
+    },
+    "comment": {
+      "description": "Free-text note, ignored by the engine.",
+      "type": "string"
+    },
+    "provider": {
+      "description": "generic: the application's own search over its legal actions; uci: an external engine speaking UCI.",
+      "anyOf": [
+        {
+          "const": "generic",
+          "type": "string"
+        },
+        {
+          "const": "uci",
+          "type": "string"
+        }
+      ]
+    },
+    "icon": {
+      "minLength": 1,
+      "description": "Icon shown with the engine: an emoji (e.g. \"🐉\"), the id of an image asset (e.g. \"mypack:asset/dragon\") or the id of a piece (drawn with that piece's appearance, e.g. \"standard:piece/knight\"). Without it a generated icon is used.",
+      "x-icon": true,
+      "type": "string"
+    },
+    "uci": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "binary"
+      ],
+      "properties": {
+        "binary": {
+          "description": "Engine build to load: \"stockfish-lite\" or \"fairy-stockfish\".",
+          "type": "string"
+        },
+        "chess960Option": {
+          "description": "Send UCI_Chess960 for gamemodes listed in chess960Gamemodes.",
+          "type": "boolean"
+        },
+        "chess960Gamemodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "variants": {
+          "description": "fairy: translate compatible gamemodes into a Fairy-Stockfish variant configuration (variants.ini).",
+          "const": "fairy",
+          "type": "string"
+        },
+        "skillOption": {
+          "description": "UCI option for difficulty, e.g. \"Skill Level\".",
+          "type": "string"
+        },
+        "skillRange": {
+          "type": "array",
+          "items": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "eloOptions": {
+          "additionalProperties": false,
+          "description": "Engine-supported Elo limiting (e.g. UCI_LimitStrength/UCI_Elo 1320–3190).",
+          "type": "object",
+          "required": [
+            "limit",
+            "elo",
+            "min",
+            "max"
+          ],
+          "properties": {
+            "limit": {
+              "type": "string"
+            },
+            "elo": {
+              "type": "string"
+            },
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          }
+        },
+        "options": {
+          "description": "Extra UCI options set once (e.g. Threads, Hash).",
+          "type": "object",
+          "patternProperties": {
+            "^(.*)$": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "strength": {
+      "additionalProperties": false,
+      "description": "How requested Elo maps onto the engine (spec §27 R27.40–R27.41).",
+      "type": "object",
+      "properties": {
+        "offered": {
+          "additionalProperties": false,
+          "description": "Elo values offered to players. Outside the engine's native range (eloOptions) strength is estimated by the policy below and labelled as such.",
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max": {
+              "maximum": 4000,
+              "type": "integer"
+            }
+          }
+        },
+        "below": {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "strategy": {
+              "anyOf": [
+                {
+                  "const": "weightedEval",
+                  "type": "string"
+                },
+                {
+                  "const": "best",
+                  "type": "string"
+                }
+              ]
+            },
+            "temperature": {
+              "description": "weightedEval temperature (pawns) at the native minimum and at offered.min.",
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "maxMistakeRate": {
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Random-move probability at offered.min (0 at the native minimum).",
+              "type": "number"
+            },
+            "exponent": {
+              "minimum": 0.1,
+              "default": 2,
+              "description": "Curve shape: weakening grows as (distance below the native minimum / offered range)^exponent.",
+              "type": "number"
+            }
+          }
+        },
+        "above": {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "timeMs": {
+              "description": "Full-strength move time at the native maximum and at offered.max.",
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "levelElo": {
+          "description": "Measured or estimated Elo of each difficulty level (difficulty.min upwards). Lets players pick a target Elo for engines without native Elo limiting; the closest level is used.",
+          "type": "array",
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "calibrated": {
+          "additionalProperties": false,
+          "description": "Elo values backed by benchmark measurements (labelled calibrated; others are labelled estimated).",
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          }
+        },
+        "approximateDownTo": {
+          "minimum": 0,
+          "description": "Legacy: same as offered.min.",
+          "type": "integer"
+        },
+        "maxMistakeRate": {
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Legacy: same as below.maxMistakeRate.",
+          "type": "number"
+        }
+      }
+    },
+    "capabilities": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "evaluate",
+        "multiPV",
+        "limits",
+        "nonMovementActions"
+      ],
+      "properties": {
+        "evaluate": {
+          "default": true,
+          "type": "boolean"
+        },
+        "multiPV": {
+          "minimum": 1,
+          "default": 1,
+          "description": "Most ranked moves returned per search.",
+          "type": "integer"
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "depth",
+                "type": "string"
+              },
+              {
+                "const": "timeMs",
+                "type": "string"
+              },
+              {
+                "const": "nodes",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "difficulty": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          }
+        },
+        "nonMovementActions": {
+          "default": false,
+          "description": "Can choose drops, abilities, passes.",
+          "type": "boolean"
+        }
+      }
+    },
+    "compatibility": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "anyGamemode": {
+          "description": "Works for every gamemode (generic engines).",
+          "type": "boolean"
+        },
+        "gamemodes": {
+          "description": "Gamemodes whose rules the engine implements exactly.",
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+            "x-ref": {
+              "kind": "gamemode"
+            },
+            "type": "string"
+          }
+        },
+        "boards": {
+          "description": "Boards it understands.",
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+            "x-ref": {
+              "kind": "board"
+            },
+            "type": "string"
+          }
+        },
+        "pieceTypes": {
+          "description": "The only piece types it understands.",
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+            "x-ref": {
+              "kind": "piece"
+            },
+            "type": "string"
+          }
+        },
+        "requiresFen": {
+          "description": "Positions must be expressible as FEN.",
+          "type": "boolean"
+        },
+        "rulesets": {
+          "description": "The gamemode must use exactly these rulesets (the rules the engine implements).",
+          "type": "array",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
+            "x-ref": {
+              "kind": "ruleset"
+            },
+            "type": "string"
+          }
+        },
+        "translator": {
+          "description": "Compatibility is decided by translating the gamemode (fairy: Fairy-Stockfish variants.ini); untranslatable rules are reported.",
+          "const": "fairy",
+          "type": "string"
+        }
+      }
+    },
+    "defaultLimits": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "depth": {
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Search depth in plies.",
+          "type": "integer"
+        },
+        "timeMs": {
+          "minimum": 10,
+          "maximum": 600000,
+          "description": "Time per move in milliseconds.",
+          "type": "integer"
+        },
+        "nodes": {
+          "minimum": 1,
+          "description": "Node budget.",
+          "type": "integer"
+        }
+      }
+    },
+    "heuristics": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "material": {
+          "description": "Weight of material (piece materialValue × 100 centipawns).",
+          "type": "number"
+        },
+        "centrality": {
+          "description": "Centipawns per step towards the board centre.",
+          "type": "number"
+        },
+        "mobility": {
+          "description": "Centipawns ×100 per extra pseudo-legal action (costly).",
+          "type": "number"
+        },
+        "threats": {
+          "type": "number"
+        },
+        "safety": {
+          "type": "number"
+        },
+        "quiescence": {
+          "minimum": 0,
+          "maximum": 12,
+          "description": "Capture-search depth beyond the nominal depth.",
+          "type": "integer"
+        },
+        "algorithm": {
+          "description": "alphabeta (default; paranoid search for more than two players) or mcts (Monte Carlo Tree Search; samples random rule outcomes).",
+          "anyOf": [
+            {
+              "const": "alphabeta",
+              "type": "string"
+            },
+            {
+              "const": "mcts",
+              "type": "string"
+            }
+          ]
+        },
+        "playoutPlies": {
+          "minimum": 0,
+          "maximum": 200,
+          "description": "MCTS playout length before the heuristic evaluation.",
+          "type": "integer"
+        },
+        "tagWeights": {
+          "description": "Material multipliers for pieces whose tags match (e.g. value pieces tagged mypack:valuable twice as much).",
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "tags",
+              "multiplier"
+            ],
+            "properties": {
+              "tags": {
+                "description": "Tags to match. A list matches any of them; an object combines \"all\" (AND), \"any\" (OR) and \"none\" (NOT). A trailing * matches a prefix (\"role:*\").",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_:-]+\\*?$"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "all": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "any": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      },
+                      "none": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9_:-]+\\*?$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "multiplier": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "objective": {
+          "x-expression": "number",
+          "x-context": "endCondition",
+          "description": "Extra score (centipawns) for $player, the player to move."
+        }
+      }
+    },
+    "difficultyCurve": {
+      "additionalProperties": false,
+      "description": "Engines with a difficulty scale: per step (index = difficulty − min), the search depth, time and chance of a random move.",
+      "type": "object",
+      "properties": {
+        "depth": {
+          "type": "array",
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "timeMs": {
+          "type": "array",
+          "items": {
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "randomness": {
+          "type": "array",
+          "items": {
+            "minimum": 0,
+            "maximum": 1,
+            "type": "number"
+          }
+        }
+      }
     }
   }
 }
