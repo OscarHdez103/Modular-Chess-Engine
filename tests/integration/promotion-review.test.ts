@@ -24,7 +24,7 @@ async function play(gamemode: string, piece: string) {
   const r = await runtime();
   const mk = () => r.createSession(gamemode, { seed: "", clock: null } as never);
   const s = r.createSession(gamemode, { seed: "" } as never);
-  const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: false, lowTimeMs: 0 });
+  const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, autoQueen: false, lowTimeMs: 0 });
   for (const [a, b] of MOVES) expect(ctl.play({ from: a!, to: b! } as never).ok).toBe(true);
   expect(ctl.play({ from: "a7", to: "b8" } as never).ok).toBe(true);
   expect(s.pendingChoice).toBeTruthy(); // the piece is chosen after the move, as in the dialog

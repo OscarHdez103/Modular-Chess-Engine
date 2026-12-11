@@ -239,7 +239,7 @@ and identical continuation; frozen clocks; snapshot independence; tampered/overs
 after import), `controller-undo.test.ts` and `e2e/saves-6a.spec.ts` (criterion 22: save, load,
 replay in the app).
 
-### Phase 6B — Private player-hosted multiplayer ☐
+### Phase 6B — Private player-hosted multiplayer ☑ (2026-12-10)
 
 Spec: §28 "Private player-hosted multiplayer" (permanent decision 2026-12-09), §34, §22 (clocks).
 Host lobby (persistent, multiple games, gamemode/setting changes, rematches), invitations,
@@ -249,6 +249,20 @@ connections only; no dedicated servers, accounts or mandatory services (docs/ARC
 
 **Exit criteria:** §40 multiplayer tests (host validation, content sync, clock sync,
 reconnection, unauthorized modification rejected); acceptance criteria 26 and 27.
+
+Also delivered (user request 2026-12-10): movement-rule animations with editor preview; advanced
+pass-through (min/max, type/tag/condition filters); selectable opening books with the extended
+classical book as default; locally timed multiplayer clocks; lobby chat, practice board, puzzles
+and gamemode browser. Guide: `docs/guides/multiplayer.md`.
+
+Phase 6 improvements (user request 2026-12-10): one reusable lobby code (LAN discovery, direct
+address, optional self-hostable signalling relay, manual fallback), access protection (expiry, rate
+limits, approval, lock, kick with ban, new code), automatic reconnection, host migration (deputy
+backup, sealed for hidden information), multiplayer saves and statistics, profile screen with
+identities, game options separated from personal settings (premove cost default 0.5 s), shared
+setup UI for local games and lobbies, seat eligibility for nobody/hidden players, seat tools
+(claim for everyone, locks, shuffles, bot autofill), and the Territory lobby activity replacing the
+practice board and puzzles.
 
 ## Phase 7 — Modularity verification and polish ☐
 

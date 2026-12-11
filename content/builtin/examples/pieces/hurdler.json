@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:piece/hurdler",
+  "name": "Hurdler",
+  "description": "Slides like a rook and may jump over up to two pawns (of either side) on the way — but never over other pieces. Advanced pass-through: a piece-type filter and a maximum count.",
+  "author": "Modular Chess Platform",
+  "tags": ["example"],
+  "symbol": "H",
+  "materialValue": 5.5,
+  "movementRules": [
+    {
+      "id": "hurdle",
+      "type": "ray",
+      "vectors": [[1, 0]],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited",
+      "path": { "passThrough": { "pieces": { "types": ["standard:piece/pawn"] }, "max": 2 } }
+    }
+  ],
+  "appearance": { "glyph": "rook", "colors": { "default": { "detail": "#c77d1a" } } }
+}

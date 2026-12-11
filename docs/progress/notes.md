@@ -1,5 +1,58 @@
 ## Current phase
 
+**Connection service (2026-12-11):** `worker/` on Cloudflare Workers free plan — connection
+only, no game hosting (the static web-app hosting that was briefly published was removed at the
+user's request): Durable Object signalling per code hash and a TURN pass endpoint that only issues
+passes for a lobby with a connected host, with per-address and daily limits. Verified live before
+the change: signalling and a relay-only TURN data channel work. The app joins by code through it
+(`onlineRendezvous`, Settings → Friends toggle). Keys live outside the repo; pre-commit guard
+installed. Redeploy only when the service changes (`worker/deploy.bat`).
+
+**Phase 6 fixes after testing (2026-12-10, Phase 7 not started):** running clocks tick on every
+device (display estimate from the turn's start on that device; the host still charges the
+measured time); lobbies start locked with approval (knock banner); switchable lobby pastimes —
+Territory (stars never adjacent, bursts chain, used stars replaced) and Knight rush on a chess
+board — with instant local prediction for guests and timers that count down between updates;
+shuffle-every-game keeps players ready (could block starting); chat clear (host: everyone, guest:
+own view); opening a saved/finished/imported game no longer duplicates it (named saves still
+continue in a new autosave); the saved-games "⋯" menu sits above other cards and closes on outside
+clicks; a game opened already finished shows no result dialog. Then: Knight rush is the default
+pastime; guests' quick moves are no longer refused (the host limits moves per second instead of
+the gap between arrivals); predictions are scoped to the pastime and round; join/leave answer at
+once; chess-board squares are not dimmed, coins and move hints are centred (capture rings on
+coins); the lobby fits the window without page scrolling and seat rows wrap instead of
+overflowing.
+
+**Phase 6 improvements (2026-12-10, Phase 7 not started).** One reusable lobby code for all
+friends: found on the same network by LAN discovery (desktop app: WebSocket listener + UDP
+discovery with a hash of the code), by `code@address` (VPN overlays, forwarded port), or through
+an optional self-hostable signalling relay (`npm run relay`); manual WebRTC code pairs remain the
+fallback. Access: 24 h code expiry, per-device and global rate limits, approval, lock, kick with
+ban (identity + token), new code invalidates the old one. Guests reconnect automatically. Host
+migration: the next participant in join order who can host keeps a backup (sealed with a key held
+by another participant when the game hides information) and takes over when the host is gone or
+hands over; one host only. Online games are autosaved per player (own view for hidden games, review
+only), counted once in statistics. Profile screen (menu and lobby): name, picture, colour, line,
+statistics, recent games; lobbies identify players by a persistent random identity. Game options
+(premoves and their cost — default 0.5 s —, takebacks, training aids) belong to the game: chosen in
+setup, saved, synchronized, remembered. The lobby setup reuses the local setup components. Seat
+eligibility (nobody/hidden players never seated) is shared by local setup and lobbies. Seat tools:
+everyone can take/leave seats, host locks, shuffles (seated, everyone, chosen), swaps, fills bots
+(chosen or random, with strength). The Territory grid game replaces the practice board and puzzles.
+
+**Phase 6B — Private multiplayer: complete (2026-12-10). Phase 6 is complete; Phase 7 not started.**
+Play with friends: a host lobby on the player's computer, joined with invitation/reply codes over
+WebRTC (no server, account or built-in third-party service; optional user STUN/TURN servers);
+avatars, names, statistics, ready/connection status, content-sync progress, gamemode/board/clock
+previews, seat assignment with bot seats (Elo), spectators, chat in lobby and game, gamemode
+browser, (since replaced by the Territory activity) while waiting, rematch with seat swap and gamemode changes
+without reconnecting, reconnection keeping seats. The host's session validates everything and
+sends per-player views (hidden pieces removed). Clocks are timed on each player's device and
+charged by the host (latency not charged; increments, delays, timeouts, disconnection pauses).
+Also: movement-rule animations (editor preview), advanced pass-through (min/max, type/tag/
+condition filters; hurdler and spectre examples), opening-book choice with the extended
+classical book as default. Guide: `docs/guides/multiplayer.md`.
+
 **Patch 2026-12-10 (after 6A):** game-panel messages fade after the next move or 6 s (setting);
 the "viewing an earlier position" banner only with debug information; the built-in engine avoids
 repetition draws when ahead and converts won endgames; bot strength is an approximate Elo only
@@ -11,9 +64,7 @@ starting-board/board-cell effects work; settings audit (`docs/audit/`). Audit de
 `badges` merged into indicators, starting-board `fen` works, movement-rule `choices` and piece
 `animations` implemented.
 
-**Phase 6A — Persistence, game history and content sharing: complete (2026-12-09).** Phase 6B
-(private player-hosted multiplayer) has not been started; its direction is recorded in
-`docs/ARCHITECTURE.md` §12b and spec §28.
+**Phase 6A — Persistence, game history and content sharing: complete (2026-12-09).**
 
 Phase 6A: autosave after every move, named saves, Continue (last unfinished game), a Saved games &
 replays screen (filters, search, previews, rename, export, delete, import), undo/redo in local and
@@ -231,10 +282,13 @@ What runs today:
 
 See the summary line written by the last `npm run check` (all files passing; perft depths 1–3 on
 all reference positions and depth 4 on position 3 run in `npm test`; depth 4–5 via `npm run perft`).
+2026-12-10 (end of Phase 6): Vitest 52 files / 489 tests passed; Playwright 71 passed (including
+two browser profiles connecting over WebRTC with invitation codes, playing, chatting and a
+rematch); `tsc --noEmit` clean; content validation 0 errors.
 
 ## Known limitations and open items
 
-* Online multiplayer is Phase 6B. Saved games store the full rule snapshot, so a save of a large
+* Saved games store the full rule snapshot, so a save of a large
   gamemode can be a few hundred KB.
 * PGN import keeps the main line and its comments; variations and NAGs are dropped.
 * Engines: the built-in engine is a generic search over data-driven rules (≈1–3k positions/s), so
@@ -272,7 +326,19 @@ all reference positions and depth 4 on position 3 run in `npm test`; depth 4–5
   committed-only triggers do not fire during simulations (by design: triggers opt in with
   `includeSimulated`).
 * Royal-safety mode `one` protects the primary royal (the first created).
-* Visibility (hidden information) is stored but not enforced (Phase 6B).
+* Visibility (hidden information) is enforced for pieces in multiplayer views; hidden variables
+  remain part of the state guests receive, and local pass-and-play shows everything.
+* Multiplayer: no relay or TURN server is provided (some networks cannot connect directly; the
+  optional relay must be run by the players); clock times are measured on players' devices and
+  trusted by the host; connections made with manual code pairs cannot be redialled automatically;
+  host changes need the next host reachable by the others (LAN or relay; not `code@address`);
+  a hidden-information game cannot migrate without a third participant holding the key; no
+  takebacks online; browsers cannot host by code without a relay.
 * The time-out rule against insufficient material uses the `cannot_mate` condition (the opponent
   has only a king or a single minor piece), the usual practical approximation.
 * Schema migrations: framework only (schemaVersion 1 is current).
+
+## Web version on GitHub Pages (2026-12-11)
+- `.github/workflows/pages.yml` builds (`npm run build:web`) and publishes `dist/renderer` on every push to master/main, after typecheck and content validation. Verified from a clean `npm ci` copy.
+- `src/platform/web/public/coi-sw.js` + `isolate()` in `src/platform/web/main.tsx` give cross-origin isolation on header-less hosting (one reload on first visit); tested on a sub-path static server: `crossOriginIsolated` true, app renders. Falls back to rendering without it if service workers fail.
+- Guide: docs/guides/web-version.md. User still has to set Settings → Pages → Source: GitHub Actions and push.

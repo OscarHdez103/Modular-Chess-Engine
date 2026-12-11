@@ -61,15 +61,19 @@ describe("opening books and variety", () => {
   it("weighted, seeded book moves for the gamemode; deterministic per seed, varied across seeds", async () => {
     const s = await game();
     const seen = new Set<string>();
-    for (let i = 0; i < 40; i++) seen.add(s.sanOf(s.legalActions().find((a) => a.key === bookMove(s, [], `seed${i}`))!));
+    const B = ["standard:opening_book/classical"];
+    for (let i = 0; i < 40; i++) seen.add(s.sanOf(s.legalActions().find((a) => a.key === bookMove(s, B, `seed${i}`))!));
     expect(seen.size).toBeGreaterThan(2);
     expect([...seen].every((m) => ["e4", "d4", "c4", "Nf3"].includes(m))).toBe(true);
-    expect(bookMove(s, [], "same")).toBe(bookMove(s, [], "same"));
+    expect(bookMove(s, B, "same")).toBe(bookMove(s, B, "same"));
+    // Without a choice, the gamemode's default (extended) book is used.
+    expect(s.legalActions().some((a) => a.key === bookMove(s, [], "d"))).toBe(true);
     play(s, "e4", "c5");
-    const reply = s.sanOf(s.legalActions().find((a) => a.key === bookMove(s, [], "k"))!);
+    const reply = s.sanOf(s.legalActions().find((a) => a.key === bookMove(s, B, "k"))!);
     expect(["Nf3", "Nc3"]).toContain(reply);
     play(s, "a3");
-    expect(bookMove(s, [], "k")).toBeNull(); // out of book
+    expect(bookMove(s, B, "k")).toBeNull(); // out of book
+    expect(bookMove(s, [], "k")).toBeNull();
   });
   it("profiles can disable openings or tune the variety window", () => {
     expect(openingConfig({ openings: false })).toBeNull();
@@ -91,7 +95,7 @@ describe("opening books for equivalent gamemodes; example content", () => {
     const { load, gamemode } = await import("./pack-helpers.js");
     const { runtime, registry } = await load({ "m/gamemodes/g.json": gamemode() });
     const s = runtime.createSession("m:gamemode/g", { seed: "b" });
-    expect(applicableBooks(registry, s).map((b) => b.id)).toContain("standard:opening_book/classical");
+    expect(applicableBooks(registry, s).map((b) => b.id)).toEqual(["standard:opening_book/classical_extended"]);
     const ch = runtime.createSession("examples:gamemode/cannons_horses", { seed: "b" });
     expect(applicableBooks(registry, ch).map((b) => b.id)).toEqual(["examples:opening_book/cannons_horses"]);
     const key = bookMove(ch, applicableBooks(registry, ch), "x");
@@ -99,4 +103,16 @@ describe("opening books for equivalent gamemodes; example content", () => {
     const gr = runtime.createSession("examples:gamemode/ghost_rooks", { seed: "b" });
     expect(applicableBooks(registry, gr)).toEqual([]);
   });
+});
+
+it("the extended classical book is the default for classic chess; both books stay selectable", async () => {
+  const { runtime, registry } = await (await import("../helpers.js")).runtimeWith({});
+  const { applicableBooks, availableBooks } = await import("../../src/ui/bots.js");
+  for (const gm of ["standard:gamemode/classic", ...registry.list("gamemode").map((e) => e.id).filter((id) => id.startsWith("standard:") && (registry.get(id) as { openingBooks?: string[] }).openingBooks?.includes("standard:opening_book/classical"))]) {
+    const s = runtime.createSession(gm, { seed: "b" });
+    expect(availableBooks(registry, s.world.gamemode as never).map((b) => b.id).slice(0, 2), gm).toEqual(["standard:opening_book/classical_extended", "standard:opening_book/classical"]);
+    expect(applicableBooks(registry, s).map((b) => b.id)).toEqual(["standard:opening_book/classical_extended"]);
+    expect(applicableBooks(registry, s, "standard:opening_book/classical").map((b) => b.id)).toEqual(["standard:opening_book/classical"]);
+    expect(applicableBooks(registry, s, "none")).toEqual([]);
+  }
 });

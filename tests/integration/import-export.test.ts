@@ -71,3 +71,4 @@ it("accepts over-specified move notation when it names one legal move (e.g. Ngf6
   expect(s.submit("Ngf6", { player: "black" }).ok).toBe(true);
   expect(s.state.history.actions.at(-1)!.data.san).toBe("Nf6");
 });
+

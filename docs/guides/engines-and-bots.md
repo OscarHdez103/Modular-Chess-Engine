@@ -172,6 +172,11 @@ classical book). Book moves are checked against legal actions; out of book the e
 Profiles tune it with `"openings": { "plies": 8, "tolerance": 25, "useBooks": true, "books": [ids] }`
 or turn it off with `"openings": false`.
 
+**Choosing the book.** The built-in gamemodes list the extended classical book first (default)
+and the original classical book second; both are unchanged files. In *Play → Advanced* pick
+"Gamemode default", any listed book or "No opening book" for the game's bots. Books apply to the
+"best move" strategy and to profiles that name books.
+
 Analysis always uses the strongest compatible engine at full strength (Stockfish → Fairy-Stockfish
 → built-in), independently of any bot's level. Rules that read evaluations (§5) still get them.
 

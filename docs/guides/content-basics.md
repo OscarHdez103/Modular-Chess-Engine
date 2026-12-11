@@ -150,6 +150,21 @@ and `easing` (`ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `bounce`);
 (`fade`, `grow`) when the piece is placed or created; `disappear.style` (`fade`, `shrink`) when it is
 captured or removed. Setting the animation speed to 0 turns all of them off.
 
+**Rule animations.** A movement rule may carry its own `animation` (`style`, `durationMs` or
+`speed`, `easing`), which replaces the piece's `move` animation for moves made with that rule —
+in games, replays and multiplayer games (e.g. `teleporter.json` slides normally but blinks when
+teleporting). The movement editor's *Animation* row has a ▶ preview.
+
+**Passing over pieces (`path.passThrough`).** `friendly`, `enemy`, `neutral` allow passing own,
+enemy and unowned pieces. Further options, all combinable and optional (old files are unchanged):
+`min` / `max` — how many pieces must / may be passed (numbers or expressions such as
+`"$piece.vars.charges"`); `pieces` — which pieces count: `types` (piece ids), `tags` / `notTags`,
+and a `condition` evaluated for each passed piece (bindings `$passed`, `$count`, `$piece`,
+`$owner`, `$origin`, `$state`, `$params`). A filter alone means "any owner". Examples:
+`examples/pieces/hurdler.json` (a rook that hops over at most two pawns) and `spectre.json` (a
+bishop that must pass at least one non-royal piece worth less than 5, at most as many as its
+`charges` variable, with a fade animation).
+
 More examples: `examples/pieces/cannon.json` (screens), `ghost_rook.json` (pass-through),
 `horse.json` (blockable path), `skipper.json` (crosses holes), `teleporter.json` (teleport).
 

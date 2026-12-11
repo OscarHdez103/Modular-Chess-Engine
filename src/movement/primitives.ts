@@ -48,11 +48,13 @@ export const ray: MovementPrimitiveImpl = {
     if (max < 1 || min > max) return;
     const screensNeeded = rule.path.screens?.count ?? 0;
     const premove = ctx.mode === "premoves";
+    const passMin = premove ? 0 : ctx.passMin();
     for (const v of ctx.vectors) {
       if (v[0] === 0 && v[1] === 0) continue;
       let cur = ctx.origin;
       let steps = 0;
       let screens = 0;
+      let passed = 0;
       const path: CellId[] = [];
       let visited: Set<CellId> | null = null;
       while (steps < max) {
@@ -82,13 +84,14 @@ export const ray: MovementPrimitiveImpl = {
             cur = next;
             continue;
           }
-          if (steps >= min) tryEmit(rule, ctx, next, path.slice(), steps, v);
-          if (!rule.path.passThrough[rel]) break;
+          if (steps >= min && passed >= passMin) tryEmit(rule, ctx, next, path.slice(), steps, v);
+          if (!rule.path.passThrough[rel] || !ctx.canPass(occ, passed)) break;
+          passed++;
           path.push(next);
           cur = next;
           continue;
         }
-        if (steps >= min && (premove || screens >= screensNeeded)) tryEmit(rule, ctx, next, path.slice(), steps, v);
+        if (steps >= min && (premove || (screens >= screensNeeded && passed >= passMin))) tryEmit(rule, ctx, next, path.slice(), steps, v);
         path.push(next);
         cur = next;
       }
@@ -115,6 +118,7 @@ export const pathPrimitive: MovementPrimitiveImpl = {
       let cur = ctx.origin;
       const path: CellId[] = [];
       let ok = true;
+      let passed = 0;
       for (let i = 0; i < steps.length; i++) {
         const next = ctx.step(cur, steps[i]!);
         if (!next) {
@@ -126,13 +130,17 @@ export const pathPrimitive: MovementPrimitiveImpl = {
         if (!last) {
           if (st === "nonexistent" && !rule.path.jumpMissingCells) ok = false;
           else if (st === "blocked" || st === "inaccessible") ok = false;
-          else if (st === "occupied" && ctx.mode !== "premoves" && !rule.path.passThrough[ctx.relationTo(ctx.occupant(next)!)]) ok = false;
+          else if (st === "occupied" && ctx.mode !== "premoves") {
+            const occ = ctx.occupant(next)!;
+            if (!rule.path.passThrough[ctx.relationTo(occ)] || !ctx.canPass(occ, passed)) ok = false;
+            else passed++;
+          }
           if (!ok) break;
           path.push(next);
         } else if (unusable(st)) ok = false;
         cur = next;
       }
-      if (ok && cur !== ctx.origin) {
+      if (ok && cur !== ctx.origin && (ctx.mode === "premoves" || passed >= ctx.passMin())) {
         const total: Vec = steps.reduce<Vec>((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]);
         tryEmit(rule, ctx, cur, path.filter((c) => c !== cur), steps.length, total);
       }

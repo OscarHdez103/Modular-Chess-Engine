@@ -47,6 +47,17 @@ const common: Record<string, unknown> = {
   threatens: { type: "boolean", default: true, description: "Whether this rule attacks the cells it reaches (pawn pushes do not)." },
   relocate: { type: "boolean", default: true, description: "false: the piece captures without moving (e.g. a sniper)." },
   notation: { type: "string", description: 'Notation override for moves of this rule (e.g. "O-O").' },
+  animation: {
+    type: "object",
+    additionalProperties: false,
+    description: "How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for steps but jumps for leaps). Fields left out come from the piece.",
+    properties: {
+      style: { enum: ["slide", "jump", "fade", "none"], description: "slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant." },
+      durationMs: { type: "integer", minimum: 0, maximum: 3000 },
+      speed: { type: "number", minimum: 0.1, maximum: 10, description: "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs." },
+      easing: { enum: ["ease", "linear", "ease-in", "ease-out", "ease-in-out", "bounce"] },
+    },
+  },
   when: { "x-condition": true, "x-context": "movement", description: "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state." },
   enabledWhen: { "x-condition": true, "x-context": "pieceStatic", description: "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)." },
   tags: { type: "array", items: { type: "string" }, description: 'Labels on generated moves, e.g. "pawn_move", "double_step" (read by rules such as the fifty-move rule).' },
@@ -88,8 +99,25 @@ const pathOptions = {
     passThrough: {
       type: "object",
       additionalProperties: false,
-      description: "Occupants the movement may pass through (continue beyond).",
-      properties: { friendly: { type: "boolean", default: false }, enemy: { type: "boolean", default: false }, neutral: { type: "boolean", default: false } },
+      description: "Pieces the movement may pass through (continue beyond): by owner, how many, and which ones. Restrictions combine (all must hold).",
+      properties: {
+        friendly: { type: "boolean", description: "Own pieces may be passed (default: false; true when only `pieces` is given)." },
+        enemy: { type: "boolean", description: "Opponents' pieces may be passed (default as above)." },
+        neutral: { type: "boolean", description: "Unowned pieces may be passed (default as above)." },
+        min: { "x-expression": "integer", "x-context": "pieceStatic", description: "Pieces that must have been passed before a square counts as a destination (e.g. 1 for a piece that only moves by hopping over others). Integer or expression." },
+        max: { "x-expression": "integer", "x-context": "pieceStatic", description: "Most pieces the movement may pass (e.g. 1, or $piece.vars.level). Integer or expression." },
+        pieces: {
+          type: "object",
+          additionalProperties: false,
+          description: "Only matching pieces can be passed.",
+          properties: {
+            types: { type: "array", items: { type: "string", "x-ref": { kind: "piece" } }, description: "Piece types that can be passed." },
+            tags: { ...TAG_MATCH_SCHEMA, description: "The passed piece must match these tags." },
+            notTags: { type: "array", items: { type: "string" }, description: "Pieces with any of these tags cannot be passed." },
+            condition: { "x-condition": true, "x-context": "passThrough", description: "Condition on the passed piece. Bindings: $passed (the piece), $count (pieces passed so far), $piece, $owner, $origin, $state." },
+          },
+        },
+      },
     },
     screens: {
       type: "object",
@@ -197,6 +225,12 @@ export function registerMovement(ext: ContentExtensions): void {
     description: "the actions of a move (onExecute)",
     purity: "effectful",
     bindings: { piece: T.piece, owner: T.nullable(T.player), player: T.player, actingPlayer: T.player, origin: T.cell, destination: T.cell, path: T.list(T.cell), captured: T.list(T.piece), action: T.object, choice: T.nullable(T.object), state: T.state, params: T.object },
+  });
+  ext.registerContext({
+    name: "passThrough",
+    description: "a piece a movement passes through",
+    purity: "pure",
+    bindings: { piece: T.piece, owner: T.nullable(T.player), origin: T.cell, passed: T.piece, count: T.integer, state: T.state, params: T.object },
   });
   ext.registerContext({
     name: "moveChoice",

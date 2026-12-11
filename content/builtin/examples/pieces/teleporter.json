@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "examples:piece/teleporter",
   "name": "Teleporter",
-  "description": "Steps like a king, or teleports to any empty cell of the owner's promotion region.",
+  "description": "Steps like a king, or teleports to any empty cell of the owner's promotion region. Its steps slide; its teleports fade out and in (a movement rule's own animation).",
   "author": "Modular Chess Platform",
   "tags": [
     "example"
@@ -33,14 +33,17 @@
         "empty": true,
         "enemy": false
       },
-      "threatens": false
+      "threatens": false,
+      "animation": {
+        "style": "fade",
+        "durationMs": 300
+      }
     }
   ],
   "appearance": {
     "animations": {
       "move": {
-        "style": "fade",
-        "durationMs": 300
+        "style": "slide"
       }
     }
   }

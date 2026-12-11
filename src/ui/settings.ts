@@ -1,11 +1,13 @@
 /** Persistent interface settings (spec §39) and the platform services the UI relies on. */
 import type { KeyValueStore } from "../persistence/store.js";
+import type { LanBridge } from "../networking/routes.js";
 import type { ContentFileSystem } from "../content/fs.js";
 import type { ContentSource } from "../content/loader.js";
 import type { JsonObject } from "../core/json.js";
 import type { EngineProvider, UciTransportFactory } from "../engines/types.js";
 import type { PieceSet } from "./pieces.js";
 import type { SoundSet } from "./sound.js";
+import { DEFAULT_GAME_OPTIONS, type GameOptions } from "../session/options.js";
 
 export interface Settings {
   theme: string;
@@ -21,7 +23,8 @@ export interface Settings {
   showLastMove: boolean;
   showCheck: boolean;
   premoves: boolean;
-  premoveClockCostMs: number;
+  /** Game options last used when setting up a game (remembered for the next one; the game's own copy is what applies). */
+  lastGameOptions: GameOptions;
   autoQueen: boolean;
   /** Board rotation in degrees (0, 90, 180, 270) applied on top of the viewing player's side. */
   boardRotation: number;
@@ -46,6 +49,15 @@ export interface Settings {
   lowTimeSeconds: number;
   /** Game-panel messages disappear after the next move or after this many seconds (0 = only on a move). */
   noticeSeconds: number;
+  /**
+   * Connection helpers for games with friends (STUN/TURN servers), one per line:
+   * "stun:host:port" or "turn:host:port username password". Empty by default: none is used.
+   */
+  iceServers: string;
+  /** Optional signalling relay (ws:// or wss://) for joining lobbies across the internet by code. Empty = none. */
+  relayUrl: string;
+  /** Use the project's online service (joining by code over the internet). */
+  onlineService: boolean;
   /** Content packs switched off on the Content Packs screen (ids). */
   disabledPacks: string[];
 }
@@ -64,7 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showLastMove: true,
   showCheck: true,
   premoves: true,
-  premoveClockCostMs: 0,
+  lastGameOptions: { ...DEFAULT_GAME_OPTIONS },
   autoQueen: false,
   boardRotation: 0,
   autoFlip: false,
@@ -84,6 +96,9 @@ export const DEFAULT_SETTINGS: Settings = {
   debug: false,
   lowTimeSeconds: 10,
   noticeSeconds: 6,
+  iceServers: "",
+  relayUrl: "",
+  onlineService: true,
   disabledPacks: [],
 };
 
@@ -121,6 +136,8 @@ export interface PlatformServices {
   genericEngine?: (id: string, def: JsonObject) => EngineProvider;
   /** Local data: saved games, history and profiles (desktop: files; browser: IndexedDB). */
   storage?: KeyValueStore;
+  /** Lobby hosting and discovery on the local network (desktop). */
+  lan?: LanBridge;
   /** Exit the application, where applicable. */
   exit?: () => void;
 }

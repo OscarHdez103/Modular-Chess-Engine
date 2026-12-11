@@ -388,20 +388,6 @@
             "description": "Event type that resets it to its default, e.g. \"turn.started\".",
             "type": "string"
           },
-          "persistence": {
-            "default": "game",
-            "description": "\"transient\" values are not saved.",
-            "anyOf": [
-              {
-                "const": "game",
-                "type": "string"
-              },
-              {
-                "const": "transient",
-                "type": "string"
-              }
-            ]
-          },
           "derived": {
             "x-expression": "any",
             "description": "If set, the variable is computed from this pure expression and cannot be written.",

@@ -6,7 +6,7 @@ export async function newGame(page: Page, opts: { gamemode?: string; fen?: strin
   if (opts.gamemode) await page.getByTestId(`mode-${opts.gamemode}`).click();
   for (const [player, profile] of Object.entries(opts.bots ?? {})) await page.getByTestId(`controller-${player}`).selectOption(profile);
   if (opts.fen) {
-    await page.getByText("Advanced: custom position (FEN), seed").click();
+    await page.getByText(/Advanced: custom position/).click();
     await page.getByTestId("setup-fen").fill(opts.fen);
   }
   await page.getByTestId("setup-start").click();

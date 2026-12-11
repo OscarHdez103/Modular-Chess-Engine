@@ -4,9 +4,9 @@
  * hopping, a combined board preview, presets and "copy movement from another piece". Every other
  * field of a rule stays editable under "All settings", and raw JSON is always available.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { stableStringify, type JsonObject, type JsonValue } from "../../core/json.js";
-import { ObjectFields, type FormContext } from "./form.js";
+import { Field, ObjectFields, type FormContext } from "./form.js";
 import { ExpressionEditor } from "./ExpressionEditor.js";
 import { DefIcon } from "../DefIcon.js";
 
@@ -235,7 +235,58 @@ export function MovementEditor({ value, onChange, ctx, schema }: { value: JsonVa
   );
 }
 
-const HANDLED = ["type", "id", "vectors", "symmetry", "minSteps", "maxSteps", "destination", "capture", "relocate", "threatens", "path"];
+const HANDLED = ["type", "id", "vectors", "symmetry", "minSteps", "maxSteps", "destination", "capture", "relocate", "threatens", "path", "animation"];
+
+const EASINGS = ["ease", "linear", "ease-in", "ease-out", "ease-in-out", "bounce"];
+const EASING_CSS: Record<string, string> = { bounce: "cubic-bezier(.34,1.56,.64,1)" };
+
+/** A movement rule's own animation (overrides the piece's), with a preview. */
+function RuleAnimation({ value, onChange, ro }: { value: JsonObject | undefined; onChange(v: JsonObject | undefined): void; ro: boolean }) {
+  const a = (value ?? {}) as { style?: string; durationMs?: number; easing?: string };
+  const token = useRef<HTMLDivElement>(null);
+  const set = (k: string, v: JsonValue | undefined) => {
+    const next: JsonObject = { ...(value ?? {}) };
+    if (v === undefined || v === "") delete next[k];
+    else next[k] = v;
+    onChange(Object.keys(next).length ? next : undefined);
+  };
+  const preview = () => {
+    const el = token.current;
+    if (!el || typeof el.animate !== "function") return;
+    const ms = a.durationMs ?? 400;
+    const easing = EASING_CSS[a.easing ?? ""] ?? a.easing ?? "ease";
+    const from = "translate(0px, 0px)";
+    const to = "translate(110px, 0px)";
+    const style = a.style ?? "slide";
+    const frames: Keyframe[] =
+      style === "jump" ? [{ transform: from }, { transform: "translate(55px, -26px) scale(1.18)", offset: 0.5 }, { transform: to }]
+      : style === "fade" ? [{ transform: from, opacity: 1 }, { transform: from, opacity: 0, offset: 0.45 }, { transform: to, opacity: 0, offset: 0.55 }, { transform: to, opacity: 1 }]
+      : style === "none" ? [{ transform: to }, { transform: to }]
+      : [{ transform: from }, { transform: to }];
+    el.animate(frames, { duration: style === "none" ? 1 : ms, easing, fill: "forwards" });
+  };
+  return (
+    <div className="ed-ctl" data-testid="rule-animation">
+      <span>Animation</span>
+      <div className="ed-inline">
+        <select disabled={ro} value={a.style ?? ""} aria-label="Animation style" onChange={(e) => set("style", e.target.value)}>
+          <option value="">as the piece</option>
+          <option value="slide">slide</option>
+          <option value="jump">jump</option>
+          <option value="fade">fade</option>
+          <option value="none">none (instant)</option>
+        </select>
+        <input type="number" min={0} max={3000} step={50} disabled={ro} placeholder="ms" aria-label="Animation duration" value={a.durationMs ?? ""} onChange={(e) => set("durationMs", e.target.value === "" ? undefined : Math.max(0, Math.min(3000, Number(e.target.value))))} />
+        <select disabled={ro} value={a.easing ?? ""} aria-label="Animation easing" onChange={(e) => set("easing", e.target.value)}>
+          <option value="">default easing</option>
+          {EASINGS.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+        <button type="button" className="btn-ghost btn-sm" onClick={preview} data-testid="animation-preview">▶ Preview</button>
+        <div className="ed-anim-track" aria-hidden><div ref={token} className="ed-anim-token">♞</div></div>
+      </div>
+    </div>
+  );
+}
 
 const isVec = (v: unknown) => Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x));
 /** Whether the behaviour buttons reproduce destination/capture/relocate exactly. */
@@ -256,8 +307,10 @@ export function simpleFields(r: Rule): string[] {
   if (behaviourExact(r)) out.push("destination", "capture", "relocate");
   if (r.threatens === undefined || typeof r.threatens === "boolean") out.push("threatens");
   const p = r.path as { passThrough?: Record<string, unknown>; screens?: Record<string, unknown> } | undefined;
-  const simplePath = !p || (Object.keys(p).every((k) => k === "passThrough" || k === "screens") && Object.keys(p.passThrough ?? {}).every((k) => k === "friendly" || k === "enemy") && Object.keys(p.screens ?? {}).every((k) => k === "count"));
+  const simplePath = !p || (Object.keys(p).every((k) => k === "passThrough" || k === "screens") && Object.keys(p.passThrough ?? {}).every((k) => ["friendly", "enemy", "neutral", "min", "max", "pieces"].includes(k)) && Object.keys(p.screens ?? {}).every((k) => k === "count"));
   if (simplePath) out.push("path");
+  const anim = r.animation as Record<string, unknown> | undefined;
+  if (!anim || Object.keys(anim).every((k) => k === "style" || k === "durationMs" || k === "easing")) out.push("animation");
   return out.filter((k) => HANDLED.includes(k));
 }
 
@@ -292,7 +345,17 @@ function RuleCard({ rule: r, open, toggle, onChange, onRemove, onDuplicate, onMo
     const next = selected.has(k) ? vectors.filter((v) => `${v[0]},${v[1]}` !== k) : [...vectors, [x, y]];
     onChange({ ...r, vectors: next });
   };
-  const path = (r.path ?? {}) as { passThrough?: { friendly?: boolean; enemy?: boolean }; screens?: { count: number } };
+  const path = (r.path ?? {}) as { passThrough?: { friendly?: boolean; enemy?: boolean; neutral?: boolean; min?: JsonValue; max?: JsonValue; pieces?: JsonObject }; screens?: { count: number } };
+  const ptSchema = ((prim?.schema as { properties?: { path?: { properties?: { passThrough?: { properties?: Record<string, Record<string, unknown>> } } } } } | undefined)?.properties?.path?.properties?.passThrough?.properties ?? {}) as Record<string, Record<string, unknown>>;
+  const pt = path.passThrough ?? {};
+  const setPt = (k: string, v: JsonValue | undefined) => {
+    const next: Record<string, JsonValue> = { ...(pt as Record<string, JsonValue>) };
+    if (v === undefined || v === false) delete next[k];
+    else next[k] = v;
+    const { passThrough: _x, ...restPath } = path;
+    setPath(Object.keys(next).length ? { ...restPath, passThrough: next } : restPath);
+  };
+  const passes = !!(pt.friendly || pt.enemy || pt.neutral || pt.pieces);
   const setPath = (p: typeof path) => {
     const clean = Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined && !(typeof v === "object" && v && !Object.values(v).some(Boolean))));
     const { path: _p, ...rest } = r;
@@ -311,6 +374,7 @@ function RuleCard({ rule: r, open, toggle, onChange, onRemove, onDuplicate, onMo
             {r.type === "leap" ? "Jump" : r.type === "ray" ? `Slide${unlimited ? "" : ` ${computed(r.minSteps) ? "computed" : String(r.minSteps ?? 1)}–${computed(r.maxSteps) ? "computed" : String(r.maxSteps ?? 1)}`}` : String(r.type)} · {BEHAVIOUR[b]?.label}
             {r.symmetry && r.symmetry !== "none" ? ` · ${String(r.symmetry)}` : ""}
             {path.screens ? ` · over ${path.screens.count} screen` : ""}
+            {passes || pt.min !== undefined ? ` · passes ${pt.min !== undefined ? `≥${typeof pt.min === "number" ? pt.min : "?"} ` : ""}${pt.max !== undefined ? `≤${typeof pt.max === "number" ? pt.max : "computed"} ` : ""}${pt.pieces ? "chosen " : ""}pieces` : ""}
           </span>
         </div>
         {!ro && (
@@ -379,8 +443,18 @@ function RuleCard({ rule: r, open, toggle, onChange, onRemove, onDuplicate, onMo
                 <div className="ed-ctl">
                   <span>Jumping</span>
                   <div className="ed-jumps">
-                    <label className="ed-check"><input type="checkbox" disabled={ro} checked={!!path.passThrough?.friendly} onChange={(e) => setPath({ ...path, passThrough: { ...path.passThrough, friendly: e.target.checked } })} /> passes through own pieces</label>
-                    <label className="ed-check"><input type="checkbox" disabled={ro} checked={!!path.passThrough?.enemy} onChange={(e) => setPath({ ...path, passThrough: { ...path.passThrough, enemy: e.target.checked } })} /> passes through enemy pieces</label>
+                    <label className="ed-check"><input type="checkbox" disabled={ro} checked={!!pt.friendly} onChange={(e) => setPt("friendly", e.target.checked)} /> passes through own pieces</label>
+                    <label className="ed-check"><input type="checkbox" disabled={ro} checked={!!pt.enemy} onChange={(e) => setPt("enemy", e.target.checked)} /> passes through enemy pieces</label>
+                    <label className="ed-check"><input type="checkbox" disabled={ro} checked={!!pt.neutral} onChange={(e) => setPt("neutral", e.target.checked)} /> passes through unowned pieces</label>
+                    {(passes || pt.min !== undefined || pt.max !== undefined) && (
+                      <div className="ed-pass" data-testid="pass-through">
+                        <div className="ed-help">Which pieces, and how many, it may pass. All the limits below apply together; a filter alone allows pieces of any owner.</div>
+                        <label className="ed-inline">must pass at least <Field schema={ptSchema.min ?? {}} name="min" value={pt.min} onChange={(v) => setPt("min", v)} ctx={{ ...ctx, context: "pieceStatic", bindings: undefined }} /> piece(s) before it can stop</label>
+                        <label className="ed-inline">passes at most <Field schema={ptSchema.max ?? {}} name="max" value={pt.max} onChange={(v) => setPt("max", v)} ctx={{ ...ctx, context: "pieceStatic", bindings: undefined }} /> piece(s)</label>
+                        <div className="ed-inline">only these pieces (types, tags, or a condition on <code>$passed</code>):</div>
+                        <Field schema={ptSchema.pieces ?? {}} name="pieces" value={pt.pieces} onChange={(v) => setPt("pieces", v)} ctx={ctx} />
+                      </div>
+                    )}
                     <label className="ed-check">
                       <input type="checkbox" disabled={ro} checked={!!path.screens} onChange={(e) => setPath({ ...path, screens: e.target.checked ? { count: 1 } : undefined })} /> hopper: must jump exactly
                       <input type="number" min={1} disabled={!path.screens || ro} value={path.screens?.count ?? 1} onChange={(e) => setPath({ ...path, screens: { count: Math.max(1, Number(e.target.value) || 1) } })} /> piece(s)
@@ -389,6 +463,7 @@ function RuleCard({ rule: r, open, toggle, onChange, onRemove, onDuplicate, onMo
                 </div>
               )}
               {r.type === "leap" && <div className="ed-help">Jumps land directly on the target square: pieces in between do not block (like a knight).</div>}
+              <RuleAnimation value={r.animation as JsonObject | undefined} ro={ro} onChange={(v) => onChange(v ? { ...r, animation: v } : (({ animation: _a, ...x }) => x)(r))} />
               <label className="ed-check">
                 <input type="checkbox" disabled={ro} checked={r.threatens !== false} onChange={(e) => onChange(e.target.checked ? (({ threatens: _t, ...x }) => x)(r) : { ...r, threatens: false })} /> attacks the squares it reaches (gives check)
               </label>

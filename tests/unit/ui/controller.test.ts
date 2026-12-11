@@ -9,7 +9,7 @@ const REMOTE_BLACK = { humanPlayers: ["white"] };
 function make(s: Awaited<ReturnType<typeof game>>, over: Partial<ConstructorParameters<typeof GameController>[1]> = {}) {
   const cues: SoundCue[] = [];
   const notices: string[] = [];
-  const ctl = new GameController(s, { humanPlayers: [...s.state.playerOrder], premovesEnabled: true, premoveClockCostMs: 0, autoQueen: false, lowTimeMs: 10_000, onSound: (c) => cues.push(c), onNotice: (t) => notices.push(t), ...over });
+  const ctl = new GameController(s, { humanPlayers: [...s.state.playerOrder], premovesEnabled: true, autoQueen: false, lowTimeMs: 10_000, onSound: (c) => cues.push(c), onNotice: (t) => notices.push(t), ...over });
   return { ctl, cues, notices };
 }
 
@@ -71,13 +71,18 @@ describe("GameController", () => {
     expect(c2.canPremove("white")).toBe(false);
     let t = 0;
     const r = await (await import("../../integration/chess-helpers.js")).runtime();
-    const timed = r.createSession("standard:gamemode/classic", { seed: "x", clock: "standard:clock/bullet_1_0", now: () => t });
-    const c3 = make(timed, { ...REMOTE_BLACK, premoveClockCostMs: 300 }).ctl;
+    const timed = r.createSession("standard:gamemode/classic", { seed: "x", clock: "standard:clock/bullet_1_0", now: () => t, options: { premoves: true, premoveCostMs: 300, takebacks: true, assistance: null } });
+    const c3 = make(timed, REMOTE_BLACK).ctl;
     c3.play("e4");
     c3.queuePremove({ player: "white", from: "d2", to: "d4" });
     c3.play("e5");
     expect(timed.clocks.remaining("white")).toBe(60_000 - 1_000 - 300); // 1 s first-move charge + premove cost
     void t;
+    // The game's options decide: premoves switched off for the game disable them for everyone.
+    const noPremoves = r.createSession("standard:gamemode/classic", { seed: "x", options: { premoves: false, premoveCostMs: 0, takebacks: true, assistance: null } });
+    const c4 = make(noPremoves, REMOTE_BLACK).ctl;
+    c4.play("e4");
+    expect(c4.canPremove("white")).toBe(false);
   });
   it("premove promotion uses the pre-selected piece; auto-queen only when a queen is offered", async () => {
     const s = await fen("4k3/1P6/8/8/8/8/6p1/4K3 b - - 0 1");

@@ -104,11 +104,6 @@
       "description": "Notation symbol, e.g. \"R\". Empty notation (pawns) is handled by the notation definition.",
       "type": "string"
     },
-    "abbreviation": {
-      "maxLength": 8,
-      "description": "Short label used where space is limited.",
-      "type": "string"
-    },
     "materialValue": {
       "description": "Material value used by evaluation and displays.",
       "default": 0,
@@ -238,27 +233,6 @@
             }
           }
         },
-        "colorSource": {
-          "default": "owner",
-          "description": "How the piece is coloured: by its owner, a fixed colour, or not at all.",
-          "anyOf": [
-            {
-              "const": "owner",
-              "type": "string"
-            },
-            {
-              "const": "fixed",
-              "type": "string"
-            },
-            {
-              "const": "none",
-              "type": "string"
-            }
-          ]
-        },
-        "fixedColor": {
-          "type": "string"
-        },
         "tint": {
           "description": "CSS colour used to tint/recolour the sprite.",
           "type": "string"
@@ -271,30 +245,6 @@
               "kind": "asset"
             },
             "type": "string"
-          }
-        },
-        "badges": {
-          "description": "Images shown on the piece while `when` holds (same as indicators with only an asset).",
-          "type": "array",
-          "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "asset"
-            ],
-            "properties": {
-              "asset": {
-                "pattern": "^[a-z][a-z0-9_]*:[a-z_]+/[a-z0-9_]+(/[a-z0-9_]+)*$",
-                "x-ref": {
-                  "kind": "asset"
-                },
-                "type": "string"
-              },
-              "when": {
-                "x-expression": "boolean",
-                "x-context": "pieceAppearance"
-              }
-            }
           }
         },
         "indicators": {
@@ -446,8 +396,138 @@
           }
         },
         "animations": {
-          "description": "Animation overrides (interpreted from phase 3)",
-          "x-phase": 3
+          "additionalProperties": false,
+          "description": "How this piece is animated on the board. The animation speed setting stays the master switch (0 turns every animation off).",
+          "type": "object",
+          "properties": {
+            "move": {
+              "additionalProperties": false,
+              "type": "object",
+              "properties": {
+                "style": {
+                  "default": "slide",
+                  "description": "slide: glides to the square; jump: arcs over the board (e.g. a knight); fade: disappears and reappears; none: instant.",
+                  "anyOf": [
+                    {
+                      "const": "slide",
+                      "type": "string"
+                    },
+                    {
+                      "const": "jump",
+                      "type": "string"
+                    },
+                    {
+                      "const": "fade",
+                      "type": "string"
+                    },
+                    {
+                      "const": "none",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "durationMs": {
+                  "minimum": 0,
+                  "maximum": 3000,
+                  "description": "Duration (default: the animation speed setting).",
+                  "type": "integer"
+                },
+                "speed": {
+                  "minimum": 0.1,
+                  "maximum": 10,
+                  "description": "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs.",
+                  "type": "number"
+                },
+                "easing": {
+                  "default": "ease",
+                  "anyOf": [
+                    {
+                      "const": "ease",
+                      "type": "string"
+                    },
+                    {
+                      "const": "linear",
+                      "type": "string"
+                    },
+                    {
+                      "const": "ease-in",
+                      "type": "string"
+                    },
+                    {
+                      "const": "ease-out",
+                      "type": "string"
+                    },
+                    {
+                      "const": "ease-in-out",
+                      "type": "string"
+                    },
+                    {
+                      "const": "bounce",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "appear": {
+              "additionalProperties": false,
+              "type": "object",
+              "properties": {
+                "style": {
+                  "default": "none",
+                  "description": "When the piece is placed, created or dropped.",
+                  "anyOf": [
+                    {
+                      "const": "fade",
+                      "type": "string"
+                    },
+                    {
+                      "const": "grow",
+                      "type": "string"
+                    },
+                    {
+                      "const": "none",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "durationMs": {
+                  "minimum": 0,
+                  "maximum": 3000,
+                  "type": "integer"
+                }
+              }
+            },
+            "disappear": {
+              "additionalProperties": false,
+              "type": "object",
+              "properties": {
+                "style": {
+                  "default": "none",
+                  "description": "When the piece is captured or removed.",
+                  "anyOf": [
+                    {
+                      "const": "fade",
+                      "type": "string"
+                    },
+                    {
+                      "const": "shrink",
+                      "type": "string"
+                    },
+                    {
+                      "const": "none",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "durationMs": {
+                  "minimum": 0,
+                  "maximum": 3000,
+                  "type": "integer"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -579,20 +659,6 @@
           "resetOn": {
             "description": "Event type that resets it to its default, e.g. \"turn.started\".",
             "type": "string"
-          },
-          "persistence": {
-            "default": "game",
-            "description": "\"transient\" values are not saved.",
-            "anyOf": [
-              {
-                "const": "game",
-                "type": "string"
-              },
-              {
-                "const": "transient",
-                "type": "string"
-              }
-            ]
           },
           "derived": {
             "x-expression": "any",
@@ -755,20 +821,6 @@
           "resetOn": {
             "description": "Event type that resets it to its default, e.g. \"turn.started\".",
             "type": "string"
-          },
-          "persistence": {
-            "default": "game",
-            "description": "\"transient\" values are not saved.",
-            "anyOf": [
-              {
-                "const": "game",
-                "type": "string"
-              },
-              {
-                "const": "transient",
-                "type": "string"
-              }
-            ]
           },
           "derived": {
             "x-expression": "any",

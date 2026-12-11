@@ -525,6 +525,8 @@ Each movement rule should specify:
 - Whether the rule consumes a turn.
 - Whether the movement is mandatory.
 - Whether further choices are required.
+- Which pieces may be passed over: own, enemy and unowned pieces; minimum and maximum numbers of passed pieces (fixed or computed from piece or game variables); restrictions by piece type, tag, ownership, variables or properties; and conditions or dynamic expressions on each passed piece. These options combine, and existing definitions without them keep their behaviour.
+- An optional animation for the rule (style, duration, easing) that overrides the piece's default animation for moves made with that rule, in games, replays and multiplayer games. The editor shows a preview.
 
 For example, a rook could conceptually be defined as:
 
@@ -1923,6 +1925,8 @@ Do not advertise estimated or requested Elo as a guaranteed measured playing str
 
 Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification "difficulty" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly.
 
+Opening books are selectable per game ("none" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged.
+
 Bots must not block the graphical interface while computing moves.
 
 Support engine cancellation, timeouts, worker termination, error recovery, and prevention of outdated engine results being applied to changed positions.
@@ -1997,6 +2001,19 @@ game session, not separate infrastructure):
   relay infrastructure. The application must state these limitations honestly, prefer
   infrastructure-free options (same network, manual port forwarding, user-chosen optional relays or
   VPN-style overlays the players already use) and never promise universal connectivity.
+- Multiplayer clocks are managed locally: each device times its own player's turns with a monotonic clock and stops that clock when the move is submitted locally, so network latency is not charged to the player. The host coordinates and validates clock values, applies increments, delays and extra turns per the clock rules, handles disconnections, reconnections and timeouts (including players who stop answering), and prevents double deductions and drift.
+- Joining uses one reusable lobby code per lobby, short and readable, shared with every friend; guests enter the same code and join without exchanging reply codes. Longer codes or links carry an address or relay when needed. Manual WebRTC invitation and reply codes remain as a fallback.
+- Ways to find a lobby are clearly distinguished: the same network (LAN discovery, no internet), direct connections to an address (VPN overlays or a forwarded port), and an optional signalling relay chosen by the players (documented with its dependency, privacy implications and limitations). Gameplay, lobby state and content transfers stay player-hosted.
+- Lobby access is protected (new lobbies start locked, asking the host to let people in): codes can expire, wrong codes are rate-limited, the host can require approval, lock the lobby, kick participants and generate a new code that immediately invalidates the old one; kicked participants cannot reconnect with previously issued credentials.
+- Participants reconnect automatically wherever the route allows it.
+- When the host leaves (on purpose or unexpectedly), host responsibilities move automatically to the next eligible connected participant in join order, preserving membership, chat, settings, seats, transferred content, readiness and a running game (clocks, random state, history, variables, pending choices); only one participant can become host; hidden information stays protected (no unrestricted game states for ordinary guests); when migration cannot be done safely the last valid state is kept with a clear recovery option.
+- Multiplayer games are saved through the normal persistence system for each participant (respecting hidden information), can be reviewed, analysed, exported and, where supported, resumed, and count once in statistics regardless of reconnections or host changes.
+- The local profile (username, picture, colour, short public line) is editable from the main menu and the lobby, shows personal history and statistics, shares its public part with lobbies, and players are identified by a persistent local identity rather than by their displayed name.
+- Settings that change how a game is played (premoves and their clock cost, training aids, takebacks) are game settings: chosen in the game setup (singleplayer and multiplayer), saved with the game, the same for every participant, synchronized in lobbies and fixed during a game; the host's last choices are remembered. Every participant sees running clocks tick, whichever device measures them. Premove clock cost defaults to 0.5 seconds.
+- The lobby's game setup reuses the singleplayer setup building blocks (searchable categorized gamemodes, starting-board cards with previews, time controls, gamemode parameters, game options) with changes synchronized to participants.
+- Player definitions decide who may play a seat: nobody-controlled, neutral and hidden players need no assignment and are excluded from seat claiming, side swapping, random assignment and bot autofill, with the same eligibility logic in singleplayer and multiplayer.
+- Seats can be claimed or left by every participant including the host; the host can also assign seats, lock seats, shuffle selected, seated or all eligible participants (extra participants become spectators), fill empty seats with a default, individual or random compatible bot with strength settings, swap sides and randomize rematches.
+- The private lobby is an enjoyable place to wait rather than a bare waiting screen: avatars, usernames, readiness and connection status; profiles and statistics; previews of the gamemode, starting board and settings; seat assignment, team selection and bot configuration; private chat; shared grid-based pastimes in the middle of the lobby (switchable, including one played on a chess board) that everyone can join or leave at any time, independent of readiness and game settings, responsive for every participant (not only the host), which pause when a game starts; automatic content synchronization with visible progress; rematches and gamemode changes without reconnecting. It is responsive, matches the application's style and adds no unnecessary dependencies.
 
 ### Engine versus engine
 
@@ -2098,7 +2115,7 @@ Support:
 - Automatic execution when the player's turn begins.
 - Cancellation if a premove becomes illegal.
 - Correct interaction with extra turns and skipped turns.
-- Configurable clock cost.
+- Configurable clock cost (a game setting, default 0.5 seconds).
 - Gamemode-specific premove permissions.
 
 A premove may be queued even when the intended destination is not currently legal but could become legal before execution.
@@ -3233,3 +3250,6 @@ Do not merely produce a visual prototype. Build a complete foundation for an ind
 | 2026-12-09 | Multiplayer is private and player-hosted: direct peer-to-peer connections, no dedicated servers, accounts, matchmaking, mandatory services or recurring costs; host session coordinates and validates; content transferred to guests as isolated session content; local profiles; honest NAT/firewall limitations. Phase 6 split into 6A (persistence, history, sharing) and 6B (multiplayer). | §28 new subsection overrides conflicting networking requirements ("authoritative server" = host session). §40, §42, §43 wording adjusted. No other requirement removed. |
 | 2026-12-10 | Bot strength is set only as an approximate Elo; difficulty levels removed (engine `difficulty`/`difficultyCurve`, profile `difficulty`, UCI skill level). The built-in engine maps Elo through an interpolated model of search depth, capture search and mistakes. | §27 clarification added; "difficulty" elsewhere means this strength. No requirement removed. |
 | 2026-12-10 | Settings audit decisions: piece `colorSource`/`fixedColor`/`abbreviation` and variable `persistence` removed (old files still load); piece `badges` merged into `indicators`; starting-board `fen` made functional; movement-rule `choices` and piece `animations` implemented; effects on placed pieces and board cells applied. | docs/audit/README.md. No requirement removed. |
+| 2026-12-10 | Phase 6B additions (user request): movement-rule animations and advanced pass-through options (§8 movement rules); selectable opening books with the extended classical book as default (§27); locally managed multiplayer clocks and lobby experience requirements (§28 private multiplayer). | User request "Phase 6B — Private Multiplayer and Final Phase 6 Completion". No requirement removed. |
+| 2026-12-10 | Phase 6 improvements (user request): one reusable lobby code with LAN/direct/relay routes and manual fallback, access protection, automatic reconnection, host migration, multiplayer saves, profile screen and identities, game settings separated from personal settings (premove cost default 0.5 s), shared setup UI, seat eligibility for nobody/hidden players, flexible seat assignment and bot autofill (§28); premove clock cost becomes a game setting (§29). The lobby activities "practice board, puzzles" are replaced by a shared grid-based activity at the user's request. | User request "Continue improving Phase 6". The replaced activity requirement is reworded, not removed. |
+| 2026-12-10 | Phase 6 fixes (user request): lobbies start locked with approval; switchable lobby pastimes (Territory, Knight rush on a chess board) responsive for guests; running clocks visible on every device (§28). | User feedback after testing. No requirement removed. |

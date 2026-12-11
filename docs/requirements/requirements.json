@@ -2354,13 +2354,33 @@
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Movement primitives",
+    "leadIn": "Each movement rule should specify:",
+    "kind": "bullet",
+    "text": "Which pieces may be passed over: own, enemy and unowned pieces; minimum and maximum numbers of passed pieces (fixed or computed from piece or game variables); restrictions by piece type, tag, ownership, variables or properties; and conditions or dynamic expressions on each passed piece. These options combine, and existing definitions without them keep their behaviour.",
+    "hash": "da51b057526f"
+  },
+  {
+    "id": "R8.65",
+    "section": 8,
+    "sectionTitle": "Pieces",
+    "subsection": "Movement primitives",
+    "leadIn": "Each movement rule should specify:",
+    "kind": "bullet",
+    "text": "An optional animation for the rule (style, duration, easing) that overrides the piece's default animation for moves made with that rule, in games, replays and multiplayer games. The editor shows a preview.",
+    "hash": "4247d841c6d1"
+  },
+  {
+    "id": "R8.66",
+    "section": 8,
+    "sectionTitle": "Pieces",
+    "subsection": "Movement primitives",
     "leadIn": null,
     "kind": "paragraph",
     "text": "This is an illustrative schema, not a requirement to use these exact property names.",
     "hash": "c46bb3ca340f"
   },
   {
-    "id": "R8.65",
+    "id": "R8.67",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2370,7 +2390,7 @@
     "hash": "223a28c6b4b4"
   },
   {
-    "id": "R8.66",
+    "id": "R8.68",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2380,7 +2400,7 @@
     "hash": "ee46c62167a3"
   },
   {
-    "id": "R8.67",
+    "id": "R8.69",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2390,7 +2410,7 @@
     "hash": "e5ce450292c9"
   },
   {
-    "id": "R8.68",
+    "id": "R8.70",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2400,7 +2420,7 @@
     "hash": "71d323298d00"
   },
   {
-    "id": "R8.69",
+    "id": "R8.71",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2410,7 +2430,7 @@
     "hash": "afb70185a55d"
   },
   {
-    "id": "R8.70",
+    "id": "R8.72",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2420,7 +2440,7 @@
     "hash": "b058e4fb989a"
   },
   {
-    "id": "R8.71",
+    "id": "R8.73",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2430,7 +2450,7 @@
     "hash": "073694748dc9"
   },
   {
-    "id": "R8.72",
+    "id": "R8.74",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2440,7 +2460,7 @@
     "hash": "48da41f0f147"
   },
   {
-    "id": "R8.73",
+    "id": "R8.75",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2450,7 +2470,7 @@
     "hash": "69672c927bc0"
   },
   {
-    "id": "R8.74",
+    "id": "R8.76",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2460,7 +2480,7 @@
     "hash": "d53505b59f6f"
   },
   {
-    "id": "R8.75",
+    "id": "R8.77",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2470,7 +2490,7 @@
     "hash": "36085087e49c"
   },
   {
-    "id": "R8.76",
+    "id": "R8.78",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2480,7 +2500,7 @@
     "hash": "0933d911b535"
   },
   {
-    "id": "R8.77",
+    "id": "R8.79",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2490,7 +2510,7 @@
     "hash": "d9d117090e5a"
   },
   {
-    "id": "R8.78",
+    "id": "R8.80",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Capture behavior",
@@ -2500,7 +2520,7 @@
     "hash": "697c7c4c537f"
   },
   {
-    "id": "R8.79",
+    "id": "R8.81",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2510,7 +2530,7 @@
     "hash": "db801dcb5db7"
   },
   {
-    "id": "R8.80",
+    "id": "R8.82",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2520,7 +2540,7 @@
     "hash": "580de0f199f8"
   },
   {
-    "id": "R8.81",
+    "id": "R8.83",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2530,7 +2550,7 @@
     "hash": "2b5ad3a939e9"
   },
   {
-    "id": "R8.82",
+    "id": "R8.84",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2540,7 +2560,7 @@
     "hash": "88e5dd475d12"
   },
   {
-    "id": "R8.83",
+    "id": "R8.85",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2550,7 +2570,7 @@
     "hash": "2dbe9d0dac48"
   },
   {
-    "id": "R8.84",
+    "id": "R8.86",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2560,7 +2580,7 @@
     "hash": "9fa9f14bb78d"
   },
   {
-    "id": "R8.85",
+    "id": "R8.87",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2570,7 +2590,7 @@
     "hash": "d4b4b328cfa7"
   },
   {
-    "id": "R8.86",
+    "id": "R8.88",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2580,7 +2600,7 @@
     "hash": "0671080b750a"
   },
   {
-    "id": "R8.87",
+    "id": "R8.89",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2590,7 +2610,7 @@
     "hash": "e945daf74ba7"
   },
   {
-    "id": "R8.88",
+    "id": "R8.90",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2600,7 +2620,7 @@
     "hash": "ea8bea43c83d"
   },
   {
-    "id": "R8.89",
+    "id": "R8.91",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2610,7 +2630,7 @@
     "hash": "ef4dacf3890c"
   },
   {
-    "id": "R8.90",
+    "id": "R8.92",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2620,7 +2640,7 @@
     "hash": "3d8d2bc8e9e7"
   },
   {
-    "id": "R8.91",
+    "id": "R8.93",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2630,7 +2650,7 @@
     "hash": "7290c07d29d3"
   },
   {
-    "id": "R8.92",
+    "id": "R8.94",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2640,7 +2660,7 @@
     "hash": "d466700439b1"
   },
   {
-    "id": "R8.93",
+    "id": "R8.95",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Piece state",
@@ -2650,7 +2670,7 @@
     "hash": "3a0548294c00"
   },
   {
-    "id": "R8.94",
+    "id": "R8.96",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2660,7 +2680,7 @@
     "hash": "a87d4eb6fda9"
   },
   {
-    "id": "R8.95",
+    "id": "R8.97",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2670,7 +2690,7 @@
     "hash": "41f9d76f3985"
   },
   {
-    "id": "R8.96",
+    "id": "R8.98",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2680,7 +2700,7 @@
     "hash": "cc0791cf0ccb"
   },
   {
-    "id": "R8.97",
+    "id": "R8.99",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2690,7 +2710,7 @@
     "hash": "9afebd073e87"
   },
   {
-    "id": "R8.98",
+    "id": "R8.100",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2700,7 +2720,7 @@
     "hash": "bf3e3d11a9e5"
   },
   {
-    "id": "R8.99",
+    "id": "R8.101",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2710,7 +2730,7 @@
     "hash": "4d9ca5c68801"
   },
   {
-    "id": "R8.100",
+    "id": "R8.102",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2720,7 +2740,7 @@
     "hash": "e70df5f212ba"
   },
   {
-    "id": "R8.101",
+    "id": "R8.103",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2730,7 +2750,7 @@
     "hash": "2c28b206bd93"
   },
   {
-    "id": "R8.102",
+    "id": "R8.104",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2740,7 +2760,7 @@
     "hash": "190dcf3165d2"
   },
   {
-    "id": "R8.103",
+    "id": "R8.105",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2750,7 +2770,7 @@
     "hash": "6dc6c42fbbe0"
   },
   {
-    "id": "R8.104",
+    "id": "R8.106",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -2760,7 +2780,7 @@
     "hash": "0ff5f4fecaa0"
   },
   {
-    "id": "R8.105",
+    "id": "R8.107",
     "section": 8,
     "sectionTitle": "Pieces",
     "subsection": "Promotion and transformation",
@@ -9796,11 +9816,21 @@
     "subsection": null,
     "leadIn": null,
     "kind": "paragraph",
+    "text": "Opening books are selectable per game (\"none\" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged.",
+    "hash": "d434a85c4f58"
+  },
+  {
+    "id": "R27.44",
+    "section": 27,
+    "sectionTitle": "Bot profiles",
+    "subsection": null,
+    "leadIn": null,
+    "kind": "paragraph",
     "text": "Bots must not block the graphical interface while computing moves.",
     "hash": "2150db619fa8"
   },
   {
-    "id": "R27.44",
+    "id": "R27.45",
     "section": 27,
     "sectionTitle": "Bot profiles",
     "subsection": null,
@@ -10303,6 +10333,136 @@
     "id": "R28.50",
     "section": 28,
     "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Multiplayer clocks are managed locally: each device times its own player's turns with a monotonic clock and stops that clock when the move is submitted locally, so network latency is not charged to the player. The host coordinates and validates clock values, applies increments, delays and extra turns per the clock rules, handles disconnections, reconnections and timeouts (including players who stop answering), and prevents double deductions and drift.",
+    "hash": "ea76c119f182"
+  },
+  {
+    "id": "R28.51",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Joining uses one reusable lobby code per lobby, short and readable, shared with every friend; guests enter the same code and join without exchanging reply codes. Longer codes or links carry an address or relay when needed. Manual WebRTC invitation and reply codes remain as a fallback.",
+    "hash": "f766d9b691f2"
+  },
+  {
+    "id": "R28.52",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Ways to find a lobby are clearly distinguished: the same network (LAN discovery, no internet), direct connections to an address (VPN overlays or a forwarded port), and an optional signalling relay chosen by the players (documented with its dependency, privacy implications and limitations). Gameplay, lobby state and content transfers stay player-hosted.",
+    "hash": "f6af826f8c89"
+  },
+  {
+    "id": "R28.53",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Lobby access is protected (new lobbies start locked, asking the host to let people in): codes can expire, wrong codes are rate-limited, the host can require approval, lock the lobby, kick participants and generate a new code that immediately invalidates the old one; kicked participants cannot reconnect with previously issued credentials.",
+    "hash": "db6a2227151e"
+  },
+  {
+    "id": "R28.54",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Participants reconnect automatically wherever the route allows it.",
+    "hash": "ee077f7a5881"
+  },
+  {
+    "id": "R28.55",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "When the host leaves (on purpose or unexpectedly), host responsibilities move automatically to the next eligible connected participant in join order, preserving membership, chat, settings, seats, transferred content, readiness and a running game (clocks, random state, history, variables, pending choices); only one participant can become host; hidden information stays protected (no unrestricted game states for ordinary guests); when migration cannot be done safely the last valid state is kept with a clear recovery option.",
+    "hash": "7a421ef62d78"
+  },
+  {
+    "id": "R28.56",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Multiplayer games are saved through the normal persistence system for each participant (respecting hidden information), can be reviewed, analysed, exported and, where supported, resumed, and count once in statistics regardless of reconnections or host changes.",
+    "hash": "52ed8e72ffa9"
+  },
+  {
+    "id": "R28.57",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "The local profile (username, picture, colour, short public line) is editable from the main menu and the lobby, shows personal history and statistics, shares its public part with lobbies, and players are identified by a persistent local identity rather than by their displayed name.",
+    "hash": "886192da720a"
+  },
+  {
+    "id": "R28.58",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Settings that change how a game is played (premoves and their clock cost, training aids, takebacks) are game settings: chosen in the game setup (singleplayer and multiplayer), saved with the game, the same for every participant, synchronized in lobbies and fixed during a game; the host's last choices are remembered. Every participant sees running clocks tick, whichever device measures them. Premove clock cost defaults to 0.5 seconds.",
+    "hash": "b26d83c2b3e7"
+  },
+  {
+    "id": "R28.59",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "The lobby's game setup reuses the singleplayer setup building blocks (searchable categorized gamemodes, starting-board cards with previews, time controls, gamemode parameters, game options) with changes synchronized to participants.",
+    "hash": "8bc2acfe8d6b"
+  },
+  {
+    "id": "R28.60",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Player definitions decide who may play a seat: nobody-controlled, neutral and hidden players need no assignment and are excluded from seat claiming, side swapping, random assignment and bot autofill, with the same eligibility logic in singleplayer and multiplayer.",
+    "hash": "a2dce5720a67"
+  },
+  {
+    "id": "R28.61",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Seats can be claimed or left by every participant including the host; the host can also assign seats, lock seats, shuffle selected, seated or all eligible participants (extra participants become spectators), fill empty seats with a default, individual or random compatible bot with strength settings, swap sides and randomize rematches.",
+    "hash": "7ab66a012219"
+  },
+  {
+    "id": "R28.62",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "The private lobby is an enjoyable place to wait rather than a bare waiting screen: avatars, usernames, readiness and connection status; profiles and statistics; previews of the gamemode, starting board and settings; seat assignment, team selection and bot configuration; private chat; shared grid-based pastimes in the middle of the lobby (switchable, including one played on a chess board) that everyone can join or leave at any time, independent of readiness and game settings, responsive for every participant (not only the host), which pause when a game starts; automatic content synchronization with visible progress; rematches and gamemode changes without reconnecting. It is responsive, matches the application's style and adds no unnecessary dependencies.",
+    "hash": "8b8cf9a75e27"
+  },
+  {
+    "id": "R28.63",
+    "section": 28,
+    "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
     "leadIn": null,
     "kind": "bullet",
@@ -10310,7 +10470,7 @@
     "hash": "9b374eb92f6b"
   },
   {
-    "id": "R28.51",
+    "id": "R28.64",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10320,7 +10480,7 @@
     "hash": "e48e3ab13369"
   },
   {
-    "id": "R28.52",
+    "id": "R28.65",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10330,7 +10490,7 @@
     "hash": "a9445105eb8e"
   },
   {
-    "id": "R28.53",
+    "id": "R28.66",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10340,7 +10500,7 @@
     "hash": "c046b70eb920"
   },
   {
-    "id": "R28.54",
+    "id": "R28.67",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10350,7 +10510,7 @@
     "hash": "cabb058f9e65"
   },
   {
-    "id": "R28.55",
+    "id": "R28.68",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10360,7 +10520,7 @@
     "hash": "b728d043286a"
   },
   {
-    "id": "R28.56",
+    "id": "R28.69",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10370,7 +10530,7 @@
     "hash": "02255050b8f6"
   },
   {
-    "id": "R28.57",
+    "id": "R28.70",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10380,7 +10540,7 @@
     "hash": "3dc8f9787e80"
   },
   {
-    "id": "R28.58",
+    "id": "R28.71",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10390,7 +10550,7 @@
     "hash": "d36d549dc961"
   },
   {
-    "id": "R28.59",
+    "id": "R28.72",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10400,7 +10560,7 @@
     "hash": "dd918caccfff"
   },
   {
-    "id": "R28.60",
+    "id": "R28.73",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10410,7 +10570,7 @@
     "hash": "bca8b2b45999"
   },
   {
-    "id": "R28.61",
+    "id": "R28.74",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Mixed controllers",
@@ -10986,8 +11146,8 @@
     "subsection": "Premoves",
     "leadIn": "Support:",
     "kind": "bullet",
-    "text": "Configurable clock cost.",
-    "hash": "5e5dd17e691a"
+    "text": "Configurable clock cost (a game setting, default 0.5 seconds).",
+    "hash": "73f40a6d51d7"
   },
   {
     "id": "R29.58",

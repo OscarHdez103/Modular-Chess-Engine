@@ -51,6 +51,54 @@
       }
     },
     {
+      "name": "move",
+      "purity": "effectful",
+      "description": "the actions of a move (onExecute)",
+      "bindings": {
+        "piece": "piece",
+        "owner": "player|null",
+        "player": "player",
+        "actingPlayer": "player",
+        "origin": "cell",
+        "destination": "cell",
+        "path": "list<cell>",
+        "captured": "list<piece>",
+        "action": "object",
+        "choice": "object|null",
+        "state": "state",
+        "params": "object"
+      }
+    },
+    {
+      "name": "passThrough",
+      "purity": "pure",
+      "description": "a piece a movement passes through",
+      "bindings": {
+        "piece": "piece",
+        "owner": "player|null",
+        "origin": "cell",
+        "passed": "piece",
+        "count": "integer",
+        "state": "state",
+        "params": "object"
+      }
+    },
+    {
+      "name": "moveChoice",
+      "purity": "pure",
+      "description": "the answers of a move's choice",
+      "bindings": {
+        "piece": "piece",
+        "owner": "player|null",
+        "player": "player|null",
+        "origin": "cell",
+        "destination": "cell",
+        "captured": "list<piece>",
+        "state": "state",
+        "params": "object"
+      }
+    },
+    {
       "name": "pieceStatic",
       "purity": "pure",
       "description": "a per-piece movement parameter",
@@ -153,7 +201,7 @@
     {
       "name": "pieceAppearance",
       "purity": "pure",
-      "description": "how a piece is drawn (indicators and badges; evaluated after every action)",
+      "description": "how a piece is drawn (indicators; evaluated after every action)",
       "bindings": {
         "state": "state",
         "params": "object",

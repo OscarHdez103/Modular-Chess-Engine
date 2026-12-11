@@ -18,7 +18,7 @@ import { valueMatchesType } from "../variables/operations.js";
 import type { VariableDecl, VariableScope } from "../variables/catalog.js";
 import { createPiece, takeOffBoard } from "./mutations.js";
 import { runGenerators } from "./generators.js";
-import type { CellState, GameState, PlayerState, TeamState, Vars } from "./types.js";
+import type { CellState, GameOptions, GameState, PlayerState, TeamState, Vars } from "./types.js";
 import type { GameWorld } from "./world.js";
 import { StateWriter } from "./writer.js";
 
@@ -32,6 +32,7 @@ export interface InitialStateOptions {
   seed: string;
   params?: Record<string, JsonValue>;
   sandbox?: boolean;
+  gameOptions?: GameOptions;
 }
 
 export function createInitialState(world: GameWorld, options: InitialStateOptions): GameState {
@@ -106,6 +107,7 @@ export function createInitialState(world: GameWorld, options: InitialStateOption
     vars: { game: {}, turn: {}, pieceType: {}, triggers: {}, engine: {} },
     memo: {},
     params: options.params ?? {},
+    ...(options.gameOptions ? { options: options.gameOptions } : {}),
     effects: [],
     toggles: { rules: {}, triggers: {} },
     abilityUses: {},

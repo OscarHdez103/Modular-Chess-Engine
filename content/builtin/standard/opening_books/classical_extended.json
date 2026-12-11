@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "name": "Classical openings",
+  "name": "Classical openings (extended)",
   "description": "Common master-level openings and playable sidelines with rough relative weights (up to 16 plies). Bots follow them while the game matches, choosing continuations by weight with the game’s seeded randomness.",
   "author": "Modular Chess Platform",
   "tags": [

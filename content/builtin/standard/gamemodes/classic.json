@@ -68,6 +68,7 @@
   },
   "icon": "♔",
   "openingBooks": [
+    "standard:opening_book/classical_extended",
     "standard:opening_book/classical"
   ],
   "category": "Standard"

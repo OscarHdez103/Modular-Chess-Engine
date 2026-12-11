@@ -87,8 +87,18 @@ function engineBinaries(): Plugin {
 /** Cross-origin isolation (SharedArrayBuffer for the multi-threaded Fairy-Stockfish build). */
 const ISOLATION = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" };
 
+/** The project's online service (worker/), filled in after its first deployment. */
+const ONLINE = (() => {
+  try {
+    return String((JSON.parse(readFileSync(path.join(ROOT, "online.config.json"), "utf8")) as { serviceUrl?: string }).serviceUrl ?? "");
+  } catch {
+    return "";
+  }
+})();
+
 export default defineConfig({
   root: path.join(ROOT, "src/platform/web"),
+  define: { __MC_ONLINE_SERVICE__: JSON.stringify(ONLINE) },
   base: "./",
   plugins: [react(), bundledContent(), engineBinaries()],
   build: { outDir: path.join(ROOT, "dist/renderer"), emptyOutDir: true, chunkSizeWarningLimit: 4000 },

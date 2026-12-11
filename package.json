@@ -21,10 +21,12 @@
     "perft": "node tools/build-tools.mjs && node .build/tools/perft.mjs",
     "dev": "vite",
     "build": "vite build && node tools/build-electron.mjs",
+    "build:web": "vite build",
     "app": "npm run build && electron .",
     "e2e": "playwright test",
     "content:protect": "tsx tools/protect-builtin.ts",
     "match": "tsx tools/match.ts",
+    "relay": "tsx tools/signal-server.ts",
     "audit:settings": "tsx tools/settings-audit.ts --md docs/audit/settings.md"
   },
   "dependencies": {

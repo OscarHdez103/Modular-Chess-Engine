@@ -1,0 +1,18 @@
+#!/bin/sh
+# Refuses commits that contain the Cloudflare keys (or key files). Installed into .git/hooks.
+keys="$(git rev-parse --show-toplevel)/../Modular Chess - private keys"
+bad=0
+for f in $(git diff --cached --name-only); do
+  case "$f" in
+    *cloudflare.env|*worker-secrets.json|*.dev.vars|*.env) echo "Blocked: $f looks like a secrets file."; bad=1 ;;
+  esac
+done
+if [ -d "$keys" ]; then
+  for v in $(grep -hoE '[A-Za-z0-9_-]{30,}' "$keys"/cloudflare.env "$keys"/worker-secrets.json 2>/dev/null); do
+    if git diff --cached -U0 | grep -qF "$v"; then echo "Blocked: a Cloudflare key is in the staged changes."; bad=1; fi
+  done
+fi
+# Generic shapes of Cloudflare tokens.
+if git diff --cached -U0 | grep -E '^\+' | grep -qE 'cfut_[A-Za-z0-9]{20,}|CLOUDFLARE_API_TOKEN=[A-Za-z0-9_-]{20,}'; then echo "Blocked: something like a Cloudflare token is in the staged changes."; bad=1; fi
+[ $bad -eq 0 ] || { echo "Commit cancelled to protect your keys."; exit 1; }
+exit 0

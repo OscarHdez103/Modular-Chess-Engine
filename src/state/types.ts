@@ -190,4 +190,18 @@ export interface GameState {
   result: GameResult | null;
   counters: { piece: number; event: number; action: number; effect: number };
   flags: { sandbox: boolean; modified: boolean };
+  /** Settings of this game shared by every player (premoves, takebacks, training aids). Absent in older games. */
+  options?: GameOptions;
+}
+
+/** Game settings that affect play and are the same for everyone in a game (not personal preferences). */
+export interface GameOptions {
+  /** Premoves may be queued. */
+  premoves: boolean;
+  /** Milliseconds charged to the mover's clock when a premove is played. */
+  premoveCostMs: number;
+  /** Moves may be taken back (local games; online games never). */
+  takebacks: boolean;
+  /** Training aids during play; null = what the gamemode allows. */
+  assistance: { evaluation: boolean; moveQuality: boolean; suggestions: boolean } | null;
 }

@@ -5,6 +5,59 @@
 
 ## Current phase
 
+**Connection service (2026-12-11):** `worker/` on Cloudflare Workers free plan — connection
+only, no game hosting (the static web-app hosting that was briefly published was removed at the
+user's request): Durable Object signalling per code hash and a TURN pass endpoint that only issues
+passes for a lobby with a connected host, with per-address and daily limits. Verified live before
+the change: signalling and a relay-only TURN data channel work. The app joins by code through it
+(`onlineRendezvous`, Settings → Friends toggle). Keys live outside the repo; pre-commit guard
+installed. Redeploy only when the service changes (`worker/deploy.bat`).
+
+**Phase 6 fixes after testing (2026-12-10, Phase 7 not started):** running clocks tick on every
+device (display estimate from the turn's start on that device; the host still charges the
+measured time); lobbies start locked with approval (knock banner); switchable lobby pastimes —
+Territory (stars never adjacent, bursts chain, used stars replaced) and Knight rush on a chess
+board — with instant local prediction for guests and timers that count down between updates;
+shuffle-every-game keeps players ready (could block starting); chat clear (host: everyone, guest:
+own view); opening a saved/finished/imported game no longer duplicates it (named saves still
+continue in a new autosave); the saved-games "⋯" menu sits above other cards and closes on outside
+clicks; a game opened already finished shows no result dialog. Then: Knight rush is the default
+pastime; guests' quick moves are no longer refused (the host limits moves per second instead of
+the gap between arrivals); predictions are scoped to the pastime and round; join/leave answer at
+once; chess-board squares are not dimmed, coins and move hints are centred (capture rings on
+coins); the lobby fits the window without page scrolling and seat rows wrap instead of
+overflowing.
+
+**Phase 6 improvements (2026-12-10, Phase 7 not started).** One reusable lobby code for all
+friends: found on the same network by LAN discovery (desktop app: WebSocket listener + UDP
+discovery with a hash of the code), by `code@address` (VPN overlays, forwarded port), or through
+an optional self-hostable signalling relay (`npm run relay`); manual WebRTC code pairs remain the
+fallback. Access: 24 h code expiry, per-device and global rate limits, approval, lock, kick with
+ban (identity + token), new code invalidates the old one. Guests reconnect automatically. Host
+migration: the next participant in join order who can host keeps a backup (sealed with a key held
+by another participant when the game hides information) and takes over when the host is gone or
+hands over; one host only. Online games are autosaved per player (own view for hidden games, review
+only), counted once in statistics. Profile screen (menu and lobby): name, picture, colour, line,
+statistics, recent games; lobbies identify players by a persistent random identity. Game options
+(premoves and their cost — default 0.5 s —, takebacks, training aids) belong to the game: chosen in
+setup, saved, synchronized, remembered. The lobby setup reuses the local setup components. Seat
+eligibility (nobody/hidden players never seated) is shared by local setup and lobbies. Seat tools:
+everyone can take/leave seats, host locks, shuffles (seated, everyone, chosen), swaps, fills bots
+(chosen or random, with strength). The Territory grid game replaces the practice board and puzzles.
+
+**Phase 6B — Private multiplayer: complete (2026-12-10). Phase 6 is complete; Phase 7 not started.**
+Play with friends: a host lobby on the player's computer, joined with invitation/reply codes over
+WebRTC (no server, account or built-in third-party service; optional user STUN/TURN servers);
+avatars, names, statistics, ready/connection status, content-sync progress, gamemode/board/clock
+previews, seat assignment with bot seats (Elo), spectators, chat in lobby and game, gamemode
+browser, (since replaced by the Territory activity) while waiting, rematch with seat swap and gamemode changes
+without reconnecting, reconnection keeping seats. The host's session validates everything and
+sends per-player views (hidden pieces removed). Clocks are timed on each player's device and
+charged by the host (latency not charged; increments, delays, timeouts, disconnection pauses).
+Also: movement-rule animations (editor preview), advanced pass-through (min/max, type/tag/
+condition filters; hurdler and spectre examples), opening-book choice with the extended
+classical book as default. Guide: `docs/guides/multiplayer.md`.
+
 **Patch 2026-12-10 (after 6A):** game-panel messages fade after the next move or 6 s (setting);
 the "viewing an earlier position" banner only with debug information; the built-in engine avoids
 repetition draws when ahead and converts won endgames; bot strength is an approximate Elo only
@@ -16,9 +69,7 @@ starting-board/board-cell effects work; settings audit (`docs/audit/`). Audit de
 `badges` merged into indicators, starting-board `fen` works, movement-rule `choices` and piece
 `animations` implemented.
 
-**Phase 6A — Persistence, game history and content sharing: complete (2026-12-09).** Phase 6B
-(private player-hosted multiplayer) has not been started; its direction is recorded in
-`docs/ARCHITECTURE.md` §12b and spec §28.
+**Phase 6A — Persistence, game history and content sharing: complete (2026-12-09).**
 
 Phase 6A: autosave after every move, named saves, Continue (last unfinished game), a Saved games &
 replays screen (filters, search, previews, rename, export, delete, import), undo/redo in local and
@@ -236,10 +287,13 @@ What runs today:
 
 See the summary line written by the last `npm run check` (all files passing; perft depths 1–3 on
 all reference positions and depth 4 on position 3 run in `npm test`; depth 4–5 via `npm run perft`).
+2026-12-10 (end of Phase 6): Vitest 52 files / 489 tests passed; Playwright 71 passed (including
+two browser profiles connecting over WebRTC with invitation codes, playing, chatting and a
+rematch); `tsc --noEmit` clean; content validation 0 errors.
 
 ## Known limitations and open items
 
-* Online multiplayer is Phase 6B. Saved games store the full rule snapshot, so a save of a large
+* Saved games store the full rule snapshot, so a save of a large
   gamemode can be a few hundred KB.
 * PGN import keeps the main line and its comments; variations and NAGs are dropped.
 * Engines: the built-in engine is a generic search over data-driven rules (≈1–3k positions/s), so
@@ -277,35 +331,47 @@ all reference positions and depth 4 on position 3 run in `npm test`; depth 4–5
   committed-only triggers do not fire during simulations (by design: triggers opt in with
   `includeSimulated`).
 * Royal-safety mode `one` protects the primary royal (the first created).
-* Visibility (hidden information) is stored but not enforced (Phase 6B).
+* Visibility (hidden information) is enforced for pieces in multiplayer views; hidden variables
+  remain part of the state guests receive, and local pass-and-play shows everything.
+* Multiplayer: no relay or TURN server is provided (some networks cannot connect directly; the
+  optional relay must be run by the players); clock times are measured on players' devices and
+  trusted by the host; connections made with manual code pairs cannot be redialled automatically;
+  host changes need the next host reachable by the others (LAN or relay; not `code@address`);
+  a hidden-information game cannot migrate without a third participant holding the key; no
+  takebacks online; browsers cannot host by code without a relay.
 * The time-out rule against insufficient material uses the `cannot_mate` condition (the opponent
   has only a king or a single minor piece), the usual practical approximation.
 * Schema migrations: framework only (schemaVersion 1 is current).
 
+## Web version on GitHub Pages (2026-12-11)
+- `.github/workflows/pages.yml` builds (`npm run build:web`) and publishes `dist/renderer` on every push to master/main, after typecheck and content validation. Verified from a clean `npm ci` copy.
+- `src/platform/web/public/coi-sw.js` + `isolate()` in `src/platform/web/main.tsx` give cross-origin isolation on header-less hosting (one reload on first visit); tested on a sub-path static server: `crossOriginIsolated` true, app renders. Falls back to rendering without it if service workers fail.
+- Guide: docs/guides/web-version.md. User still has to set Settings → Pages → Source: GitHub Actions and push.
+
 ## Requirement status summary
 
-All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
+All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
 
 | Status | Count |
 |---|---:|
-| ✅ tested | 1150 |
-| 🟢 implemented | 281 |
-| 🟡 partial | 113 |
-| ⬜ not started | 189 |
+| ✅ tested | 1203 |
+| 🟢 implemented | 289 |
+| 🟡 partial | 108 |
+| ⬜ not started | 149 |
 | ℹ️ info | 7 |
 
 | § | Section | Total | ✅ | 🟢 | 🟡 | ⬜ |
 |---:|---|---:|---:|---:|---:|---:|
 | 1 | Project overview | 25 | 8 | 0 | 13 | 4 |
-| 2 | Fundamental architecture | 28 | 6 | 1 | 10 | 11 |
+| 2 | Fundamental architecture | 28 | 6 | 2 | 10 | 10 |
 | 3 | Folder and content structure | 21 | 18 | 1 | 1 | 1 |
 | 4 | Built-in content protection | 13 | 7 | 0 | 3 | 3 |
 | 5 | JSON definition standards | 15 | 4 | 9 | 2 | 0 |
 | 6 | Expressions and dynamic values | 37 | 34 | 1 | 2 | 0 |
 | 7 | Randomness | 33 | 16 | 4 | 5 | 8 |
-| 8 | Pieces | 105 | 69 | 3 | 15 | 17 |
+| 8 | Pieces | 107 | 71 | 3 | 15 | 17 |
 | 9 | Assets and themes | 33 | 18 | 13 | 2 | 0 |
-| 10 | Players, colors and teams | 24 | 18 | 0 | 6 | 0 |
+| 10 | Players, colors and teams | 24 | 19 | 0 | 5 | 0 |
 | 11 | Boards | 43 | 34 | 0 | 4 | 5 |
 | 12 | Starting boards | 25 | 21 | 0 | 4 | 0 |
 | 13 | Variables and state | 24 | 19 | 3 | 2 | 0 |
@@ -317,28 +383,28 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | 19 | Abilities and special player actions | 27 | 27 | 0 | 0 | 0 |
 | 20 | Rulesets and legal-action validation | 32 | 32 | 0 | 0 | 0 |
 | 21 | Control and game flow | 32 | 31 | 1 | 0 | 0 |
-| 22 | Clocks | 27 | 22 | 2 | 2 | 1 |
+| 22 | Clocks | 27 | 23 | 2 | 2 | 0 |
 | 23 | Gamemodes | 42 | 22 | 20 | 0 | 0 |
 | 24 | Standard Chess gamemode | 38 | 36 | 1 | 1 | 0 |
 | 25 | King Capture gamemode | 25 | 25 | 0 | 0 | 0 |
 | 26 | Engine integration | 46 | 43 | 3 | 0 | 0 |
-| 27 | Bot profiles | 44 | 42 | 2 | 0 | 0 |
-| 28 | Play modes | 61 | 22 | 5 | 5 | 25 |
+| 27 | Bot profiles | 45 | 43 | 2 | 0 | 0 |
+| 28 | Play modes | 74 | 58 | 10 | 1 | 1 |
 | 29 | Visual design and playing experience | 86 | 67 | 18 | 1 | 0 |
 | 30 | Main menu | 18 | 8 | 7 | 2 | 1 |
 | 31 | Visual content editor | 130 | 58 | 72 | 0 | 0 |
 | 32 | Testing, debugging and simulation | 43 | 14 | 29 | 0 | 0 |
-| 33 | Saving, history and replays | 43 | 41 | 1 | 0 | 1 |
-| 34 | Visibility and hidden information | 13 | 0 | 0 | 1 | 12 |
+| 33 | Saving, history and replays | 43 | 41 | 2 | 0 | 0 |
+| 34 | Visibility and hidden information | 13 | 1 | 0 | 1 | 11 |
 | 35 | Example challenge compatibility | 57 | 7 | 7 | 5 | 36 |
 | 36 | Content packs and sharing | 26 | 7 | 12 | 0 | 7 |
-| 37 | Performance and responsiveness | 16 | 8 | 2 | 2 | 4 |
-| 38 | Error handling and validation | 11 | 6 | 0 | 0 | 5 |
+| 37 | Performance and responsiveness | 16 | 9 | 2 | 2 | 3 |
+| 38 | Error handling and validation | 11 | 6 | 1 | 0 | 4 |
 | 39 | Settings and accessibility | 29 | 5 | 23 | 1 | 0 |
-| 40 | Automated testing | 74 | 59 | 1 | 3 | 11 |
+| 40 | Automated testing | 74 | 64 | 1 | 3 | 6 |
 | 41 | Documentation | 27 | 0 | 9 | 9 | 9 |
-| 42 | Implementation approach | 78 | 47 | 6 | 0 | 25 |
-| 43 | Final acceptance criteria | 30 | 23 | 2 | 3 | 2 |
+| 42 | Implementation approach | 78 | 51 | 6 | 0 | 21 |
+| 43 | Final acceptance criteria | 30 | 24 | 2 | 3 | 1 |
 | 44 | Final development instructions | 17 | 1 | 10 | 5 | 1 |
 
 ## Requirement details
@@ -402,7 +468,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R2.23 | *Clearly separate:* Content loading and validation. | ✅ tested | `unit/content/loader.test.ts` |
 | R2.24 | *Clearly separate:* Rendering and user interaction. | ⬜ not started |  |
 | R2.25 | *Clearly separate:* The content editor. | ⬜ not started |  |
-| R2.26 | *Clearly separate:* Saving, replaying, and networking. | ⬜ not started |  |
+| R2.26 | *Clearly separate:* Saving, replaying, and networking. | 🟢 implemented | `architecture/layering.test.ts`, `integration/multiplayer.test.ts` — Saving/replays (Phase 6A) and private networking (Phase 6B) are separate modules (src/persistence, src/networking). |
 | R2.27 | The game engine must be capable of running independently of the graphical interface so it can also support automated testing, engine-versus-engine games, simulations, networking, and future interfaces. | 🟢 implemented | Headless sessions drive automated tests, engine matches (npm run match) and the engine worker; the network server is Phase 7. |
 | R2.28 | Never make graphical animations or interface state authoritative over game rules. | 🟡 partial | `architecture/layering.test.ts` — No UI yet; layering test forbids core layers depending on UI/DOM. |
 
@@ -617,48 +683,50 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R8.61 | *Movement primitives › Each movement rule should specify:* Whether the rule consumes a turn. | 🟡 partial | Declared on rules and carried on candidates; interpreted by rules/control (phase 2). |
 | R8.62 | *Movement primitives › Each movement rule should specify:* Whether the movement is mandatory. | 🟡 partial | Declared on rules and carried on candidates; interpreted by rules/control (phase 2). |
 | R8.63 | *Movement primitives › Each movement rule should specify:* Whether further choices are required. | ✅ tested | `integration/move-choices.test.ts` — Movement-rule choices: one legal move per answer, asked when a destination has several, $choice in onExecute. |
-| R8.64 | *Movement primitives* This is an illustrative schema, not a requirement to use these exact property names. | ℹ️ info |  |
-| R8.65 | *Capture behavior* Capturing must be independently configurable from ordinary movement. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.66 | *Capture behavior › Support pieces that:* Move and capture identically. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.67 | *Capture behavior › Support pieces that:* Move and capture differently, like pawns. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.68 | *Capture behavior › Support pieces that:* Cannot capture. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.69 | *Capture behavior › Support pieces that:* Can capture friendly pieces. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.70 | *Capture behavior › Support pieces that:* Capture without moving. | ⬜ not started |  |
-| R8.71 | *Capture behavior › Support pieces that:* Capture a piece on a different square. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.72 | *Capture behavior › Support pieces that:* Capture multiple pieces. | ✅ tested | `unit/movement/primitives.test.ts` |
-| R8.73 | *Capture behavior › Support pieces that:* Capture pieces along a movement path. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.74 | *Capture behavior › Support pieces that:* Swap places with another piece. | ⬜ not started |  |
-| R8.75 | *Capture behavior › Support pieces that:* Convert captured pieces to another owner. | ⬜ not started |  |
-| R8.76 | *Capture behavior › Support pieces that:* Place captured pieces into a reserve. | 🟡 partial | `unit/state/state.test.ts` — State supports reserve location; capture-to-reserve action phase 2. |
-| R8.77 | *Capture behavior › Support pieces that:* Trigger additional effects when capturing. | ⬜ not started |  |
-| R8.78 | *Capture behavior › Support pieces that:* Require special conditions before capturing. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
-| R8.79 | *Piece state* Each piece instance should be able to store custom variables and effects. | 🟡 partial | `unit/state/state.test.ts` — Piece variables tested; effects system phase 2. |
-| R8.80 | *Piece state › Examples:* Number of times moved. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.81 | *Piece state › Examples:* Number of captures. | 🟡 partial | Fields exist on piece instances; updated by capture/transform actions (phase 2). |
-| R8.82 | *Piece state › Examples:* Whether it has moved before. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.83 | *Piece state › Examples:* Previous position. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.84 | *Piece state › Examples:* Health. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.85 | *Piece state › Examples:* Level. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.86 | *Piece state › Examples:* Experience. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.87 | *Piece state › Examples:* Remaining ability uses. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.88 | *Piece state › Examples:* Cooldowns. | 🟢 implemented | Expressible as a piece variable. |
-| R8.89 | *Piece state › Examples:* Whether it is frozen. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
-| R8.90 | *Piece state › Examples:* Whether it is immune to capture. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
-| R8.91 | *Piece state › Examples:* Temporary movement modifications. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
-| R8.92 | *Piece state › Examples:* Transformation history. | 🟡 partial | Fields exist on piece instances; updated by capture/transform actions (phase 2). |
-| R8.93 | *Piece state* Provide a way to initialize these values in the piece definition or override them in a starting position. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.94 | *Promotion and transformation* Promotion must not be restricted to pawns. | ⬜ not started |  |
-| R8.95 | *Promotion and transformation* Any piece should be capable of transforming into another piece under configurable conditions. | ⬜ not started |  |
-| R8.96 | *Promotion and transformation › Support:* Mandatory promotion. | ⬜ not started |  |
-| R8.97 | *Promotion and transformation › Support:* Optional promotion. | ⬜ not started |  |
-| R8.98 | *Promotion and transformation › Support:* Automatic promotion. | ⬜ not started |  |
-| R8.99 | *Promotion and transformation › Support:* Random promotion. | ⬜ not started |  |
-| R8.100 | *Promotion and transformation › Support:* Player-selected promotion. | ⬜ not started |  |
-| R8.101 | *Promotion and transformation › Support:* Engine-selected promotion. | ✅ tested | `integration/engines.test.ts` — Engine moves include promotion choices (UCI promotion letters mapped to the gamemode's options). |
-| R8.102 | *Promotion and transformation › Support:* Promotion into any allowed piece type. | ⬜ not started |  |
-| R8.103 | *Promotion and transformation › Support:* Promotion triggered by position, captures, variables, or other conditions. | ⬜ not started |  |
-| R8.104 | *Promotion and transformation › Support:* Preservation or resetting of individual piece state after transformation. | ⬜ not started |  |
-| R8.105 | *Promotion and transformation* The standard promotion interface must offer queen, rook, bishop, and knight choices, including underpromotion. | ✅ tested | `integration/promotion-review.test.ts`, `e2e/promotion-review.spec.ts` — Queen, rook, bishop and knight offered (including under-promotion). |
+| R8.64 | *Movement primitives › Each movement rule should specify:* Which pieces may be passed over: own, enemy and unowned pieces; minimum and maximum numbers of passed pieces (fixed or computed from piece or game variables); restrictions by piece type, tag, ownership, variables or properties; and conditions or dynamic expressions on each passed piece. These options combine, and existing definitions without them keep their behaviour. | ✅ tested | `integration/pass-through.test.ts`, `unit/ui/piece-animation.test.ts`, `e2e/audit-fixes.spec.ts` |
+| R8.65 | *Movement primitives › Each movement rule should specify:* An optional animation for the rule (style, duration, easing) that overrides the piece's default animation for moves made with that rule, in games, replays and multiplayer games. The editor shows a preview. | ✅ tested | `integration/pass-through.test.ts`, `unit/ui/piece-animation.test.ts`, `e2e/audit-fixes.spec.ts` |
+| R8.66 | *Movement primitives* This is an illustrative schema, not a requirement to use these exact property names. | ℹ️ info |  |
+| R8.67 | *Capture behavior* Capturing must be independently configurable from ordinary movement. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.68 | *Capture behavior › Support pieces that:* Move and capture identically. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.69 | *Capture behavior › Support pieces that:* Move and capture differently, like pawns. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.70 | *Capture behavior › Support pieces that:* Cannot capture. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.71 | *Capture behavior › Support pieces that:* Can capture friendly pieces. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.72 | *Capture behavior › Support pieces that:* Capture without moving. | ⬜ not started |  |
+| R8.73 | *Capture behavior › Support pieces that:* Capture a piece on a different square. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.74 | *Capture behavior › Support pieces that:* Capture multiple pieces. | ✅ tested | `unit/movement/primitives.test.ts` |
+| R8.75 | *Capture behavior › Support pieces that:* Capture pieces along a movement path. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.76 | *Capture behavior › Support pieces that:* Swap places with another piece. | ⬜ not started |  |
+| R8.77 | *Capture behavior › Support pieces that:* Convert captured pieces to another owner. | ⬜ not started |  |
+| R8.78 | *Capture behavior › Support pieces that:* Place captured pieces into a reserve. | 🟡 partial | `unit/state/state.test.ts` — State supports reserve location; capture-to-reserve action phase 2. |
+| R8.79 | *Capture behavior › Support pieces that:* Trigger additional effects when capturing. | ⬜ not started |  |
+| R8.80 | *Capture behavior › Support pieces that:* Require special conditions before capturing. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` |
+| R8.81 | *Piece state* Each piece instance should be able to store custom variables and effects. | 🟡 partial | `unit/state/state.test.ts` — Piece variables tested; effects system phase 2. |
+| R8.82 | *Piece state › Examples:* Number of times moved. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.83 | *Piece state › Examples:* Number of captures. | 🟡 partial | Fields exist on piece instances; updated by capture/transform actions (phase 2). |
+| R8.84 | *Piece state › Examples:* Whether it has moved before. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.85 | *Piece state › Examples:* Previous position. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.86 | *Piece state › Examples:* Health. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.87 | *Piece state › Examples:* Level. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.88 | *Piece state › Examples:* Experience. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.89 | *Piece state › Examples:* Remaining ability uses. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.90 | *Piece state › Examples:* Cooldowns. | 🟢 implemented | Expressible as a piece variable. |
+| R8.91 | *Piece state › Examples:* Whether it is frozen. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
+| R8.92 | *Piece state › Examples:* Whether it is immune to capture. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
+| R8.93 | *Piece state › Examples:* Temporary movement modifications. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
+| R8.94 | *Piece state › Examples:* Transformation history. | 🟡 partial | Fields exist on piece instances; updated by capture/transform actions (phase 2). |
+| R8.95 | *Piece state* Provide a way to initialize these values in the piece definition or override them in a starting position. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.96 | *Promotion and transformation* Promotion must not be restricted to pawns. | ⬜ not started |  |
+| R8.97 | *Promotion and transformation* Any piece should be capable of transforming into another piece under configurable conditions. | ⬜ not started |  |
+| R8.98 | *Promotion and transformation › Support:* Mandatory promotion. | ⬜ not started |  |
+| R8.99 | *Promotion and transformation › Support:* Optional promotion. | ⬜ not started |  |
+| R8.100 | *Promotion and transformation › Support:* Automatic promotion. | ⬜ not started |  |
+| R8.101 | *Promotion and transformation › Support:* Random promotion. | ⬜ not started |  |
+| R8.102 | *Promotion and transformation › Support:* Player-selected promotion. | ⬜ not started |  |
+| R8.103 | *Promotion and transformation › Support:* Engine-selected promotion. | ✅ tested | `integration/engines.test.ts` — Engine moves include promotion choices (UCI promotion letters mapped to the gamemode's options). |
+| R8.104 | *Promotion and transformation › Support:* Promotion into any allowed piece type. | ⬜ not started |  |
+| R8.105 | *Promotion and transformation › Support:* Promotion triggered by position, captures, variables, or other conditions. | ⬜ not started |  |
+| R8.106 | *Promotion and transformation › Support:* Preservation or resetting of individual piece state after transformation. | ⬜ not started |  |
+| R8.107 | *Promotion and transformation* The standard promotion interface must offer queen, rook, bishop, and knight choices, including underpromotion. | ✅ tested | `integration/promotion-review.test.ts`, `e2e/promotion-review.spec.ts` — Queen, rook, bishop and knight offered (including under-promotion). |
 
 ### §9. Assets and themes
 
@@ -724,7 +792,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R10.20 | *Implement configurable relationships:* Temporarily allied. | ✅ tested | `unit/state/state.test.ts` |
 | R10.21 | *Implement configurable relationships:* Independent. | ✅ tested | `unit/state/state.test.ts` |
 | R10.22 | A gamemode may allow these relationships to change during a game. | 🟡 partial | `unit/state/state.test.ts` — Relationship overrides in state (tested); content actions to change them phase 2. |
-| R10.23 | Support human players, local players, remote players, bots, automated controllers, spectators, and neutral non-player entities. | 🟡 partial | Human, local, bot and automated controllers (engine matches) exist; remote players and spectators arrive with online play (Phase 7). |
+| R10.23 | Support human players, local players, remote players, bots, automated controllers, spectators, and neutral non-player entities. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Remote players (multiplayer guests) and spectators added; human, local, bot and automated controllers already supported. |
 | R10.24 | Player elimination should not necessarily end the game. Remaining players must be able to continue according to the gamemode's rules. | 🟡 partial | Player status field exists; elimination flow phase 2. |
 
 ### §11. Boards
@@ -1237,7 +1305,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R22.24 | *The clock system must support:* Configurable behavior during disconnections. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R22.25 | *The clock system must support:* Configurable flag-fall consequences. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R22.26 | Separate real gameplay clocks from engine computation limits. | 🟢 implemented | Gameplay clocks (ClockSystem) are separate from any search budget; engine limits arrive with Phase 4 engine settings. |
-| R22.27 | Use authoritative clock state in multiplayer games rather than trusting each client independently. | ⬜ not started | Online play (Phase 7): the server owns the clock state; the session already supports an injected clock source. |
+| R22.27 | Use authoritative clock state in multiplayer games rather than trusting each client independently. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
 
 ### §23. Gamemodes
 
@@ -1456,8 +1524,9 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R27.40 | If a requested Elo is unsupported, approximate it through documented move-selection policies or other difficulty controls. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` — Below native: evaluation-weighted selection + deliberate mistakes; above native: full strength with scaled move time (engine strength policy data). |
 | R27.41 | Do not advertise estimated or requested Elo as a guaranteed measured playing strength. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` — Labels: native / ≈ estimated / Maximum; never shown as measured ratings. |
 | R27.42 | Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification "difficulty" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly. | ✅ tested | `integration/engines.test.ts`, `integration/engine-tactics.test.ts`, `integration/engines-patch.test.ts` — Elo-only strength; built-in engine Elo model (interpolated anchors), weakest settings measured to blunder free material most of the time. |
-| R27.43 | Bots must not block the graphical interface while computing moves. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R27.44 | Support engine cancellation, timeouts, worker termination, error recovery, and prevention of outdated engine results being applied to changed positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R27.43 | Opening books are selectable per game ("none" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged. | ✅ tested | `integration/engines-patch.test.ts`, `src/ui/bots.ts` |
+| R27.44 | Bots must not block the graphical interface while computing moves. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R27.45 | Support engine cancellation, timeouts, worker termination, error recovery, and prevention of outdated engine results being applied to changed positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 
 ### §28. Play modes
 
@@ -1473,57 +1542,70 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R28.8 | *Human versus engine* Start the game. | ✅ tested | `e2e/play.spec.ts` |
 | R28.9 | *Human versus human › Support:* Local pass-and-play. | ✅ tested | `e2e/play.spec.ts` |
 | R28.10 | *Human versus human › Support:* Multiple local players where supported. | 🟢 implemented | Seats are per player; any mix of humans and bots runs through the same validated session path for every player count. |
-| R28.11 | *Human versus human › Support:* Private online multiplayer. | ⬜ not started |  |
-| R28.12 | *Human versus human › Support:* Room creation and join codes. | ⬜ not started |  |
-| R28.13 | *Human versus human › Support:* Player-slot assignment. | ⬜ not started |  |
-| R28.14 | *Human versus human › Support:* Reconnection. | ⬜ not started |  |
-| R28.15 | *Human versus human › Support:* Spectating. | ⬜ not started |  |
-| R28.16 | *Human versus human › Support:* Synchronization of custom gamemode content. | ⬜ not started |  |
-| R28.17 | *Human versus human* Online games must use authoritative game-state validation. | ⬜ not started |  |
-| R28.18 | *Human versus human* All players must have matching validated game definitions or receive the required content pack before playing. | ⬜ not started |  |
-| R28.19 | *Human versus human* Do not trust clients to submit authoritative moves, clocks, random outcomes, or victory results. | ⬜ not started |  |
+| R28.11 | *Human versus human › Support:* Private online multiplayer. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Private lobbies with invitations, guests, spectators and bot seats. |
+| R28.12 | *Human versus human › Support:* Room creation and join codes. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Invitation and reply codes (copy/paste through any chat app). |
+| R28.13 | *Human versus human › Support:* Player-slot assignment. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Host assigns seats; guests take free seats; seat rotation for rematches. |
+| R28.14 | *Human versus human › Support:* Reconnection. | ✅ tested | `integration/multiplayer.test.ts` — Reconnection with token keeps seats; elapsed turn time preserved; clock pause per clock rules. |
+| R28.15 | *Human versus human › Support:* Spectating. | ✅ tested | `integration/multiplayer.test.ts` — Participants without a seat watch the game (host-filtered view). |
+| R28.16 | *Human versus human › Support:* Synchronization of custom gamemode content. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Session content transfer with progress, hash check and validation; tested with a custom gamemode only the host has. |
+| R28.17 | *Human versus human* Online games must use authoritative game-state validation. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
+| R28.18 | *Human versus human* All players must have matching validated game definitions or receive the required content pack before playing. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Session content transfer with progress, hash check and validation; tested with a custom gamemode only the host has. |
+| R28.19 | *Human versus human* Do not trust clients to submit authoritative moves, clocks, random outcomes, or victory results. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
 | R28.20 | *Human versus human* Public matchmaking, ratings, accounts, and large-scale competitive services may be treated as separate future systems rather than prerequisites for private multiplayer. | ⬜ not started |  |
 | R28.21 | *Human versus human* #### Private player-hosted multiplayer (permanent architectural decision, 2026-12-09) | ℹ️ info | Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14. |
 | R28.22 | *Human versus human* This application is for personal use and playing privately with friends. Multiplayer is therefore | ℹ️ info | Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14. |
 | R28.23 | *Human versus human* player-hosted; these requirements override any conflicting networking requirement elsewhere in this | ℹ️ info | Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14. |
 | R28.24 | *Human versus human* specification (references to "authoritative servers" or "server-side validation" mean the host's | ℹ️ info | Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14. |
-| R28.25 | *Human versus human › game session, not separate infrastructure):* Private, player-hosted multiplayer over direct peer-to-peer (or equivalent direct) connections. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
+| R28.25 | *Human versus human › game session, not separate infrastructure):* Private, player-hosted multiplayer over direct peer-to-peer (or equivalent direct) connections. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — WebRTC data channels with manual invitation/reply codes (src/networking/webrtc.ts); no signalling server. |
 | R28.26 | *Human versus human › game session, not separate infrastructure):* No dedicated authoritative servers, public matchmaking, public lobby directories, mandatory | 🟢 implemented | No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so. |
 | R28.27 | *Human versus human* accounts or login systems; no required paid services or recurring infrastructure costs. No | 🟢 implemented | No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so. |
 | R28.28 | *Human versus human* third-party service may be introduced silently or made mandatory. | 🟢 implemented | No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so. |
 | R28.29 | *Human versus human* The application remains fully functional offline for local play. | ✅ tested | `e2e/play.spec.ts` — Local play, saves and profiles need no network (e2e runs against a static build). |
-| R28.30 | *Human versus human* Friends connect through invitations, connection information or another intuitive private | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.31 | *Human versus human* mechanism. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.32 | *Human versus human* The host creates a persistent private lobby in which friends play multiple games, change | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.33 | *Human versus human* gamemodes, adjust settings and rematch without reconnecting. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.34 | *Human versus human* More than two participants, spectators and mixed human/bot players are supported. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.35 | *Human versus human* Only the host needs the required content packs: the required definitions, dependencies and assets | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.36 | *Human versus human* are transferred to guests as validated, isolated session content. Guests install nothing manually, | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.37 | *Human versus human* and transferred content never overwrites their own packs. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
+| R28.30 | *Human versus human* Friends connect through invitations, connection information or another intuitive private | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — WebRTC data channels with manual invitation/reply codes (src/networking/webrtc.ts); no signalling server. |
+| R28.31 | *Human versus human* mechanism. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — WebRTC data channels with manual invitation/reply codes (src/networking/webrtc.ts); no signalling server. |
+| R28.32 | *Human versus human* The host creates a persistent private lobby in which friends play multiple games, change | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — LobbyHost keeps one lobby over many games: rematch (seat swap), gamemode/clock changes, back to lobby. |
+| R28.33 | *Human versus human* gamemodes, adjust settings and rematch without reconnecting. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — LobbyHost keeps one lobby over many games: rematch (seat swap), gamemode/clock changes, back to lobby. |
+| R28.34 | *Human versus human* More than two participants, spectators and mixed human/bot players are supported. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Up to 16 participants; unseated participants spectate; bot seats run on the host. |
+| R28.35 | *Human versus human* Only the host needs the required content packs: the required definitions, dependencies and assets | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Host sends the self-contained RuleSnapshot in hashed chunks; guests validate it (checkSnapshot) and keep it in memory only; their packs are untouched. |
+| R28.36 | *Human versus human* are transferred to guests as validated, isolated session content. Guests install nothing manually, | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Host sends the self-contained RuleSnapshot in hashed chunks; guests validate it (checkSnapshot) and keep it in memory only; their packs are untouched. |
+| R28.37 | *Human versus human* and transferred content never overwrites their own packs. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Host sends the self-contained RuleSnapshot in hashed chunks; guests validate it (checkSnapshot) and keep it in memory only; their packs are untouched. |
 | R28.38 | *Human versus human* Simple local profiles (username, avatar, game history, statistics) without accounts or external | ✅ tested | `unit/persistence-store.test.ts`, `e2e/saves-6a.spec.ts` — Local profiles (name, avatar, statistics) and game history on the device; no accounts. |
 | R28.39 | *Human versus human* databases. | ✅ tested | `unit/persistence-store.test.ts`, `e2e/saves-6a.spec.ts` — Local profiles (name, avatar, statistics) and game history on the device; no accounts. |
-| R28.40 | *Human versus human* Networking is independent of Electron-specific functionality so future mobile clients can join. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.41 | *Human versus human* Connections are private and authenticated to the invited participants; every incoming message, | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.42 | *Human versus human* content item and action is validated. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.43 | *Human versus human* Hidden-information rules hold: each guest receives only the information they may see (§34). | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.44 | *Human versus human* The host's existing GameSession coordinates game state, clocks and validation. This is not a | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.45 | *Human versus human* dedicated server and requires no separate infrastructure. | ⬜ not started | Phase 6B (direction recorded in docs/ARCHITECTURE.md §12b). |
-| R28.46 | *Human versus human* Direct connections cannot be guaranteed across every home network, NAT and firewall without | 🟡 partial | `docs/ARCHITECTURE.md` — Limitations and infrastructure-free options documented (ARCHITECTURE §12b, saves-and-sharing guide); in-app statement comes with 6B. |
-| R28.47 | *Human versus human* relay infrastructure. The application must state these limitations honestly, prefer | 🟡 partial | `docs/ARCHITECTURE.md` — Limitations and infrastructure-free options documented (ARCHITECTURE §12b, saves-and-sharing guide); in-app statement comes with 6B. |
-| R28.48 | *Human versus human* infrastructure-free options (same network, manual port forwarding, user-chosen optional relays or | 🟡 partial | `docs/ARCHITECTURE.md` — Limitations and infrastructure-free options documented (ARCHITECTURE §12b, saves-and-sharing guide); in-app statement comes with 6B. |
-| R28.49 | *Human versus human* VPN-style overlays the players already use) and never promise universal connectivity. | 🟡 partial | `docs/ARCHITECTURE.md` — Limitations and infrastructure-free options documented (ARCHITECTURE §12b, saves-and-sharing guide); in-app statement comes with 6B. |
-| R28.50 | *Engine versus engine* Select an independent bot profile for each player. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.51 | *Engine versus engine* Configure engine settings independently. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.52 | *Engine versus engine* Select the gamemode. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.53 | *Engine versus engine* Select the starting position. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.54 | *Engine versus engine* Select the clock. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.55 | *Engine versus engine* Start, pause, and resume where permitted. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.56 | *Engine versus engine* Change playback speed. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.57 | *Engine versus engine* Step forward one action at a time. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.58 | *Engine versus engine* Run multiple automated matches. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.59 | *Engine versus engine* View results and statistics. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.60 | *Engine versus engine* Save game replays. | 🟡 partial | Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet). |
-| R28.61 | *Mixed controllers* The underlying system should allow arbitrary combinations of humans and bots in gamemodes supporting more than two players. | 🟢 implemented | Seats are per player; any mix of humans and bots runs through the same validated session path for every player count. |
+| R28.40 | *Human versus human* Networking is independent of Electron-specific functionality so future mobile clients can join. | ✅ tested | `integration/multiplayer.test.ts`, `architecture/layering.test.ts` — src/networking is a core layer (no node:/electron/react imports; architecture test) using only the standard WebRTC API. |
+| R28.41 | *Human versus human* Connections are private and authenticated to the invited participants; every incoming message, | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Invitation secret + per-participant reconnect token; size/rate limits; parseGuestMessage validation; seat ownership checks. |
+| R28.42 | *Human versus human* content item and action is validated. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Invitation secret + per-participant reconnect token; size/rate limits; parseGuestMessage validation; seat ownership checks. |
+| R28.43 | *Human versus human* Hidden-information rules hold: each guest receives only the information they may see (§34). | ✅ tested | `integration/multiplayer.test.ts` — Per-viewer views (viewFor): hidden pieces and their history removed, random state withheld. |
+| R28.44 | *Human versus human* The host's existing GameSession coordinates game state, clocks and validation. This is not a | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
+| R28.45 | *Human versus human* dedicated server and requires no separate infrastructure. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
+| R28.46 | *Human versus human* Direct connections cannot be guaranteed across every home network, NAT and firewall without | 🟢 implemented | `docs/guides/multiplayer.md`, `src/ui/LobbyScreen.tsx` — Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only. |
+| R28.47 | *Human versus human* relay infrastructure. The application must state these limitations honestly, prefer | 🟢 implemented | `docs/guides/multiplayer.md`, `src/ui/LobbyScreen.tsx` — Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only. |
+| R28.48 | *Human versus human* infrastructure-free options (same network, manual port forwarding, user-chosen optional relays or | 🟢 implemented | `docs/guides/multiplayer.md`, `src/ui/LobbyScreen.tsx` — Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only. |
+| R28.49 | *Human versus human* VPN-style overlays the players already use) and never promise universal connectivity. | 🟢 implemented | `docs/guides/multiplayer.md`, `src/ui/LobbyScreen.tsx` — Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only. |
+| R28.50 | *Human versus human* Multiplayer clocks are managed locally: each device times its own player's turns with a monotonic clock and stops that clock when the move is submitted locally, so network latency is not charged to the player. The host coordinates and validates clock values, applies increments, delays and extra turns per the clock rules, handles disconnections, reconnections and timeouts (including players who stop answering), and prevents double deductions and drift. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` |
+| R28.51 | *Human versus human* Joining uses one reusable lobby code per lobby, short and readable, shared with every friend; guests enter the same code and join without exchanging reply codes. Longer codes or links carry an address or relay when needed. Manual WebRTC invitation and reply codes remain as a fallback. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts`, `integration/lan.test.ts` — One code (40-bit, Crockford base32) for all guests; code@address and relay links; manual WebRTC codes kept. |
+| R28.52 | *Human versus human* Ways to find a lobby are clearly distinguished: the same network (LAN discovery, no internet), direct connections to an address (VPN overlays or a forwarded port), and an optional signalling relay chosen by the players (documented with its dependency, privacy implications and limitations). Gameplay, lobby state and content transfers stay player-hosted. | ✅ tested | `integration/lan.test.ts`, `e2e/multiplayer.spec.ts` — LAN discovery (desktop, UDP + WebSocket), direct ws:// address, optional self-hostable relay (npm run relay), manual fallback. |
+| R28.53 | *Human versus human* Lobby access is protected (new lobbies start locked, asking the host to let people in): codes can expire, wrong codes are rate-limited, the host can require approval, lock the lobby, kick participants and generate a new code that immediately invalidates the old one; kicked participants cannot reconnect with previously issued credentials. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
+| R28.54 | *Human versus human* Participants reconnect automatically wherever the route allows it. | ✅ tested | `integration/lobby-codes.test.ts` — Guests re-dial the code with their token (backoff up to 3 min); manual WebRTC connections need a new invitation. |
+| R28.55 | *Human versus human* When the host leaves (on purpose or unexpectedly), host responsibilities move automatically to the next eligible connected participant in join order, preserving membership, chat, settings, seats, transferred content, readiness and a running game (clocks, random state, history, variables, pending choices); only one participant can become host; hidden information stays protected (no unrestricted game states for ordinary guests); when migration cannot be done safely the last valid state is kept with a clear recovery option. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts` — Deputy (next in join order able to host) takes over with its backup; sealed backup + key holder for hidden information; recovery: saved games. |
+| R28.56 | *Human versus human* Multiplayer games are saved through the normal persistence system for each participant (respecting hidden information), can be reviewed, analysed, exported and, where supported, resumed, and count once in statistics regardless of reconnections or host changes. | ✅ tested | `integration/online-saves.test.ts` — Autosaved per lobby game (net-<lobby>-<game>); guests save their own view; statistics once per game. |
+| R28.57 | *Human versus human* The local profile (username, picture, colour, short public line) is editable from the main menu and the lobby, shows personal history and statistics, shares its public part with lobbies, and players are identified by a persistent local identity rather than by their displayed name. | 🟢 implemented | `src/ui/ProfileScreen.tsx`, `integration/online-saves.test.ts` — Profile screen from the menu and lobby; public card shared; persistent random identity. |
+| R28.58 | *Human versus human* Settings that change how a game is played (premoves and their clock cost, training aids, takebacks) are game settings: chosen in the game setup (singleplayer and multiplayer), saved with the game, the same for every participant, synchronized in lobbies and fixed during a game; the host's last choices are remembered. Every participant sees running clocks tick, whichever device measures them. Premove clock cost defaults to 0.5 seconds. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
+| R28.59 | *Human versus human* The lobby's game setup reuses the singleplayer setup building blocks (searchable categorized gamemodes, starting-board cards with previews, time controls, gamemode parameters, game options) with changes synchronized to participants. | ✅ tested | `e2e/multiplayer.spec.ts` — src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog. |
+| R28.60 | *Human versus human* Player definitions decide who may play a seat: nobody-controlled, neutral and hidden players need no assignment and are excluded from seat claiming, side swapping, random assignment and bot autofill, with the same eligibility logic in singleplayer and multiplayer. | ✅ tested | `integration/lobby-codes.test.ts` — src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill). |
+| R28.61 | *Human versus human* Seats can be claimed or left by every participant including the host; the host can also assign seats, lock seats, shuffle selected, seated or all eligible participants (extra participants become spectators), fill empty seats with a default, individual or random compatible bot with strength settings, swap sides and randomize rematches. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts` — claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle. |
+| R28.62 | *Human versus human* The private lobby is an enjoyable place to wait rather than a bare waiting screen: avatars, usernames, readiness and connection status; profiles and statistics; previews of the gamemode, starting board and settings; seat assignment, team selection and bot configuration; private chat; shared grid-based pastimes in the middle of the lobby (switchable, including one played on a chess board) that everyone can join or leave at any time, independent of readiness and game settings, responsive for every participant (not only the host), which pause when a game starts; automatic content synchronization with visible progress; rematches and gamemode changes without reconnecting. It is responsive, matches the application's style and adds no unnecessary dependencies. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
+| R28.63 | *Engine versus engine* Select an independent bot profile for each player. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.64 | *Engine versus engine* Configure engine settings independently. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.65 | *Engine versus engine* Select the gamemode. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.66 | *Engine versus engine* Select the starting position. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.67 | *Engine versus engine* Select the clock. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.68 | *Engine versus engine* Start, pause, and resume where permitted. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.69 | *Engine versus engine* Change playback speed. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.70 | *Engine versus engine* Step forward one action at a time. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.71 | *Engine versus engine* Run multiple automated matches. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.72 | *Engine versus engine* View results and statistics. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.73 | *Engine versus engine* Save game replays. | 🟡 partial | Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet). |
+| R28.74 | *Mixed controllers* The underlying system should allow arbitrary combinations of humans and bots in gamemodes supporting more than two players. | 🟢 implemented | Seats are per player; any mix of humans and bots runs through the same validated session path for every player count. |
 
 ### §29. Visual design and playing experience
 
@@ -1585,7 +1667,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R29.54 | *Premoves › Support:* Automatic execution when the player's turn begins. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.55 | *Premoves › Support:* Cancellation if a premove becomes illegal. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.56 | *Premoves › Support:* Correct interaction with extra turns and skipped turns. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
-| R29.57 | *Premoves › Support:* Configurable clock cost. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
+| R29.57 | *Premoves › Support:* Configurable clock cost (a game setting, default 0.5 seconds). | ✅ tested | `unit/ui/controller.test.ts`, `integration/lobby-codes.test.ts` — Game option premoveCostMs (default 500 ms) charged by the session. |
 | R29.58 | *Premoves › Support:* Gamemode-specific premove permissions. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.59 | *Premoves* A premove may be queued even when the intended destination is not currently legal but could become legal before execution. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.60 | *Premoves* Always validate premoves against the authoritative game state when they execute. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts`, `e2e/engines.spec.ts` |
@@ -1864,7 +1946,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R33.36 | *Support:* Branching into a sandbox from an earlier position. | ✅ tested | `integration/review.test.ts` — ✎ explore from a shown position (sandbox branch), also in loaded games. |
 | R33.37 | Support undo and redo in appropriate local or sandbox games. | ✅ tested | `unit/ui/controller-undo.test.ts`, `e2e/saves-6a.spec.ts` |
 | R33.38 | Undo must restore the complete game state, including variables, clocks, effects, and randomness, rather than merely moving a piece back. | ✅ tested | `unit/ui/controller-undo.test.ts` — Undo restores the complete snapshot (state compared without clocks; clocks are rebased). |
-| R33.39 | Online takebacks, if supported, must require authoritative approval according to the gamemode's policy. | ⬜ not started | Online takebacks: Phase 6B (undo is disabled in online games). |
+| R33.39 | Online takebacks, if supported, must require authoritative approval according to the gamemode's policy. | 🟢 implemented | Online takebacks are not offered (undo disabled in multiplayer games), so no unauthorised takeback is possible. |
 | R33.40 | Reviewing previous positions during a live game must not accidentally modify the live position. | ✅ tested | `unit/ui/controller.test.ts` |
 | R33.41 | For standard chess, support PGN and FEN. | ✅ tested | `integration/import-export.test.ts`, `integration/standard-chess.test.ts` |
 | R33.42 | For custom gamemodes, provide a documented extended game and replay format. | 🟢 implemented | docs/guides/saves-and-sharing.md documents modular-chess/game v1; parse/restore tested in save-restore.test.ts. |
@@ -1885,7 +1967,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R34.9 | *Support configurable visibility for:* Engine evaluations. | ⬜ not started |  |
 | R34.10 | This should make future variants such as Fog of War and hidden-piece chess possible. | ⬜ not started |  |
 | R34.11 | Separate the authoritative game state from each player's permitted view. | ⬜ not started |  |
-| R34.12 | In multiplayer, hidden information must not be sent to unauthorized clients merely because the interface does not display it. | ⬜ not started |  |
+| R34.12 | In multiplayer, hidden information must not be sent to unauthorized clients merely because the interface does not display it. | ✅ tested | `integration/multiplayer.test.ts` — Per-viewer views (viewFor): hidden pieces and their history removed, random state withheld. |
 | R34.13 | Bot profiles should also declare whether they operate on full game information or only the information available to their controlled player. | 🟡 partial | Bot profiles declare `information` (full \| player); enforcement arrives with hidden information (Phase 6). |
 
 ### §35. Example challenge compatibility
@@ -1991,7 +2073,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R37.4 | *The application must remain responsive during:* Trigger execution. | 🟢 implemented | Handlers are indexed per event type/timing; events without listeners are not built; triggers run only on events/checkpoints, never per frame. |
 | R37.5 | *The application must remain responsive during:* Content reloading. | 🟡 partial | `unit/content/loader.test.ts` — Async reload; running games unaffected. |
 | R37.6 | *The application must remain responsive during:* Automated simulations. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R37.7 | *The application must remain responsive during:* Multiplayer synchronization. | ⬜ not started |  |
+| R37.7 | *The application must remain responsive during:* Multiplayer synchronization. | ✅ tested | `integration/multiplayer.test.ts` — Locally timed clocks: guest reports measured think time, host charges it (exact in tests with latency/jitter), fallback timeouts. |
 | R37.8 | Use appropriate background workers or asynchronous processing for expensive computations. | ⬜ not started |  |
 | R37.9 | Do not repeatedly reload and parse all JSON files for every move. | ✅ tested | `unit/content/snapshot.test.ts`, `unit/movement/primitives.test.ts`, `unit/expressions/expressions.test.ts`, `unit/events/bus.test.ts` |
 | R37.10 | Compile or normalize validated definitions into efficient runtime structures. | ✅ tested | `unit/content/snapshot.test.ts`, `unit/movement/primitives.test.ts`, `unit/expressions/expressions.test.ts`, `unit/events/bus.test.ts` |
@@ -2013,7 +2095,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R38.5 | *Validate content:* Before testing. | ⬜ not started |  |
 | R38.6 | *Validate content:* Before starting a game. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
 | R38.7 | *Validate content:* Before importing a pack. | ⬜ not started |  |
-| R38.8 | *Validate content:* Before multiplayer synchronization. | ⬜ not started |  |
+| R38.8 | *Validate content:* Before multiplayer synchronization. | 🟢 implemented | `src/networking/guest.ts` — Guests validate transferred content (checkSnapshot + hash) before any game starts. |
 | R38.9 | Distinguish between errors, warnings, and informational suggestions. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
 | R38.10 | Where possible, identify the exact file, property, identifier, and related definitions causing a problem. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
 | R38.11 | Do not crash the entire application because one custom definition is invalid. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
@@ -2125,11 +2207,11 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R40.67 | *Persistence and multiplayer tests › Verify:* Saving and restoring complete game state. | ✅ tested | `integration/save-restore.test.ts` |
 | R40.68 | *Persistence and multiplayer tests › Verify:* Reproducing random events. | ⬜ not started |  |
 | R40.69 | *Persistence and multiplayer tests › Verify:* Replay accuracy. | ✅ tested | `integration/save-restore.test.ts`, `integration/import-export.test.ts` |
-| R40.70 | *Persistence and multiplayer tests › Verify:* Reconnection. | ⬜ not started |  |
-| R40.71 | *Persistence and multiplayer tests › Verify:* Content synchronization. | ⬜ not started |  |
-| R40.72 | *Persistence and multiplayer tests › Verify:* Clock synchronization. | ⬜ not started |  |
-| R40.73 | *Persistence and multiplayer tests › Verify:* Host-side move validation (the host's game session; no dedicated server). | ⬜ not started | Phase 6B. |
-| R40.74 | *Persistence and multiplayer tests › Verify:* Prevention of unauthorized state modifications. | ⬜ not started |  |
+| R40.70 | *Persistence and multiplayer tests › Verify:* Reconnection. | ✅ tested | `integration/multiplayer.test.ts` — Reconnection with token keeps seats; elapsed turn time preserved; clock pause per clock rules. |
+| R40.71 | *Persistence and multiplayer tests › Verify:* Content synchronization. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Session content transfer with progress, hash check and validation; tested with a custom gamemode only the host has. |
+| R40.72 | *Persistence and multiplayer tests › Verify:* Clock synchronization. | ✅ tested | `integration/multiplayer.test.ts` — Locally timed clocks: guest reports measured think time, host charges it (exact in tests with latency/jitter), fallback timeouts. |
+| R40.73 | *Persistence and multiplayer tests › Verify:* Host-side move validation (the host's game session; no dedicated server). | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
+| R40.74 | *Persistence and multiplayer tests › Verify:* Prevention of unauthorized state modifications. | ✅ tested | `integration/multiplayer.test.ts` — Stale, illegal, foreign-seat, malformed and flooding messages are refused/ignored. |
 
 ### §41. Documentation
 
@@ -2232,10 +2314,10 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R42.63 | *Phase 6: Persistence and networking › Phase 6A — persistence, history and content sharing:* Content-pack archives and import/export of games, PGN and FEN. | ✅ tested | `integration/archives.test.ts`, `integration/import-export.test.ts` |
 | R42.64 | *Phase 6: Persistence and networking › Phase 6A — persistence, history and content sharing:* Local profiles and statistics. | ✅ tested | `unit/persistence-store.test.ts`, `e2e/saves-6a.spec.ts` |
 | R42.65 | *Phase 6: Persistence and networking › Phase 6A — persistence, history and content sharing:* Session serialization reusable for networking. | 🟢 implemented | serializeGame/restoreGame and GameSession.restoreState/replayRecord are transport-independent; 6B will reuse them. |
-| R42.66 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Host lobbies, invitations, guests, spectators and mixed human/bot seats. | ⬜ not started | Phase 6B. |
-| R42.67 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Session content transfer to guests. | ⬜ not started | Phase 6B. |
-| R42.68 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Host-validated actions, clock synchronization and per-player views. | ⬜ not started | Phase 6B. |
-| R42.69 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Reconnection. | ⬜ not started | Phase 6B. |
+| R42.66 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Host lobbies, invitations, guests, spectators and mixed human/bot seats. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Private lobbies with invitations, guests, spectators and bot seats. |
+| R42.67 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Session content transfer to guests. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Session content transfer with progress, hash check and validation; tested with a custom gamemode only the host has. |
+| R42.68 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Host-validated actions, clock synchronization and per-player views. | ✅ tested | `integration/multiplayer.test.ts` — Locally timed clocks: guest reports measured think time, host charges it (exact in tests with latency/jitter), fallback timeouts. |
+| R42.69 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Reconnection. | ✅ tested | `integration/multiplayer.test.ts` — Reconnection with token keeps seats; elapsed turn time preserved; clock pause per clock rules. |
 | R42.70 | *Phase 7: Modularity verification and polish* Challenge-inspired example definitions. | ⬜ not started |  |
 | R42.71 | *Phase 7: Modularity verification and polish* Complex variant tests. | ⬜ not started |  |
 | R42.72 | *Phase 7: Modularity verification and polish* Performance testing. | ⬜ not started |  |
@@ -2275,7 +2357,7 @@ All **1740** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R43.23 | *The project should only be considered complete when the following requirements are satisfied:* The interface supports drag and drop, click movement, highlighting, arrows, sounds, promotion choices, and premoves. | ✅ tested | `e2e/play.spec.ts`, `integration/king-capture.test.ts`, `integration/standard-chess.test.ts` |
 | R43.24 | *The project should only be considered complete when the following requirements are satisfied:* Custom gamemodes can expose their own settings and statistics in the playing interface. | ✅ tested | `e2e/play.spec.ts` — Gamemode parameters become play-setup controls; display.variables appear on player bars. |
 | R43.25 | *The project should only be considered complete when the following requirements are satisfied:* A supported custom gamemode can be exported and imported as a content pack. | ✅ tested | `integration/archives.test.ts` |
-| R43.26 | *The project should only be considered complete when the following requirements are satisfied:* Private multiplayer validates actions against the host's game session (player-hosted; no dedicated servers). | ⬜ not started | Phase 6B. |
+| R43.26 | *The project should only be considered complete when the following requirements are satisfied:* Private multiplayer validates actions against the host's game session (player-hosted; no dedicated servers). | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
 | R43.27 | *The project should only be considered complete when the following requirements are satisfied:* Existing games remain reproducible after their original content files are edited. | ✅ tested | `integration/save-restore.test.ts` — Saved games carry their rule snapshot and play after the pack is edited or removed. |
 | R43.28 | *The project should only be considered complete when the following requirements are satisfied:* The documentation explains how to add new content and extend generic primitives. | 🟡 partial |  |
 | R43.29 | *The project should only be considered complete when the following requirements are satisfied:* Representative challenge-inspired variants demonstrate that the architecture is genuinely modular. | ⬜ not started |  |

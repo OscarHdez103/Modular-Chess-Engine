@@ -128,7 +128,7 @@ export function createProvider(engineId: string, engine: JsonObject, platform: E
   return platform.genericEngine?.(engineId, engine) ?? new GenericEngine(engineId, engine);
 }
 
-export function createSeats(registry: ContentRegistry, session: GameSession, choices: Record<string, BotChoice>, platform: EnginePlatform = {}, resources: EngineResources = {}): Map<string, BotSeat> {
+export function createSeats(registry: ContentRegistry, session: GameSession, choices: Record<string, BotChoice>, platform: EnginePlatform = {}, resources: EngineResources = {}, bookChoice?: string | null): Map<string, BotSeat> {
   const seats = new Map<string, BotSeat>();
   for (const [player, c] of Object.entries(choices)) {
     if (!session.state.players[player]) continue;
@@ -137,7 +137,7 @@ export function createSeats(registry: ContentRegistry, session: GameSession, cho
     let profile = registry.get(c.profile) as JsonObject;
     const o = profile.openings as { books?: string[]; useBooks?: boolean } | false | undefined;
     if (o !== false && o?.useBooks !== false) {
-      const books = o?.books?.length ? o.books.map((b) => registry.get(b)).filter(Boolean) : applicableBooks(registry, session);
+      const books = o?.books?.length ? o.books.map((b) => registry.get(b)).filter(Boolean) : applicableBooks(registry, session, bookChoice);
       profile = { ...profile, openings: { ...(o ?? {}), books } as never };
     }
     const engineId = String(profile.engine);
@@ -181,15 +181,31 @@ export function analysisEngineFor(registry: ContentRegistry, session: GameSessio
  * those written for a gamemode with the same starting boards and rule sets (e.g. a copy of Standard
  * Chess with different assistance settings). Book moves are still checked against legal actions.
  */
-export function applicableBooks(registry: ContentRegistry, session: GameSession): JsonObject[] {
-  const gm = session.world.gamemode as JsonObject | undefined;
+/** Every opening book that fits the game, the default first (gamemode `openingBooks` order). */
+export function availableBooks(registry: ContentRegistry, gm: JsonObject | undefined): JsonObject[] {
   if (!gm) return [];
   const gmId = String(gm.id ?? "");
   const sig = (g: JsonObject | undefined) => (g ? JSON.stringify([g.startingBoards, g.rulesets, g.board ?? null]) : "");
   const mine = sig(gm);
   const listed = new Set((gm.openingBooks as string[] | undefined) ?? []);
+  const fits = (e: { id: string; raw: JsonObject }) => listed.has(e.id) || ((e.raw.gamemodes as string[] | undefined) ?? []).some((g) => g === gmId || sig(registry.get(g) as JsonObject | undefined) === mine);
+  // Order: this gamemode's list, else the list of the gamemode it mirrors (same boards and rules).
+  const order = (gm.openingBooks as string[] | undefined) ?? (registry.list("gamemode").map((e) => registry.get(e.id) as JsonObject | undefined).find((g) => g && g.id !== gmId && sig(g) === mine && Array.isArray(g.openingBooks))?.openingBooks as string[] | undefined) ?? [];
+  const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
   return registry
     .list("opening_book")
-    .filter((e) => listed.has(e.id) || ((e.raw.gamemodes as string[] | undefined) ?? []).some((g) => g === gmId || sig(registry.get(g) as JsonObject | undefined) === mine))
+    .filter(fits)
+    .sort((a, b) => rank(a.id) - rank(b.id))
     .map((e) => registry.get(e.id) as JsonObject);
+}
+
+/**
+ * The opening book used in a game: the chosen one ("none" for no book), else the default — the
+ * first available.
+ */
+export function applicableBooks(registry: ContentRegistry, session: GameSession, choice?: string | null): JsonObject[] {
+  if (choice === "none") return [];
+  const all = availableBooks(registry, session.world.gamemode as JsonObject | undefined);
+  const chosen = choice ? all.find((b) => b.id === choice) : undefined;
+  return chosen ? [chosen] : all.slice(0, 1);
 }

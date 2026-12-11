@@ -2260,7 +2260,7 @@
     },
     {
       "title": "setEngineSettings",
-      "description": "Changes engine-scope variables of a player (difficulty, Elo, depth, node/time limits). The bot profile reads them.",
+      "description": "Changes engine-scope variables of a player (target Elo, depth, node/time limits). The bot profile reads them.",
       "type": "object",
       "additionalProperties": false,
       "required": [

@@ -1,0 +1,17 @@
+{
+  "name": "Checked King",
+  "actions": [
+    {
+      "type": "modifyVariable",
+      "scope": "player",
+      "key": "checksTaken",
+      "operation": "subtract",
+      "value": 1,
+      "target": "$affectedPlayer"
+    }
+  ],
+  "schemaVersion": 1,
+  "description": "",
+  "event": "player.checked",
+  "priority": 1
+}

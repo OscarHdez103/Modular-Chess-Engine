@@ -27,7 +27,7 @@ describe("review analysis of historical positions", () => {
     const F = "8/4P3/8/8/8/1k6/8/K7 w - - 0 1";
     const mk = () => r.createSessionFromFen(CLASSIC, F, { seed: "t", clock: null } as never);
     const s = mk();
-    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     for (const m of ["e8=Q", "Kc3", "Qe3+", "Kb4", "Kb2"]) expect(ctl.play(m).ok).toBe(true);
     ctl.resign("black");
     ctl.attachAnalysis(await stockfish(), { limits: { depth: 8 }, deepLimits: { depth: 9 }, replay: mk, wanted: true, info: { engine: "sf", level: "full", approximations: [] } });
@@ -48,7 +48,7 @@ describe("review analysis of historical positions", () => {
     const r = await runtime();
     const mk = () => r.createSession(CLASSIC, { seed: "t", clock: null } as never);
     const s = mk();
-    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     for (const m of ["f3", "e5", "g4", "Qh4"]) expect(ctl.play(m).ok).toBe(true);
     ctl.attachAnalysis(await stockfish(), { limits: { depth: 12 }, deepLimits: { depth: 13 }, replay: mk, wanted: true, info: { engine: "sf", level: "full", approximations: [] } });
     expect(await until(() => s.state.history.actions.every((a) => a.analysis))).toBe(true);
@@ -61,7 +61,7 @@ describe("review analysis of historical positions", () => {
   it("a position that cannot be rebuilt is 'no evaluation', never 0.00, and classifies nothing", async () => {
     const r = await runtime();
     const s = r.createSession(CLASSIC, { clock: null } as never);
-    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     for (const m of ["e4", "e5", "Nf3"]) ctl.play(m);
     ctl.resign("black");
     // A replay that diverges from the game (another opening): positions after it cannot be rebuilt.
@@ -82,7 +82,7 @@ describe("review analysis of historical positions", () => {
     const F = "4k3/8/4p3/8/8/8/8/3QK3 w - - 0 1";
     const mk = () => r.createSessionFromFen(CLASSIC, F, { seed: "t", clock: null } as never);
     const s = mk();
-    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     ctl.play("Qd5");
     ctl.play("exd5");
     ctl.resign("white");

@@ -74,4 +74,14 @@ test("importing a PGN with comments and replaying it", async ({ page }) => {
   await page.getByTestId("game-open").click();
   await expect(page.getByTestId("move-list")).toContainText("Qh4#");
   await expect(page.getByTestId("annotation")).toContainText("Fool's mate");
+  // Replaying does not add the game again.
+  await page.waitForTimeout(800);
+  await page.getByTestId("game-exit").click();
+  await page.getByTestId("menu-library").click();
+  await expect(page.getByTestId("game-list").locator("li")).toHaveCount(1);
+  // The "⋯" menu opens above the other cards and closes when clicking elsewhere.
+  await page.locator("details.more summary").first().click();
+  await expect(page.getByTestId("game-delete")).toBeVisible();
+  await page.getByTestId("library").click({ position: { x: 5, y: 5 } }).catch(() => page.mouse.click(5, 5));
+  await expect(page.getByTestId("game-delete")).toBeHidden();
 });

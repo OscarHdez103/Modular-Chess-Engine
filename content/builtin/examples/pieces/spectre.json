@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:piece/spectre",
+  "name": "Spectre",
+  "description": "Moves like a bishop but only by drifting through other pieces: it must pass at least one piece before it can stop, may pass as many pieces as its \"charges\" (starting at 2), and can pass only pieces worth less than 5 that are not royal. Advanced pass-through: a minimum, a computed maximum and a condition.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "symbol": "S",
+  "materialValue": 3.5,
+  "variables": [
+    {
+      "key": "charges",
+      "type": "integer",
+      "default": 2,
+      "min": 0
+    }
+  ],
+  "movementRules": [
+    {
+      "id": "drift",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited",
+      "path": {
+        "passThrough": {
+          "friendly": true,
+          "enemy": true,
+          "min": 1,
+          "max": "$piece.vars.charges",
+          "pieces": {
+            "notTags": [
+              "royal"
+            ],
+            "condition": {
+              "type": "compare",
+              "left": "$passed.materialValue",
+              "operator": "less",
+              "right": 5
+            }
+          }
+        }
+      },
+      "animation": {
+        "style": "fade",
+        "durationMs": 350,
+        "easing": "ease-in-out"
+      }
+    }
+  ],
+  "appearance": {
+    "glyph": "bishop",
+    "tint": "#7b6fd0",
+    "indicators": [
+      {
+        "text": "$piece.vars.charges",
+        "position": "topRight",
+        "preview": "2"
+      }
+    ]
+  }
+}

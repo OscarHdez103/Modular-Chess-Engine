@@ -28,12 +28,16 @@ export function bookMove(s: GameSession, books: (JsonObject | string)[], seed: s
   const defs = s.world.snapshot.definitions;
   const gm = String(s.world.gamemode?.id ?? "");
   // Resolved books were chosen for this game by the caller; ids and snapshot books must list the gamemode.
+  // Without a choice: the gamemode's default book (first of its openingBooks), else every book listing it.
+  const preferred = ((s.world.gamemode?.openingBooks as string[] | undefined) ?? []).map((id) => defs[id]).find(Boolean) as JsonObject | undefined;
   const list = books.length
     ? books.map((b) => (typeof b === "string" ? defs[b] : b)).filter((b): b is JsonObject => !!b)
-    : Object.entries(defs)
-        .filter(([id]) => id.includes(":opening_book/"))
-        .map(([, d]) => d)
-        .filter((b): b is JsonObject => !!b && ((b.gamemodes as string[] | undefined) ?? []).includes(gm));
+    : preferred
+      ? [preferred]
+      : Object.entries(defs)
+          .filter(([id]) => id.includes(":opening_book/"))
+          .map(([, d]) => d)
+          .filter((b): b is JsonObject => !!b && ((b.gamemodes as string[] | undefined) ?? []).includes(gm));
   if (!list.length) return null;
   const history = s.state.history.actions.map((a) => String((a.data as { san?: string }).san ?? "").replace(/[+#]$/, ""));
   const weights = new Map<string, number>();

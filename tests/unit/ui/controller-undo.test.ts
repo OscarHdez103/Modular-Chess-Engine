@@ -13,7 +13,7 @@ const strip = (s: object) => {
 describe("GameController undo / redo", () => {
   it("takes back moves with their complete state and replays them exactly", async () => {
     const s = await game();
-    const ctl = new GameController(s, { humanPlayers: [...s.state.playerOrder], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: [...s.state.playerOrder], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     const start = strip(s.state);
     ctl.play("e4");
     const afterE4 = strip(s.state);
@@ -44,7 +44,7 @@ describe("GameController undo / redo", () => {
 
   it("with one human seat, undo also takes back the opponent's reply", async () => {
     const s = await game();
-    const ctl = new GameController(s, { humanPlayers: ["white"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     ctl.play("e4");
     ctl.play("e5");
     ctl.play("Nf3");
@@ -57,7 +57,7 @@ describe("GameController undo / redo", () => {
 
   it("undo is unavailable when disabled (online games)", async () => {
     const s = await game();
-    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     ctl.undoEnabled = false;
     ctl.play("e4");
     expect(ctl.canUndo).toBe(false);

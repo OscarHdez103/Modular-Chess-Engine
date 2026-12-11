@@ -1,0 +1,9 @@
+{
+  // Modular Chess connection service (does not host the game). Deploy: double-click deploy.bat.
+  "name": "modular-chess",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": { "bindings": [{ "name": "LOBBIES", "class_name": "LobbyRelay" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LobbyRelay"] }],
+  "observability": { "enabled": false }
+}

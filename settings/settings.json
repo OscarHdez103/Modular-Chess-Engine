@@ -12,7 +12,12 @@
   "showLastMove": true,
   "showCheck": true,
   "premoves": true,
-  "premoveClockCostMs": 500,
+  "lastGameOptions": {
+    "premoves": true,
+    "premoveCostMs": 500,
+    "takebacks": true,
+    "assistance": null
+  },
   "autoQueen": false,
   "boardRotation": 0,
   "autoFlip": false,
@@ -22,7 +27,7 @@
   "highlightColors": [],
   "keyboardShortcuts": true,
   "language": "en",
-  "engineThreads": 1,
+  "engineThreads": 2,
   "engineMemoryMb": 64,
   "engineAnalysis": true,
   "showEvaluation": true,
@@ -31,9 +36,8 @@
   "autosave": true,
   "debug": false,
   "lowTimeSeconds": 10,
-  "disabledPacks": [
-    "sniper_bishops",
-    "eval",
-    "custom_gr"
-  ]
+  "noticeSeconds": 6,
+  "iceServers": "",
+  "relayUrl": "",
+  "disabledPacks": []
 }

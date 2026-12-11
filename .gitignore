@@ -6,3 +6,15 @@ replays/*
 !replays/.gitkeep
 dist/
 .build/
+dist/
+test-results/
+
+# Secrets never belong in the repository (keys live in "../Modular Chess - private keys").
+*.env
+.dev.vars
+worker-secrets.json
+cloudflare.env
+# Local tool folders
+.sync/
+.wrangler/
+worker/node_modules/

@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "name": "4-Player Chess",
+  "description": "One king and a pawn per seat on the cross board.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "board": "examples:board/four_player_cross",
+  "players": [
+    "examples:player/red",
+    "examples:player/blue",
+    "examples:player/yellow",
+    "examples:player/green",
+    "p4_player_chess:player/none"
+  ],
+  "pieces": [
+    {
+      "type": "standard:piece/king",
+      "owner": "red",
+      "cell": [
+        7,
+        0
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": [
+        7,
+        1
+      ]
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "blue",
+      "cell": [
+        0,
+        6
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": [
+        1,
+        6
+      ]
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "yellow",
+      "cell": [
+        6,
+        13
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": [
+        6,
+        12
+      ]
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "green",
+      "cell": [
+        13,
+        7
+      ]
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": [
+        12,
+        7
+      ]
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "red",
+      "cell": "k1"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "red",
+      "cell": "d1"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "blue",
+      "cell": "a11"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "blue",
+      "cell": "a4"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "green",
+      "cell": "n11"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "green",
+      "cell": "n4"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "yellow",
+      "cell": "d14"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "yellow",
+      "cell": "k14"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": "d2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": "e2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": "f2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": "g2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": "i2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": "k2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "red",
+      "cell": "j2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": "m11"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": "m10"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": "m9"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": "m7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": "m6"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": "m5"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "green",
+      "cell": "m4"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": "b11"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": "b10"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": "b9"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": "b8"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": "b6"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": "b5"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "blue",
+      "cell": "b4"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": "d13"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": "e13"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": "f13"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": "h13"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": "i13"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": "j13"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "yellow",
+      "cell": "k13"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "red",
+      "cell": "e1"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "red",
+      "cell": "j1"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "red",
+      "cell": "f1"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "red",
+      "cell": "i1"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "red",
+      "cell": "g1"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "green",
+      "cell": "n10"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "green",
+      "cell": "n5"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "yellow",
+      "cell": "e14"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "yellow",
+      "cell": "j14"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "blue",
+      "cell": "a10"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "blue",
+      "cell": "a5"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "blue",
+      "cell": "a6"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "blue",
+      "cell": "a9"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "yellow",
+      "cell": "f14"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "yellow",
+      "cell": "i14"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "green",
+      "cell": "n9"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "green",
+      "cell": "n6"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "green",
+      "cell": "n7"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "yellow",
+      "cell": "h14"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "blue",
+      "cell": "a8"
+    }
+  ],
+  "gameVariables": [
+    {
+      "key": "eventsTriggered",
+      "type": "integer",
+      "default": 0
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://modular-chess.local/schemas/bot_profile.schema.json",
   "title": "Bot profile",
-  "description": "How a bot uses an engine (spec §27): strength, limits, move selection, dynamic difficulty and personality.",
+  "description": "How a bot uses an engine (spec §27): strength (approximate Elo), limits, move selection, dynamic strength and personality.",
   "additionalProperties": false,
   "examples": [],
   "x-kind": "bot_profile",
@@ -102,21 +102,17 @@
         }
       ]
     },
-    "difficulty": {
-      "description": "Initial difficulty (engines with a difficulty scale).",
-      "type": "integer"
-    },
     "adjustable": {
       "default": true,
       "description": "The play setup may change the strength.",
       "type": "boolean"
     },
     "targetElo": {
-      "description": "Initial target Elo (engines with Elo limiting). A requested strength, never a measured rating.",
+      "description": "Initial target Elo. An approximate, requested strength, never a measured rating.",
       "type": "integer"
     },
     "maxStrength": {
-      "description": "Start at full strength (Elo engines).",
+      "description": "Start at full strength.",
       "type": "boolean"
     },
     "limits": {
@@ -371,17 +367,13 @@
     },
     "dynamic": {
       "additionalProperties": false,
-      "description": "Dynamic difficulty (R27.17/R27.38). Rules can also change the player's engine variables with setEngineSettings.",
+      "description": "Dynamic strength (R27.17/R27.38). Rules can also change the player's engine variables with setEngineSettings.",
       "type": "object",
       "properties": {
         "targetElo": {
           "x-expression": "any",
           "x-context": "bot",
           "description": "Elo (or \"max\") recomputed before every move. Bindings: $player (the bot), $opponent, $evaluation (cp, bot's view), $state."
-        },
-        "difficulty": {
-          "x-expression": "number",
-          "x-context": "bot"
         },
         "randomness": {
           "x-expression": "number",

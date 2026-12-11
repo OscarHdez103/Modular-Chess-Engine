@@ -3,7 +3,7 @@
 A data-driven chess engine, variant system and gamemode editor. Standard chess and every variant
 are described by JSON content interpreted by generic primitives.
 
-**Current state: Phases 1–5 and 6A complete.** Standard Chess, King Capture, Chess960, Crazyhouse,
+**Current state: Phases 1–6 complete.** Standard Chess, King Capture, Chess960, Crazyhouse,
 Cannons & Horses and a reserves/abilities demo are playable in a desktop app (Electron) or browser
 build with a Chess.com-style interface — locally, against Stockfish, Fairy-Stockfish or the
 built-in engine, or engine versus engine (including automated matches). Everything runs on the
@@ -13,8 +13,9 @@ visually or as JSON, with specialised editors for pieces, boards, positions, log
 clocks and bots, and a test mode with inspector, event log and "why" explanations. Games are
 saved automatically and by name, resumed with **Continue**, replayed, commented, undone/redone,
 imported/exported (game files, PGN, FEN) and content packs are shared as `.mcpack` archives, with
-local profiles and statistics (Phase 6A; `docs/guides/saves-and-sharing.md`). Private,
-player-hosted multiplayer is Phase 6B (not built yet). See `PROGRESS.md`.
+local profiles and statistics (Phase 6A; `docs/guides/saves-and-sharing.md`). **Play with
+friends** hosts a private lobby on your computer that friends join with the lobby code — no
+server or account (Phase 6; `docs/guides/multiplayer.md`). See `PROGRESS.md`.
 
 ## Playing against the computer
 
@@ -27,7 +28,7 @@ versus engine):
   (custom boards and pieces, King Capture, drops). Gamemodes it only partly understands are
   played as an approximation (warned; its moves are validated, the built-in engine is the
   fallback); unsupported ones show why.
-* ⚙️ **Built-in engine** — every gamemode, including abilities and triggers; levels 1–10.
+* ⚙️ **Built-in engine** — every gamemode, including abilities and triggers; approximate Elo.
 * 🎲 **Random mover** and **challenge bots** (examples pack): second-best move, equalizer,
   weakening/strengthening Stockfish, Jekyll & Hyde, imitation, capture hunter, …
 
@@ -45,6 +46,25 @@ Built-in content is protected: the app restores `content/builtin` from
 Dead-position detection covers insufficient material only, so complete FIDE dead-position
 compliance is not claimed.
 
+## Playing with friends
+
+**Online:** friends anywhere join your lobby by code from their app, through a small free
+connection service (`worker/`; it never hosts or sees the game — see `docs/guides/multiplayer.md`,
+“Playing online”).
+
+**Web version:** every push publishes the app to GitHub Pages automatically
+(`.github/workflows/pages.yml`; setup in `docs/guides/web-version.md`).
+
+
+Main menu → **Play with friends** → **Create lobby**, and share the lobby code (e.g. `K7QM-2XRA`)
+with everyone; friends type it under *Join a lobby*. With the desktop app the code alone works on
+the same network; `code@address` works over VPN overlays or a forwarded port; an optional
+signalling relay you run (`npm run relay`, then Settings → Friends) makes the code work anywhere
+the devices can reach each other; manual invitation/reply codes remain as a fallback. Reconnection
+and host changes are automatic where the route allows; games are saved and counted in your
+profile. Only the host needs the content packs. No accounts or project servers. Details and
+limitations: `docs/guides/multiplayer.md`.
+
 ## Documents
 
 | File | Purpose |
@@ -54,7 +74,7 @@ compliance is not claimed.
 | `PROGRESS.md` | Generated status of all 1,739 indexed requirements, test results, limitations |
 | `docs/ARCHITECTURE.md` | Stack, layering, state model, schema conventions, interfaces |
 | `docs/requirements/` | Requirement index, statuses, challenge-coverage analysis |
-| `docs/guides/` | Content authoring, extension, engines, editor, saves and sharing guides |
+| `docs/guides/` | Content authoring, extension, engines, editor, saves and sharing, multiplayer guides |
 | `schemas/` | Generated JSON Schemas for every definition kind and primitive |
 
 ## Requirements

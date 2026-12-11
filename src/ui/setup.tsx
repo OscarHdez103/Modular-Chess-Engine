@@ -1,0 +1,288 @@
+/**
+ * Game setup building blocks shared by "Play" (local games) and the multiplayer lobby: gamemode
+ * browser, starting positions, time controls, gamemode parameters and game options. One
+ * implementation, two screens (spec §28 lobby, §29 game settings).
+ */
+import { useMemo, useState } from "react";
+import type { ContentRegistry } from "../content/registry.js";
+import type { JsonValue } from "../core/json.js";
+import type { Runtime } from "../runtime/bootstrap.js";
+import type { GameSession } from "../session/session.js";
+import { DEFAULT_GAME_OPTIONS, type GameOptions } from "../session/options.js";
+import type { BoardTheme } from "./Board.js";
+import { DefIcon } from "./DefIcon.js";
+import { PieceShape } from "./pieces.js";
+
+export interface Param {
+  key: string;
+  label: string;
+  description?: string;
+  type: "integer" | "number" | "boolean" | "string" | "choice";
+  default: JsonValue;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: { value: JsonValue; label: string }[];
+}
+
+/** Generated fallback when a gamemode declares no `icon`: the first letter of its name. */
+export function modeIcon(_id: string, def: Record<string, unknown> | undefined): string {
+  return String(def?.name ?? "?").trim().charAt(0).toUpperCase() || "♞";
+}
+
+/** Clock definitions grouped by speed for the time-control chips. */
+export function clockGroup(def: Record<string, unknown> | undefined): { group: string; icon: string } {
+  const t = String(def?.type ?? "none");
+  const sec = Number(def?.initialSeconds ?? 0);
+  if (t === "none" || !sec) return { group: "Unlimited", icon: "∞" };
+  if (sec < 180) return { group: "Bullet", icon: "⚡" };
+  if (sec < 600) return { group: "Blitz", icon: "🔥" };
+  if (sec < 1800) return { group: "Rapid", icon: "⏱" };
+  return { group: "Classical", icon: "♛" };
+}
+
+/** Static preview of a gamemode's starting position (any board shape). */
+export function MiniBoard({ runtime, gamemode, startingBoard, theme, make }: { runtime?: Runtime | null; gamemode: string; startingBoard: string; theme: BoardTheme; /** Builds the preview session (e.g. from received session content) instead of the runtime's content. */ make?: () => GameSession | null }) {
+  const session = useMemo(() => {
+    try {
+      return make ? make() : (runtime?.createSession(gamemode, { startingBoard, seed: "preview" }) ?? null);
+    } catch {
+      return null;
+    }
+  }, [runtime, gamemode, startingBoard, make]);
+  if (!session) return null;
+  const st = session.state;
+  const topo = session.world.topology;
+  const coords = Object.keys(st.board.cells).map((id) => [id, topo.coordOf(id)!] as const).filter(([, c]) => c);
+  const minX = Math.min(...coords.map(([, c]) => c[0])), maxX = Math.max(...coords.map(([, c]) => c[0]));
+  const minY = Math.min(...coords.map(([, c]) => c[1])), maxY = Math.max(...coords.map(([, c]) => c[1]));
+  const W = maxX - minX + 1, H = maxY - minY + 1;
+  const at = (c: readonly number[]) => [(c[0]! - minX) * 100, (maxY - c[1]!) * 100] as const;
+  return (
+    <svg className="mini-board" viewBox={`0 0 ${W * 100} ${H * 100}`} aria-label="Starting position preview">
+      {coords.map(([id, c]) => {
+        if (!st.board.cells[id]!.exists) return null;
+        const [x, y] = at(c);
+        return <rect key={id} x={x} y={y} width={100} height={100} fill={(c[0] - minX + c[1] - minY) % 2 === 1 ? theme.light : theme.dark} />;
+      })}
+      {Object.values(st.pieces).filter((p) => p.location === "board" && p.cell).map((p) => {
+        const [x, y] = at(topo.coordOf(p.cell!)!);
+        const order = st.playerOrder.indexOf(p.owner ?? "");
+        const base = st.players[p.owner ?? ""]?.pieceColor ?? "#888";
+        const color = order === 0 && theme.pieceLight ? theme.pieceLight : order === 1 && theme.pieceDark ? theme.pieceDark : base;
+        const t = session.world.pieceType(p.type);
+        return (
+          <g key={p.id} transform={`translate(${x} ${y})`}>
+            <PieceShape world={session.world} look={{ type: p.type, color, outline: theme.outline, label: t.symbol || t.name[0]!, owner: p.owner }} set="vector" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+
+type Entry = ReturnType<ContentRegistry["list"]>[number];
+
+/** Category of a gamemode: its own category, else its pack's gamemodeCategory or name. */
+export function categoryOf(registry: ContentRegistry, g: Entry): string {
+  const d = g.resolved as { category?: string } | undefined;
+  const m = registry.packs.get(g.packId)?.manifest as { gamemodeCategory?: string; name?: string } | null | undefined;
+  return String(d?.category ?? m?.gamemodeCategory ?? m?.name ?? g.packId);
+}
+
+/** Searchable, categorised gamemode browser. */
+export function GamemodePicker({ registry, value, onPick, filter, compact }: { registry: ContentRegistry; value: string; onPick: (id: string) => void; filter?: (e: Entry) => boolean; compact?: boolean }) {
+  const gamemodes = registry
+    .list("gamemode")
+    .filter((g) => g.status === "valid" && (!filter || filter(g)))
+    .sort((a, b) => (a.packId === "standard" ? -1 : 0) - (b.packId === "standard" ? -1 : 0) || String(a.resolved?.name).localeCompare(String(b.resolved?.name)));
+  const categories = useMemo(() => {
+    const c = new Map<string, number>();
+    for (const g of gamemodes) c.set(categoryOf(registry, g), (c.get(categoryOf(registry, g)) ?? 0) + 1);
+    return [...c].sort((a, b) => (a[0] === "Standard" ? -1 : b[0] === "Standard" ? 1 : a[0].localeCompare(b[0])));
+  }, [registry, gamemodes.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [query, setQuery] = useState("");
+  const [cat, setCat] = useState("");
+  const [tag, setTag] = useState("");
+  const inCat = gamemodes.filter((g) => !cat || categoryOf(registry, g) === cat);
+  const tagList = [...new Set(inCat.flatMap((g) => ((g.resolved as { tags?: string[] } | undefined)?.tags ?? []).filter((t) => t !== "example")))].sort().slice(0, 24);
+  const shown = inCat.filter((g) => {
+    const d = g.resolved as { name?: string; description?: string; tags?: string[] } | undefined;
+    if (tag && !(d?.tags ?? []).includes(tag)) return false;
+    const hay = `${d?.name ?? ""} ${d?.description ?? ""} ${(d?.tags ?? []).join(" ")} ${categoryOf(registry, g)} ${g.id}`.toLowerCase();
+    return query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  });
+  return (
+    <div className={`mode-picker${compact ? " compact" : ""}`}>
+      <div className="mode-find">
+        <input type="search" placeholder={`Search ${gamemodes.length} game modes (name, rules, tags)…`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search game modes" data-testid="mode-search" />
+      </div>
+      <div className="mode-cats" role="tablist" aria-label="Categories">
+        {["", ...categories.map(([c]) => c)].map((c) => (
+          <button key={c || "all"} role="tab" aria-selected={cat === c} className="time-tab" onClick={() => setCat(c)} data-testid={`mode-cat-${c || "all"}`}>
+            {c || "All"} <span className="muted small">{c ? categories.find(([x]) => x === c)![1] : gamemodes.length}</span>
+          </button>
+        ))}
+      </div>
+      {tagList.length > 0 && (
+        <div className="chips mode-tags" aria-label="Filter by tag">
+          {tagList.map((t) => <button key={t} className="tagchip" aria-pressed={tag === t} onClick={() => setTag(tag === t ? "" : t)}>{t.replace(/_/g, " ")}</button>)}
+        </div>
+      )}
+      <div className="mode-grid" role="radiogroup" aria-label="Game mode">
+        {shown.length === 0 && <div className="muted small">No game mode matches.</div>}
+        {shown.map((g) => {
+          const d = g.resolved as Record<string, unknown> | undefined;
+          return (
+            <button key={g.id} className="mode-card" role="radio" aria-pressed={g.id === value} aria-checked={g.id === value} data-testid={`mode-${g.id}`} title={String(d?.description ?? "")} onClick={() => onPick(g.id)}>
+              <span className="ico"><DefIcon icon={d?.icon} lookup={(x) => registry.get(x)} size={26} className="mode-img" fallback={modeIcon(g.id, { ...d, icon: undefined })} /></span>
+              <span className="t">{String(d?.name ?? g.id)}</span>
+              <span className="d">{String(d?.description ?? "")}</span>
+              {!cat && <span className="muted tiny">{categoryOf(registry, g)}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Starting-position cards with previews. */
+export function BoardPicker({ runtime, registry, gamemode, value, onPick, theme, overridden }: { runtime: Runtime; registry: ContentRegistry; gamemode: string; value: string; onPick: (id: string) => void; theme: BoardTheme; overridden?: boolean }) {
+  const boards = ((registry.get(gamemode) as { startingBoards?: string[] } | undefined)?.startingBoards ?? []) as string[];
+  if (!boards.length) return null;
+  return (
+    <div className="board-pick">
+      <h3>Starting position {boards.length > 1 && <span className="muted small">— {boards.length} for this game mode</span>}</h3>
+      <div className="board-cards" role="radiogroup" aria-label="Starting position">
+        {boards.map((b) => {
+          const sb = registry.get(b) as { name?: string; description?: string; players?: string[]; board?: string } | undefined;
+          const bd = registry.get(String(sb?.board ?? "")) as { name?: string; width?: number; height?: number; dimensions?: { width?: number; height?: number } } | undefined;
+          const size = bd?.dimensions?.width ? `${bd.dimensions.width}×${bd.dimensions.height}` : bd?.width ? `${bd.width}×${bd.height}` : "";
+          const on = (value || boards[0]) === b && !overridden;
+          const shownPlayers = (sb?.players ?? []).filter((pid) => !(registry.get(pid) as { display?: { hidden?: boolean } } | undefined)?.display?.hidden);
+          return (
+            <button key={b} className="board-card" role="radio" aria-checked={on} aria-pressed={on} data-testid={`board-${b}`} onClick={() => onPick(b)} title={sb?.description}>
+              <MiniBoard runtime={runtime} gamemode={gamemode} startingBoard={b} theme={theme} />
+              <span className="t">{String(sb?.name ?? b)}</span>
+              {sb?.description ? <span className="d">{sb.description}</span> : null}
+              <span className="muted tiny">
+                {[bd?.name && size && String(bd.name).includes(size) ? bd.name : [bd?.name, size].filter(Boolean).join(" "), `${shownPlayers.length} players`].filter(Boolean).join(" · ")}
+                {shownPlayers.map((pid) => <i key={pid} className="dot" style={{ background: String((registry.get(pid) as { color?: string } | undefined)?.color ?? "#888") }} />)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Time-control chips grouped by speed. `value` is the effective clock (null = untimed). */
+export function TimeControlPicker({ registry, clocks, value, onPick }: { registry: ContentRegistry; clocks: string[]; value: string | null; onPick: (id: string) => void }) {
+  const groups = new Map<string, { icon: string; ids: string[] }>();
+  for (const c of clocks) {
+    const g = clockGroup(registry.get(c) as Record<string, unknown> | undefined);
+    if (!groups.has(g.group)) groups.set(g.group, { icon: g.icon, ids: [] });
+    groups.get(g.group)!.ids.push(c);
+  }
+  const [tab, setTab] = useState<string | null>(null);
+  const selected = [...groups].find(([, g]) => g.ids.includes(value ?? ""))?.[0];
+  const active = tab && groups.has(tab) ? tab : (selected ?? [...groups.keys()][0] ?? "");
+  return (
+    <div className="time-picker" aria-label="Time control">
+      <div className="time-tabs" role="tablist">
+        {[...groups].map(([name, g]) => (
+          <button key={name} role="tab" className="time-tab" aria-selected={name === active} onClick={() => setTab(name)}>
+            <span className="ico">{g.icon}</span>{name}
+          </button>
+        ))}
+      </div>
+      <div className="chips time-chips">
+        {(groups.get(active)?.ids ?? []).map((c) => (
+          <button key={c} className="chip" aria-pressed={c === value} data-testid={`clock-${c}`} onClick={() => onPick(c)}>
+            {String(registry.get(c)?.name ?? c)}
+          </button>
+        ))}
+      </div>
+      <div className="muted small">Selected: <strong>{String(registry.get(value ?? "")?.name ?? "No clock")}</strong>{(registry.get(value ?? "") as { startOn?: string } | undefined)?.startOn === "firstAction" ? " · starts after the first move" : ""}</div>
+    </div>
+  );
+}
+
+/** The gamemode's own parameters ($params). */
+export function RulesEditor({ params, values, onChange }: { params: Param[]; values: Record<string, JsonValue>; onChange: (v: Record<string, JsonValue>) => void }) {
+  if (!params.length) return null;
+  return (
+    <div className="rules-editor">
+      {params.map((p) => {
+        const v = p.key in values ? values[p.key] : p.default;
+        const set = (x: JsonValue) => onChange({ ...values, [p.key]: x });
+        return (
+          <label key={p.key} title={p.description} className={p.type === "boolean" ? "check" : ""} data-testid={`param-${p.key}`}>
+            {p.type === "boolean" && <input type="checkbox" checked={v === true} onChange={(e) => set(e.target.checked)} />}
+            {p.label}
+            {(p.type === "integer" || p.type === "number") && <input type="number" value={Number(v)} min={p.min} max={p.max} step={p.step ?? (p.type === "integer" ? 1 : "any")} onChange={(e) => set(Number(e.target.value))} />}
+            {p.type === "string" && <input value={String(v ?? "")} onChange={(e) => set(e.target.value)} />}
+            {p.type === "choice" && (
+              <select value={JSON.stringify(v)} onChange={(e) => set(JSON.parse(e.target.value) as JsonValue)}>
+                {(p.options ?? []).map((o) => <option key={JSON.stringify(o.value)} value={JSON.stringify(o.value)}>{o.label}</option>)}
+              </select>
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+const AIDS: { key: "evaluation" | "moveQuality" | "suggestions"; icon: string; label: string }[] = [
+  { key: "evaluation", icon: "📊", label: "Evaluation bar" },
+  { key: "moveQuality", icon: "❗", label: "Move-quality marks" },
+  { key: "suggestions", icon: "➹", label: "Best-move arrows" },
+];
+
+/** Game options shared by everyone in the game (premoves, takebacks, training aids). */
+export function GameOptionsEditor({ value, onChange, gamemode, online, readOnly }: { value: GameOptions; onChange?: (o: GameOptions) => void; gamemode?: { assistance?: unknown } | null; online?: boolean; readOnly?: boolean }) {
+  const o = value ?? DEFAULT_GAME_OPTIONS;
+  const set = (p: Partial<GameOptions>) => onChange?.({ ...o, ...p });
+  const gmAids = (gamemode?.assistance ?? {}) as Record<string, boolean | undefined>;
+  const aids = o.assistance ?? { evaluation: gmAids.evaluation === true, moveQuality: gmAids.moveQuality === true, suggestions: gmAids.suggestions === true };
+  return (
+    <fieldset className="game-options" disabled={readOnly} data-testid="game-options">
+      <div className="opt-card">
+        <label className="switch" title="Players may queue moves while waiting for their turn">
+          <input type="checkbox" checked={o.premoves} onChange={(e) => set({ premoves: e.target.checked })} data-testid="opt-premoves" />
+          <span>⏩ Premoves</span>
+        </label>
+        {o.premoves && (
+          <label className="opt-range" title="Time taken from the mover's clock when a premove is played">
+            <input type="range" min={0} max={3000} step={100} value={o.premoveCostMs} onChange={(e) => set({ premoveCostMs: Number(e.target.value) })} aria-label="Premove clock cost" data-testid="opt-premove-cost" />
+            <span className="val" data-testid="opt-premove-cost-value">{(o.premoveCostMs / 1000).toFixed(1)} s</span>
+          </label>
+        )}
+      </div>
+      <div className="opt-card">
+        <label className="switch" title={online ? "Online games never allow takebacks" : "Moves may be taken back"}>
+          <input type="checkbox" checked={o.takebacks && !online} disabled={online} onChange={(e) => set({ takebacks: e.target.checked })} data-testid="opt-takebacks" />
+          <span>↶ Takebacks</span>
+        </label>
+        {online && <span className="muted tiny">not online</span>}
+      </div>
+      <div className="opt-card aids">
+        <label className="switch" title="Training aids during play; off = what the game mode allows">
+          <input type="checkbox" checked={!!o.assistance} onChange={(e) => set({ assistance: e.target.checked ? { ...aids } : null })} data-testid="opt-aids-custom" />
+          <span>🎓 Training aids</span>
+        </label>
+        <div className="aid-chips">
+          {AIDS.map((a) => (
+            <button key={a.key} type="button" className="chip" aria-pressed={aids[a.key]} disabled={!o.assistance} title={o.assistance ? a.label : `${a.label}: as the game mode says`} onClick={() => set({ assistance: { ...aids, [a.key]: !aids[a.key] } })} data-testid={`opt-aid-${a.key}`}>
+              {a.icon} {a.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </fieldset>
+  );
+}

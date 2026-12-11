@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "name": "4 Player End",
+  "description": "At the start of a turn in check, the player's engine strength drops by 300 Elo (from full strength: 3190). Only matters for bots.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "event": "player.eliminated",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "eq",
+      "args": [
+        {
+          "op": "count",
+          "list": "$state.activePlayers",
+          "where": {
+            "op": "neq",
+            "args": [
+              "$active_p",
+              {
+                "op": "player",
+                "id": "none"
+              }
+            ]
+          },
+          "as": "active_p"
+        },
+        1
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "declareWinner",
+      "players": {
+        "op": "filter",
+        "list": "$state.activePlayers",
+        "where": {
+          "op": "compare",
+          "left": "$winners",
+          "operator": "notEqual",
+          "right": {
+            "op": "player",
+            "id": "none"
+          }
+        },
+        "as": "winners"
+      },
+      "reason": "Last Player Left"
+    }
+  ],
+  "priority": 99
+}

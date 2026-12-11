@@ -8,6 +8,7 @@ import { GameController } from "./controller.js";
 import { GameScreen } from "./GameScreen.js";
 import { MatchScreen } from "./MatchScreen.js";
 import { DocsScreen, MainMenu, PacksScreen, PlaySetup, SettingsPanel, type PlayConfig } from "./screens.js";
+import { effectiveAssistance, gameOptionsOf, normalizeGameOptions } from "../session/options.js";
 import { DEFAULT_SETTINGS, normaliseSettings, type PlatformServices, type Settings } from "./settings.js";
 import { SoundPlayer } from "./sound.js";
 import { boardTheme, cssVariables, resolveTheme, themeSounds } from "./theme.js";
@@ -26,13 +27,26 @@ import { GameLibrary, MemoryStore, ProfileStore } from "../persistence/store.js"
 import type { GameState } from "../state/types.js";
 import type { JsonValue } from "../core/json.js";
 import type { BotChoice } from "./bots.js";
+import { JoinPanel, LobbyScreen } from "./LobbyScreen.js";
+import { ProfileScreen } from "./ProfileScreen.js";
+import { LobbyPeer, type PeerOptions } from "../networking/lobby.js";
+import type { BotOffer } from "../networking/host.js";
+import type { ProfileCard } from "../networking/protocol.js";
+import { CompositeRendezvous, type Rendezvous } from "../networking/rendezvous.js";
+import { LanRendezvous, onlineRendezvous, RelayRendezvous } from "../networking/routes.js";
+import { onlineServiceUrl } from "./online.js";
+import { DirectRendezvous } from "../networking/websocket.js";
+import { parseIceServers } from "../networking/webrtc.js";
+import type { JoinTarget } from "../networking/codes.js";
+import { hasHiddenInformation } from "../networking/view.js";
+import { botAvailability, strengthControl } from "./bots.js";
 
 /** Gamemodes whose rules ask engines for evaluations or moves need the analysis engine. */
 function hasEngineRules(session: GameSession): boolean {
   return /"type":"(requestEvaluation|requestRankedMoves|requestBotMove)"|"op":"engine|evaluation_updated|move_quality|lastMoveQuality|\.evaluation"/.test(JSON.stringify(session.world.snapshot.definitions));
 }
 
-type Screen = "menu" | "setup" | "game" | "settings" | "packs" | "docs" | "matches" | "editor" | "library";
+type Screen = "menu" | "setup" | "game" | "settings" | "packs" | "docs" | "matches" | "editor" | "library" | "friends" | "lobby" | "profile";
 
 function randomSeed(): string {
   const a = new Uint32Array(2);
@@ -93,7 +107,7 @@ export function App({ platform }: { platform: PlatformServices }) {
     sp.volume = settings.soundVolume;
     sp.muted = settings.muted;
     sp.set = settings.soundSet;
-    if (ctl) Object.assign(ctl.options, { premovesEnabled: settings.premoves, autoQueen: settings.autoQueen, premoveClockCostMs: settings.premoveClockCostMs, lowTimeMs: settings.lowTimeSeconds * 1000 });
+    if (ctl) Object.assign(ctl.options, { premovesEnabled: settings.premoves, autoQueen: settings.autoQueen, lowTimeMs: settings.lowTimeSeconds * 1000 });
   }, [settings, ctl]);
 
   const updateSettings = useCallback((p: Partial<Settings>) => {
@@ -105,9 +119,149 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [platform]);
 
   /** The game being played: where it autosaves and how it was set up (saving, statistics). */
-  const gameRef = useRef<{ id: string; createdAt: number; kind: SaveKind; initial: GameState; controllers: Record<string, JsonValue>; seed: string; clock: string | null; fen: string | null; autosave: boolean; counted: boolean } | null>(null);
+  const gameRef = useRef<{ id: string; createdAt: number; kind: SaveKind; initial: GameState; controllers: Record<string, JsonValue>; seed: string; clock: string | null; fen: string | null; autosave: boolean; counted: boolean; tags?: string[]; opponent?: string } | null>(null);
   const library = useMemo(() => new GameLibrary(platform.storage ?? new MemoryStore()), [platform]);
   const profiles = useMemo(() => new ProfileStore(platform.storage ?? new MemoryStore()), [platform]);
+
+  // Private multiplayer ------------------------------------------------------------------------
+  const [peer, setPeer] = useState<LobbyPeer | null>(null);
+  const [, bumpNet] = useState(0);
+  const netCtl = useRef<GameController | null>(null);
+  const [netGame, setNetGame] = useState(0);
+  const [profileBack, setProfileBack] = useState<Screen>("menu");
+  const myCard = async (): Promise<ProfileCard> => {
+    const p = await profiles.active();
+    return { id: p.identity, name: p.name, avatar: p.avatar, color: p.color, ...(p.motto ? { motto: p.motto } : {}), stats: { games: p.stats.games, wins: p.stats.wins, losses: p.stats.losses, draws: p.stats.draws } };
+  };
+  /** How this device finds lobbies: LAN (desktop), direct addresses, and the relay if one is set. */
+  const rendezvous = (target?: JoinTarget): Rendezvous => {
+    const ice = parseIceServers(settings.iceServers);
+    const parts: Rendezvous[] = [new DirectRendezvous()];
+    if (platform.lan) parts.push(new LanRendezvous(platform.lan));
+    const relay = target?.relay ?? settings.relayUrl.trim();
+    if (relay) parts.push(new RelayRendezvous(relay, ice));
+    const online = onlineServiceUrl();
+    if (online && settings.onlineService) parts.push(onlineRendezvous(online));
+    return new CompositeRendezvous(parts);
+  };
+  const peerOptions = async (reg: ContentRegistry | null, target?: JoinTarget): Promise<PeerOptions> => ({
+    runtime: runtime!,
+    registry: reg,
+    profile: await myCard(),
+    rendezvous: rendezvous(target),
+    // Bots run on the host's device: its game controller attaches them (openNetGame), also after taking over.
+    hostOptions: {
+      botOffers: (probe: GameSession): BotOffer[] => {
+        const reg2 = registry;
+        if (!reg2) return [];
+        return botProfiles(reg2)
+          .filter((b) => botAvailability(reg2, b.id, probe, platform).ok)
+          .map((b) => {
+            const sc = strengthControl(b.def, b.engine);
+            return { profile: b.id, label: b.name, ...(sc?.kind === "elo" ? { eloMin: sc.min, eloMax: sc.max } : {}) };
+          });
+      },
+    },
+  });
+  /** Opens (or re-opens after a host change) the game screen for a network game. */
+  const openNetGame = (session: GameSession, mine: string[], bots: Record<string, BotChoice>, reg: ContentRegistry | null, lobbyId: string, gameId: string, view: boolean) => {
+    netCtl.current?.dispose();
+    const controller = new GameController(session, {
+      humanPlayers: mine,
+      premovesEnabled: settings.premoves,
+      autoQueen: settings.autoQueen,
+      lowTimeMs: settings.lowTimeSeconds * 1000,
+      onSound: (cue) => sound.current.play(cue),
+      onNotice: (t) => setNotices((n) => [...n.slice(-9), t]),
+    });
+    controller.undoEnabled = false;
+    controller.assistance = effectiveAssistance(session.state, session.world.gamemode);
+    if (reg && Object.keys(bots).length) controller.attachBots(createSeats(reg, session, bots, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }));
+    // Saved like any game (one save per lobby game, kept through reconnections and host changes).
+    const id = `net-${lobbyId}-${gameId}`;
+    const prev = gameRef.current?.id === id ? gameRef.current : null;
+    const others = session.state.playerOrder.filter((p) => !mine.includes(p) && session.state.players[p]?.controller !== "automation");
+    const opponent = others.length === 1 ? (bots[others[0]!] ? `bot:${bots[others[0]!]!.profile}` : `human:${session.state.players[others[0]!]!.name}`) : "human:online";
+    gameRef.current = { id, createdAt: prev?.createdAt ?? Date.now(), kind: "autosave", initial: prev?.initial ?? structuredClone(session.state), controllers: bots as unknown as Record<string, JsonValue>, seed: "", clock: null, fen: null, autosave: settings.autosave, counted: prev?.counted ?? !!session.state.result, tags: view ? ["online", "view"] : ["online"], opponent };
+    replayRef.current = null;
+    netCtl.current = controller;
+    setCtl(controller);
+    setNotices([]);
+    setNetGame((g) => g + 1);
+    setGameId((g) => g + 1);
+    setScreen("game");
+    return controller;
+  };
+  /** Follows the peer: opens games as they start, re-attaches after role changes. */
+  const watchPeer = (p: LobbyPeer) => {
+    let hostSession: GameSession | null = null;
+    let guestBound: unknown = null;
+    const sync = () => {
+      bumpNet((x) => x + 1);
+      const h = p.host;
+      if (h && h.session && h.phase === "game" && h.session !== hostSession) {
+        hostSession = h.session;
+        const bots: Record<string, BotChoice> = {};
+        for (const s of h.seats) if (s.occupant?.kind === "bot") bots[s.player] = { profile: s.occupant.profile, ...(s.occupant.elo !== undefined ? { elo: s.occupant.elo } : {}) };
+        const c = openNetGame(h.session, h.localSeats(), bots, registry, h.lobbyId, h.gameId!, false);
+        h.remoteApplied = () => c.syncRemote();
+      }
+      const g = p.guest;
+      if (g && g !== guestBound) {
+        guestBound = g;
+        g.on("game", (game, _state, fresh) => {
+          if (!fresh && netCtl.current?.session === game.session) return;
+          const c = openNetGame(game.session, g.mySeats, {}, null, g.lobby?.lobbyId ?? "lobby", game.gameId, hasHiddenInformation(game.session));
+          g.sync = (st) => c.syncRemote(st);
+        });
+        g.on("notice", (t) => setNotices((n) => [...n.slice(-9), t]));
+      }
+    };
+    p.subscribe(sync);
+    sync();
+  };
+  const hostLobby = async () => {
+    if (!runtime || !registry) return;
+    try {
+      const p = await LobbyPeer.host(await peerOptions(registry));
+      p.host!.configure({ options: { ...settings.lastGameOptions, takebacks: false } });
+      watchPeer(p);
+      setPeer(p);
+      setScreen("lobby");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const joinLobby = async (target: JoinTarget) => {
+    if (!runtime) return;
+    const p = await LobbyPeer.join(await peerOptions(registry, target), target);
+    watchPeer(p);
+    setPeer(p);
+    setScreen("lobby");
+  };
+  const joinManual = (j: { transport: Promise<import("../networking/transport.js").Transport>; code: string }) => {
+    // Stay on the join screen (the reply code is shown there) until the host connects.
+    j.transport
+      .then(async (t) => {
+        const p = LobbyPeer.joinWith(await peerOptions(registry), j.code, t);
+        watchPeer(p);
+        setPeer(p);
+        setScreen("lobby");
+      })
+      .catch((e) => setError((e as Error).message));
+  };
+  const leaveLobby = () => {
+    peer?.leave();
+    netCtl.current?.dispose();
+    netCtl.current = null;
+    setCtl(null);
+    setPeer(null);
+    setScreen("menu");
+  };
+  /** Profile changes reach the lobby at once. */
+  const shareProfile = () => void myCard().then((c) => (peer?.host ? peer.host.setProfile(c) : peer?.guest?.setProfile(c)));
+  const netRunning = !!peer && (peer.host ? peer.host.phase === "game" && !peer.host.awaitingKey : peer.guest?.lobby?.phase === "game");
+  const isNetGame = !!peer && !!ctl && ctl === netCtl.current;
 
   const [lastGame, setLastGame] = useState<SaveMeta | null>(null);
   useEffect(() => {
@@ -115,15 +269,14 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [screen, library]);
 
   /** Shared by new, loaded and test games: controller, bots, analysis, autosave. */
-  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string }) => {
+  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string; reviewOnly?: boolean; tags?: string[] }) => {
     const reg = o.registry;
     const resources = { threads: settings.engineThreads, hashMb: settings.engineMemoryMb };
-    const seats = createSeats(reg, session, o.controllers, platform, resources);
+    const seats = createSeats(reg, session, o.controllers, platform, resources, o.config?.openingBook);
     ctl?.dispose();
     const controller = new GameController(session, {
-      humanPlayers: session.state.playerOrder.filter((p) => !seats.has(p) && session.state.players[p]?.controller !== "automation"),
+      humanPlayers: o.reviewOnly ? [] : session.state.playerOrder.filter((p) => !seats.has(p) && session.state.players[p]?.controller !== "automation"),
       premovesEnabled: settings.premoves,
-      premoveClockCostMs: settings.premoveClockCostMs,
       autoQueen: settings.autoQueen,
       lowTimeMs: settings.lowTimeSeconds * 1000,
       onSound: (cue) => sound.current.play(cue),
@@ -133,8 +286,8 @@ export function App({ platform }: { platform: PlatformServices }) {
     for (const [k, v] of Object.entries(o.annotations ?? {})) controller.annotations.set(Number(k), String(v));
     if (seats.size) controller.attachBots(seats);
     // Analysis uses the strongest compatible engine at full strength, independent of any bot's level.
-    const assist = (session.world.gamemode?.assistance ?? {}) as { evaluation?: boolean; moveQuality?: boolean; suggestions?: boolean };
-    controller.assistance = { evaluation: assist.evaluation === true, moveQuality: assist.moveQuality === true, suggestions: assist.suggestions === true };
+    controller.assistance = effectiveAssistance(session.state, session.world.gamemode);
+    controller.undoEnabled = gameOptionsOf(session.state).takebacks;
     const an = analysisEngineFor(reg, session, platform);
     if (an) {
       controller.attachAnalysis(providerFor(reg, session, an.id, an.engine, platform, resources), {
@@ -142,14 +295,14 @@ export function App({ platform }: { platform: PlatformServices }) {
         // position in review is searched deeper, progressively.
         limits: an.engine.provider === "uci" ? { depth: 14, timeMs: 3000 } : { depth: 4, timeMs: 2000 },
         deepLimits: an.engine.provider === "uci" ? { depth: 24, timeMs: 8000 } : { depth: 7, timeMs: 4000 },
-        books: applicableBooks(reg, session),
+        books: applicableBooks(reg, session, o.config?.openingBook),
         replay: o.replay,
         wanted: settings.engineAnalysis || hasEngineRules(session),
         info: { engine: String(an.engine.name ?? an.id), level: an.level, approximations: an.approximations },
       });
     }
     replayRef.current = o.replay;
-    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave, counted: !!session.state.result };
+    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly, counted: !!session.state.result, ...(o.tags ? { tags: o.tags } : {}) };
     setNotices(o.notice ? [o.notice] : []);
     if (o.config) setConfig(o.config);
     setCtl(controller);
@@ -160,7 +313,7 @@ export function App({ platform }: { platform: PlatformServices }) {
   /** Serializes the current game (autosave slot, a named save, or an export). */
   const serializeCurrent = useCallback((c: GameController, extra: { id?: string; name?: string; kind?: SaveKind } = {}) => {
     const g = gameRef.current!;
-    return serializeGame(c.session, g.initial, { id: extra.id ?? g.id, name: extra.name, kind: extra.kind ?? (c.session.state.result ? "finished" : g.kind), createdAt: g.createdAt, controllers: g.controllers, seed: g.seed, clock: g.clock, fen: g.fen, annotations: c.annotations });
+    return serializeGame(c.session, g.initial, { id: extra.id ?? g.id, name: extra.name, kind: extra.kind ?? (g.kind === "imported" ? "imported" : c.session.state.result ? "finished" : g.kind), createdAt: g.createdAt, controllers: g.controllers, seed: g.seed, clock: g.clock, fen: g.fen, annotations: c.annotations, ...(g.tags ? { tags: g.tags } : {}), ...(g.tags?.includes("view") ? { views: c.snapshots.slice(-300) } : {}) });
   }, []);
 
   // Autosave after every move (and the result); finished games stay in the history; statistics.
@@ -184,7 +337,7 @@ export function App({ platform }: { platform: PlatformServices }) {
           if (humans.length === 1) {
             const me = humans[0]!;
             const outcome = res.status === "won" ? (res.winners.includes(me) ? "win" : "loss") : "draw";
-            const opp = Object.entries(g.controllers).map(([, v]) => `bot:${String((v as { profile?: string }).profile ?? "")}`)[0] ?? "human";
+            const opp = g.opponent ?? Object.entries(g.controllers).map(([, v]) => `bot:${String((v as { profile?: string }).profile ?? "")}`)[0] ?? "human";
             void profiles.active().then((p) => profiles.record(p.id, g.id, { id: String(ctl.session.world.gamemode?.id ?? ""), name: String(ctl.session.world.gamemode?.name ?? "") }, outcome, opp));
           }
         }
@@ -202,10 +355,16 @@ export function App({ platform }: { platform: PlatformServices }) {
     if (!rt0 || !reg0) return;
     try {
       const r = restoreGame(rt0, g);
-      const id = g.meta.kind === "autosave" && !asCopy ? g.meta.id : newSaveId();
+      // Opening a saved game keeps writing to the same entry (no duplicates). Named saves stay as they
+      // were: playing on from one (or "as a copy") continues in a new autosave.
+      const fresh = asCopy || g.meta.kind === "manual";
+      const id = fresh ? newSaveId() : g.meta.id;
       const controllers = (g.setup.controllers ?? {}) as unknown as Record<string, BotChoice>;
       const problems = r.problems.length ? `Loaded with problems: ${r.problems.join(" ")}` : undefined;
-      openGame(r.session, { registry: reg0, controllers, replay: r.replay, initial: g.initial, save: { id, createdAt: g.meta.createdAt, kind: "autosave" }, autosave: true, history: r.history, annotations: g.annotations, notice: problems ?? `Loaded “${g.meta.name}”${r.session.state.result ? " (finished: review mode)" : ""}` });
+      const view = !!g.meta.tags?.includes("view");
+      const online = !!g.meta.tags?.includes("online");
+      const note = view ? "Your view of an online game with hidden information: review only." : online && !r.session.state.result ? "This online game continues here as a local game." : undefined;
+      openGame(r.session, { registry: reg0, controllers, replay: r.replay, initial: g.initial, save: { id, createdAt: g.meta.createdAt, kind: fresh ? "autosave" : (g.meta.kind ?? "autosave") }, autosave: true, history: r.history, annotations: g.annotations, reviewOnly: view, ...(online ? { tags: g.meta.tags } : {}), notice: problems ?? note ?? `Loaded “${g.meta.name}”${r.session.state.result ? " (finished: review mode)" : ""}` });
     } catch (e) {
       setError(`Could not open the saved game: ${(e as Error).message}`);
     }
@@ -218,7 +377,7 @@ export function App({ platform }: { platform: PlatformServices }) {
     try {
       const seed = c.seed || randomSeed();
       seedRef.current = seed;
-      const opts = { startingBoard: c.startingBoard, seed, params: c.params, clock: c.clock, start: false };
+      const opts = { startingBoard: c.startingBoard, seed, params: c.params, clock: c.clock, start: false, options: normalizeGameOptions(c.options ?? settings.lastGameOptions) };
       replayRef.current = () => {
         const r = c.fen ? runtime.createSessionFromFen(c.gamemode, c.fen, { ...opts, clock: null }) : runtime.createSession(c.gamemode, { ...opts, clock: null });
         r.start();
@@ -293,6 +452,7 @@ export function App({ platform }: { platform: PlatformServices }) {
     };
   }, [theme, registry, settings.muted, settings.musicVolume]);
 
+
   if (error) return <div className="app" style={style}><div className="error" role="alert">Error: {error}<button onClick={() => setError(null)}>Dismiss</button></div></div>;
   if (!runtime || !registry || !theme || !bTheme) return <div className="app" style={style}><div className="menu">Loading content…</div></div>;
   const ensureWorkspace = () => {
@@ -344,10 +504,32 @@ export function App({ platform }: { platform: PlatformServices }) {
           }}
         />
       )}
+      {screen === "friends" && (
+        <div className="friends" data-testid="friends">
+          <h2>Play with friends</h2>
+          <p className="muted">Private games between your devices. One of you hosts — only the host needs the content packs — and everyone else joins with the lobby code. No accounts, no matchmaking, no project servers.</p>
+          <div className="friends-grid">
+            <section className="lb-card">
+              <h3>Host a lobby</h3>
+              <p className="muted small">You get one short code (and a link) for all your friends. {onlineServiceUrl() && settings.onlineService ? "Friends anywhere join with it through the online service." : platform.lan ? "Friends on your network find the lobby with the code alone." : settings.relayUrl ? "Friends find it through your signalling relay." : "Friends join with invitation code pairs (no online service is set up in this build)."}</p>
+              <button className="btn-primary" onClick={() => void hostLobby()} data-testid="friends-host">Create lobby</button>
+            </section>
+            <section className="lb-card">
+              <h3>Join a lobby</h3>
+              <JoinPanel settings={settings} online={!!onlineServiceUrl() && settings.onlineService} onJoin={(t) => joinLobby(t)} onJoinManual={joinManual} />
+            </section>
+          </div>
+          <button className="btn-ghost" onClick={() => setScreen("menu")}>Back</button>
+        </div>
+      )}
+      {screen === "lobby" && peer && (
+        <LobbyScreen peer={peer} runtime={runtime} registry={registry} settings={settings} theme={bTheme} onLeave={leaveLobby} onOpenGame={() => netCtl.current && setScreen("game")} gameRunning={netRunning && !!netCtl.current} onEditProfile={() => { setProfileBack("lobby"); setScreen("profile"); }} onOptionsUsed={(o) => updateSettings({ lastGameOptions: { ...o, takebacks: settings.lastGameOptions.takebacks } })} />
+      )}
+      {screen === "profile" && <ProfileScreen profiles={profiles} library={library} onBack={() => { shareProfile(); setScreen(profileBack); }} onChanged={() => shareProfile()} onOpenGame={(id) => void library.load(id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message))} />}
       {screen === "library" && <LibraryScreen runtime={runtime} library={library} profiles={profiles} onOpen={(g, copy) => openSaved(g, copy)} onBack={() => setScreen("menu")} />}
-      {screen === "menu" && <MainMenu onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} />}
+      {screen === "menu" && <MainMenu onFriends={() => (peer ? setScreen("lobby") : setScreen("friends"))} onProfile={() => { setProfileBack("menu"); setScreen("profile"); }} onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} />}
       {screen === "matches" && <MatchScreen runtime={runtime} registry={registry} platform={platform} resources={{ threads: settings.engineThreads, hashMb: settings.engineMemoryMb }} onBack={() => setScreen("menu")} />}
-      {screen === "setup" && <PlaySetup runtime={runtime} registry={registry} initial={config} onStart={start} onBack={() => setScreen("menu")} theme={bTheme} platform={platform} />}
+      {screen === "setup" && <PlaySetup runtime={runtime} registry={registry} initial={config} defaultOptions={settings.lastGameOptions} onStart={(c) => { if (c.options) updateSettings({ lastGameOptions: c.options }); start(c); }} onBack={() => setScreen("menu")} theme={bTheme} platform={platform} />}
       {screen === "settings" && <SettingsPanel registry={registry} settings={settings} onChange={updateSettings} onBack={() => setScreen("menu")} />}
       {screen === "packs" && (
         <PacksScreen
@@ -368,11 +550,13 @@ export function App({ platform }: { platform: PlatformServices }) {
           onSettings={updateSettings}
           onOpenSettings={() => setSettingsOverlay(true)}
           asset={(id) => (testing?.registry ?? registry).get(id)}
-          onExit={() => { ctl.dispose(); setCtl(null); setScreen(testing ? "editor" : "menu"); setTesting(null); }}
-          exitLabel={testing ? "Back to editor" : undefined}
-          onRematch={() => { ctl.setBotsPaused(true); if (testing && config) start(config, testing); else setScreen("setup"); }}
+          onExit={isNetGame ? () => setScreen("lobby") : () => { ctl.dispose(); setCtl(null); setScreen(testing ? "editor" : "menu"); setTesting(null); }}
+          exitLabel={isNetGame ? "Lobby" : testing ? "Back to editor" : undefined}
+          onRematch={isNetGame ? (peer!.host ? () => { try { peer!.host!.rematch("swap"); } catch (e) { setError((e as Error).message); } } : null) : () => { ctl.setBotsPaused(true); if (testing && config) start(config, testing); else setScreen("setup"); }}
+          rematchLabel={isNetGame ? "Rematch (swap seats)" : undefined}
+          sidePanel={isNetGame ? <NetChat peer={peer!} key={netGame} /> : undefined}
           notices={noticeList}
-          onSave={testing ? null : async (name) => {
+          onSave={testing || isNetGame ? null : async (name) => {
             const g = serializeCurrent(ctl, { id: newSaveId(), name, kind: "manual" });
             await library.put(g);
             setNotices((n) => [...n.slice(-9), `Saved as “${name}”.`]);
@@ -413,6 +597,28 @@ export function App({ platform }: { platform: PlatformServices }) {
           <SettingsPanel registry={registry} settings={settings} onChange={updateSettings} onBack={() => setSettingsOverlay(false)} inGame />
         </div>
       )}
+    </div>
+  );
+}
+
+/** The lobby chat inside a network game (last messages, connection state and a box to answer). */
+function NetChat({ peer }: { peer: LobbyPeer }) {
+  const [, force] = useState(0);
+  const [text, setText] = useState("");
+  useEffect(() => peer.subscribe(() => force((x) => x + 1)), [peer]);
+  const lobby = peer.host ? peer.host.view() : peer.guest?.lobby;
+  const lines = (lobby?.chat ?? []).slice(-4);
+  const disconnected = (lobby?.participants ?? []).filter((p) => !p.connected).map((p) => p.profile.name);
+  return (
+    <div className="net-chat" data-testid="net-chat">
+      {disconnected.length > 0 && <div className="notice error small">Disconnected: {disconnected.join(", ")} (reconnecting automatically)</div>}
+      {peer.status === "reconnecting" && <div className="notice error small">Connection lost — reconnecting…</div>}
+      {peer.status === "taking-over" && <div className="notice warn small">The host left — you are taking over…</div>}
+      {peer.status === "ended" && <div className="notice error small">{peer.endReason}</div>}
+      {lines.map((l, i) => <div key={i} className={l.system ? "sys small" : "small"}>{l.system ? l.text : <><b>{l.name}</b> {l.text}</>}</div>)}
+      <form onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; if (peer.host) peer.host.say(text); else peer.guest?.chat(text); setText(""); }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Chat…" aria-label="Chat" maxLength={500} />
+      </form>
     </div>
   );
 }

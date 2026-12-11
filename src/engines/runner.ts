@@ -158,7 +158,10 @@ export class BotRunner {
     this.stepping = false;
     const seat = this.seats.get(player)!;
     let settings = currentSettings(s, seat);
-    const openings = openingConfig(seat.profile);
+    // Opening books serve bots that play their best; challenge strategies follow their own rule
+    // (unless their profile names books explicitly).
+    const named = ((seat.profile.openings as { books?: unknown[] } | undefined)?.books?.length ?? 0) > 0;
+    const openings = settings.strategy === "best" || named ? openingConfig(seat.profile) : null;
     const ply = s.state.history.actions.length;
     const bookKey = openings ? bookMove(s, openings.books, `${JSON.stringify(s.state.rng)}|${ply}|${player}|book`) : null;
     if (openings && ply < openings.plies) settings = { ...settings, openingTolerance: openings.tolerance, multiPV: Math.max(settings.multiPV, 4) };

@@ -31,6 +31,8 @@ import { createConditionRegistry, type ConditionRegistry } from "../conditions/i
 import { createActionRegistry, type ActionRegistry } from "../actions/index.js";
 import { registerRuleEntries } from "../rules/schemas.js";
 import { GameSession, type SessionOptions } from "../session/session.js";
+import { normalizeGameOptions } from "../session/options.js";
+import type { GameOptions } from "../state/types.js";
 import { applyFen } from "../persistence/fen.js";
 import type { JsonValue } from "../core/json.js";
 import type { ExprType } from "../expressions/types.js";
@@ -252,7 +254,7 @@ export class Runtime {
     return this.createSession(gamemodeId, { ...opts, setup: (s) => applyFen(s.world, s.state, s.writer, fen) });
   }
 
-  createSession(gamemodeId: string, opts: { startingBoard?: string; seed?: string; params?: Record<string, JsonValue>; snapshot?: RuleSnapshot; start?: boolean } & SessionOptions = {}): GameSession {
+  createSession(gamemodeId: string, opts: { startingBoard?: string; seed?: string; params?: Record<string, JsonValue>; snapshot?: RuleSnapshot; start?: boolean; options?: GameOptions } & SessionOptions = {}): GameSession {
     let snapshot = opts.snapshot;
     if (!snapshot) {
       const r = this.content.snapshot([gamemodeId]);
@@ -283,7 +285,7 @@ export class Runtime {
       const fen = sbDef.fen;
       opts = { ...opts, setup: (s) => applyFen(s.world, s.state, s.writer, fen) };
     }
-    const state = createInitialState(world, { seed: opts.seed ?? generateSeed(), params });
+    const state = createInitialState(world, { seed: opts.seed ?? generateSeed(), params, ...(opts.options ? { gameOptions: normalizeGameOptions(opts.options) } : {}) });
     const session = new GameSession(world, state, { actions: this.registries.actions, movement: this.registries.movement, events: this.registries.events }, opts);
     if (opts.start !== false) session.start();
     return session;

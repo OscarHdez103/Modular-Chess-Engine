@@ -149,6 +149,43 @@
           "type": "string",
           "description": "Notation override for moves of this rule (e.g. \"O-O\")."
         },
+        "animation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for steps but jumps for leaps). Fields left out come from the piece.",
+          "properties": {
+            "style": {
+              "enum": [
+                "slide",
+                "jump",
+                "fade",
+                "none"
+              ],
+              "description": "slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant."
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10,
+              "description": "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs."
+            },
+            "easing": {
+              "enum": [
+                "ease",
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "bounce"
+              ]
+            }
+          }
+        },
         "when": {
           "x-condition": true,
           "x-context": "movement",
@@ -176,8 +213,61 @@
           "description": "Interpreted by rulesets (e.g. mandatory capture)."
         },
         "choices": {
-          "description": "Further choices this move requires (interpreted from phase 2).",
-          "x-phase": 2
+          "type": "array",
+          "description": "Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each combination is a separate legal move; the chosen values are $choice.<key> in onExecute. Players are asked when a destination has several.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "Name of the choice ($choice.<key>)."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Question shown to the player."
+              },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "The possible answers."
+              },
+              "optionsFrom": {
+                "x-expression": "list<any>",
+                "x-context": "moveChoice",
+                "description": "Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destination, $captured, $state."
+              }
+            }
+          }
         },
         "onExecute": {
           "type": "array",
@@ -189,7 +279,7 @@
             ]
           },
           "x-context": "move",
-          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destination, $path, $captured, $action, $choice — the rule's chosen values by key —, $state)."
         },
         "vectors": {
           "type": "array",
@@ -351,6 +441,43 @@
           "type": "string",
           "description": "Notation override for moves of this rule (e.g. \"O-O\")."
         },
+        "animation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for steps but jumps for leaps). Fields left out come from the piece.",
+          "properties": {
+            "style": {
+              "enum": [
+                "slide",
+                "jump",
+                "fade",
+                "none"
+              ],
+              "description": "slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant."
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10,
+              "description": "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs."
+            },
+            "easing": {
+              "enum": [
+                "ease",
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "bounce"
+              ]
+            }
+          }
+        },
         "when": {
           "x-condition": true,
           "x-context": "movement",
@@ -378,8 +505,61 @@
           "description": "Interpreted by rulesets (e.g. mandatory capture)."
         },
         "choices": {
-          "description": "Further choices this move requires (interpreted from phase 2).",
-          "x-phase": 2
+          "type": "array",
+          "description": "Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each combination is a separate legal move; the chosen values are $choice.<key> in onExecute. Players are asked when a destination has several.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "Name of the choice ($choice.<key>)."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Question shown to the player."
+              },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "The possible answers."
+              },
+              "optionsFrom": {
+                "x-expression": "list<any>",
+                "x-context": "moveChoice",
+                "description": "Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destination, $captured, $state."
+              }
+            }
+          }
         },
         "onExecute": {
           "type": "array",
@@ -391,7 +571,7 @@
             ]
           },
           "x-context": "move",
-          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destination, $path, $captured, $action, $choice — the rule's chosen values by key —, $state)."
         },
         "vectors": {
           "type": "array",
@@ -432,19 +612,97 @@
             "passThrough": {
               "type": "object",
               "additionalProperties": false,
-              "description": "Occupants the movement may pass through (continue beyond).",
+              "description": "Pieces the movement may pass through (continue beyond): by owner, how many, and which ones. Restrictions combine (all must hold).",
               "properties": {
                 "friendly": {
                   "type": "boolean",
-                  "default": false
+                  "description": "Own pieces may be passed (default: false; true when only `pieces` is given)."
                 },
                 "enemy": {
                   "type": "boolean",
-                  "default": false
+                  "description": "Opponents' pieces may be passed (default as above)."
                 },
                 "neutral": {
                   "type": "boolean",
-                  "default": false
+                  "description": "Unowned pieces may be passed (default as above)."
+                },
+                "min": {
+                  "x-expression": "integer",
+                  "x-context": "pieceStatic",
+                  "description": "Pieces that must have been passed before a square counts as a destination (e.g. 1 for a piece that only moves by hopping over others). Integer or expression."
+                },
+                "max": {
+                  "x-expression": "integer",
+                  "x-context": "pieceStatic",
+                  "description": "Most pieces the movement may pass (e.g. 1, or $piece.vars.level). Integer or expression."
+                },
+                "pieces": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Only matching pieces can be passed.",
+                  "properties": {
+                    "types": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "x-ref": {
+                          "kind": "piece"
+                        }
+                      },
+                      "description": "Piece types that can be passed."
+                    },
+                    "tags": {
+                      "description": "The passed piece must match these tags.",
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_:-]+\\*?$"
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "all": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_:-]+\\*?$"
+                              }
+                            },
+                            "any": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_:-]+\\*?$"
+                              }
+                            },
+                            "none": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_:-]+\\*?$"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "notTags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Pieces with any of these tags cannot be passed."
+                    },
+                    "condition": {
+                      "x-condition": true,
+                      "x-context": "passThrough",
+                      "description": "Condition on the passed piece. Bindings: $passed (the piece), $count (pieces passed so far), $piece, $owner, $origin, $state."
+                    }
+                  }
                 }
               }
             },
@@ -622,6 +880,43 @@
           "type": "string",
           "description": "Notation override for moves of this rule (e.g. \"O-O\")."
         },
+        "animation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for steps but jumps for leaps). Fields left out come from the piece.",
+          "properties": {
+            "style": {
+              "enum": [
+                "slide",
+                "jump",
+                "fade",
+                "none"
+              ],
+              "description": "slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant."
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10,
+              "description": "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs."
+            },
+            "easing": {
+              "enum": [
+                "ease",
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "bounce"
+              ]
+            }
+          }
+        },
         "when": {
           "x-condition": true,
           "x-context": "movement",
@@ -649,8 +944,61 @@
           "description": "Interpreted by rulesets (e.g. mandatory capture)."
         },
         "choices": {
-          "description": "Further choices this move requires (interpreted from phase 2).",
-          "x-phase": 2
+          "type": "array",
+          "description": "Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each combination is a separate legal move; the chosen values are $choice.<key> in onExecute. Players are asked when a destination has several.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "Name of the choice ($choice.<key>)."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Question shown to the player."
+              },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "The possible answers."
+              },
+              "optionsFrom": {
+                "x-expression": "list<any>",
+                "x-context": "moveChoice",
+                "description": "Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destination, $captured, $state."
+              }
+            }
+          }
         },
         "onExecute": {
           "type": "array",
@@ -662,7 +1010,7 @@
             ]
           },
           "x-context": "move",
-          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destination, $path, $captured, $action, $choice — the rule's chosen values by key —, $state)."
         },
         "steps": {
           "type": "array",
@@ -689,19 +1037,97 @@
             "passThrough": {
               "type": "object",
               "additionalProperties": false,
-              "description": "Occupants the movement may pass through (continue beyond).",
+              "description": "Pieces the movement may pass through (continue beyond): by owner, how many, and which ones. Restrictions combine (all must hold).",
               "properties": {
                 "friendly": {
                   "type": "boolean",
-                  "default": false
+                  "description": "Own pieces may be passed (default: false; true when only `pieces` is given)."
                 },
                 "enemy": {
                   "type": "boolean",
-                  "default": false
+                  "description": "Opponents' pieces may be passed (default as above)."
                 },
                 "neutral": {
                   "type": "boolean",
-                  "default": false
+                  "description": "Unowned pieces may be passed (default as above)."
+                },
+                "min": {
+                  "x-expression": "integer",
+                  "x-context": "pieceStatic",
+                  "description": "Pieces that must have been passed before a square counts as a destination (e.g. 1 for a piece that only moves by hopping over others). Integer or expression."
+                },
+                "max": {
+                  "x-expression": "integer",
+                  "x-context": "pieceStatic",
+                  "description": "Most pieces the movement may pass (e.g. 1, or $piece.vars.level). Integer or expression."
+                },
+                "pieces": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Only matching pieces can be passed.",
+                  "properties": {
+                    "types": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "x-ref": {
+                          "kind": "piece"
+                        }
+                      },
+                      "description": "Piece types that can be passed."
+                    },
+                    "tags": {
+                      "description": "The passed piece must match these tags.",
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_:-]+\\*?$"
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "all": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_:-]+\\*?$"
+                              }
+                            },
+                            "any": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_:-]+\\*?$"
+                              }
+                            },
+                            "none": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_:-]+\\*?$"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "notTags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Pieces with any of these tags cannot be passed."
+                    },
+                    "condition": {
+                      "x-condition": true,
+                      "x-context": "passThrough",
+                      "description": "Condition on the passed piece. Bindings: $passed (the piece), $count (pieces passed so far), $piece, $owner, $origin, $state."
+                    }
+                  }
                 }
               }
             },
@@ -878,6 +1304,43 @@
           "type": "string",
           "description": "Notation override for moves of this rule (e.g. \"O-O\")."
         },
+        "animation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for steps but jumps for leaps). Fields left out come from the piece.",
+          "properties": {
+            "style": {
+              "enum": [
+                "slide",
+                "jump",
+                "fade",
+                "none"
+              ],
+              "description": "slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant."
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10,
+              "description": "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs."
+            },
+            "easing": {
+              "enum": [
+                "ease",
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "bounce"
+              ]
+            }
+          }
+        },
         "when": {
           "x-condition": true,
           "x-context": "movement",
@@ -905,8 +1368,61 @@
           "description": "Interpreted by rulesets (e.g. mandatory capture)."
         },
         "choices": {
-          "description": "Further choices this move requires (interpreted from phase 2).",
-          "x-phase": 2
+          "type": "array",
+          "description": "Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each combination is a separate legal move; the chosen values are $choice.<key> in onExecute. Players are asked when a destination has several.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "Name of the choice ($choice.<key>)."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Question shown to the player."
+              },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "The possible answers."
+              },
+              "optionsFrom": {
+                "x-expression": "list<any>",
+                "x-context": "moveChoice",
+                "description": "Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destination, $captured, $state."
+              }
+            }
+          }
         },
         "onExecute": {
           "type": "array",
@@ -918,7 +1434,7 @@
             ]
           },
           "x-context": "move",
-          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destination, $path, $captured, $action, $choice — the rule's chosen values by key —, $state)."
         },
         "region": {
           "type": "string",
@@ -1079,6 +1595,43 @@
           "type": "string",
           "description": "Notation override for moves of this rule (e.g. \"O-O\")."
         },
+        "animation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for steps but jumps for leaps). Fields left out come from the piece.",
+          "properties": {
+            "style": {
+              "enum": [
+                "slide",
+                "jump",
+                "fade",
+                "none"
+              ],
+              "description": "slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant."
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10,
+              "description": "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs."
+            },
+            "easing": {
+              "enum": [
+                "ease",
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "bounce"
+              ]
+            }
+          }
+        },
         "when": {
           "x-condition": true,
           "x-context": "movement",
@@ -1106,8 +1659,61 @@
           "description": "Interpreted by rulesets (e.g. mandatory capture)."
         },
         "choices": {
-          "description": "Further choices this move requires (interpreted from phase 2).",
-          "x-phase": 2
+          "type": "array",
+          "description": "Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each combination is a separate legal move; the chosen values are $choice.<key> in onExecute. Players are asked when a destination has several.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "Name of the choice ($choice.<key>)."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Question shown to the player."
+              },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "The possible answers."
+              },
+              "optionsFrom": {
+                "x-expression": "list<any>",
+                "x-context": "moveChoice",
+                "description": "Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destination, $captured, $state."
+              }
+            }
+          }
         },
         "onExecute": {
           "type": "array",
@@ -1119,7 +1725,7 @@
             ]
           },
           "x-context": "move",
-          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destination, $path, $captured, $action, $choice — the rule's chosen values by key —, $state)."
         },
         "direction": {
           "type": "array",
@@ -1395,6 +2001,43 @@
           "type": "string",
           "description": "Notation override for moves of this rule (e.g. \"O-O\")."
         },
+        "animation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for steps but jumps for leaps). Fields left out come from the piece.",
+          "properties": {
+            "style": {
+              "enum": [
+                "slide",
+                "jump",
+                "fade",
+                "none"
+              ],
+              "description": "slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant."
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10,
+              "description": "Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs."
+            },
+            "easing": {
+              "enum": [
+                "ease",
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "bounce"
+              ]
+            }
+          }
+        },
         "when": {
           "x-condition": true,
           "x-context": "movement",
@@ -1422,8 +2065,61 @@
           "description": "Interpreted by rulesets (e.g. mandatory capture)."
         },
         "choices": {
-          "description": "Further choices this move requires (interpreted from phase 2).",
-          "x-phase": 2
+          "type": "array",
+          "description": "Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each combination is a separate legal move; the chosen values are $choice.<key> in onExecute. Players are asked when a destination has several.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "Name of the choice ($choice.<key>)."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Question shown to the player."
+              },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "The possible answers."
+              },
+              "optionsFrom": {
+                "x-expression": "list<any>",
+                "x-context": "moveChoice",
+                "description": "Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destination, $captured, $state."
+              }
+            }
+          }
         },
         "onExecute": {
           "type": "array",
@@ -1435,7 +2131,7 @@
             ]
           },
           "x-context": "move",
-          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $origin, $destination, $path, $captured, $action, $state)."
+          "description": "Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destination, $path, $captured, $action, $choice — the rule's chosen values by key —, $state)."
         },
         "stages": {
           "type": "array",

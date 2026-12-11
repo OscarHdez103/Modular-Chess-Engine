@@ -1,0 +1,12 @@
+{
+  "name": "modular-chess-online",
+  "private": true,
+  "description": "Modular Chess connection service on Cloudflare (free plan): introduces players' apps by lobby code and hands out short-lived relay passes. It does not host the game; games run directly between players.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

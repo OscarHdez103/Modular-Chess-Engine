@@ -65,8 +65,24 @@ export interface DestinationRule {
 
 export interface PathRule {
   jumpMissingCells: boolean;
-  passThrough: { friendly: boolean; enemy: boolean; neutral: boolean };
+  passThrough: PassThrough;
   screens: { count: number; relations: OccupantRelation[] } | null;
+}
+
+/**
+ * Pieces a movement may pass through (continue beyond): by relation, limited by count (fixed or
+ * computed) and by a filter (types, tags, a condition on the passed piece).
+ */
+export interface PassThrough {
+  friendly: boolean;
+  enemy: boolean;
+  neutral: boolean;
+  /** Pieces that must have been passed before a destination counts (integer or expression). */
+  min?: unknown;
+  /** Most pieces the movement may pass (integer or expression). */
+  max?: unknown;
+  /** Only these pieces can be passed. */
+  pieces?: { types?: string[]; tags?: string[]; notTags?: string[]; condition?: unknown };
 }
 
 export type CaptureRule =

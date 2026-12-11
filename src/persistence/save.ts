@@ -60,6 +60,8 @@ export interface SavedGame {
   setup: { controllers: SeatConfig; seed: string; params: Record<string, JsonValue>; clock: string | null; fen?: string | null };
   /** Comments keyed by position index (after that many actions). */
   annotations: Record<string, string>;
+  /** Positions as seen by an online player (games with hidden information, tag "view"). */
+  views?: GameState[];
 }
 
 export interface SerializeOptions {
@@ -74,6 +76,8 @@ export interface SerializeOptions {
   fen?: string | null;
   annotations?: Map<number, string> | Record<string, string>;
   tags?: string[];
+  /** Positions seen so far (online view saves). */
+  views?: GameState[];
 }
 
 /** Unique-id suffix (not game randomness: ids never influence play). */
@@ -148,6 +152,7 @@ export function serializeGame(session: GameSession, initial: GameState, o: Seria
     state,
     setup: { controllers: o.controllers ?? {}, seed: o.seed ?? "", params: state.params, clock: o.clock ?? null, ...(o.fen !== undefined ? { fen: o.fen } : {}) },
     annotations: ann,
+    ...(o.views ? { views: o.views.map((v) => structuredClone(v)) } : {}),
   };
 }
 
@@ -237,10 +242,18 @@ export function restoreGame(runtime: Runtime, g: SavedGame): RestoredGame {
   }
   const replayedAll = history.length === records.length + 1;
   const verified = replayedAll && comparable(r.state) === comparable(g.state);
-  if (replayedAll && !verified) problems.push("The stored position differs from what its moves produce; the replayed position is used.");
+  // An online player's own view of a game with hidden information cannot be replayed (moves it
+  // could not see are masked): its stored positions are what it saw, and are used as they are.
+  const view = g.meta.tags?.includes("view") === true;
+  if (view) {
+    problems.length = 0;
+    history.length = 0;
+    history.push(...(g.views ?? []).map((v) => structuredClone(v)));
+    if (!history.length) history.push(structuredClone(g.state));
+  } else if (replayedAll && !verified) problems.push("The stored position differs from what its moves produce; the replayed position is used.");
   // Continue from the stored state when it is confirmed (keeps exact clock readings), else from the replay.
   const session = fresh();
-  session.restoreState(verified ? g.state : r.state);
+  session.restoreState(verified || view ? g.state : r.state);
   if (verified) history[history.length - 1] = structuredClone(session.state);
   return { session, history, replay: () => fresh(), verified, problems };
 }

@@ -117,6 +117,14 @@ export function LibraryScreen({ runtime, library, profiles, onOpen, onBack }: { 
   const pct = stats && stats.games ? Math.round(((stats.wins + stats.draws / 2) / stats.games) * 100) : null;
   const topModes = stats ? Object.values(stats.byGamemode).sort((a, b) => b.games - a.games).slice(0, 4) : [];
 
+  // One "⋯" menu at a time; clicking elsewhere closes it.
+  useEffect(() => {
+    const close = (e: PointerEvent) => {
+      for (const d of document.querySelectorAll<HTMLDetailsElement>("details.more[open]")) if (!d.contains(e.target as Node)) d.open = false;
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
   return (
     <div className="library" data-testid="library">
       <header className="library-head">

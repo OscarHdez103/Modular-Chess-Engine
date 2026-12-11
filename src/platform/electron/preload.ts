@@ -14,4 +14,11 @@ contextBridge.exposeInMainWorld("modularChess", {
   kvRemove: (key: string) => ipcRenderer.invoke("kv:remove", key),
   kvList: (prefix: string) => ipcRenderer.invoke("kv:list", prefix),
   exit: () => ipcRenderer.send("app:exit"),
+  // Lobby hosting on the local network (multiplayer).
+  lanListen: (id: string) => ipcRenderer.invoke("lan:listen", id),
+  lanStop: (lid: string) => ipcRenderer.invoke("lan:stop", lid),
+  lanSend: (conn: string, text: string) => ipcRenderer.send("lan:send", conn, text),
+  lanClose: (conn: string, reason: string) => ipcRenderer.send("lan:close", conn, reason),
+  lanDiscover: (id: string, ms: number) => ipcRenderer.invoke("lan:discover", id, ms),
+  onLanEvent: (fn: (e: unknown) => void) => ipcRenderer.on("lan:event", (_e, ev) => fn(ev)),
 });

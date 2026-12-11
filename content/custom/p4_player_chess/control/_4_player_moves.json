@@ -1,0 +1,13 @@
+{
+  "name": "4_player_moves",
+  "schemaVersion": 1,
+  "description": "4 Players in order movement control",
+  "turnOrder": [
+    "red",
+    "green",
+    "yellow",
+    "blue"
+  ],
+  "initialPlayer": "red",
+  "phases": []
+}

@@ -123,6 +123,10 @@ export interface Profile {
   /** An emoji, or an image data URL (bounded in size). */
   avatar: string;
   color: string;
+  /** A short public line ("Plays the Sicilian, loses to bots"). */
+  motto?: string;
+  /** Persistent random identity shared with lobbies (players are told apart by it, not by name). */
+  identity?: string;
   createdAt: number;
   stats: ProfileStats;
   /** Ids of games counted already (a game is counted once). */
@@ -163,6 +167,10 @@ export class ProfileStore {
       p = { id: `p${Date.now().toString(36)}`, name: "Player", avatar: "♟️", color: "#6a9f3c", createdAt: Date.now(), stats: emptyStats(), counted: [] };
       d.profiles.push(p);
     }
+    if (!p.identity) {
+      p.identity = newIdentity();
+      await this.persist();
+    }
     if (d.active !== p.id) {
       d.active = p.id;
       await this.persist();
@@ -172,19 +180,20 @@ export class ProfileStore {
 
   async create(name: string, avatar = "♟️"): Promise<Profile> {
     const d = await this.all();
-    const p: Profile = { id: `p${Date.now().toString(36)}${randomSuffix()}`, name: name.trim().slice(0, 40) || "Player", avatar: checkAvatar(avatar), color: "#6a9f3c", createdAt: Date.now(), stats: emptyStats(), counted: [] };
+    const p: Profile = { id: `p${Date.now().toString(36)}${randomSuffix()}`, name: name.trim().slice(0, 40) || "Player", avatar: checkAvatar(avatar), color: "#6a9f3c", identity: newIdentity(), createdAt: Date.now(), stats: emptyStats(), counted: [] };
     d.profiles.push(p);
     d.active = p.id;
     await this.persist();
     return p;
   }
 
-  async update(id: string, patch: Partial<Pick<Profile, "name" | "avatar" | "color">>): Promise<void> {
+  async update(id: string, patch: Partial<Pick<Profile, "name" | "avatar" | "color" | "motto">>): Promise<void> {
     const p = (await this.all()).profiles.find((x) => x.id === id);
     if (!p) return;
     if (patch.name !== undefined) p.name = patch.name.trim().slice(0, 40) || p.name;
     if (patch.avatar !== undefined) p.avatar = checkAvatar(patch.avatar);
     if (patch.color !== undefined && /^#[0-9a-f]{6}$/i.test(patch.color)) p.color = patch.color;
+    if (patch.motto !== undefined) p.motto = patch.motto.trim().slice(0, 100);
     await this.persist();
   }
 
@@ -220,6 +229,12 @@ export class ProfileStore {
     p.counted = [...p.counted.slice(-999), gameId];
     await this.persist();
   }
+}
+
+function newIdentity(): string {
+  const a = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(a);
+  return `u${[...a].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
 
 function checkAvatar(a: string): string {

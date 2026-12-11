@@ -21,7 +21,7 @@ import { stepCell } from "../state/queries.js";
 import { occupantRelation, type OccupantRelation } from "../state/relations.js";
 import type { CellId, GameState, PieceInstance } from "../state/types.js";
 import type { GameWorld } from "../state/world.js";
-import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate, MoveChoiceSpec } from "./types.js";
+import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate, MoveChoiceSpec, PassThrough } from "./types.js";
 
 export type CellStatusView = "nonexistent" | "blocked" | "inaccessible" | "empty" | "occupied";
 
@@ -46,6 +46,10 @@ export interface PrimitiveContext {
   emit(c: CandidateInput): void;
   relationTo(occupant: PieceInstance): OccupantRelation;
   intParam(expr: unknown, fallback: number): number;
+  /** Whether the movement may pass this occupant, having passed `passed` pieces already. */
+  canPass(occupant: PieceInstance, passed: number): boolean;
+  /** Pieces that must have been passed before a destination counts. */
+  passMin(): number;
   absolute(v: Vec): Vec;
   /** Cell status treating the moving piece's origin as vacated when generating from elsewhere. */
   status(cell: CellId): CellStatusView;
@@ -79,7 +83,10 @@ export interface RuleProvider {
 
 export function compileRule(r: Record<string, unknown>, index: number, source: string, expand: (c: unknown) => unknown = (c) => c): CompiledRule {
   const dest = (r.destination ?? {}) as Partial<CompiledRule["destination"]>;
-  const path = (r.path ?? {}) as { jumpMissingCells?: boolean; passThrough?: Partial<CompiledRule["path"]["passThrough"]>; screens?: { count: number; relations?: OccupantRelation[] } };
+  const path = (r.path ?? {}) as { jumpMissingCells?: boolean; passThrough?: Partial<PassThrough>; screens?: { count: number; relations?: OccupantRelation[] } };
+  const pt = path.passThrough ?? {};
+  // A filter alone (no relation given) means "any owner".
+  const anyRelation = pt.pieces !== undefined && pt.friendly === undefined && pt.enemy === undefined && pt.neutral === undefined;
   const vectorsRaw = (r.vectors ?? []) as Vec[];
   const id = typeof r.id === "string" ? r.id : `rule${index}`;
   const compiled: CompiledRule = {
@@ -96,7 +103,14 @@ export function compileRule(r: Record<string, unknown>, index: number, source: s
     destination: { empty: dest.empty ?? true, enemy: dest.enemy ?? true, friendly: dest.friendly ?? false, neutral: dest.neutral ?? false },
     path: {
       jumpMissingCells: path.jumpMissingCells ?? false,
-      passThrough: { friendly: path.passThrough?.friendly ?? false, enemy: path.passThrough?.enemy ?? false, neutral: path.passThrough?.neutral ?? false },
+      passThrough: {
+        friendly: pt.friendly ?? anyRelation,
+        enemy: pt.enemy ?? anyRelation,
+        neutral: pt.neutral ?? anyRelation,
+        ...(pt.min !== undefined ? { min: pt.min } : {}),
+        ...(pt.max !== undefined ? { max: pt.max } : {}),
+        ...(pt.pieces ? { pieces: { ...pt.pieces, ...(pt.pieces.condition !== undefined ? { condition: expand(pt.pieces.condition) } : {}) } } : {}),
+      },
       screens: path.screens ? { count: path.screens.count, relations: path.screens.relations ?? ["friendly", "enemy", "neutral"] } : null,
     },
     capture: compileCapture(r.capture),
@@ -131,7 +145,8 @@ function isSimple(r: CompiledRule): boolean {
     !r.path.jumpMissingCells &&
     !r.path.passThrough.enemy &&
     !r.path.passThrough.friendly &&
-    !r.path.passThrough.neutral
+    !r.path.passThrough.neutral &&
+    r.path.passThrough.min === undefined
   );
 }
 
@@ -280,6 +295,23 @@ export class MovementGenerator {
         if (!Number.isInteger(v)) throw new EngineError("movement.parameter", `Movement parameter of "${piece.type}" rule "${rule.id}" must be an integer (got ${JSON.stringify(v)}).`);
         return v as number;
       },
+      canPass: (occ, passed) => {
+        const pt = rule.path.passThrough;
+        if (!pt[occupantRelation(state, piece.owner, occ.owner)]) return false;
+        if (pt.max !== undefined && passed >= ctx.intParam(pt.max, Infinity)) return false;
+        const f = pt.pieces;
+        if (!f) return true;
+        if (f.types && !f.types.includes(occ.type)) return false;
+        const tags = world.pieceType(occ.type).tags;
+        if (f.tags && !tagsMatch(f.tags, tags)) return false;
+        if (f.notTags && f.notTags.some((t) => tagsMatch([t], tags))) return false;
+        if (f.condition !== undefined) {
+          const ok = getEvaluator().evaluate(f.condition, { ...getBase(), passed: makeRef("piece", occ.id), count: passed });
+          if (ok !== true) return false;
+        }
+        return true;
+      },
+      passMin: () => (rule.path.passThrough.min === undefined ? 0 : ctx.intParam(rule.path.passThrough.min, 0)),
       generateFrom: (sub, from, sink) => this.run(state, piece, from, [sub], mode, [], piece.cell, (c) => sink(c)),
       emit: (c) => {
         if (rule.when !== undefined) {

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "name": "5-Check King",
+  "description": "Royal piece; steps one cell in any direction. Certain a",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard",
+    "royal",
+    "king"
+  ],
+  "symbol": "K",
+  "materialValue": 0,
+  "royal": true,
+  "appearance": {
+    "glyph": "king",
+    "indicators": [
+      {
+        "text": "$owner.vars.checksTaken",
+        "preview": "5"
+      }
+    ]
+  },
+  "movementRules": [
+    {
+      "id": "step",
+      "type": "leap",
+      "vectors": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4"
+    }
+  ]
+}

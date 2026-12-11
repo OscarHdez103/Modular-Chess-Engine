@@ -36,7 +36,12 @@ export interface GameScreenProps {
   onExit: () => void;
   /** Label of the exit button (default "Main menu"; "Back to editor" for test games). */
   exitLabel?: string;
-  onRematch: () => void;
+  /** Absent: no "New game" button (network guests). */
+  onRematch?: (() => void) | null;
+  /** Rematch button label (e.g. "Rematch" in a lobby). */
+  rematchLabel?: string;
+  /** Extra panel in the side bar (lobby chat in network games). */
+  sidePanel?: React.ReactNode;
   notices: Notice[];
   /** Classifies every move of the game with the analysis engine (null when unavailable). */
   onAnalyseGame?: (() => void) | null;
@@ -79,7 +84,7 @@ function useVisibleNotices(notices: Notice[], ply: number, seconds: number): Not
   return visible;
 }
 
-export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, onRematch, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
+export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, onRematch, rematchLabel, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
   const [saving, setSaving] = useState<string | null>(null);
   const shownNotices = useVisibleNotices(notices, ctl.session.state.history.actions.length, settings.noticeSeconds);
   const [commenting, setCommenting] = useState(false);
@@ -95,7 +100,8 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
   const [rdrag, setRdrag] = useState<{ player: string; type: string; x: number; y: number; sx: number; sy: number; moved: boolean; wasSelected: boolean; hover: string | null } | null>(null);
   const boardApi = useRef<{ cellAt(pt: { clientX: number; clientY: number }): string | null } | null>(null);
   const [annotate, setAnnotate] = useState(false);
-  const [resultSeen, setResultSeen] = useState(false);
+  // A game opened already finished shows no result dialog.
+  const [resultSeen, setResultSeen] = useState(() => !!ctl.session.state.result);
   const [inspect, setInspect] = useState<string | null>(null);
   const [turns, setTurns] = useState(0);
   const [moveText, setMoveText] = useState("");
@@ -602,8 +608,9 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             <button className="btn-ghost btn-sm" type="button" onClick={() => setSaving(null)}>Cancel</button>
           </form>
         )}
+        {sidePanel}
         <footer className="side-foot">
-          <button className="btn-primary btn-sm" onClick={onRematch}>New game</button>
+          {onRematch && <button className="btn-primary btn-sm" onClick={onRematch} data-testid="rematch">{rematchLabel ?? "New game"}</button>}
           <button className="btn-ghost btn-sm" onClick={onExit} data-testid="game-exit">{exitLabel ?? "Main menu"}</button>
         </footer>
         {settings.debug && <DebugPanel ctl={ctl} />}
@@ -643,7 +650,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             <h2>{st.result.status === "drawn" ? "Draw" : st.result.status === "won" ? winnersText(ctl, st.result.winners) : "Game aborted"}</h2>
             <p>by {st.result.reason}</p>
             <div className="choices">
-              <button className="btn-primary" onClick={onRematch}>New game</button>
+              {onRematch && <button className="btn-primary" onClick={onRematch}>{rematchLabel ?? "New game"}</button>}
               <button className="btn-secondary" onClick={() => setResultSeen(true)}>Review game</button>
               <button className="btn-ghost" onClick={onExit}>{exitLabel ?? "Main menu"}</button>
             </div>

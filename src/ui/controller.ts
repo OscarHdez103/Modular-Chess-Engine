@@ -32,8 +32,6 @@ export interface ControllerOptions {
   /** Players controlled by humans on this device (premoves are offered to them). */
   humanPlayers: string[];
   premovesEnabled: boolean;
-  /** Milliseconds charged to the clock when a premove executes (spec §29 "configurable clock cost"). */
-  premoveClockCostMs: number;
   autoQueen: boolean;
   lowTimeMs: number;
   onSound?: (cue: SoundCue) => void;
@@ -576,7 +574,7 @@ export class GameController {
   canPremove(player: string): boolean {
     if (!this.premovesAvailable) return false;
     const gm = this.session.world.gamemode as { premoves?: { enabled?: boolean } } | null;
-    if (gm?.premoves?.enabled === false || !this.options.premovesEnabled) return false;
+    if (gm?.premoves?.enabled === false || this.session.state.options?.premoves === false || !this.options.premovesEnabled) return false;
     return this.options.humanPlayers.includes(player) && !this.session.actingPlayers().includes(player) && !this.session.result;
   }
 
@@ -708,6 +706,32 @@ export class GameController {
     this.changed();
   }
 
+  /**
+   * Network games: replaces the position with the host's (after any action, a correction of an
+   * optimistic move, or a reconnection). Positions both sides agree on keep their history
+   * snapshots; new actions get sounds; premoves continue.
+   */
+  syncRemote(state: GameState = this.session.state): void {
+    const external = state === this.session.state; // already applied to the session (host side)
+    const mine = external ? this.snapshots.slice(1).map((x) => x.history.actions.at(-1)!) : this.session.state.history.actions;
+    const theirs = state.history.actions;
+    let same = 0;
+    while (same < mine.length && same < theirs.length && (mine[same]!.data as { key?: string }).key === (theirs[same]!.data as { key?: string }).key) same++;
+    const before = mine.length;
+    if (!external) this.session.restoreState(state);
+    if (same < this.snapshots.length - 1) {
+      this.snapshots.length = same + 1;
+      this.analysis?.invalidateFrom(same);
+    }
+    this.recordSnapshots();
+    const last = theirs.at(-1);
+    if (theirs.length > Math.max(before, same) && last) this.cueFor(last.kind, last.data as never);
+    this.drainOutputs();
+    this.checkResult();
+    this.changed();
+    this.runPremoves();
+  }
+
   /** History of a loaded game: the position after each recorded action (index 0 = start). */
   seedHistory(states: GameState[]): void {
     if (states.length !== this.session.state.history.actions.length + 1) throw new Error("History does not match the game");
@@ -806,15 +830,11 @@ export class GameController {
       const pick = choice ? legal.find((a) => Object.values(a.choices ?? {}).includes(choice)) ?? legal[0]! : legal[0]!;
       const needsChoice = legal.length > 1 && !choice;
       const before = s.state.history.actions.length;
-      const r = needsChoice ? s.submit({ from: p.from, to: p.to }, { player: p.player }) : s.submit(pick.key, { player: p.player });
+      const r = needsChoice ? s.submit({ from: p.from, to: p.to }, { player: p.player, premove: true }) : s.submit(pick.key, { player: p.player, premove: true });
       if (!r.ok) {
         this.premoves = this.premoves.filter((x) => x.player !== p.player);
         this.changed();
         return;
-      }
-      if (this.options.premoveClockCostMs > 0 && s.clocks.enabled()) {
-        s.writer.transaction(() => s.clocks.adjust(p.player, -this.options.premoveClockCostMs));
-        s.writer.commit();
       }
       this.afterCommitNoPremoves(before);
     }

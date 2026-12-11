@@ -15,6 +15,7 @@ import { MemoryFileSystem, PersistedFileSystem } from "../memory-fs.js";
 import { workerUciTransport } from "./uci-worker.js";
 import { RemoteGenericEngine, type Port } from "../engine-host.js";
 import { MemoryStore, safeKey, type KeyValueStore } from "../../persistence/store.js";
+import { IpcLanBridge, type LanIpc } from "./ipc-lan.js";
 
 interface DesktopBridge {
   loadSettings(): Promise<unknown>;
@@ -30,6 +31,7 @@ interface DesktopBridge {
   kvList(prefix: string): Promise<string[]>;
   exit(): void;
 }
+type DesktopLan = Partial<LanIpc>;
 const desktop = (globalThis as { modularChess?: DesktopBridge }).modularChess;
 
 const KEY = "modular-chess.settings";
@@ -92,6 +94,7 @@ const platform: PlatformServices = {
   genericEngine: (id, def) => new RemoteGenericEngine(id, def, new Worker(new URL("./engine-worker.ts", import.meta.url), { type: "module" }) as unknown as Port & { terminate(): void }),
   storage: desktop ? { get: (k) => desktop.kvGet(k), set: (k, v) => desktop.kvSet(k, v), remove: (k) => desktop.kvRemove(k), list: (p) => desktop.kvList(p) } : browserStore(),
   ...(desktop ? { exit: () => desktop.exit() } : {}),
+  ...((desktop as DesktopLan | undefined)?.lanListen ? { lan: new IpcLanBridge(desktop as unknown as LanIpc) } : {}),
 };
 
 /** Browser storage for saved games and profiles: IndexedDB (localStorage holds too little). */
@@ -147,4 +150,25 @@ function saveBrowserContent(fs: PersistedFileSystem): void {
   }
 }
 
-createRoot(document.getElementById("root")!).render(<App platform={platform} />);
+/**
+ * Static hosting without custom headers (GitHub Pages): a service worker adds the cross-origin
+ * isolation headers, then the page reloads once under its control. Desktop and local development
+ * already have them.
+ */
+const render = () => createRoot(document.getElementById("root")!).render(<App platform={platform} />);
+
+function isolate(): boolean {
+  if (typeof window === "undefined" || window.crossOriginIsolated || !window.isSecureContext || !("serviceWorker" in navigator)) return false;
+  if ((location.protocol !== "https:" && location.hostname !== "127.0.0.1") || sessionStorage.getItem("coi-reloaded")) return false;
+  void navigator.serviceWorker.register(new URL("coi-sw.js", location.href).href).then((reg) => {
+    const reload = () => {
+      sessionStorage.setItem("coi-reloaded", "1");
+      location.reload();
+    };
+    if (navigator.serviceWorker.controller) reload();
+    else (reg.installing ?? reg.waiting ?? reg.active)?.addEventListener("statechange", (e) => (e.target as ServiceWorker).state === "activated" && reload());
+  }).catch(render); // no service worker: run without the multi-threaded engine
+  return true;
+}
+
+if (!isolate()) render();

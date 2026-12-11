@@ -437,37 +437,47 @@ clocks rebased to now) — undo/redo and loading use it, and it is the primitive
 apply host snapshots. `GameSession.replayRecord` replays one history record (with its choice
 sequence), which is how saves, analysis replays and future reconnection rebuild a game.
 
-## 12b. Multiplayer direction (Phase 6B; decision recorded 2026-12-09)
+## 12b. Private multiplayer (Phase 6; updated 2026-12-10)
 
-Private, player-hosted play; no project-run servers (spec §28 "Private player-hosted
-multiplayer").
+Private, player-hosted play; no project-run servers (spec §28). Code: `src/networking/` (core
+layer: no Node, Electron or React imports, so other clients can reuse it), the desktop listener in
+`src/platform/` (Node), and the UI in `src/ui/LobbyScreen.tsx`. Guide: `docs/guides/multiplayer.md`.
 
-* **Host authority.** The host's existing `GameSession` is the referee: guests send action
-  requests (`{key}` / choice values), the host validates them exactly like local input, applies
-  them and broadcasts results. Clocks run on the host; guests display host time plus latency
-  compensation. Randomness only happens on the host.
-* **Per-player views.** The host sends each guest a filtered state (hidden information removed
-  according to visibility rules) — never the full state to everyone.
-* **Session content.** Guests receive the game's `RuleSnapshot` (already self-contained, assets
-  inlined) as isolated session content; it is validated with the same loaders and limits as
-  imported packs and is never written into the guest's packs.
-* **Transport, behind one interface** (`SessionTransport`: send/receive ordered messages, close),
-  independent of Electron so other clients can implement it:
-  1. WebRTC data channels with **manual signalling** — the host's offer and the guest's answer are
-     exchanged as invitation codes (copy/paste, QR, any chat app). No signalling server.
-  2. Optional ICE servers the user enters (e.g. a STUN server they trust); none is built in
-     silently. Without STUN, connections work on the same network and many home routers.
-  3. Direct WebSocket listener on the host (desktop) for LAN, port forwarding or VPN overlays the
-     players already use (Tailscale, ZeroTier…).
-* **Honest limits.** Without a relay (TURN) a share of connections cannot be established —
-  symmetric NAT, carrier-grade NAT (common on mobile networks) and strict firewalls. Published
-  measurements put STUN-only failure at roughly 10–25% of peer pairs. The UI will say so and
-  suggest the alternatives above (including a user-provided TURN server) instead of promising
-  universal connectivity.
-* **Lobby.** A host lobby object owns participants (players, spectators, bots run on the host),
-  seat assignment and a sequence of games (rematch, gamemode changes) over one connection.
-* **Security.** Invitation codes carry a random secret; messages are size- and rate-limited and
-  schema-validated; guests can only request actions for their own seats.
+* **Lobby codes and routes** (`codes.ts`, `rendezvous.ts`, `routes.ts`, `websocket.ts`). One
+  40-bit code per lobby. A `Rendezvous` turns a code into a connection to whoever hosts it now:
+  `LanRendezvous` (desktop: `platform/lan.ts` listens with a dependency-free WebSocket server,
+  `platform/ws-server.ts`, and answers UDP discovery that carries only a hash of the code),
+  `DirectRendezvous` (`code@host:port`), `RelayRendezvous` (optional signalling relay,
+  `platform/relay.ts` / `npm run relay`, then WebRTC peer-to-peer), and the manual WebRTC code pair
+  (`webrtc.ts`) as fallback. `MemoryNetwork` simulates devices, latency and outages for tests.
+  Electron relays LAN connections to the renderer over IPC (`platform/web/ipc-lan.ts`).
+* **Host authority** (`host.ts`). `LobbyHost` owns participants, seats, settings, chat, results,
+  the activity and the running `GameSession`. Guests send requests tagged with game id and ply; the
+  host checks seat ownership and applies them through the session API, then publishes
+  per-participant views (`view.ts`: hidden pieces removed, random state withheld). The code is
+  checked in the hello whatever the route (rate limits, expiry, lock, approval, bans by identity
+  and token hash).
+* **Peers** (`lobby.ts`). `LobbyPeer` is one player's side in either role: hosts listen; guests
+  dial; a dropped guest re-dials the code with its token; the deputy (first in `succession`: join
+  order, connected, able to host) takes over with its `standby` backup when no host answers, and
+  re-listens with the same code and host key (a route refuses a second live host for a code).
+  Intentional hand-over sends the backup, then `bye {code: "moved"}`.
+* **Backups** (`protocol.ts` `LobbyBackup`, `seal.ts`). Lobby view, participants with token hashes,
+  bans, code, and the game: plain when nothing is hidden, otherwise AES-GCM sealed with a key sent
+  only to the next participant in succession. The new host resumes with `resumeSession` and
+  `rebaseClocks` (the switch-over time is charged to nobody).
+* **Clocks.** Remote seats use `externalTiming`: guests send measured thinking time; the host
+  charges it (`chargeClock`), applies increments/delays/extra turns, times out silent players and
+  pauses on disconnection per the clock rules. Premoves carry a flag; the session charges the
+  game's premove cost (`state.options`).
+* **Shared game options and seats.** `session/options.ts` (game options stored in the state);
+  `session/seats.ts` (who may play which player — used by local setup and lobbies).
+* **Activity** (`activity.ts`). Territory: pure host-run logic, throttled broadcasts, paused
+  during games, exported in backups.
+* **Saves.** Each device autosaves online games as `net-<lobby>-<game>`; guests of hidden games save
+  their views (`views`, tag `view`, restored as stored); statistics count each id once.
+* **Honest limits.** Without TURN some network pairs cannot connect; host changes need the
+  deputy reachable by the others; browsers cannot listen.
 
 ## 12. Decision log
 
@@ -486,4 +496,6 @@ multiplayer").
 | D11 | 2026-12-03 | The initial player opens the round: the turn order is rotated to start with them so rounds are complete. |
 | D12 | 2026-12-03 | `movementRange` modifiers: `delta` counts unlimited rays from the board's longest line; `max` caps absolutely. |
 | D13 | 2026-12-09 | Saves store the rule snapshot plus initial state and records; loading replays and verifies instead of trusting the stored state. |
-| D14 | 2026-12-09 | Multiplayer is private and player-hosted: host GameSession is authoritative; WebRTC with manual signalling, optional user ICE servers, direct LAN/WebSocket; no project-run servers (§12b). |
+| D14 | 2026-12-09 | Multiplayer is private and player-hosted: host GameSession is authoritative; WebRTC with manual signalling, optional user ICE servers; no project-run servers (§12b). |
+| D15 | 2026-12-10 | Multiplayer clocks are timed on each player's device (monotonic, stopped at local submit) and charged by the host (§12b). |
+| D16 | 2026-12-10 | One lobby code found through rendezvous routes (LAN discovery + dependency-free WebSocket listener on desktop, direct address, optional self-hostable signalling relay, manual WebRTC fallback); host migration by a deputy with a backup (sealed for hidden information); game options in the game state (§12b). Supersedes D15's "no direct WebSocket listener". |

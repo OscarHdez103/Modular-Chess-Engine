@@ -18,16 +18,16 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `appearance.glyph` | UI only | generic form | Use a glyph of the built-in vector piece set (recoloured per player). |
 | `appearance.colors` | 1 file(s) | dedicated | Fill, outline and detail colours per player, overriding the player's and the theme's. |
 | `appearance.tint` | 3 file(s) | generic form | CSS colour used to tint/recolour the sprite. |
-| `appearance.overlays` | UI only | generic form |  |
+| `appearance.overlays` | 1 file(s) | generic form |  |
 | `appearance.indicators` | 1 file(s) | generic form | Things drawn on the piece that follow the game: numbers or text from variables (a 3-Check counter on the king), images s |
-| `appearance.indicators[].text` | 21 file(s) | dedicated | Text or number shown, recomputed as the game goes, e.g. "$piece.vars.checksLeft" (bindings: $piece, $owner, $player = th |
+| `appearance.indicators[].text` | 31 file(s) | dedicated | Text or number shown, recomputed as the game goes, e.g. "$piece.vars.checksLeft" (bindings: $piece, $owner, $player = th |
 | `appearance.indicators[].asset` | 3 file(s) | dedicated | An image or SVG asset shown instead of (or behind) the text. |
 | `appearance.indicators[].when` | 6 file(s) | dedicated | Shown only while true (bindings: $piece, $owner, $player, $state). |
-| `appearance.indicators[].position` | 7 file(s) | dedicated | Where on the piece. |
-| `appearance.indicators[].size` | 16 file(s) | dedicated | Size relative to the cell. |
+| `appearance.indicators[].position` | 8 file(s) | dedicated | Where on the piece. |
+| `appearance.indicators[].size` | 19 file(s) | dedicated | Size relative to the cell. |
 | `appearance.indicators[].shape` | 1 file(s) | dedicated | Background shape behind the text. |
 | `appearance.indicators[].background` | UI only | dedicated | Background colour (CSS). |
-| `appearance.indicators[].color` | 12 file(s) | dedicated | Text colour (CSS). |
+| `appearance.indicators[].color` | 16 file(s) | dedicated | Text colour (CSS). |
 | `appearance.indicators[].visibleTo` | UI only | generic form | Who sees it. |
 | `appearance.indicators[].preview` | 2 file(s) | dedicated | Text shown in editor previews (no game running), e.g. "3". |
 | `appearance.scale` | 1 file(s) | generic form | Rendering size relative to the cell. |
@@ -35,53 +35,53 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `appearance.animations` | 1 file(s) | generic form | How this piece is animated on the board. The animation speed setting stays the master switch (0 turns every animation of |
 | `appearance.animations.move` | 16 file(s) | dedicated |  |
 | `appearance.animations.move.style` | UI only | dedicated | slide: glides to the square; jump: arcs over the board (e.g. a knight); fade: disappears and reappears; none: instant. |
-| `appearance.animations.move.durationMs` | 1 file(s) | generic form | Duration (default: the animation speed setting). |
+| `appearance.animations.move.durationMs` | 1 file(s) | dedicated | Duration (default: the animation speed setting). |
 | `appearance.animations.move.speed` | 1 file(s) | generic form | Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs. |
-| `appearance.animations.move.easing` | UI only | generic form |  |
+| `appearance.animations.move.easing` | UI only | dedicated |  |
 | `appearance.animations.appear` | UI only | generic form |  |
 | `appearance.animations.appear.style` | UI only | dedicated | When the piece is placed, created or dropped. |
-| `appearance.animations.appear.durationMs` | 1 file(s) | generic form |  |
+| `appearance.animations.appear.durationMs` | 1 file(s) | dedicated |  |
 | `appearance.animations.disappear` | UI only | generic form |  |
 | `appearance.animations.disappear.style` | UI only | dedicated | When the piece is captured or removed. |
-| `appearance.animations.disappear.durationMs` | 1 file(s) | generic form |  |
+| `appearance.animations.disappear.durationMs` | 1 file(s) | dedicated |  |
 | `variables` | 13 file(s) | dedicated | Variables declared with this piece. Without a scope (or scope "piece") every piece of this type gets its own copy, e.g.  |
-| `variables[].key` | 42 file(s) | dedicated | Variable name, unique within its scope. |
+| `variables[].key` | 50 file(s) | dedicated | Variable name, unique within its scope. |
 | `variables[].scope` | 15 file(s) | dedicated | Scope (implied when declared inline on a piece/player/cell). |
-| `variables[].type` | 52 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
-| `variables[].default` | 22 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
-| `variables[].min` | 19 file(s) | dedicated | Minimum for numeric variables. |
-| `variables[].max` | 29 file(s) | dedicated | Maximum for numeric variables. |
+| `variables[].type` | 58 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
+| `variables[].default` | 24 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
+| `variables[].min` | 26 file(s) | dedicated | Minimum for numeric variables. |
+| `variables[].max` | 36 file(s) | dedicated | Maximum for numeric variables. |
 | `variables[].bounds` | 5 file(s) | dedicated | What happens when a write leaves [min, max]. |
 | `variables[].readOnly` | 4 file(s) | dedicated | Content actions may not modify it. |
-| `variables[].visibility` | 1 file(s) | generic form | Who may see the value (enforced in player views). |
+| `variables[].visibility` | 2 file(s) | generic form | Who may see the value (enforced in player views). |
 | `variables[].resetOn` | 1 file(s) | generic form | Event type that resets it to its default, e.g. "turn.started". |
 | `variables[].derived` | 4 file(s) | generic form | If set, the variable is computed from this pure expression and cannot be written. |
-| `variables[].label` | 16 file(s) | dedicated | Label shown in the UI. |
-| `variables[].description` | 20 file(s) | dedicated |  |
-| `variables[].display` | UI only | generic form |  |
-| `variables[].display.location` | 19 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
+| `variables[].label` | 18 file(s) | dedicated | Label shown in the UI. |
+| `variables[].description` | 22 file(s) | dedicated |  |
+| `variables[].display` | 1 file(s) | generic form |  |
+| `variables[].display.location` | 20 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
 | `variables[].display.format` | 3 file(s) | dedicated | Display format, e.g. "{value} Elo". |
 | `variables[].display.icon` | UI only | dedicated |  |
 | `typeVariables` | 1 file(s) | generic form | Variables shared by all pieces of this type (scope pieceType). |
-| `typeVariables[].key` | 42 file(s) | dedicated | Variable name, unique within its scope. |
+| `typeVariables[].key` | 50 file(s) | dedicated | Variable name, unique within its scope. |
 | `typeVariables[].scope` | 15 file(s) | dedicated | Scope (implied when declared inline on a piece/player/cell). |
-| `typeVariables[].type` | 52 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
-| `typeVariables[].default` | 22 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
-| `typeVariables[].min` | 19 file(s) | dedicated | Minimum for numeric variables. |
-| `typeVariables[].max` | 29 file(s) | dedicated | Maximum for numeric variables. |
+| `typeVariables[].type` | 58 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
+| `typeVariables[].default` | 24 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
+| `typeVariables[].min` | 26 file(s) | dedicated | Minimum for numeric variables. |
+| `typeVariables[].max` | 36 file(s) | dedicated | Maximum for numeric variables. |
 | `typeVariables[].bounds` | 5 file(s) | dedicated | What happens when a write leaves [min, max]. |
 | `typeVariables[].readOnly` | 4 file(s) | dedicated | Content actions may not modify it. |
-| `typeVariables[].visibility` | 1 file(s) | generic form | Who may see the value (enforced in player views). |
+| `typeVariables[].visibility` | 2 file(s) | generic form | Who may see the value (enforced in player views). |
 | `typeVariables[].resetOn` | 1 file(s) | generic form | Event type that resets it to its default, e.g. "turn.started". |
 | `typeVariables[].derived` | 4 file(s) | generic form | If set, the variable is computed from this pure expression and cannot be written. |
-| `typeVariables[].label` | 16 file(s) | dedicated | Label shown in the UI. |
-| `typeVariables[].description` | 20 file(s) | dedicated |  |
-| `typeVariables[].display` | UI only | generic form |  |
-| `typeVariables[].display.location` | 19 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
+| `typeVariables[].label` | 18 file(s) | dedicated | Label shown in the UI. |
+| `typeVariables[].description` | 22 file(s) | dedicated |  |
+| `typeVariables[].display` | 1 file(s) | generic form |  |
+| `typeVariables[].display.location` | 20 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
 | `typeVariables[].display.format` | 3 file(s) | dedicated | Display format, e.g. "{value} Elo". |
 | `typeVariables[].display.icon` | UI only | dedicated |  |
 | `movementRules` | 6 file(s) | dedicated | Movement and capture rules. |
-| `movementRules[].type` | 52 file(s) | dedicated | movement primitive type |
+| `movementRules[].type` | 58 file(s) | dedicated | movement primitive type |
 | `abilities` | 10 file(s) | dedicated | Abilities every piece of this type has. |
 
 ## kind:board
@@ -100,56 +100,56 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `shape` | 1 file(s) | dedicated |  |
 | `shape.excludedCells` | 1 file(s) | dedicated | Holes: coordinates inside the box that do not exist. |
 | `shape.includedCells` | 1 file(s) | dedicated | If given, ONLY these cells exist. |
-| `shape.mask` | 1 file(s) | dedicated | Rows from the TOP rank down: "#" (or any char but "." and " ") = cell, "." or " " = no cell. |
+| `shape.mask` | 2 file(s) | dedicated | Rows from the TOP rank down: "#" (or any char but "." and " ") = cell, "." or " " = no cell. |
 | `shape.inactiveCells` | 1 file(s) | dedicated | Potential cells that start non-existent but may be added later (inside maxBounds). |
 | `coordinateSystem` | 1 file(s) | dedicated |  |
-| `coordinateSystem.type` | 52 file(s) | dedicated | Cell naming: "a1" style or "x,y". |
+| `coordinateSystem.type` | 58 file(s) | dedicated | Cell naming: "a1" style or "x,y". |
 | `coordinateSystem.fileLabels` | 1 file(s) | generic form |  |
 | `coordinateSystem.rankLabels` | 1 file(s) | generic form |  |
 | `wrap` | 1 file(s) | generic form | Wrapping edges (cylinder/torus). |
-| `wrap.x` | 29 file(s) | dedicated |  |
-| `wrap.y` | 12 file(s) | dedicated |  |
-| `links` | 7 file(s) | dedicated | Custom adjacency: stepping from `from` by `vector` arrives at `to` (overrides geometry). |
-| `links[].from` | 34 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
-| `links[].to` | 30 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
+| `wrap.x` | 34 file(s) | dedicated |  |
+| `wrap.y` | 13 file(s) | dedicated |  |
+| `links` | 9 file(s) | dedicated | Custom adjacency: stepping from `from` by `vector` arrives at `to` (overrides geometry). |
+| `links[].from` | 42 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
+| `links[].to` | 37 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
 | `links[].vector` | 9 file(s) | dedicated | [dx, dy] displacement (or [right, forward] in a relative frame). |
 | `links[].bidirectional` | 2 file(s) | generic form | Also link `to` → `from` with the opposite vector. |
 | `cellColors` | 1 file(s) | dedicated | Default cell colouring ("light"/"dark"). |
 | `cells` | 22 file(s) | dedicated | Per-cell properties. |
-| `cells[].at` | 12 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
-| `cells[].id` | 66 file(s) | dedicated | Custom cell ID. |
-| `cells[].color` | 12 file(s) | dedicated |  |
-| `cells[].tags` | 28 file(s) | dedicated | Free-form tags used for filtering and by conditions. |
+| `cells[].at` | 15 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
+| `cells[].id` | 78 file(s) | dedicated | Custom cell ID. |
+| `cells[].color` | 16 file(s) | dedicated |  |
+| `cells[].tags` | 29 file(s) | dedicated | Free-form tags used for filtering and by conditions. |
 | `cells[].terrain` | 6 file(s) | dedicated |  |
 | `cells[].blocked` | 14 file(s) | dedicated |  |
-| `cells[].owner` | 27 file(s) | dedicated | Owning player ID. |
-| `cells[].visibility` | 1 file(s) | generic form | Per-cell visibility (interpreted from phase 6) |
+| `cells[].owner` | 28 file(s) | dedicated | Owning player ID. |
+| `cells[].visibility` | 2 file(s) | generic form | Per-cell visibility (interpreted from phase 6) |
 | `cells[].portal` | 4 file(s) | dedicated | Portal destination, readable as $cell.portal (a trigger on piece.moved teleports; see examples:trigger/portal). |
-| `cells[].occupancy` | 16 file(s) | dedicated | Only matching pieces may enter or pass this cell. |
-| `cells[].occupancy.types` | 11 file(s) | dedicated |  |
-| `cells[].occupancy.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `cells[].occupancy` | 17 file(s) | dedicated | Only matching pieces may enter or pass this cell. |
+| `cells[].occupancy.types` | 12 file(s) | dedicated |  |
+| `cells[].occupancy.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `cells[].occupancy.tags.all` | 13 file(s) | dedicated |  |
-| `cells[].occupancy.tags.any` | 13 file(s) | dedicated |  |
+| `cells[].occupancy.tags.any` | 14 file(s) | dedicated |  |
 | `cells[].occupancy.tags.none` | 18 file(s) | dedicated |  |
-| `cells[].occupancy.players` | 30 file(s) | dedicated |  |
+| `cells[].occupancy.players` | 33 file(s) | dedicated |  |
 | `cells[].vars` | 16 file(s) | dedicated |  |
-| `cells[].effects` | 17 file(s) | dedicated | Effects on this cell from the start of the game. |
+| `cells[].effects` | 18 file(s) | dedicated | Effects on this cell from the start of the game. |
 | `cellVariables` | 1 file(s) | generic form | Variables every cell has (scope cell). |
-| `cellVariables[].key` | 42 file(s) | dedicated | Variable name, unique within its scope. |
+| `cellVariables[].key` | 50 file(s) | dedicated | Variable name, unique within its scope. |
 | `cellVariables[].scope` | 15 file(s) | dedicated | Scope (implied when declared inline on a piece/player/cell). |
-| `cellVariables[].type` | 52 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
-| `cellVariables[].default` | 22 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
-| `cellVariables[].min` | 19 file(s) | dedicated | Minimum for numeric variables. |
-| `cellVariables[].max` | 29 file(s) | dedicated | Maximum for numeric variables. |
+| `cellVariables[].type` | 58 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
+| `cellVariables[].default` | 24 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
+| `cellVariables[].min` | 26 file(s) | dedicated | Minimum for numeric variables. |
+| `cellVariables[].max` | 36 file(s) | dedicated | Maximum for numeric variables. |
 | `cellVariables[].bounds` | 5 file(s) | dedicated | What happens when a write leaves [min, max]. |
 | `cellVariables[].readOnly` | 4 file(s) | dedicated | Content actions may not modify it. |
-| `cellVariables[].visibility` | 1 file(s) | generic form | Who may see the value (enforced in player views). |
+| `cellVariables[].visibility` | 2 file(s) | generic form | Who may see the value (enforced in player views). |
 | `cellVariables[].resetOn` | 1 file(s) | generic form | Event type that resets it to its default, e.g. "turn.started". |
 | `cellVariables[].derived` | 4 file(s) | generic form | If set, the variable is computed from this pure expression and cannot be written. |
-| `cellVariables[].label` | 16 file(s) | dedicated | Label shown in the UI. |
-| `cellVariables[].description` | 20 file(s) | dedicated |  |
-| `cellVariables[].display` | UI only | generic form |  |
-| `cellVariables[].display.location` | 19 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
+| `cellVariables[].label` | 18 file(s) | dedicated | Label shown in the UI. |
+| `cellVariables[].description` | 22 file(s) | dedicated |  |
+| `cellVariables[].display` | 1 file(s) | generic form |  |
+| `cellVariables[].display.location` | 20 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
 | `cellVariables[].display.format` | 3 file(s) | dedicated | Display format, e.g. "{value} Elo". |
 | `cellVariables[].display.icon` | UI only | dedicated |  |
 | `regions` | 11 file(s) | dedicated | Named regions. rank_N, file_X, all, corners, light, dark are automatic. |
@@ -158,52 +158,52 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `board` | 34 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Player configurations, in default turn order. |
-| `pieces` | 35 file(s) | dedicated | Placed pieces. May be left out when `fen` describes the position. |
-| `pieces[].type` | 52 file(s) | dedicated |  |
-| `pieces[].owner` | 27 file(s) | dedicated | Player ID. |
-| `pieces[].cell` | 37 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
-| `pieces[].color` | 12 file(s) | dedicated | Override the display colour. |
+| `board` | 37 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Player configurations, in default turn order. |
+| `pieces` | 37 file(s) | dedicated | Placed pieces. May be left out when `fen` describes the position. |
+| `pieces[].type` | 58 file(s) | dedicated |  |
+| `pieces[].owner` | 28 file(s) | dedicated | Player ID. |
+| `pieces[].cell` | 39 file(s) | dedicated | A cell, by ID or by [x, y] coordinate. |
+| `pieces[].color` | 16 file(s) | dedicated | Override the display colour. |
 | `pieces[].vars` | 16 file(s) | dedicated | Initial piece variable overrides. |
-| `pieces[].effects` | 17 file(s) | dedicated | Effects on this piece from the start of the game. |
+| `pieces[].effects` | 18 file(s) | dedicated | Effects on this piece from the start of the game. |
 | `variables` | 13 file(s) | dedicated | Initial values for declared variables. |
-| `variables.game` | 21 file(s) | dedicated |  |
-| `variables.players` | 30 file(s) | dedicated |  |
+| `variables.game` | 25 file(s) | dedicated |  |
+| `variables.players` | 33 file(s) | dedicated |  |
 | `variables.cells` | 22 file(s) | dedicated |  |
 | `gameVariables` | 1 file(s) | dedicated | Game-scope variables this position declares. |
-| `gameVariables[].key` | 42 file(s) | dedicated | Variable name, unique within its scope. |
+| `gameVariables[].key` | 50 file(s) | dedicated | Variable name, unique within its scope. |
 | `gameVariables[].scope` | 15 file(s) | dedicated | Scope (implied when declared inline on a piece/player/cell). |
-| `gameVariables[].type` | 52 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
-| `gameVariables[].default` | 22 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
-| `gameVariables[].min` | 19 file(s) | dedicated | Minimum for numeric variables. |
-| `gameVariables[].max` | 29 file(s) | dedicated | Maximum for numeric variables. |
+| `gameVariables[].type` | 58 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
+| `gameVariables[].default` | 24 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
+| `gameVariables[].min` | 26 file(s) | dedicated | Minimum for numeric variables. |
+| `gameVariables[].max` | 36 file(s) | dedicated | Maximum for numeric variables. |
 | `gameVariables[].bounds` | 5 file(s) | dedicated | What happens when a write leaves [min, max]. |
 | `gameVariables[].readOnly` | 4 file(s) | dedicated | Content actions may not modify it. |
-| `gameVariables[].visibility` | 1 file(s) | generic form | Who may see the value (enforced in player views). |
+| `gameVariables[].visibility` | 2 file(s) | generic form | Who may see the value (enforced in player views). |
 | `gameVariables[].resetOn` | 1 file(s) | generic form | Event type that resets it to its default, e.g. "turn.started". |
 | `gameVariables[].derived` | 4 file(s) | generic form | If set, the variable is computed from this pure expression and cannot be written. |
-| `gameVariables[].label` | 16 file(s) | dedicated | Label shown in the UI. |
-| `gameVariables[].description` | 20 file(s) | dedicated |  |
-| `gameVariables[].display` | UI only | generic form |  |
-| `gameVariables[].display.location` | 19 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
+| `gameVariables[].label` | 18 file(s) | dedicated | Label shown in the UI. |
+| `gameVariables[].description` | 22 file(s) | dedicated |  |
+| `gameVariables[].display` | 1 file(s) | generic form |  |
+| `gameVariables[].display.location` | 20 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
 | `gameVariables[].display.format` | 3 file(s) | dedicated | Display format, e.g. "{value} Elo". |
 | `gameVariables[].display.icon` | UI only | dedicated |  |
 | `variableDefinitions` | **none** | generic form | Reusable variable definitions (any scope) used by this position. |
 | `reserves` | 2 file(s) | dedicated | Pieces starting in players' reserves (drops, setup phases). |
-| `reserves[].type` | 52 file(s) | dedicated |  |
-| `reserves[].player` | 40 file(s) | dedicated |  |
+| `reserves[].type` | 58 file(s) | dedicated |  |
+| `reserves[].player` | 44 file(s) | dedicated |  |
 | `reserves[].count` | 14 file(s) | dedicated |  |
 | `generator` | 4 file(s) | dedicated | Generated placements, applied in order after fixed pieces (random, mirrored, shuffled with constraints, weighted). |
-| `generator[].type` | 52 file(s) | dedicated | placement primitive type |
+| `generator[].type` | 58 file(s) | dedicated | placement primitive type |
 | `initialEffects` | 3 file(s) | generic form |  |
 | `initialEffects[].effect` | 11 file(s) | dedicated |  |
 | `initialEffects[].targetKind` | 2 file(s) | generic form |  |
-| `initialEffects[].target` | 23 file(s) | dedicated | Piece index (0-based in pieces), cell, player or team id. |
-| `clocks` | 9 file(s) | dedicated | Initial remaining seconds per player (overrides the clock definition). |
-| `control` | 22 file(s) | dedicated | Initial control state. |
-| `control.currentPlayer` | 13 file(s) | dedicated |  |
-| `control.phase` | 9 file(s) | dedicated |  |
+| `initialEffects[].target` | 27 file(s) | dedicated | Piece index (0-based in pieces), cell, player or team id. |
+| `clocks` | 11 file(s) | dedicated | Initial remaining seconds per player (overrides the clock definition). |
+| `control` | 24 file(s) | dedicated | Initial control state. |
+| `control.currentPlayer` | 15 file(s) | dedicated |  |
+| `control.phase` | 12 file(s) | dedicated |  |
 | `control.moveNumber` | 8 file(s) | generic form |  |
 | `fen` | 6 file(s) | dedicated | The position as FEN (pieces, side to move, castling, en passant, move counters), read with the gamemode's notation. Used |
 
@@ -212,79 +212,79 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `preview` | 2 file(s) | dedicated |  |
-| `version` | 12 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Player configurations (must match the starting boards' players). |
+| `version` | 14 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Player configurations (must match the starting boards' players). |
 | `minPlayers` | **none** | generic form |  |
-| `maxPlayers` | 1 file(s) | generic form |  |
-| `startingBoards` | 1 file(s) | dedicated | Compatible starting boards; the first is the default. |
+| `maxPlayers` | 2 file(s) | generic form |  |
+| `startingBoards` | 2 file(s) | dedicated | Compatible starting boards; the first is the default. |
 | `rulesets` | 5 file(s) | dedicated | Rulesets in order; later rule entries with the same key replace earlier ones. |
-| `control` | 22 file(s) | dedicated |  |
-| `clocks` | 9 file(s) | dedicated | Compatible clocks. |
-| `defaultClock` | 1 file(s) | generic form |  |
+| `control` | 24 file(s) | dedicated |  |
+| `clocks` | 11 file(s) | dedicated | Compatible clocks. |
+| `defaultClock` | 2 file(s) | generic form |  |
 | `triggers` | 10 file(s) | dedicated | Active triggers (in addition to ruleset triggers). |
 | `variables` | 13 file(s) | dedicated | Reusable variable definitions used by this gamemode. |
 | `gameVariables` | 1 file(s) | dedicated | Inline variable declarations (any scope). |
-| `gameVariables[].key` | 42 file(s) | dedicated | Variable name, unique within its scope. |
+| `gameVariables[].key` | 50 file(s) | dedicated | Variable name, unique within its scope. |
 | `gameVariables[].scope` | 15 file(s) | dedicated | Scope (implied when declared inline on a piece/player/cell). |
-| `gameVariables[].type` | 52 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
-| `gameVariables[].default` | 22 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
-| `gameVariables[].min` | 19 file(s) | dedicated | Minimum for numeric variables. |
-| `gameVariables[].max` | 29 file(s) | dedicated | Maximum for numeric variables. |
+| `gameVariables[].type` | 58 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
+| `gameVariables[].default` | 24 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
+| `gameVariables[].min` | 26 file(s) | dedicated | Minimum for numeric variables. |
+| `gameVariables[].max` | 36 file(s) | dedicated | Maximum for numeric variables. |
 | `gameVariables[].bounds` | 5 file(s) | dedicated | What happens when a write leaves [min, max]. |
 | `gameVariables[].readOnly` | 4 file(s) | dedicated | Content actions may not modify it. |
-| `gameVariables[].visibility` | 1 file(s) | generic form | Who may see the value (enforced in player views). |
+| `gameVariables[].visibility` | 2 file(s) | generic form | Who may see the value (enforced in player views). |
 | `gameVariables[].resetOn` | 1 file(s) | generic form | Event type that resets it to its default, e.g. "turn.started". |
 | `gameVariables[].derived` | 4 file(s) | generic form | If set, the variable is computed from this pure expression and cannot be written. |
-| `gameVariables[].label` | 16 file(s) | dedicated | Label shown in the UI. |
-| `gameVariables[].description` | 20 file(s) | dedicated |  |
-| `gameVariables[].display` | UI only | generic form |  |
-| `gameVariables[].display.location` | 19 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
+| `gameVariables[].label` | 18 file(s) | dedicated | Label shown in the UI. |
+| `gameVariables[].description` | 22 file(s) | dedicated |  |
+| `gameVariables[].display` | 1 file(s) | generic form |  |
+| `gameVariables[].display.location` | 20 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
 | `gameVariables[].display.format` | 3 file(s) | dedicated | Display format, e.g. "{value} Elo". |
 | `gameVariables[].display.icon` | UI only | dedicated |  |
-| `effects` | 17 file(s) | dedicated | Effects available in this gamemode. |
+| `effects` | 18 file(s) | dedicated | Effects available in this gamemode. |
 | `abilities` | 10 file(s) | dedicated | Abilities available in this gamemode. |
 | `abilityGrants` | 3 file(s) | generic form | Abilities every (or listed) player starts with; with `pieces`, every matching piece (e.g. by tag) has the ability instea |
 | `abilityGrants[].ability` | 11 file(s) | dedicated |  |
-| `abilityGrants[].players` | 30 file(s) | dedicated |  |
-| `abilityGrants[].pieces` | 35 file(s) | dedicated | Pieces matching all given filters. |
-| `abilityGrants[].pieces.types` | 11 file(s) | dedicated |  |
-| `abilityGrants[].pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `abilityGrants[].players` | 33 file(s) | dedicated |  |
+| `abilityGrants[].pieces` | 37 file(s) | dedicated | Pieces matching all given filters. |
+| `abilityGrants[].pieces.types` | 12 file(s) | dedicated |  |
+| `abilityGrants[].pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `abilityGrants[].pieces.tags.all` | 13 file(s) | dedicated |  |
-| `abilityGrants[].pieces.tags.any` | 13 file(s) | dedicated |  |
+| `abilityGrants[].pieces.tags.any` | 14 file(s) | dedicated |  |
 | `abilityGrants[].pieces.tags.none` | 18 file(s) | dedicated |  |
-| `abilityGrants[].pieces.players` | 30 file(s) | dedicated |  |
+| `abilityGrants[].pieces.players` | 33 file(s) | dedicated |  |
 | `notation` | 9 file(s) | dedicated |  |
-| `parameters` | 7 file(s) | dedicated | Settings the play screen offers (read as $params.<key>). |
-| `parameters[].key` | 42 file(s) | dedicated | Available to content as $params.<key>. |
-| `parameters[].label` | 16 file(s) | dedicated |  |
-| `parameters[].description` | 20 file(s) | dedicated |  |
-| `parameters[].type` | 52 file(s) | dedicated | Control shown on the play screen. |
-| `parameters[].default` | 22 file(s) | dedicated | Default value. |
-| `parameters[].min` | 19 file(s) | dedicated |  |
-| `parameters[].max` | 29 file(s) | dedicated |  |
+| `parameters` | 8 file(s) | dedicated | Settings the play screen offers (read as $params.<key>). |
+| `parameters[].key` | 50 file(s) | dedicated | Available to content as $params.<key>. |
+| `parameters[].label` | 18 file(s) | dedicated |  |
+| `parameters[].description` | 22 file(s) | dedicated |  |
+| `parameters[].type` | 58 file(s) | dedicated | Control shown on the play screen. |
+| `parameters[].default` | 24 file(s) | dedicated | Default value. |
+| `parameters[].min` | 26 file(s) | dedicated |  |
+| `parameters[].max` | 36 file(s) | dedicated |  |
 | `parameters[].step` | 7 file(s) | dedicated |  |
-| `parameters[].options` | 17 file(s) | dedicated |  |
-| `parameters[].options[].value` | 37 file(s) | dedicated |  |
-| `parameters[].options[].label` | 16 file(s) | dedicated |  |
+| `parameters[].options` | 21 file(s) | dedicated |  |
+| `parameters[].options[].value` | 41 file(s) | dedicated |  |
+| `parameters[].options[].label` | 18 file(s) | dedicated |  |
 | `customEvents` | 3 file(s) | generic form |  |
-| `customEvents[].type` | 52 file(s) | dedicated |  |
-| `customEvents[].description` | 20 file(s) | dedicated |  |
-| `customEvents[].payload` | 9 file(s) | dedicated |  |
+| `customEvents[].type` | 58 file(s) | dedicated |  |
+| `customEvents[].description` | 22 file(s) | dedicated |  |
+| `customEvents[].payload` | 10 file(s) | dedicated |  |
 | `drawOffers` | 1 file(s) | generic form |  |
 | `noLegalActions` | 2 file(s) | generic form | What happens when the player(s) to act have no legal action and no ruleset end condition decided the game. Default: draw |
-| `noLegalActions.result` | 24 file(s) | dedicated |  |
-| `noLegalActions.reason` | 19 file(s) | dedicated |  |
-| `premoves` | 4 file(s) | dedicated |  |
-| `premoves.enabled` | 9 file(s) | dedicated |  |
+| `noLegalActions.result` | 25 file(s) | dedicated |  |
+| `noLegalActions.reason` | 30 file(s) | dedicated |  |
+| `premoves` | 6 file(s) | dedicated |  |
+| `premoves.enabled` | 10 file(s) | dedicated |  |
 | `premoves.multiple` | UI only | generic form |  |
-| `display` | UI only | generic form | Which custom values the play screen shows. |
+| `display` | 1 file(s) | generic form | Which custom values the play screen shows. |
 | `display.variables` | 13 file(s) | dedicated |  |
 | `display.variables[].scope` | 15 file(s) | dedicated |  |
-| `display.variables[].key` | 42 file(s) | dedicated |  |
-| `display.variables[].label` | 16 file(s) | dedicated |  |
+| `display.variables[].key` | 50 file(s) | dedicated |  |
+| `display.variables[].label` | 18 file(s) | dedicated |  |
 | `display.variables[].format` | 3 file(s) | dedicated | e.g. "{value} Elo". |
 | `display.variables[].icon` | UI only | dedicated | Icon next to the value: an emoji (e.g. "🐉"), the id of an image asset (e.g. "mypack:asset/dragon") or the id of a piece |
-| `display.variables[].location` | 19 file(s) | dedicated |  |
+| `display.variables[].location` | 20 file(s) | dedicated |  |
 | `display.showReserves` | UI only | generic form |  |
 | `display.showPhase` | UI only | generic form |  |
 | `playModes` | UI only | generic form | "local", "engine", "engineVsEngine", "online". |
@@ -293,40 +293,40 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `engineRequirements.standardChessCompatible` | **none** | generic form |  |
 | `botProfiles` | UI only | dedicated | Suggested bots. |
 | `tagGroups` | 1 file(s) | generic form | Tag groups (derived tags) active in this gamemode. |
-| `openingBooks` | UI only | generic form | Opening books bots use in this gamemode (unless a bot profile names its own). |
-| `assistance` | UI only | generic form | Engine assistance permitted during live games (external help: off unless allowed). Analysis mode (after the game) always |
-| `assistance.evaluation` | 9 file(s) | generic form | Show the engine evaluation bar during live games. |
-| `assistance.moveQuality` | UI only | generic form | Show move-quality marks (?!, ?, ??) during live games. |
-| `assistance.suggestions` | 1 file(s) | dedicated | Show the engine's best moves (arrows) during live games. |
+| `openingBooks` | 1 file(s) | generic form | Opening books bots use in this gamemode (unless a bot profile names its own). |
+| `assistance` | 2 file(s) | generic form | Engine assistance permitted during live games (external help: off unless allowed). Analysis mode (after the game) always |
+| `assistance.evaluation` | 11 file(s) | generic form | Show the engine evaluation bar during live games. |
+| `assistance.moveQuality` | 2 file(s) | generic form | Show move-quality marks (?!, ?, ??) during live games. |
+| `assistance.suggestions` | 3 file(s) | dedicated | Show the engine's best moves (arrows) during live games. |
 | `engineCompatibility` | 1 file(s) | dedicated |  |
 | `engineCompatibility.allowPartial` | 1 file(s) | generic form | Engines may analyse/play an approximation of this gamemode when they cannot express every rule (moves are always validat |
 | `engineCompatibility.pieceApproximations` | 1 file(s) | generic form | Piece type → Betza notation used by Fairy-Stockfish in partial mode (e.g. { "examples:piece/ghost_rook": "R" }). |
 | `analysisEngine` | UI only | generic form | Engine for evaluations, move quality and rule engine requests (default: the strongest compatible bundled engine). |
 | `recommended` | **none** | generic form |  |
 | `pieceValues` | 2 file(s) | generic form | Piece values for this gamemode, used everywhere material counts: the built-in engine and bots, analysis and move explana |
-| `pieceValues[].pieces` | 35 file(s) | dedicated | Which pieces (types, tags, owners); all pieces when omitted. |
-| `pieceValues[].pieces.types` | 11 file(s) | dedicated |  |
-| `pieceValues[].pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `pieceValues[].pieces` | 37 file(s) | dedicated | Which pieces (types, tags, owners); all pieces when omitted. |
+| `pieceValues[].pieces.types` | 12 file(s) | dedicated |  |
+| `pieceValues[].pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `pieceValues[].pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieceValues[].pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieceValues[].pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieceValues[].pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieceValues[].pieces.players` | 30 file(s) | dedicated |  |
-| `pieceValues[].value` | 37 file(s) | dedicated | Material value these pieces get in this gamemode (replaces the piece's materialValue; 0 = worth nothing, so no AI gains  |
+| `pieceValues[].pieces.players` | 33 file(s) | dedicated |  |
+| `pieceValues[].value` | 41 file(s) | dedicated | Material value these pieces get in this gamemode (replaces the piece's materialValue; 0 = worth nothing, so no AI gains  |
 | `pieceValues[].multiplier` | 4 file(s) | generic form | Multiplies the value (after value, if both are given). |
 | `category` | 12 file(s) | dedicated | Where the New game screen lists this gamemode (e.g. "Classic variants", "Fairy pieces", "Multiplayer"). Without it: the  |
-| `visibility` | 1 file(s) | generic form | Hidden-information rules (interpreted from phase 6). |
+| `visibility` | 2 file(s) | generic form | Hidden-information rules (interpreted from phase 6). |
 
 ## kind:condition
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `parameters` | 7 file(s) | dedicated |  |
-| `parameters[].name` | 47 file(s) | dedicated |  |
-| `parameters[].type` | 52 file(s) | dedicated |  |
-| `parameters[].required` | 14 file(s) | dedicated |  |
-| `parameters[].default` | 22 file(s) | dedicated |  |
-| `parameters[].description` | 20 file(s) | dedicated |  |
-| `condition` | 18 file(s) | dedicated | The condition. Parameters are available as $name (checked with the parameters in scope). |
+| `parameters` | 8 file(s) | dedicated |  |
+| `parameters[].name` | 54 file(s) | dedicated |  |
+| `parameters[].type` | 58 file(s) | dedicated |  |
+| `parameters[].required` | 16 file(s) | dedicated |  |
+| `parameters[].default` | 24 file(s) | dedicated |  |
+| `parameters[].description` | 22 file(s) | dedicated |  |
+| `condition` | 20 file(s) | dedicated | The condition. Parameters are available as $name (checked with the parameters in scope). |
 
 ## kind:trigger
 
@@ -334,30 +334,30 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `event` | 17 file(s) | dedicated | Event type, e.g. "piece.captured", "turn.started", "move.after", or a custom event. |
 | `checkpoint` | 3 file(s) | dedicated |  |
-| `timing` | 5 file(s) | dedicated |  |
+| `timing` | 6 file(s) | dedicated |  |
 | `conditions` | 11 file(s) | dedicated | Conditions (a list means all). |
-| `actions` | 29 file(s) | dedicated | Actions to run. |
-| `actions[].type` | 52 file(s) | dedicated | action primitive type |
+| `actions` | 32 file(s) | dedicated | Actions to run. |
+| `actions[].type` | 58 file(s) | dedicated | action primitive type |
 | `priority` | 3 file(s) | dedicated | Higher runs first. |
-| `players` | 30 file(s) | dedicated | Only for events whose acting player is listed (scope). |
+| `players` | 33 file(s) | dedicated | Only for events whose acting player is listed (scope). |
 | `activationLimit` | 1 file(s) | dedicated |  |
 | `cooldownPlies` | 1 file(s) | dedicated |  |
 | `every` | 14 file(s) | dedicated | Fire on every N-th matching event. |
-| `enabled` | 9 file(s) | dedicated |  |
+| `enabled` | 10 file(s) | dedicated |  |
 | `recursive` | 5 file(s) | generic form |  |
-| `once` | 7 file(s) | dedicated |  |
+| `once` | 8 file(s) | dedicated |  |
 | `includeSimulated` | 4 file(s) | generic form | Also react during legality simulations and searches. |
 
 ## kind:action
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `parameters` | 7 file(s) | dedicated |  |
-| `parameters[].name` | 47 file(s) | dedicated |  |
-| `parameters[].default` | 22 file(s) | dedicated |  |
-| `parameters[].description` | 20 file(s) | dedicated |  |
-| `actions` | 29 file(s) | dedicated | Actions. |
-| `actions[].type` | 52 file(s) | dedicated | action primitive type |
+| `parameters` | 8 file(s) | dedicated |  |
+| `parameters[].name` | 54 file(s) | dedicated |  |
+| `parameters[].default` | 24 file(s) | dedicated |  |
+| `parameters[].description` | 22 file(s) | dedicated |  |
+| `actions` | 32 file(s) | dedicated | Actions. |
+| `actions[].type` | 58 file(s) | dedicated | action primitive type |
 
 ## kind:control
 
@@ -371,21 +371,21 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `sharedTeamTurns` | 1 file(s) | generic form |  |
 | `initialPhase` | 1 file(s) | dedicated |  |
 | `phases` | 4 file(s) | dedicated |  |
-| `phases[].id` | 66 file(s) | dedicated |  |
+| `phases[].id` | 78 file(s) | dedicated |  |
 | `phases[].permits` | 4 file(s) | dedicated |  |
 | `phases[].actionsPerTurn` | 2 file(s) | dedicated |  |
 | `phases[].simultaneous` | 2 file(s) | generic form |  |
 | `phases[].conflict` | 1 file(s) | dedicated |  |
 | `phases[].entryActions` | 1 file(s) | generic form | Run when the phase starts. |
-| `phases[].entryActions[].type` | 52 file(s) | dedicated | action primitive type |
+| `phases[].entryActions[].type` | 58 file(s) | dedicated | action primitive type |
 | `phases[].exitActions` | 1 file(s) | generic form | Run when the phase ends. |
-| `phases[].exitActions[].type` | 52 file(s) | dedicated | action primitive type |
+| `phases[].exitActions[].type` | 58 file(s) | dedicated | action primitive type |
 | `phases[].automatic` | 3 file(s) | dedicated | Automatic phase: run on entry, then transition. |
-| `phases[].automatic[].type` | 52 file(s) | dedicated | action primitive type |
+| `phases[].automatic[].type` | 58 file(s) | dedicated | action primitive type |
 | `phases[].transitions` | 1 file(s) | dedicated |  |
-| `phases[].transitions[].to` | 30 file(s) | dedicated |  |
+| `phases[].transitions[].to` | 37 file(s) | dedicated |  |
 | `phases[].transitions[].when` | 6 file(s) | dedicated | Condition. |
-| `phases[].transitions[].at` | 12 file(s) | dedicated |  |
+| `phases[].transitions[].at` | 15 file(s) | dedicated |  |
 
 ## kind:clock
 
@@ -404,11 +404,11 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `stages[].addSeconds` | 1 file(s) | generic form |  |
 | `stages[].incrementSeconds` | 2 file(s) | dedicated |  |
 | `shared` | 1 file(s) | generic form |  |
-| `pauseDuring` | 1 file(s) | generic form |  |
-| `pauseDuring.choices` | 16 file(s) | generic form |  |
+| `pauseDuring` | 2 file(s) | generic form |  |
+| `pauseDuring.choices` | 17 file(s) | generic form |  |
 | `pauseDuring.animations` | 1 file(s) | generic form |  |
 | `pauseDuring.engine` | 20 file(s) | dedicated |  |
-| `pauseDuring.disconnection` | 1 file(s) | generic form |  |
+| `pauseDuring.disconnection` | 3 file(s) | generic form |  |
 | `displayPrecision` | 1 file(s) | generic form |  |
 
 ## kind:variable
@@ -416,21 +416,21 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `variable` | 5 file(s) | dedicated |  |
-| `variable.key` | 42 file(s) | dedicated | Variable name, unique within its scope. |
+| `variable.key` | 50 file(s) | dedicated | Variable name, unique within its scope. |
 | `variable.scope` | 15 file(s) | dedicated | Scope (implied when declared inline on a piece/player/cell). |
-| `variable.type` | 52 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
-| `variable.default` | 22 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
-| `variable.min` | 19 file(s) | dedicated | Minimum for numeric variables. |
-| `variable.max` | 29 file(s) | dedicated | Maximum for numeric variables. |
+| `variable.type` | 58 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
+| `variable.default` | 24 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
+| `variable.min` | 26 file(s) | dedicated | Minimum for numeric variables. |
+| `variable.max` | 36 file(s) | dedicated | Maximum for numeric variables. |
 | `variable.bounds` | 5 file(s) | dedicated | What happens when a write leaves [min, max]. |
 | `variable.readOnly` | 4 file(s) | dedicated | Content actions may not modify it. |
-| `variable.visibility` | 1 file(s) | generic form | Who may see the value (enforced in player views). |
+| `variable.visibility` | 2 file(s) | generic form | Who may see the value (enforced in player views). |
 | `variable.resetOn` | 1 file(s) | generic form | Event type that resets it to its default, e.g. "turn.started". |
 | `variable.derived` | 4 file(s) | generic form | If set, the variable is computed from this pure expression and cannot be written. |
-| `variable.label` | 16 file(s) | dedicated | Label shown in the UI. |
-| `variable.description` | 20 file(s) | dedicated |  |
-| `variable.display` | UI only | generic form |  |
-| `variable.display.location` | 19 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
+| `variable.label` | 18 file(s) | dedicated | Label shown in the UI. |
+| `variable.description` | 22 file(s) | dedicated |  |
+| `variable.display` | 1 file(s) | generic form |  |
+| `variable.display.location` | 20 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
 | `variable.display.format` | 3 file(s) | dedicated | Display format, e.g. "{value} Elo". |
 | `variable.display.icon` | UI only | dedicated |  |
 
@@ -438,13 +438,13 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `parameters` | 7 file(s) | dedicated |  |
-| `parameters[].name` | 47 file(s) | dedicated |  |
-| `parameters[].type` | 52 file(s) | dedicated |  |
+| `parameters` | 8 file(s) | dedicated |  |
+| `parameters[].name` | 54 file(s) | dedicated |  |
+| `parameters[].type` | 58 file(s) | dedicated |  |
 | `parameters[].gamemodeCategory` | UI only | generic form | Default New-game category of this pack's gamemodes (each gamemode's own category wins). |
-| `parameters[].required` | 14 file(s) | dedicated |  |
-| `parameters[].default` | 22 file(s) | dedicated |  |
-| `parameters[].description` | 20 file(s) | dedicated |  |
+| `parameters[].required` | 16 file(s) | dedicated |  |
+| `parameters[].default` | 24 file(s) | dedicated |  |
+| `parameters[].description` | 22 file(s) | dedicated |  |
 | `returns` | 2 file(s) | dedicated | Result type. |
 | `purity` | 22 file(s) | dedicated | Effectful expressions may use randomness but can only be called from effectful contexts. |
 | `body` | 6 file(s) | dedicated | The expression. Parameters are available as $name and $params.name. |
@@ -453,51 +453,51 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `includes` | 40 file(s) | dedicated | Rulesets merged before this one. |
+| `includes` | 49 file(s) | dedicated | Rulesets merged before this one. |
 | `rules` | 17 file(s) | dedicated | Rule entries. Same key = replace; type "disable" = remove. |
-| `rules[].type` | 52 file(s) | dedicated | rule primitive type |
+| `rules[].type` | 58 file(s) | dedicated | rule primitive type |
 | `tagGroups` | 1 file(s) | generic form | Tag groups (derived tags) this ruleset relies on. |
 
 ## kind:player
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `playerId` | 5 file(s) | dedicated | In-game player ID, e.g. "white". |
-| `color` | 12 file(s) | dedicated | Colour name or CSS colour, e.g. "white", "#d33". |
+| `playerId` | 6 file(s) | dedicated | In-game player ID, e.g. "white". |
+| `color` | 16 file(s) | dedicated | Colour name or CSS colour, e.g. "white", "#d33". |
 | `pieceColors` | UI only | dedicated | Default piece colours of this player (fill, outline, detail); themes may still restyle white/black. |
-| `pieceColors.fill` | UI only | dedicated | Body colour (currentColor in SVG assets). |
+| `pieceColors.fill` | 1 file(s) | dedicated | Body colour (currentColor in SVG assets). |
 | `pieceColors.outline` | UI only | dedicated | Border colour (var(--outline)). |
-| `pieceColors.detail` | UI only | dedicated | Inner lines and details (var(--detail)); default: contrasting with the fill. |
+| `pieceColors.detail` | 2 file(s) | dedicated | Inner lines and details (var(--detail)); default: contrasting with the fill. |
 | `pieceColors.style` | UI only | dedicated | Which built-in piece drawing is recoloured: the white set's or the black set's. Fill, outline and detail colour it in ei |
-| `pieceColor` | 5 file(s) | generic form | Piece-set colour key (defaults to color). |
-| `avatar` | 1 file(s) | generic form | Avatar image shown on the player bar. |
-| `team` | 14 file(s) | dedicated | Team ID; players without a team are independent. |
+| `pieceColor` | 6 file(s) | generic form | Piece-set colour key (defaults to color). |
+| `avatar` | 2 file(s) | generic form | Avatar image shown on the player bar. |
+| `team` | 17 file(s) | dedicated | Team ID; players without a team are independent. |
 | `orientation` | 4 file(s) | generic form | Movement orientation: a compass preset ("north" = forward is +y) or explicit vectors. |
 | `orientation.forward` | 11 file(s) | dedicated | [dx, dy] displacement (or [right, forward] in a relative frame). |
 | `orientation.right` | 10 file(s) | dedicated | [dx, dy] displacement (or [right, forward] in a relative frame). |
 | `regions` | 11 file(s) | dedicated | Role → board region name, e.g. { "promotion": "rank_8", "pawnStart": "rank_2" }. |
-| `controller` | 6 file(s) | generic form | Who plays this seat by default. It sets what the game setup offers for the seat; the choice made at setup (human or a bo |
+| `controller` | 8 file(s) | generic form | Who plays this seat by default. It sets what the game setup offers for the seat; the choice made at setup (human or a bo |
 | `variables` | 13 file(s) | dedicated | Player variables (scope player). |
-| `variables[].key` | 42 file(s) | dedicated | Variable name, unique within its scope. |
+| `variables[].key` | 50 file(s) | dedicated | Variable name, unique within its scope. |
 | `variables[].scope` | 15 file(s) | dedicated | Scope (implied when declared inline on a piece/player/cell). |
-| `variables[].type` | 52 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
-| `variables[].default` | 22 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
-| `variables[].min` | 19 file(s) | dedicated | Minimum for numeric variables. |
-| `variables[].max` | 29 file(s) | dedicated | Maximum for numeric variables. |
+| `variables[].type` | 58 file(s) | dedicated | Value type: "integer", "number", "boolean", "string", "cell", "piece", "player", "list<…>", "any". |
+| `variables[].default` | 24 file(s) | dedicated | Initial value. May be an expression evaluated at initialisation. |
+| `variables[].min` | 26 file(s) | dedicated | Minimum for numeric variables. |
+| `variables[].max` | 36 file(s) | dedicated | Maximum for numeric variables. |
 | `variables[].bounds` | 5 file(s) | dedicated | What happens when a write leaves [min, max]. |
 | `variables[].readOnly` | 4 file(s) | dedicated | Content actions may not modify it. |
-| `variables[].visibility` | 1 file(s) | generic form | Who may see the value (enforced in player views). |
+| `variables[].visibility` | 2 file(s) | generic form | Who may see the value (enforced in player views). |
 | `variables[].resetOn` | 1 file(s) | generic form | Event type that resets it to its default, e.g. "turn.started". |
 | `variables[].derived` | 4 file(s) | generic form | If set, the variable is computed from this pure expression and cannot be written. |
-| `variables[].label` | 16 file(s) | dedicated | Label shown in the UI. |
-| `variables[].description` | 20 file(s) | dedicated |  |
-| `variables[].display` | UI only | generic form |  |
-| `variables[].display.location` | 19 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
+| `variables[].label` | 18 file(s) | dedicated | Label shown in the UI. |
+| `variables[].description` | 22 file(s) | dedicated |  |
+| `variables[].display` | 1 file(s) | generic form |  |
+| `variables[].display.location` | 20 file(s) | dedicated | Where the UI shows it: "playerBar", "piece", "sidebar", "hidden". |
 | `variables[].display.format` | 3 file(s) | dedicated | Display format, e.g. "{value} Elo". |
 | `variables[].display.icon` | UI only | dedicated |  |
 | `abilities` | 10 file(s) | dedicated | Abilities the player starts with. |
-| `display` | UI only | generic form | How the player appears in the game interface (presentation only: rules, turns and engines are unchanged). |
-| `display.hidden` | UI only | dedicated | Not shown as someone playing: no player bar, not listed in the new-game seats (it keeps its definition's controller; use |
+| `display` | 1 file(s) | generic form | How the player appears in the game interface (presentation only: rules, turns and engines are unchanged). |
+| `display.hidden` | 3 file(s) | dedicated | Not shown as someone playing: no player bar, not listed in the new-game seats (it keeps its definition's controller; use |
 | `display.showName` | UI only | generic form | Show this player's name (player bar, results, messages show its colour swatch / "a player" instead). |
 | `display.showCapturedPieces` | UI only | generic form | List the pieces this player captured (and its material lead) in its player bar. |
 | `display.piecesCountAsCaptured` | UI only | generic form | This player's pieces appear among the pieces other players took, and count in material comparisons. Off: taking them sho |
@@ -506,7 +506,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `target` | 23 file(s) | dedicated |  |
+| `target` | 27 file(s) | dedicated |  |
 | `duration` | 2 file(s) | dedicated |  |
 | `duration.unit` | 1 file(s) | dedicated |  |
 | `duration.amount` | 3 file(s) | dedicated |  |
@@ -517,33 +517,33 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `removeWhen` | 1 file(s) | dedicated | Removed when true (checked after actions and at turn ends). |
 | `expireOn` | 1 file(s) | dedicated | Event types that remove the effect from their target. |
 | `onApply` | 1 file(s) | dedicated | Run when applied. |
-| `onApply[].type` | 52 file(s) | dedicated | action primitive type |
+| `onApply[].type` | 58 file(s) | dedicated | action primitive type |
 | `onExpire` | 1 file(s) | dedicated | Run when it ends. |
-| `onExpire[].type` | 52 file(s) | dedicated | action primitive type |
-| `modifiers` | 3 file(s) | dedicated | What the effect changes while active (each type has its own options). |
-| `modifiers[].type` | 52 file(s) | dedicated | modifier primitive type |
-| `visibility` | 1 file(s) | generic form |  |
+| `onExpire[].type` | 58 file(s) | dedicated | action primitive type |
+| `modifiers` | 4 file(s) | dedicated | What the effect changes while active (each type has its own options). |
+| `modifiers[].type` | 58 file(s) | dedicated | modifier primitive type |
+| `visibility` | 2 file(s) | generic form |  |
 
 ## kind:ability
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `activation` | 1 file(s) | dedicated | Available only when true (bindings $player, $source). |
-| `targets` | 7 file(s) | dedicated |  |
-| `targets[].name` | 47 file(s) | dedicated |  |
-| `targets[].kind` | 38 file(s) | dedicated |  |
-| `targets[].from` | 34 file(s) | dedicated |  |
-| `targets[].filter` | 52 file(s) | dedicated | Bindings: $candidate and earlier targets. |
-| `cost` | 1 file(s) | dedicated |  |
+| `targets` | 8 file(s) | dedicated |  |
+| `targets[].name` | 54 file(s) | dedicated |  |
+| `targets[].kind` | 45 file(s) | dedicated |  |
+| `targets[].from` | 42 file(s) | dedicated |  |
+| `targets[].filter` | 59 file(s) | dedicated | Bindings: $candidate and earlier targets. |
+| `cost` | 4 file(s) | dedicated |  |
 | `cost[].scope` | 15 file(s) | dedicated |  |
-| `cost[].key` | 42 file(s) | dedicated |  |
+| `cost[].key` | 50 file(s) | dedicated |  |
 | `cost[].amount` | 3 file(s) | dedicated |  |
 | `cooldownTurns` | 1 file(s) | dedicated |  |
 | `maxUses` | 1 file(s) | dedicated |  |
 | `phases` | 4 file(s) | dedicated |  |
 | `consumesTurn` | 6 file(s) | dedicated | false: usable alongside normal movement. |
-| `actions` | 29 file(s) | dedicated | Actions run on activation (targets bound by name). |
-| `actions[].type` | 52 file(s) | dedicated | action primitive type |
+| `actions` | 32 file(s) | dedicated | Actions run on activation (targets bound by name). |
+| `actions[].type` | 58 file(s) | dedicated | action primitive type |
 
 ## kind:engine
 
@@ -556,15 +556,15 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `uci.chess960Gamemodes` | **none** | generic form |  |
 | `uci.variants` | 3 file(s) | generic form | fairy: translate compatible gamemodes into a Fairy-Stockfish variant configuration (variants.ini). |
 | `uci.eloOptions` | 2 file(s) | generic form | Engine-supported Elo limiting (e.g. UCI_LimitStrength/UCI_Elo 1320–3190). |
-| `uci.eloOptions.limit` | 5 file(s) | generic form |  |
-| `uci.eloOptions.elo` | 3 file(s) | dedicated |  |
-| `uci.eloOptions.min` | 19 file(s) | dedicated |  |
-| `uci.eloOptions.max` | 29 file(s) | dedicated |  |
-| `uci.options` | 17 file(s) | dedicated | Extra UCI options set once (e.g. Threads, Hash). |
+| `uci.eloOptions.limit` | 6 file(s) | generic form |  |
+| `uci.eloOptions.elo` | 5 file(s) | dedicated |  |
+| `uci.eloOptions.min` | 26 file(s) | dedicated |  |
+| `uci.eloOptions.max` | 36 file(s) | dedicated |  |
+| `uci.options` | 21 file(s) | dedicated | Extra UCI options set once (e.g. Threads, Hash). |
 | `strength` | 3 file(s) | generic form | How requested Elo maps onto the engine (spec §27 R27.40–R27.41). |
 | `strength.offered` | 2 file(s) | generic form | Elo values offered to players. Outside the engine's native range (eloOptions) strength is estimated by the policy below  |
-| `strength.offered.min` | 19 file(s) | dedicated |  |
-| `strength.offered.max` | 29 file(s) | dedicated |  |
+| `strength.offered.min` | 26 file(s) | dedicated |  |
+| `strength.offered.max` | 36 file(s) | dedicated |  |
 | `strength.below` | 1 file(s) | dedicated |  |
 | `strength.below.strategy` | 2 file(s) | dedicated |  |
 | `strength.below.temperature` | 1 file(s) | dedicated | weightedEval temperature (pawns) at the native minimum and at offered.min. |
@@ -573,15 +573,15 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `strength.above` | 1 file(s) | dedicated |  |
 | `strength.above.timeMs` | 7 file(s) | generic form | Full-strength move time at the native maximum and at offered.max. |
 | `strength.model` | 1 file(s) | dedicated | Engines without native Elo limiting: settings at anchor Elo values, interpolated in between. Players choose an approxima |
-| `strength.model[].elo` | 3 file(s) | dedicated |  |
+| `strength.model[].elo` | 5 file(s) | dedicated |  |
 | `strength.model[].depth` | 20 file(s) | dedicated | Search depth (plies). |
 | `strength.model[].timeMs` | 7 file(s) | generic form | Time per move. |
 | `strength.model[].quiescence` | 2 file(s) | generic form | Capture search at the horizon (0: hanging pieces are not seen). |
 | `strength.model[].mistakeRate` | 1 file(s) | generic form | Chance of a deliberate mistake per move. |
 | `strength.model[].mistakeTemperature` | 1 file(s) | generic form | How costly mistakes are (pawns): higher picks worse moves more often. |
 | `strength.calibrated` | 1 file(s) | generic form | Elo values backed by benchmark measurements (labelled calibrated; others are labelled estimated). |
-| `strength.calibrated.min` | 19 file(s) | dedicated |  |
-| `strength.calibrated.max` | 29 file(s) | dedicated |  |
+| `strength.calibrated.min` | 26 file(s) | dedicated |  |
+| `strength.calibrated.max` | 36 file(s) | dedicated |  |
 | `strength.approximateDownTo` | 1 file(s) | generic form | Legacy: same as offered.min. |
 | `strength.maxMistakeRate` | 1 file(s) | generic form | Legacy: same as below.maxMistakeRate. |
 | `capabilities` | 1 file(s) | generic form |  |
@@ -592,7 +592,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `compatibility` | 2 file(s) | generic form |  |
 | `compatibility.anyGamemode` | 1 file(s) | generic form | Works for every gamemode (generic engines). |
 | `compatibility.gamemodes` | 3 file(s) | dedicated | Gamemodes whose rules the engine implements exactly. |
-| `compatibility.boards` | 3 file(s) | dedicated | Boards it understands. |
+| `compatibility.boards` | 4 file(s) | dedicated | Boards it understands. |
 | `compatibility.pieceTypes` | 4 file(s) | generic form | The only piece types it understands. |
 | `compatibility.requiresFen` | 1 file(s) | generic form | Positions must be expressible as FEN. |
 | `compatibility.rulesets` | 5 file(s) | dedicated | The gamemode must use exactly these rulesets (the rules the engine implements). |
@@ -611,9 +611,9 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `heuristics.algorithm` | 1 file(s) | generic form | alphabeta (default; paranoid search for more than two players) or mcts (Monte Carlo Tree Search; samples random rule out |
 | `heuristics.playoutPlies` | 1 file(s) | generic form | MCTS playout length before the heuristic evaluation. |
 | `heuristics.tagWeights` | 1 file(s) | generic form | Material multipliers for pieces whose tags match (e.g. value pieces tagged mypack:valuable twice as much). |
-| `heuristics.tagWeights[].tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `heuristics.tagWeights[].tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `heuristics.tagWeights[].tags.all` | 13 file(s) | dedicated |  |
-| `heuristics.tagWeights[].tags.any` | 13 file(s) | dedicated |  |
+| `heuristics.tagWeights[].tags.any` | 14 file(s) | dedicated |  |
 | `heuristics.tagWeights[].tags.none` | 18 file(s) | dedicated |  |
 | `heuristics.tagWeights[].multiplier` | 4 file(s) | generic form |  |
 | `heuristics.objective` | 1 file(s) | generic form | Extra score (centipawns) for $player, the player to move. |
@@ -623,7 +623,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `engine` | 20 file(s) | dedicated |  |
-| `avatar` | 1 file(s) | generic form |  |
+| `avatar` | 2 file(s) | generic form |  |
 | `category` | 12 file(s) | dedicated | Grouping in the setup screen. |
 | `adjustable` | UI only | generic form | The play setup may change the strength. |
 | `targetElo` | 5 file(s) | dedicated | Initial target Elo. An approximate, requested strength, never a measured rating. |
@@ -634,15 +634,15 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `limits.nodes` | 7 file(s) | generic form | Node budget. |
 | `selection` | 1 file(s) | dedicated |  |
 | `selection.strategy` | 2 file(s) | dedicated | best · nthBest (n) · random · randomTopN (n) · randomWorstN (n) · weightedRank (temperature) · weightedEval (temperature |
-| `selection.n` | 28 file(s) | dedicated | nthBest: which rank (2 = second best); randomTopN/randomWorstN: how many. |
+| `selection.n` | 32 file(s) | dedicated | nthBest: which rank (2 = second best); randomTopN/randomWorstN: how many. |
 | `selection.temperature` | 1 file(s) | dedicated |  |
-| `selection.target` | 23 file(s) | dedicated | targetEval: centipawns from the bot's view (0 = equal). |
+| `selection.target` | 27 file(s) | dedicated | targetEval: centipawns from the bot's view (0 = equal). |
 | `selection.preference` | 3 file(s) | generic form | preference: score per candidate ($action, $piece, $destination, $player); added × preferenceWeight. |
 | `selection.preferenceWeight` | 1 file(s) | generic form | Centipawns per preference unit (default 100). |
-| `selection.condition` | 18 file(s) | dedicated | condition: only actions satisfying it ($action, $piece, $destination, $player); otherwise the best action. |
+| `selection.condition` | 20 file(s) | dedicated | condition: only actions satisfying it ($action, $piece, $destination, $player); otherwise the best action. |
 | `selection.mistake` | 3 file(s) | dedicated | What a deliberate mistake (randomness) plays. |
 | `randomness` | 5 file(s) | dedicated | Chance of a deliberate mistake on any move. |
-| `evaluation` | 9 file(s) | generic form |  |
+| `evaluation` | 11 file(s) | generic form |  |
 | `evaluation.material` | 3 file(s) | generic form | Weight of material (piece materialValue × 100 centipawns). |
 | `evaluation.centrality` | 1 file(s) | generic form | Centipawns per step towards the board centre. |
 | `evaluation.mobility` | 1 file(s) | generic form | Centipawns ×100 per extra pseudo-legal action (costly). |
@@ -652,9 +652,9 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `evaluation.algorithm` | 1 file(s) | generic form | alphabeta (default; paranoid search for more than two players) or mcts (Monte Carlo Tree Search; samples random rule out |
 | `evaluation.playoutPlies` | 1 file(s) | generic form | MCTS playout length before the heuristic evaluation. |
 | `evaluation.tagWeights` | 1 file(s) | generic form | Material multipliers for pieces whose tags match (e.g. value pieces tagged mypack:valuable twice as much). |
-| `evaluation.tagWeights[].tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `evaluation.tagWeights[].tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `evaluation.tagWeights[].tags.all` | 13 file(s) | dedicated |  |
-| `evaluation.tagWeights[].tags.any` | 13 file(s) | dedicated |  |
+| `evaluation.tagWeights[].tags.any` | 14 file(s) | dedicated |  |
 | `evaluation.tagWeights[].tags.none` | 18 file(s) | dedicated |  |
 | `evaluation.tagWeights[].multiplier` | 4 file(s) | generic form |  |
 | `evaluation.objective` | 1 file(s) | generic form | Extra score (centipawns) for $player, the player to move. |
@@ -665,13 +665,13 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `dynamic.timeMs` | 7 file(s) | generic form |  |
 | `dynamic.nodes` | 7 file(s) | generic form |  |
 | `candidateGroups` | 2 file(s) | generic form | Piece-specific search settings: actions of matching pieces are searched with these limits. |
-| `candidateGroups[].pieces` | 35 file(s) | dedicated | Pieces matching all given filters. |
-| `candidateGroups[].pieces.types` | 11 file(s) | dedicated |  |
-| `candidateGroups[].pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `candidateGroups[].pieces` | 37 file(s) | dedicated | Pieces matching all given filters. |
+| `candidateGroups[].pieces.types` | 12 file(s) | dedicated |  |
+| `candidateGroups[].pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `candidateGroups[].pieces.tags.all` | 13 file(s) | dedicated |  |
-| `candidateGroups[].pieces.tags.any` | 13 file(s) | dedicated |  |
+| `candidateGroups[].pieces.tags.any` | 14 file(s) | dedicated |  |
 | `candidateGroups[].pieces.tags.none` | 18 file(s) | dedicated |  |
-| `candidateGroups[].pieces.players` | 30 file(s) | dedicated |  |
+| `candidateGroups[].pieces.players` | 33 file(s) | dedicated |  |
 | `candidateGroups[].limits` | 22 file(s) | dedicated |  |
 | `candidateGroups[].limits.depth` | 20 file(s) | dedicated | Search depth in plies. |
 | `candidateGroups[].limits.timeMs` | 7 file(s) | generic form | Time per move in milliseconds. |
@@ -684,7 +684,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `personality` | 2 file(s) | generic form |  |
 | `personality.thinkDelayMs` | 3 file(s) | generic form | Minimum time before the bot moves. |
 | `compatibleGamemodes` | UI only | generic form |  |
-| `information` | **none** | generic form | Whether the bot sees the full game state or only its player's view (hidden information, phase 6). |
+| `information` | 2 file(s) | generic form | Whether the bot sees the full game state or only its player's view (hidden information, phase 6). |
 
 ## kind:notation
 
@@ -698,8 +698,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `mateMark` | 2 file(s) | generic form |  |
 | `dropMark` | 1 file(s) | generic form |  |
 | `fen` | 6 file(s) | dedicated |  |
-| `fen.pieces` | 35 file(s) | dedicated | Letter → piece type; uppercase = first player, lowercase = second player. |
-| `fen.players` | 30 file(s) | dedicated |  |
+| `fen.pieces` | 37 file(s) | dedicated | Letter → piece type; uppercase = first player, lowercase = second player. |
+| `fen.players` | 33 file(s) | dedicated |  |
 | `fen.sideToMove` | 1 file(s) | generic form | FEN side letter → player, e.g. { "w": "white" }. |
 | `fen.castlingPartnerTag` | 1 file(s) | generic form |  |
 | `fen.royalTag` | 1 file(s) | generic form |  |
@@ -710,7 +710,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `board` | 34 file(s) | dedicated |  |
+| `board` | 37 file(s) | dedicated |  |
 | `board.light` | 2 file(s) | dedicated | Light square colour. |
 | `board.dark` | 2 file(s) | dedicated | Dark square colour. |
 | `board.coordinates` | UI only | generic form | Coordinate label colour (defaults to the opposite square colour). |
@@ -719,7 +719,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `board.check` | 6 file(s) | dedicated | Royal piece in check. |
 | `board.legalDot` | UI only | generic form | Legal destination marker. |
 | `board.capture` | 8 file(s) | dedicated | Capture ring. |
-| `board.premove` | 1 file(s) | generic form | Premove highlight. |
+| `board.premove` | 5 file(s) | generic form | Premove highlight. |
 | `board.arrow` | UI only | generic form | Default arrow colour. |
 | `board.markers` | UI only | dedicated | Right-click highlight colours (plain, shift, ctrl, alt). |
 | `board.hole` | UI only | generic form | Colour of nonexistent cells (default: transparent). |
@@ -733,7 +733,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `ui.background` | UI only | dedicated | Window background. |
 | `ui.panel` | UI only | dedicated | Panels. |
 | `ui.panelAlt` | UI only | generic form | Secondary panels. |
-| `ui.text` | 21 file(s) | dedicated | Main text. |
+| `ui.text` | 31 file(s) | dedicated | Main text. |
 | `ui.muted` | UI only | dedicated | Secondary text. |
 | `ui.accent` | UI only | generic form | Primary buttons. |
 | `ui.danger` | UI only | dedicated | Destructive actions. |
@@ -748,8 +748,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `data` | 23 file(s) | dedicated | Inline SVG markup (type svg) or a data: URL. |
-| `file` | 14 file(s) | dedicated | Pack-relative file path (desktop app). |
+| `data` | 32 file(s) | dedicated | Inline SVG markup (type svg) or a data: URL. |
+| `file` | 15 file(s) | dedicated | Pack-relative file path (desktop app). |
 | `viewBox` | UI only | dedicated | viewBox for inline SVG fragments, default "0 0 100 100". |
 | `recolor` | UI only | dedicated | Replace currentColor with the owner's colour. |
 
@@ -760,7 +760,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `tag` | 8 file(s) | dedicated | The derived tag, e.g. "castling_partner" or "mypack:flyer". |
 | `match` | 5 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `match.all` | 13 file(s) | dedicated |  |
-| `match.any` | 13 file(s) | dedicated |  |
+| `match.any` | 14 file(s) | dedicated |  |
 | `match.none` | 18 file(s) | dedicated |  |
 
 ## kind:opening_book
@@ -771,26 +771,26 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `lines` | 6 file(s) | dedicated |  |
 | `lines[].moves` | 12 file(s) | dedicated | Space-separated SAN moves from the start, e.g. "e4 e5 Nf3 Nc6 Bb5". |
 | `lines[].weight` | 7 file(s) | generic form | Relative frequency. |
-| `lines[].name` | 47 file(s) | dedicated |  |
+| `lines[].name` | 54 file(s) | dedicated |  |
 
 ## region:rank
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `rank` | 10 file(s) | dedicated |  |
+| `rank` | 11 file(s) | dedicated |  |
 
 ## region:file
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `file` | 14 file(s) | dedicated |  |
+| `file` | 15 file(s) | dedicated |  |
 
 ## region:diagonal
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `through` | 1 file(s) | generic form |  |
-| `direction` | 6 file(s) | generic form |  |
+| `direction` | 7 file(s) | generic form |  |
 
 ## region:cells
 
@@ -802,8 +802,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `from` | 34 file(s) | dedicated |  |
-| `to` | 30 file(s) | dedicated |  |
+| `from` | 42 file(s) | dedicated |  |
+| `to` | 37 file(s) | dedicated |  |
 
 ## region:union
 
@@ -821,100 +821,100 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `base` | 15 file(s) | dedicated |  |
+| `base` | 16 file(s) | dedicated |  |
 | `subtract` | 5 file(s) | dedicated |  |
 
 ## modifier:preventMovement
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:preventCapture
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:immuneToCapture
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:movementRange
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `delta` | 4 file(s) | generic form | Cells added to (or, negative, removed from) every sliding move's range. |
-| `max` | 29 file(s) | dedicated | Caps sliding range at this many cells. |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `max` | 36 file(s) | dedicated | Caps sliding range at this many cells. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:addMovementRules
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `movementRules` | 6 file(s) | dedicated | Rules added to the piece's own. |
-| `movementRules[].type` | 52 file(s) | dedicated |  |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `movementRules[].type` | 58 file(s) | dedicated |  |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:removeMovementRules
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `ids` | 10 file(s) | dedicated | Movement rule ids. |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `ids` | 13 file(s) | dedicated | Movement rule ids. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:materialValue
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `set` | 47 file(s) | dedicated | Replaces the value (0 = worth nothing; no AI gains anything by taking it). |
+| `set` | 55 file(s) | dedicated | Replaces the value (0 = worth nothing; no AI gains anything by taking it). |
 | `multiplier` | 4 file(s) | generic form | Multiplies the value. |
 | `delta` | 4 file(s) | generic form | Adds to the value (negative subtracts). |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:appearance
 
@@ -922,123 +922,128 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `tint` | 3 file(s) | generic form | Fill colour. |
 | `opacity` | 1 file(s) | dedicated | 0 (invisible) to 1. |
-| `overlay` | 2 file(s) | generic form | Drawn over the middle of the piece: an emoji or short text, or an image asset id (e.g. my_pack:asset/ice). |
+| `overlay` | 4 file(s) | generic form | Drawn over the middle of the piece: an emoji or short text, or an image asset id (e.g. my_pack:asset/ice). |
 | `badge` | 4 file(s) | generic form | Small corner badge text (a few characters). |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:visibility
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `hiddenFrom` | 1 file(s) | generic form | Who does not see it on the board (test mode always shows it, faded). |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `hiddenFrom` | 2 file(s) | generic form | Who does not see it on the board (test mode always shows it, faded). |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:grantAbility
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `ability` | 11 file(s) | dedicated | The ability. |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:preventAbilities
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:extraActions
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `delta` | 4 file(s) | generic form | Actions added per turn. |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:ownership
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `player` | 40 file(s) | dedicated | The new owner. |
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `player` | 44 file(s) | dedicated | The new owner. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## modifier:blockCell
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `pieces` | 35 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
-| `pieces.types` | 11 file(s) | dedicated | Piece types. |
-| `pieces.tags` | 28 file(s) | dedicated | Piece tags. |
+| `pieces` | 37 file(s) | dedicated | Only pieces matching all given filters (for effects on players, teams or the game; ignored on a piece's own effect). |
+| `pieces.types` | 12 file(s) | dedicated | Piece types. |
+| `pieces.tags` | 29 file(s) | dedicated | Piece tags. |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated | Owners (player ids). |
+| `pieces.players` | 33 file(s) | dedicated | Owners (player ids). |
 
 ## movement:leap
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `frame` | 5 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
+| `frame` | 6 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
 | `symmetry` | 5 file(s) | dedicated | Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror. |
 | `destination` | 10 file(s) | dedicated | Which destination occupants are allowed. Occupied destinations are captured according to `capture`. |
-| `destination.empty` | 10 file(s) | dedicated |  |
+| `destination.empty` | 14 file(s) | dedicated |  |
 | `destination.enemy` | 5 file(s) | dedicated |  |
 | `destination.friendly` | 7 file(s) | dedicated |  |
-| `destination.neutral` | 6 file(s) | generic form |  |
+| `destination.neutral` | 6 file(s) | dedicated |  |
 | `capture` | 8 file(s) | dedicated | What is captured: "destination" (default), "none", "path", or { target: "offset", offset: [r, f] } (e.g. en passant). |
-| `capture.target` | 23 file(s) | dedicated |  |
+| `capture.target` | 27 file(s) | dedicated |  |
 | `capture.offset` | 5 file(s) | dedicated |  |
-| `capture.frame` | 5 file(s) | generic form |  |
+| `capture.frame` | 6 file(s) | generic form |  |
 | `capture.relations` | 3 file(s) | generic form |  |
 | `capture.outcome` | 6 file(s) | dedicated | What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying  |
-| `capture.required` | 14 file(s) | dedicated | Only generate the move if something is captured. |
+| `capture.required` | 16 file(s) | dedicated | Only generate the move if something is captured. |
 | `threatens` | 4 file(s) | dedicated | Whether this rule attacks the cells it reaches (pawn pushes do not). |
 | `relocate` | 3 file(s) | dedicated | false: the piece captures without moving (e.g. a sniper). |
 | `notation` | 9 file(s) | dedicated | Notation override for moves of this rule (e.g. "O-O"). |
+| `animation` | 3 file(s) | dedicated | How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for st |
+| `animation.style` | UI only | dedicated | slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant. |
+| `animation.durationMs` | 1 file(s) | dedicated |  |
+| `animation.speed` | 1 file(s) | generic form | Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs. |
+| `animation.easing` | UI only | dedicated |  |
 | `when` | 6 file(s) | dedicated | Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $sta |
 | `enabledWhen` | 2 file(s) | generic form | Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state). |
 | `consumesTurn` | 6 file(s) | dedicated |  |
 | `mandatory` | 4 file(s) | generic form | Interpreted by rulesets (e.g. mandatory capture). |
-| `choices` | 16 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
-| `choices[].key` | 42 file(s) | dedicated | Name of the choice ($choice.<key>). |
+| `choices` | 17 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
+| `choices[].key` | 50 file(s) | dedicated | Name of the choice ($choice.<key>). |
 | `choices[].prompt` | 5 file(s) | dedicated | Question shown to the player. |
-| `choices[].options` | 17 file(s) | dedicated | The possible answers. |
-| `choices[].options[].value` | 37 file(s) | dedicated |  |
-| `choices[].options[].label` | 16 file(s) | dedicated |  |
+| `choices[].options` | 21 file(s) | dedicated | The possible answers. |
+| `choices[].options[].value` | 41 file(s) | dedicated |  |
+| `choices[].options[].label` | 18 file(s) | dedicated |  |
 | `choices[].optionsFrom` | 3 file(s) | generic form | Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destinatio |
 | `onExecute` | 3 file(s) | generic form | Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destin |
 | `vectors` | 8 file(s) | dedicated |  |
@@ -1047,44 +1052,56 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `frame` | 5 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
+| `frame` | 6 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
 | `symmetry` | 5 file(s) | dedicated | Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror. |
 | `destination` | 10 file(s) | dedicated | Which destination occupants are allowed. Occupied destinations are captured according to `capture`. |
-| `destination.empty` | 10 file(s) | dedicated |  |
+| `destination.empty` | 14 file(s) | dedicated |  |
 | `destination.enemy` | 5 file(s) | dedicated |  |
 | `destination.friendly` | 7 file(s) | dedicated |  |
-| `destination.neutral` | 6 file(s) | generic form |  |
+| `destination.neutral` | 6 file(s) | dedicated |  |
 | `capture` | 8 file(s) | dedicated | What is captured: "destination" (default), "none", "path", or { target: "offset", offset: [r, f] } (e.g. en passant). |
-| `capture.target` | 23 file(s) | dedicated |  |
+| `capture.target` | 27 file(s) | dedicated |  |
 | `capture.offset` | 5 file(s) | dedicated |  |
-| `capture.frame` | 5 file(s) | generic form |  |
+| `capture.frame` | 6 file(s) | generic form |  |
 | `capture.relations` | 3 file(s) | generic form |  |
 | `capture.outcome` | 6 file(s) | dedicated | What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying  |
-| `capture.required` | 14 file(s) | dedicated | Only generate the move if something is captured. |
+| `capture.required` | 16 file(s) | dedicated | Only generate the move if something is captured. |
 | `threatens` | 4 file(s) | dedicated | Whether this rule attacks the cells it reaches (pawn pushes do not). |
 | `relocate` | 3 file(s) | dedicated | false: the piece captures without moving (e.g. a sniper). |
 | `notation` | 9 file(s) | dedicated | Notation override for moves of this rule (e.g. "O-O"). |
+| `animation` | 3 file(s) | dedicated | How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for st |
+| `animation.style` | UI only | dedicated | slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant. |
+| `animation.durationMs` | 1 file(s) | dedicated |  |
+| `animation.speed` | 1 file(s) | generic form | Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs. |
+| `animation.easing` | UI only | dedicated |  |
 | `when` | 6 file(s) | dedicated | Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $sta |
 | `enabledWhen` | 2 file(s) | generic form | Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state). |
 | `consumesTurn` | 6 file(s) | dedicated |  |
 | `mandatory` | 4 file(s) | generic form | Interpreted by rulesets (e.g. mandatory capture). |
-| `choices` | 16 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
-| `choices[].key` | 42 file(s) | dedicated | Name of the choice ($choice.<key>). |
+| `choices` | 17 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
+| `choices[].key` | 50 file(s) | dedicated | Name of the choice ($choice.<key>). |
 | `choices[].prompt` | 5 file(s) | dedicated | Question shown to the player. |
-| `choices[].options` | 17 file(s) | dedicated | The possible answers. |
-| `choices[].options[].value` | 37 file(s) | dedicated |  |
-| `choices[].options[].label` | 16 file(s) | dedicated |  |
+| `choices[].options` | 21 file(s) | dedicated | The possible answers. |
+| `choices[].options[].value` | 41 file(s) | dedicated |  |
+| `choices[].options[].label` | 18 file(s) | dedicated |  |
 | `choices[].optionsFrom` | 3 file(s) | generic form | Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destinatio |
 | `onExecute` | 3 file(s) | generic form | Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destin |
 | `vectors` | 8 file(s) | dedicated |  |
 | `minSteps` | 5 file(s) | dedicated | Minimum distance (steps along the vector). |
 | `maxSteps` | 5 file(s) | dedicated | Maximum distance, or "unlimited" (until blocked or the edge). |
-| `path` | 22 file(s) | dedicated |  |
+| `path` | 23 file(s) | dedicated |  |
 | `path.jumpMissingCells` | 4 file(s) | generic form | Continue across holes (nonexistent cells) instead of stopping. |
-| `path.passThrough` | 4 file(s) | dedicated | Occupants the movement may pass through (continue beyond). |
-| `path.passThrough.friendly` | 7 file(s) | dedicated |  |
-| `path.passThrough.enemy` | 5 file(s) | dedicated |  |
-| `path.passThrough.neutral` | 6 file(s) | generic form |  |
+| `path.passThrough` | 4 file(s) | dedicated | Pieces the movement may pass through (continue beyond): by owner, how many, and which ones. Restrictions combine (all mu |
+| `path.passThrough.friendly` | 7 file(s) | dedicated | Own pieces may be passed (default: false; true when only `pieces` is given). |
+| `path.passThrough.enemy` | 5 file(s) | dedicated | Opponents' pieces may be passed (default as above). |
+| `path.passThrough.neutral` | 6 file(s) | dedicated | Unowned pieces may be passed (default as above). |
+| `path.passThrough.min` | 26 file(s) | dedicated | Pieces that must have been passed before a square counts as a destination (e.g. 1 for a piece that only moves by hopping |
+| `path.passThrough.max` | 36 file(s) | dedicated | Most pieces the movement may pass (e.g. 1, or $piece.vars.level). Integer or expression. |
+| `path.passThrough.pieces` | 37 file(s) | dedicated | Only matching pieces can be passed. |
+| `path.passThrough.pieces.types` | 12 file(s) | dedicated | Piece types that can be passed. |
+| `path.passThrough.pieces.tags` | 29 file(s) | dedicated | The passed piece must match these tags. |
+| `path.passThrough.pieces.notTags` | 2 file(s) | generic form | Pieces with any of these tags cannot be passed. |
+| `path.passThrough.pieces.condition` | 20 file(s) | dedicated | Condition on the passed piece. Bindings: $passed (the piece), $count (pieces passed so far), $piece, $owner, $origin, $s |
 | `path.screens` | 4 file(s) | dedicated | Exactly `count` intervening pieces must be jumped before a destination is valid (e.g. a xiangqi cannon capture). |
 | `path.screens.count` | 14 file(s) | dedicated |  |
 | `path.screens.relations` | 3 file(s) | generic form |  |
@@ -1093,42 +1110,54 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `frame` | 5 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
+| `frame` | 6 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
 | `symmetry` | 5 file(s) | dedicated | Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror. |
 | `destination` | 10 file(s) | dedicated | Which destination occupants are allowed. Occupied destinations are captured according to `capture`. |
-| `destination.empty` | 10 file(s) | dedicated |  |
+| `destination.empty` | 14 file(s) | dedicated |  |
 | `destination.enemy` | 5 file(s) | dedicated |  |
 | `destination.friendly` | 7 file(s) | dedicated |  |
-| `destination.neutral` | 6 file(s) | generic form |  |
+| `destination.neutral` | 6 file(s) | dedicated |  |
 | `capture` | 8 file(s) | dedicated | What is captured: "destination" (default), "none", "path", or { target: "offset", offset: [r, f] } (e.g. en passant). |
-| `capture.target` | 23 file(s) | dedicated |  |
+| `capture.target` | 27 file(s) | dedicated |  |
 | `capture.offset` | 5 file(s) | dedicated |  |
-| `capture.frame` | 5 file(s) | generic form |  |
+| `capture.frame` | 6 file(s) | generic form |  |
 | `capture.relations` | 3 file(s) | generic form |  |
 | `capture.outcome` | 6 file(s) | dedicated | What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying  |
-| `capture.required` | 14 file(s) | dedicated | Only generate the move if something is captured. |
+| `capture.required` | 16 file(s) | dedicated | Only generate the move if something is captured. |
 | `threatens` | 4 file(s) | dedicated | Whether this rule attacks the cells it reaches (pawn pushes do not). |
 | `relocate` | 3 file(s) | dedicated | false: the piece captures without moving (e.g. a sniper). |
 | `notation` | 9 file(s) | dedicated | Notation override for moves of this rule (e.g. "O-O"). |
+| `animation` | 3 file(s) | dedicated | How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for st |
+| `animation.style` | UI only | dedicated | slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant. |
+| `animation.durationMs` | 1 file(s) | dedicated |  |
+| `animation.speed` | 1 file(s) | generic form | Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs. |
+| `animation.easing` | UI only | dedicated |  |
 | `when` | 6 file(s) | dedicated | Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $sta |
 | `enabledWhen` | 2 file(s) | generic form | Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state). |
 | `consumesTurn` | 6 file(s) | dedicated |  |
 | `mandatory` | 4 file(s) | generic form | Interpreted by rulesets (e.g. mandatory capture). |
-| `choices` | 16 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
-| `choices[].key` | 42 file(s) | dedicated | Name of the choice ($choice.<key>). |
+| `choices` | 17 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
+| `choices[].key` | 50 file(s) | dedicated | Name of the choice ($choice.<key>). |
 | `choices[].prompt` | 5 file(s) | dedicated | Question shown to the player. |
-| `choices[].options` | 17 file(s) | dedicated | The possible answers. |
-| `choices[].options[].value` | 37 file(s) | dedicated |  |
-| `choices[].options[].label` | 16 file(s) | dedicated |  |
+| `choices[].options` | 21 file(s) | dedicated | The possible answers. |
+| `choices[].options[].value` | 41 file(s) | dedicated |  |
+| `choices[].options[].label` | 18 file(s) | dedicated |  |
 | `choices[].optionsFrom` | 3 file(s) | generic form | Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destinatio |
 | `onExecute` | 3 file(s) | generic form | Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destin |
 | `steps` | 6 file(s) | dedicated | Step vectors in order. |
-| `path` | 22 file(s) | dedicated |  |
+| `path` | 23 file(s) | dedicated |  |
 | `path.jumpMissingCells` | 4 file(s) | generic form | Continue across holes (nonexistent cells) instead of stopping. |
-| `path.passThrough` | 4 file(s) | dedicated | Occupants the movement may pass through (continue beyond). |
-| `path.passThrough.friendly` | 7 file(s) | dedicated |  |
-| `path.passThrough.enemy` | 5 file(s) | dedicated |  |
-| `path.passThrough.neutral` | 6 file(s) | generic form |  |
+| `path.passThrough` | 4 file(s) | dedicated | Pieces the movement may pass through (continue beyond): by owner, how many, and which ones. Restrictions combine (all mu |
+| `path.passThrough.friendly` | 7 file(s) | dedicated | Own pieces may be passed (default: false; true when only `pieces` is given). |
+| `path.passThrough.enemy` | 5 file(s) | dedicated | Opponents' pieces may be passed (default as above). |
+| `path.passThrough.neutral` | 6 file(s) | dedicated | Unowned pieces may be passed (default as above). |
+| `path.passThrough.min` | 26 file(s) | dedicated | Pieces that must have been passed before a square counts as a destination (e.g. 1 for a piece that only moves by hopping |
+| `path.passThrough.max` | 36 file(s) | dedicated | Most pieces the movement may pass (e.g. 1, or $piece.vars.level). Integer or expression. |
+| `path.passThrough.pieces` | 37 file(s) | dedicated | Only matching pieces can be passed. |
+| `path.passThrough.pieces.types` | 12 file(s) | dedicated | Piece types that can be passed. |
+| `path.passThrough.pieces.tags` | 29 file(s) | dedicated | The passed piece must match these tags. |
+| `path.passThrough.pieces.notTags` | 2 file(s) | generic form | Pieces with any of these tags cannot be passed. |
+| `path.passThrough.pieces.condition` | 20 file(s) | dedicated | Condition on the passed piece. Bindings: $passed (the piece), $count (pieces passed so far), $piece, $owner, $origin, $s |
 | `path.screens` | 4 file(s) | dedicated | Exactly `count` intervening pieces must be jumped before a destination is valid (e.g. a xiangqi cannon capture). |
 | `path.screens.count` | 14 file(s) | dedicated |  |
 | `path.screens.relations` | 3 file(s) | generic form |  |
@@ -1137,83 +1166,93 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `frame` | 5 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
+| `frame` | 6 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
 | `symmetry` | 5 file(s) | dedicated | Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror. |
 | `destination` | 10 file(s) | dedicated | Which destination occupants are allowed. Occupied destinations are captured according to `capture`. |
-| `destination.empty` | 10 file(s) | dedicated |  |
+| `destination.empty` | 14 file(s) | dedicated |  |
 | `destination.enemy` | 5 file(s) | dedicated |  |
 | `destination.friendly` | 7 file(s) | dedicated |  |
-| `destination.neutral` | 6 file(s) | generic form |  |
+| `destination.neutral` | 6 file(s) | dedicated |  |
 | `capture` | 8 file(s) | dedicated | What is captured: "destination" (default), "none", "path", or { target: "offset", offset: [r, f] } (e.g. en passant). |
-| `capture.target` | 23 file(s) | dedicated |  |
+| `capture.target` | 27 file(s) | dedicated |  |
 | `capture.offset` | 5 file(s) | dedicated |  |
-| `capture.frame` | 5 file(s) | generic form |  |
+| `capture.frame` | 6 file(s) | generic form |  |
 | `capture.relations` | 3 file(s) | generic form |  |
 | `capture.outcome` | 6 file(s) | dedicated | What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying  |
-| `capture.required` | 14 file(s) | dedicated | Only generate the move if something is captured. |
+| `capture.required` | 16 file(s) | dedicated | Only generate the move if something is captured. |
 | `threatens` | 4 file(s) | dedicated | Whether this rule attacks the cells it reaches (pawn pushes do not). |
 | `relocate` | 3 file(s) | dedicated | false: the piece captures without moving (e.g. a sniper). |
 | `notation` | 9 file(s) | dedicated | Notation override for moves of this rule (e.g. "O-O"). |
+| `animation` | 3 file(s) | dedicated | How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for st |
+| `animation.style` | UI only | dedicated | slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant. |
+| `animation.durationMs` | 1 file(s) | dedicated |  |
+| `animation.speed` | 1 file(s) | generic form | Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs. |
+| `animation.easing` | UI only | dedicated |  |
 | `when` | 6 file(s) | dedicated | Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $sta |
 | `enabledWhen` | 2 file(s) | generic form | Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state). |
 | `consumesTurn` | 6 file(s) | dedicated |  |
 | `mandatory` | 4 file(s) | generic form | Interpreted by rulesets (e.g. mandatory capture). |
-| `choices` | 16 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
-| `choices[].key` | 42 file(s) | dedicated | Name of the choice ($choice.<key>). |
+| `choices` | 17 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
+| `choices[].key` | 50 file(s) | dedicated | Name of the choice ($choice.<key>). |
 | `choices[].prompt` | 5 file(s) | dedicated | Question shown to the player. |
-| `choices[].options` | 17 file(s) | dedicated | The possible answers. |
-| `choices[].options[].value` | 37 file(s) | dedicated |  |
-| `choices[].options[].label` | 16 file(s) | dedicated |  |
+| `choices[].options` | 21 file(s) | dedicated | The possible answers. |
+| `choices[].options[].value` | 41 file(s) | dedicated |  |
+| `choices[].options[].label` | 18 file(s) | dedicated |  |
 | `choices[].optionsFrom` | 3 file(s) | generic form | Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destinatio |
 | `onExecute` | 3 file(s) | generic form | Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destin |
 | `region` | 12 file(s) | dedicated | Region name or owner role (e.g. "all", "promotion"). |
-| `targets` | 7 file(s) | dedicated | Expression producing candidate cells. |
+| `targets` | 8 file(s) | dedicated | Expression producing candidate cells. |
 
 ## movement:coordinated
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `frame` | 5 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
+| `frame` | 6 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
 | `symmetry` | 5 file(s) | dedicated | Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror. |
 | `destination` | 10 file(s) | dedicated | Which destination occupants are allowed. Occupied destinations are captured according to `capture`. |
-| `destination.empty` | 10 file(s) | dedicated |  |
+| `destination.empty` | 14 file(s) | dedicated |  |
 | `destination.enemy` | 5 file(s) | dedicated |  |
 | `destination.friendly` | 7 file(s) | dedicated |  |
-| `destination.neutral` | 6 file(s) | generic form |  |
+| `destination.neutral` | 6 file(s) | dedicated |  |
 | `capture` | 8 file(s) | dedicated | What is captured: "destination" (default), "none", "path", or { target: "offset", offset: [r, f] } (e.g. en passant). |
-| `capture.target` | 23 file(s) | dedicated |  |
+| `capture.target` | 27 file(s) | dedicated |  |
 | `capture.offset` | 5 file(s) | dedicated |  |
-| `capture.frame` | 5 file(s) | generic form |  |
+| `capture.frame` | 6 file(s) | generic form |  |
 | `capture.relations` | 3 file(s) | generic form |  |
 | `capture.outcome` | 6 file(s) | dedicated | What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying  |
-| `capture.required` | 14 file(s) | dedicated | Only generate the move if something is captured. |
+| `capture.required` | 16 file(s) | dedicated | Only generate the move if something is captured. |
 | `threatens` | 4 file(s) | dedicated | Whether this rule attacks the cells it reaches (pawn pushes do not). |
 | `relocate` | 3 file(s) | dedicated | false: the piece captures without moving (e.g. a sniper). |
 | `notation` | 9 file(s) | dedicated | Notation override for moves of this rule (e.g. "O-O"). |
+| `animation` | 3 file(s) | dedicated | How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for st |
+| `animation.style` | UI only | dedicated | slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant. |
+| `animation.durationMs` | 1 file(s) | dedicated |  |
+| `animation.speed` | 1 file(s) | generic form | Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs. |
+| `animation.easing` | UI only | dedicated |  |
 | `when` | 6 file(s) | dedicated | Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $sta |
 | `enabledWhen` | 2 file(s) | generic form | Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state). |
 | `consumesTurn` | 6 file(s) | dedicated |  |
 | `mandatory` | 4 file(s) | generic form | Interpreted by rulesets (e.g. mandatory capture). |
-| `choices` | 16 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
-| `choices[].key` | 42 file(s) | dedicated | Name of the choice ($choice.<key>). |
+| `choices` | 17 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
+| `choices[].key` | 50 file(s) | dedicated | Name of the choice ($choice.<key>). |
 | `choices[].prompt` | 5 file(s) | dedicated | Question shown to the player. |
-| `choices[].options` | 17 file(s) | dedicated | The possible answers. |
-| `choices[].options[].value` | 37 file(s) | dedicated |  |
-| `choices[].options[].label` | 16 file(s) | dedicated |  |
+| `choices[].options` | 21 file(s) | dedicated | The possible answers. |
+| `choices[].options[].value` | 41 file(s) | dedicated |  |
+| `choices[].options[].label` | 18 file(s) | dedicated |  |
 | `choices[].optionsFrom` | 3 file(s) | generic form | Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destinatio |
 | `onExecute` | 3 file(s) | generic form | Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destin |
-| `direction` | 6 file(s) | generic form | Search direction for the partner (frame applies). |
+| `direction` | 7 file(s) | generic form | Search direction for the partner (frame applies). |
 | `partner` | 3 file(s) | generic form |  |
-| `partner.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `partner.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `partner.tags.all` | 13 file(s) | dedicated |  |
-| `partner.tags.any` | 13 file(s) | dedicated |  |
+| `partner.tags.any` | 14 file(s) | dedicated |  |
 | `partner.tags.none` | 18 file(s) | dedicated |  |
-| `partner.types` | 11 file(s) | dedicated |  |
+| `partner.types` | 12 file(s) | dedicated |  |
 | `moverTo` | 1 file(s) | generic form |  |
-| `moverTo.file` | 14 file(s) | dedicated |  |
+| `moverTo.file` | 15 file(s) | dedicated |  |
 | `moverTo.offset` | 5 file(s) | dedicated |  |
 | `partnerTo` | 1 file(s) | generic form |  |
-| `partnerTo.file` | 14 file(s) | dedicated |  |
+| `partnerTo.file` | 15 file(s) | dedicated |  |
 | `partnerTo.offset` | 5 file(s) | dedicated |  |
 | `requireUnmoved` | 1 file(s) | generic form |  |
 | `requireEmpty` | 1 file(s) | generic form |  |
@@ -1223,33 +1262,38 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `frame` | 5 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
+| `frame` | 6 file(s) | generic form | "relative": vectors are [right, forward] in the owner's orientation. "absolute": [dx, dy] on the board. |
 | `symmetry` | 5 file(s) | dedicated | Expand vectors: mirror = left/right, rotate4 = 4 rotations, rotate8 = rotations of the vector and its mirror. |
 | `destination` | 10 file(s) | dedicated | Which destination occupants are allowed. Occupied destinations are captured according to `capture`. |
-| `destination.empty` | 10 file(s) | dedicated |  |
+| `destination.empty` | 14 file(s) | dedicated |  |
 | `destination.enemy` | 5 file(s) | dedicated |  |
 | `destination.friendly` | 7 file(s) | dedicated |  |
-| `destination.neutral` | 6 file(s) | generic form |  |
+| `destination.neutral` | 6 file(s) | dedicated |  |
 | `capture` | 8 file(s) | dedicated | What is captured: "destination" (default), "none", "path", or { target: "offset", offset: [r, f] } (e.g. en passant). |
-| `capture.target` | 23 file(s) | dedicated |  |
+| `capture.target` | 27 file(s) | dedicated |  |
 | `capture.offset` | 5 file(s) | dedicated |  |
-| `capture.frame` | 5 file(s) | generic form |  |
+| `capture.frame` | 6 file(s) | generic form |  |
 | `capture.relations` | 3 file(s) | generic form |  |
 | `capture.outcome` | 6 file(s) | dedicated | What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying  |
-| `capture.required` | 14 file(s) | dedicated | Only generate the move if something is captured. |
+| `capture.required` | 16 file(s) | dedicated | Only generate the move if something is captured. |
 | `threatens` | 4 file(s) | dedicated | Whether this rule attacks the cells it reaches (pawn pushes do not). |
 | `relocate` | 3 file(s) | dedicated | false: the piece captures without moving (e.g. a sniper). |
 | `notation` | 9 file(s) | dedicated | Notation override for moves of this rule (e.g. "O-O"). |
+| `animation` | 3 file(s) | dedicated | How moves of this rule are animated, overriding the piece's appearance.animations.move (e.g. a knight that slides for st |
+| `animation.style` | UI only | dedicated | slide: glides; jump: arcs over the board; fade: disappears and reappears; none: instant. |
+| `animation.durationMs` | 1 file(s) | dedicated |  |
+| `animation.speed` | 1 file(s) | generic form | Relative to the animation speed setting (2 = twice as fast). Ignored with durationMs. |
+| `animation.easing` | UI only | dedicated |  |
 | `when` | 6 file(s) | dedicated | Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $sta |
 | `enabledWhen` | 2 file(s) | generic form | Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state). |
 | `consumesTurn` | 6 file(s) | dedicated |  |
 | `mandatory` | 4 file(s) | generic form | Interpreted by rulesets (e.g. mandatory capture). |
-| `choices` | 16 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
-| `choices[].key` | 42 file(s) | dedicated | Name of the choice ($choice.<key>). |
+| `choices` | 17 file(s) | generic form | Choices the player makes with a move of this rule (e.g. which way to push, how far to jump, which bonus to take). Each c |
+| `choices[].key` | 50 file(s) | dedicated | Name of the choice ($choice.<key>). |
 | `choices[].prompt` | 5 file(s) | dedicated | Question shown to the player. |
-| `choices[].options` | 17 file(s) | dedicated | The possible answers. |
-| `choices[].options[].value` | 37 file(s) | dedicated |  |
-| `choices[].options[].label` | 16 file(s) | dedicated |  |
+| `choices[].options` | 21 file(s) | dedicated | The possible answers. |
+| `choices[].options[].value` | 41 file(s) | dedicated |  |
+| `choices[].options[].label` | 18 file(s) | dedicated |  |
 | `choices[].optionsFrom` | 3 file(s) | generic form | Computes the answers (a list: cells, pieces, piece types, numbers, text). Bindings: $piece, $owner, $origin, $destinatio |
 | `onExecute` | 3 file(s) | generic form | Actions executed when a move of this rule is committed or simulated (bindings: $piece, $owner, $player, $origin, $destin |
 | `stages` | 5 file(s) | dedicated |  |
@@ -1258,59 +1302,59 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
 
 ## rule:addMovement
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `pieces` | 35 file(s) | dedicated | Pieces matching all given filters. |
-| `pieces.types` | 11 file(s) | dedicated |  |
-| `pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `pieces` | 37 file(s) | dedicated | Pieces matching all given filters. |
+| `pieces.types` | 12 file(s) | dedicated |  |
+| `pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated |  |
+| `pieces.players` | 33 file(s) | dedicated |  |
 | `movementRules` | 6 file(s) | dedicated |  |
 
 ## rule:modifyMovement
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `pieces` | 35 file(s) | dedicated | Pieces matching all given filters. |
-| `pieces.types` | 11 file(s) | dedicated |  |
-| `pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `pieces` | 37 file(s) | dedicated | Pieces matching all given filters. |
+| `pieces.types` | 12 file(s) | dedicated |  |
+| `pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated |  |
+| `pieces.players` | 33 file(s) | dedicated |  |
 | `rules` | 17 file(s) | dedicated | Rule ids to patch (default all). |
 | `ruleTags` | 1 file(s) | generic form |  |
-| `set` | 47 file(s) | dedicated | Properties merged into each matched rule. |
+| `set` | 55 file(s) | dedicated | Properties merged into each matched rule. |
 | `unset` | 1 file(s) | generic form |  |
 
 ## rule:transformation
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `pieces` | 35 file(s) | dedicated | Pieces matching all given filters. |
-| `pieces.types` | 11 file(s) | dedicated |  |
-| `pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `pieces` | 37 file(s) | dedicated | Pieces matching all given filters. |
+| `pieces.types` | 12 file(s) | dedicated |  |
+| `pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated |  |
+| `pieces.players` | 33 file(s) | dedicated |  |
 | `when` | 6 file(s) | dedicated | Bindings: $piece, $owner, $origin, $destination (after the move), $captured, $tags. |
-| `options` | 17 file(s) | dedicated |  |
+| `options` | 21 file(s) | dedicated |  |
 | `optionTags` | 2 file(s) | generic form | Also offer every piece type of the game whose tags match (after `options`, strongest first). |
 | `optionTags.all` | 13 file(s) | dedicated |  |
-| `optionTags.any` | 13 file(s) | dedicated |  |
+| `optionTags.any` | 14 file(s) | dedicated |  |
 | `optionTags.none` | 18 file(s) | dedicated |  |
 | `optionsFrom` | 3 file(s) | generic form |  |
-| `mode` | 10 file(s) | dedicated |  |
+| `mode` | 12 file(s) | dedicated |  |
 | `preserveState` | 2 file(s) | generic form |  |
 | `tag` | 8 file(s) | dedicated |  |
 
@@ -1318,73 +1362,73 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `pieces` | 35 file(s) | dedicated | Pieces matching all given filters. |
-| `pieces.types` | 11 file(s) | dedicated |  |
-| `pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `pieces` | 37 file(s) | dedicated | Pieces matching all given filters. |
+| `pieces.types` | 12 file(s) | dedicated |  |
+| `pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated |  |
+| `pieces.players` | 33 file(s) | dedicated |  |
 
 ## rule:royalSafety
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `mode` | 10 file(s) | dedicated | all: no royal may be attacked; one: the first (primary) royal; atLeastOne: some royal safe; ignore: no requirement; cust |
-| `condition` | 18 file(s) | dedicated | Additional legality condition evaluated after the action ($player = mover). |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `mode` | 12 file(s) | dedicated | all: no royal may be attacked; one: the first (primary) royal; atLeastOne: some royal safe; ignore: no requirement; cust |
+| `condition` | 20 file(s) | dedicated | Additional legality condition evaluated after the action ($player = mover). |
 
 ## rule:actionFilter
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `mode` | 10 file(s) | dedicated |  |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `mode` | 12 file(s) | dedicated |  |
 | `match` | 5 file(s) | dedicated | Bindings: $action (kind, piece, from, to, tags, captures), $piece, $destination, $player. |
 
 ## rule:endCondition
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
 | `checkpoint` | 3 file(s) | dedicated |  |
 | `priority` | 3 file(s) | dedicated | Higher is evaluated first (checkmate before move-count draws). |
-| `condition` | 18 file(s) | dedicated | Bindings: $player (the player to act — the one checkmated or stalemated), $lastPlayer (who made the last move), $opponen |
+| `condition` | 20 file(s) | dedicated | Bindings: $player (the player to act — the one checkmated or stalemated), $lastPlayer (who made the last move), $opponen |
 | `outcome` | 6 file(s) | dedicated |  |
-| `outcome.result` | 24 file(s) | dedicated |  |
-| `outcome.players` | 30 file(s) | dedicated | Winners (win) / losers (loss, eliminate): a player or a list, e.g. $player, $lastPlayer or $opponents. Default: the othe |
-| `reason` | 19 file(s) | dedicated |  |
+| `outcome.result` | 25 file(s) | dedicated |  |
+| `outcome.players` | 33 file(s) | dedicated | Winners (win) / losers (loss, eliminate): a player or a list, e.g. $player, $lastPlayer or $opponents. Default: the othe |
+| `reason` | 30 file(s) | dedicated |  |
 
 ## rule:drawClaim
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `condition` | 18 file(s) | dedicated | Bindings: $player (claimant). |
-| `reason` | 19 file(s) | dedicated |  |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `condition` | 20 file(s) | dedicated | Bindings: $player (claimant). |
+| `reason` | 30 file(s) | dedicated |  |
 
 ## rule:positionKey
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
 | `components` | 1 file(s) | dedicated |  |
-| `components[].name` | 47 file(s) | dedicated |  |
-| `components[].value` | 37 file(s) | dedicated |  |
+| `components[].name` | 54 file(s) | dedicated |  |
+| `components[].value` | 41 file(s) | dedicated |  |
 
 ## rule:drop
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
-| `pieces` | 35 file(s) | dedicated | Pieces matching all given filters. |
-| `pieces.types` | 11 file(s) | dedicated |  |
-| `pieces.tags` | 28 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
+| `pieces` | 37 file(s) | dedicated | Pieces matching all given filters. |
+| `pieces.types` | 12 file(s) | dedicated |  |
+| `pieces.tags` | 29 file(s) | dedicated | Tags to match. A list matches any of them; an object combines "all" (AND), "any" (OR) and "none" (NOT). A trailing * mat |
 | `pieces.tags.all` | 13 file(s) | dedicated |  |
-| `pieces.tags.any` | 13 file(s) | dedicated |  |
+| `pieces.tags.any` | 14 file(s) | dedicated |  |
 | `pieces.tags.none` | 18 file(s) | dedicated |  |
-| `pieces.players` | 30 file(s) | dedicated |  |
+| `pieces.players` | 33 file(s) | dedicated |  |
 | `region` | 12 file(s) | dedicated |  |
 | `when` | 6 file(s) | dedicated | Bindings: $piece, $destination, $player. |
 
@@ -1392,28 +1436,28 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
 | `when` | 6 file(s) | dedicated | Bindings: $player. |
 
 ## rule:triggers
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
 | `triggers` | 10 file(s) | dedicated |  |
 
 ## rule:variables
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `key` | 42 file(s) | dedicated | Identity for overriding/disabling. |
+| `key` | 50 file(s) | dedicated | Identity for overriding/disabling. |
 | `variables` | 13 file(s) | dedicated |  |
 
 ## placement:random
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `owner` | 27 file(s) | dedicated |  |
+| `owner` | 28 file(s) | dedicated |  |
 | `pieceType` | 26 file(s) | dedicated |  |
 | `weighted` | 3 file(s) | generic form |  |
 | `weighted[].pieceType` | 26 file(s) | dedicated |  |
@@ -1422,28 +1466,28 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `region` | 12 file(s) | dedicated | Region or owner role. |
 | `cells` | 22 file(s) | dedicated |  |
 | `mirror` | 4 file(s) | dedicated |  |
-| `mirror.owner` | 27 file(s) | dedicated |  |
+| `mirror.owner` | 28 file(s) | dedicated |  |
 | `mirror.transform` | 1 file(s) | dedicated |  |
 
 ## placement:shuffle
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `owner` | 27 file(s) | dedicated |  |
-| `pieces` | 35 file(s) | dedicated |  |
+| `owner` | 28 file(s) | dedicated |  |
+| `pieces` | 37 file(s) | dedicated |  |
 | `cells` | 22 file(s) | dedicated |  |
 | `constraint` | 1 file(s) | generic form | Bindings: $assignment (cell id → piece type id), $cells (list<cell>), $order (piece type per cell, in cell order). |
 | `maxAttempts` | 1 file(s) | generic form |  |
 | `mirror` | 4 file(s) | dedicated |  |
-| `mirror.owner` | 27 file(s) | dedicated |  |
+| `mirror.owner` | 28 file(s) | dedicated |  |
 | `mirror.transform` | 1 file(s) | dedicated |  |
 
 ## placement:mirror
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
-| `from` | 34 file(s) | dedicated |  |
-| `to` | 30 file(s) | dedicated |  |
+| `from` | 42 file(s) | dedicated |  |
+| `to` | 37 file(s) | dedicated |  |
 | `transform` | 1 file(s) | dedicated |  |
 
 ## action:addCell
@@ -1451,15 +1495,15 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `cell` | 39 file(s) | dedicated | Cell. |
 
 ## action:addLink
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `from` | 34 file(s) | dedicated | From. |
-| `to` | 30 file(s) | dedicated | To. |
+| `from` | 42 file(s) | dedicated | From. |
+| `to` | 37 file(s) | dedicated | To. |
 | `vector` | 9 file(s) | dedicated | Step vector. |
 | `bidirectional` | 2 file(s) | generic form |  |
 
@@ -1468,7 +1512,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `seconds` | 2 file(s) | generic form | Seconds. |
 
 ## action:applyEffect
@@ -1478,7 +1522,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `effect` | 11 file(s) | dedicated |  |
 | `targetKind` | 2 file(s) | generic form |  |
-| `target` | 23 file(s) | dedicated | Target (default $piece). |
+| `target` | 27 file(s) | dedicated | Target (default $piece). |
 | `duration` | 2 file(s) | dedicated | Override duration. |
 | `stacks` | 4 file(s) | generic form | Stacks to add. |
 
@@ -1487,33 +1531,33 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `amount` | 3 file(s) | dedicated | Points. |
-| `key` | 42 file(s) | dedicated |  |
+| `key` | 50 file(s) | dedicated |  |
 
 ## action:blockCell
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `cell` | 39 file(s) | dedicated | Cell. |
 
 ## action:call
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `action` | 19 file(s) | dedicated |  |
-| `args` | 8 file(s) | dedicated |  |
+| `action` | 20 file(s) | dedicated |  |
+| `args` | 9 file(s) | dedicated |  |
 
 ## action:capturePiece
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Victim. |
+| `piece` | 42 file(s) | dedicated | Victim. |
 | `by` | 5 file(s) | dedicated | Capturing piece. |
-| `player` | 40 file(s) | dedicated | Capturing player (default: owner of `by`, else $player). |
+| `player` | 44 file(s) | dedicated | Capturing player (default: owner of `by`, else $player). |
 | `outcome` | 6 file(s) | dedicated |  |
 
 ## action:changeOwner
@@ -1521,8 +1565,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Piece. |
-| `owner` | 27 file(s) | dedicated | New owner. |
+| `piece` | 42 file(s) | dedicated | Piece. |
+| `owner` | 28 file(s) | dedicated | New owner. |
 
 ## action:createPiece
 
@@ -1531,8 +1575,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `pieceType` | 26 file(s) | dedicated |  |
 | `pieceTypeFrom` | 1 file(s) | dedicated | Dynamic piece type (e.g. a random choice). |
-| `owner` | 27 file(s) | dedicated | Owner (default $player). |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `owner` | 28 file(s) | dedicated | Owner (default $player). |
+| `cell` | 39 file(s) | dedicated | Cell. |
 | `ifOccupied` | 1 file(s) | generic form | What to do if the target cell is occupied or missing. |
 | `as` | 7 file(s) | dedicated |  |
 
@@ -1541,41 +1585,41 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `reason` | 19 file(s) | dedicated |  |
+| `reason` | 30 file(s) | dedicated |  |
 
 ## action:declareLoser
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `players` | 30 file(s) | dedicated | Loser(s). |
-| `reason` | 19 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Loser(s). |
+| `reason` | 30 file(s) | dedicated |  |
 
 ## action:declareWinner
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `players` | 30 file(s) | dedicated | Winner(s). |
-| `reason` | 19 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Winner(s). |
+| `reason` | 30 file(s) | dedicated |  |
 
 ## action:dropFromReserve
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Reserve piece. |
+| `piece` | 42 file(s) | dedicated | Reserve piece. |
 | `pieceType` | 26 file(s) | dedicated |  |
-| `player` | 40 file(s) | dedicated | Reserve owner (default $player). |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `player` | 44 file(s) | dedicated | Reserve owner (default $player). |
+| `cell` | 39 file(s) | dedicated | Cell. |
 
 ## action:duplicatePiece
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Original. |
-| `cell` | 37 file(s) | dedicated | Where the copy goes. |
+| `piece` | 42 file(s) | dedicated | Original. |
+| `cell` | 39 file(s) | dedicated | Where the copy goes. |
 | `ifOccupied` | 1 file(s) | generic form | What to do if the target cell is occupied or missing. |
 | `as` | 7 file(s) | dedicated |  |
 
@@ -1585,7 +1629,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `region` | 12 file(s) | dedicated |  |
-| `add` | 26 file(s) | dedicated | Cells to add. |
+| `add` | 33 file(s) | dedicated | Cells to add. |
 | `remove` | 10 file(s) | dedicated | Cells to remove. |
 
 ## action:eliminatePlayer
@@ -1593,8 +1637,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
-| `reason` | 19 file(s) | dedicated |  |
+| `player` | 44 file(s) | dedicated | Player. |
+| `reason` | 30 file(s) | dedicated |  |
 
 ## action:emitEvent
 
@@ -1602,14 +1646,14 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `event` | 17 file(s) | dedicated |  |
-| `payload` | 9 file(s) | dedicated |  |
+| `payload` | 10 file(s) | dedicated |  |
 
 ## action:endGame
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `reason` | 19 file(s) | dedicated |  |
+| `reason` | 30 file(s) | dedicated |  |
 
 ## action:endTurn
 
@@ -1622,23 +1666,23 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `message` | 31 file(s) | dedicated |  |
+| `message` | 38 file(s) | dedicated |  |
 
 ## action:forEach
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `list` | 30 file(s) | dedicated | Collection. |
+| `list` | 32 file(s) | dedicated | Collection. |
 | `as` | 7 file(s) | dedicated |  |
-| `actions` | 29 file(s) | dedicated | Actions. |
+| `actions` | 32 file(s) | dedicated | Actions. |
 
 ## action:grantAbility
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `ability` | 11 file(s) | dedicated |  |
 
 ## action:grantExtraTurn
@@ -1646,30 +1690,30 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
-| `turns` | 6 file(s) | dedicated | Turns. |
+| `player` | 44 file(s) | dedicated | Player. |
+| `turns` | 7 file(s) | dedicated | Turns. |
 
 ## action:highlightCell
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `text` | 21 file(s) | dedicated | Text. |
+| `text` | 31 file(s) | dedicated | Text. |
 | `sound` | 2 file(s) | dedicated |  |
-| `animation` | 3 file(s) | generic form |  |
-| `cell` | 37 file(s) | dedicated | Cell. |
-| `target` | 23 file(s) | dedicated | Target. |
-| `color` | 12 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Recipients (default all). |
-| `durationMs` | 1 file(s) | generic form |  |
+| `animation` | 3 file(s) | dedicated |  |
+| `cell` | 39 file(s) | dedicated | Cell. |
+| `target` | 27 file(s) | dedicated | Target. |
+| `color` | 16 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Recipients (default all). |
+| `durationMs` | 1 file(s) | dedicated |  |
 
 ## action:if
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `condition` | 18 file(s) | dedicated | Condition. |
-| `then` | 9 file(s) | dedicated | Actions. |
+| `condition` | 20 file(s) | dedicated | Condition. |
+| `then` | 13 file(s) | dedicated | Actions. |
 | `else` | 2 file(s) | dedicated | Actions. |
 
 ## action:let
@@ -1685,18 +1729,18 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `scope` | 15 file(s) | dedicated |  |
-| `key` | 42 file(s) | dedicated |  |
-| `target` | 23 file(s) | dedicated | Owner of the variable (piece/player/cell/…); defaults from context. |
+| `key` | 50 file(s) | dedicated |  |
+| `target` | 27 file(s) | dedicated | Owner of the variable (piece/player/cell/…); defaults from context. |
 | `operation` | 1 file(s) | dedicated |  |
-| `value` | 37 file(s) | dedicated | Operand. |
+| `value` | 41 file(s) | dedicated | Operand. |
 
 ## action:movePiece
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Piece (default $piece). |
-| `to` | 30 file(s) | dedicated | Destination. |
+| `piece` | 42 file(s) | dedicated | Piece (default $piece). |
+| `to` | 37 file(s) | dedicated | Destination. |
 | `ifOccupied` | 1 file(s) | generic form | What to do if the target cell is occupied or missing. |
 
 ## action:notify
@@ -1704,14 +1748,14 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `text` | 21 file(s) | dedicated | Text. |
+| `text` | 31 file(s) | dedicated | Text. |
 | `sound` | 2 file(s) | dedicated |  |
-| `animation` | 3 file(s) | generic form |  |
-| `cell` | 37 file(s) | dedicated | Cell. |
-| `target` | 23 file(s) | dedicated | Target. |
-| `color` | 12 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Recipients (default all). |
-| `durationMs` | 1 file(s) | generic form |  |
+| `animation` | 3 file(s) | dedicated |  |
+| `cell` | 39 file(s) | dedicated | Cell. |
+| `target` | 27 file(s) | dedicated | Target. |
+| `color` | 16 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Recipients (default all). |
+| `durationMs` | 1 file(s) | dedicated |  |
 
 ## action:pauseClock
 
@@ -1724,28 +1768,28 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `text` | 21 file(s) | dedicated | Text. |
+| `text` | 31 file(s) | dedicated | Text. |
 | `sound` | 2 file(s) | dedicated |  |
-| `animation` | 3 file(s) | generic form |  |
-| `cell` | 37 file(s) | dedicated | Cell. |
-| `target` | 23 file(s) | dedicated | Target. |
-| `color` | 12 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Recipients (default all). |
-| `durationMs` | 1 file(s) | generic form |  |
+| `animation` | 3 file(s) | dedicated |  |
+| `cell` | 39 file(s) | dedicated | Cell. |
+| `target` | 27 file(s) | dedicated | Target. |
+| `color` | 16 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Recipients (default all). |
+| `durationMs` | 1 file(s) | dedicated |  |
 
 ## action:playSound
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `text` | 21 file(s) | dedicated | Text. |
+| `text` | 31 file(s) | dedicated | Text. |
 | `sound` | 2 file(s) | dedicated |  |
-| `animation` | 3 file(s) | generic form |  |
-| `cell` | 37 file(s) | dedicated | Cell. |
-| `target` | 23 file(s) | dedicated | Target. |
-| `color` | 12 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Recipients (default all). |
-| `durationMs` | 1 file(s) | generic form |  |
+| `animation` | 3 file(s) | dedicated |  |
+| `cell` | 39 file(s) | dedicated | Cell. |
+| `target` | 27 file(s) | dedicated | Target. |
+| `color` | 16 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Recipients (default all). |
+| `durationMs` | 1 file(s) | dedicated |  |
 
 ## action:randomBranch
 
@@ -1754,14 +1798,14 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `branches` | 2 file(s) | dedicated |  |
 | `branches[].weight` | 7 file(s) | generic form |  |
-| `branches[].actions` | 29 file(s) | dedicated | Actions. |
+| `branches[].actions` | 32 file(s) | dedicated | Actions. |
 
 ## action:removeCell
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `cell` | 39 file(s) | dedicated | Cell. |
 | `ifOccupied` | 1 file(s) | generic form |  |
 
 ## action:removeEffect
@@ -1771,14 +1815,14 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `effect` | 11 file(s) | dedicated |  |
 | `targetKind` | 2 file(s) | generic form |  |
-| `target` | 23 file(s) | dedicated | Target. |
+| `target` | 27 file(s) | dedicated | Target. |
 
 ## action:removeLink
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `from` | 34 file(s) | dedicated | From. |
+| `from` | 42 file(s) | dedicated | From. |
 | `vector` | 9 file(s) | dedicated | Step vector. |
 
 ## action:removePiece
@@ -1786,23 +1830,23 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Piece. |
+| `piece` | 42 file(s) | dedicated | Piece. |
 
 ## action:removePoints
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `amount` | 3 file(s) | dedicated | Points. |
-| `key` | 42 file(s) | dedicated |  |
+| `key` | 50 file(s) | dedicated |  |
 
 ## action:removeTime
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `seconds` | 2 file(s) | generic form | Seconds. |
 
 ## action:repeat
@@ -1811,63 +1855,63 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `times` | 2 file(s) | dedicated | Count. |
-| `actions` | 29 file(s) | dedicated | Actions. |
+| `actions` | 32 file(s) | dedicated | Actions. |
 
 ## action:requestBotMove
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player (default $player). |
+| `player` | 44 file(s) | dedicated | Player (default $player). |
 | `count` | 14 file(s) | dedicated | Number of ranked moves. |
 | `storeIn` | 3 file(s) | generic form |  |
 | `storeIn.scope` | 15 file(s) | dedicated |  |
-| `storeIn.key` | 42 file(s) | dedicated |  |
-| `storeIn.target` | 23 file(s) | dedicated |  |
+| `storeIn.key` | 50 file(s) | dedicated |  |
+| `storeIn.target` | 27 file(s) | dedicated |  |
 
 ## action:requestChoice
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Who chooses (default $player). |
-| `kind` | 38 file(s) | dedicated |  |
+| `player` | 44 file(s) | dedicated | Who chooses (default $player). |
+| `kind` | 45 file(s) | dedicated |  |
 | `prompt` | 5 file(s) | dedicated |  |
-| `options` | 17 file(s) | dedicated | Options (values; for piece/cell kinds: the selectable pieces/cells). |
+| `options` | 21 file(s) | dedicated | Options (values; for piece/cell kinds: the selectable pieces/cells). |
 | `labels` | 2 file(s) | dedicated | Labels for options. |
 | `storeAs` | 5 file(s) | generic form |  |
-| `then` | 9 file(s) | dedicated | Actions run after the choice. |
+| `then` | 13 file(s) | dedicated | Actions run after the choice. |
 
 ## action:requestEvaluation
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player (default $player). |
+| `player` | 44 file(s) | dedicated | Player (default $player). |
 | `count` | 14 file(s) | dedicated | Number of ranked moves. |
 | `storeIn` | 3 file(s) | generic form |  |
 | `storeIn.scope` | 15 file(s) | dedicated |  |
-| `storeIn.key` | 42 file(s) | dedicated |  |
-| `storeIn.target` | 23 file(s) | dedicated |  |
+| `storeIn.key` | 50 file(s) | dedicated |  |
+| `storeIn.target` | 27 file(s) | dedicated |  |
 
 ## action:requestRankedMoves
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player (default $player). |
+| `player` | 44 file(s) | dedicated | Player (default $player). |
 | `count` | 14 file(s) | dedicated | Number of ranked moves. |
 | `storeIn` | 3 file(s) | generic form |  |
 | `storeIn.scope` | 15 file(s) | dedicated |  |
-| `storeIn.key` | 42 file(s) | dedicated |  |
-| `storeIn.target` | 23 file(s) | dedicated |  |
+| `storeIn.key` | 50 file(s) | dedicated |  |
+| `storeIn.target` | 27 file(s) | dedicated |  |
 
 ## action:restorePlayer
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 
 ## action:resumeClock
 
@@ -1880,9 +1924,9 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Captured piece. |
-| `owner` | 27 file(s) | dedicated | Original owner (default $player). |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `piece` | 42 file(s) | dedicated | Captured piece. |
+| `owner` | 28 file(s) | dedicated | Original owner (default $player). |
+| `cell` | 39 file(s) | dedicated | Cell. |
 | `ifOccupied` | 1 file(s) | generic form | What to do if the target cell is occupied or missing. |
 
 ## action:revokeAbility
@@ -1890,7 +1934,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `ability` | 11 file(s) | dedicated |  |
 
 ## action:sequence
@@ -1898,14 +1942,14 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `actions` | 29 file(s) | dedicated | Actions. |
+| `actions` | 32 file(s) | dedicated | Actions. |
 
 ## action:setCellInaccessible
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `cell` | 39 file(s) | dedicated | Cell. |
 | `plies` | 10 file(s) | generic form | Duration in plies. |
 
 ## action:setCellOwner
@@ -1913,15 +1957,15 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `cell` | 37 file(s) | dedicated | Cell. |
-| `owner` | 27 file(s) | dedicated | Owner. |
+| `cell` | 39 file(s) | dedicated | Cell. |
+| `owner` | 28 file(s) | dedicated | Owner. |
 
 ## action:setClockSettings
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player (null = all). |
+| `player` | 44 file(s) | dedicated | Player (null = all). |
 | `incrementSeconds` | 2 file(s) | dedicated | Increment. |
 | `delaySeconds` | 2 file(s) | dedicated | Delay. |
 
@@ -1930,53 +1974,53 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
-| `controller` | 6 file(s) | generic form |  |
+| `player` | 44 file(s) | dedicated | Player. |
+| `controller` | 8 file(s) | generic form |  |
 
 ## action:setCurrentPlayer
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 
 ## action:setEngineSettings
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
-| `settings` | 9 file(s) | dedicated | Variable key → value, e.g. { "targetElo": 1500, "depth": 8 }. |
+| `player` | 44 file(s) | dedicated | Player. |
+| `settings` | 11 file(s) | dedicated | Variable key → value, e.g. { "targetElo": 1500, "depth": 8 }. |
 
 ## action:setPhase
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `phase` | 9 file(s) | dedicated |  |
+| `phase` | 12 file(s) | dedicated |  |
 
 ## action:setPieceProperty
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Piece. |
-| `color` | 12 file(s) | dedicated | Colour override (null = owner's colour). |
+| `piece` | 42 file(s) | dedicated | Piece. |
+| `color` | 16 file(s) | dedicated | Colour override (null = owner's colour). |
 
 ## action:setPlayerColor
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
-| `color` | 12 file(s) | dedicated | Colour. |
+| `player` | 44 file(s) | dedicated | Player. |
+| `color` | 16 file(s) | dedicated | Colour. |
 
 ## action:setPlayerOrientation
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `forward` | 11 file(s) | dedicated | Forward vector, e.g. [0, 1]. |
 | `right` | 10 file(s) | dedicated | Right vector, e.g. [1, 0]. |
 
@@ -1985,8 +2029,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `from` | 34 file(s) | dedicated | Player. |
-| `to` | 30 file(s) | dedicated | Other player. |
+| `from` | 42 file(s) | dedicated | Player. |
+| `to` | 37 file(s) | dedicated | Other player. |
 | `relationship` | 1 file(s) | generic form |  |
 | `mutual` | 1 file(s) | generic form |  |
 
@@ -1996,14 +2040,14 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `rule` | 5 file(s) | dedicated |  |
-| `enabled` | 9 file(s) | dedicated |  |
+| `enabled` | 10 file(s) | dedicated |  |
 
 ## action:setTerrain
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `cell` | 39 file(s) | dedicated | Cell. |
 | `terrain` | 6 file(s) | dedicated | Terrain. |
 
 ## action:setTime
@@ -2011,7 +2055,7 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 | `seconds` | 2 file(s) | generic form | Seconds. |
 
 ## action:setTriggerEnabled
@@ -2020,80 +2064,80 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
 | `trigger` | 9 file(s) | dedicated |  |
-| `enabled` | 9 file(s) | dedicated |  |
+| `enabled` | 10 file(s) | dedicated |  |
 
 ## action:setTurnOrder
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `players` | 30 file(s) | dedicated | Players in order. |
+| `players` | 33 file(s) | dedicated | Players in order. |
 
 ## action:showEffectIndicator
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `text` | 21 file(s) | dedicated | Text. |
+| `text` | 31 file(s) | dedicated | Text. |
 | `sound` | 2 file(s) | dedicated |  |
-| `animation` | 3 file(s) | generic form |  |
-| `cell` | 37 file(s) | dedicated | Cell. |
-| `target` | 23 file(s) | dedicated | Target. |
-| `color` | 12 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Recipients (default all). |
-| `durationMs` | 1 file(s) | generic form |  |
+| `animation` | 3 file(s) | dedicated |  |
+| `cell` | 39 file(s) | dedicated | Cell. |
+| `target` | 27 file(s) | dedicated | Target. |
+| `color` | 16 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Recipients (default all). |
+| `durationMs` | 1 file(s) | dedicated |  |
 
 ## action:showMessage
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `text` | 21 file(s) | dedicated | Text. |
+| `text` | 31 file(s) | dedicated | Text. |
 | `sound` | 2 file(s) | dedicated |  |
-| `animation` | 3 file(s) | generic form |  |
-| `cell` | 37 file(s) | dedicated | Cell. |
-| `target` | 23 file(s) | dedicated | Target. |
-| `color` | 12 file(s) | dedicated |  |
-| `players` | 30 file(s) | dedicated | Recipients (default all). |
-| `durationMs` | 1 file(s) | generic form |  |
+| `animation` | 3 file(s) | dedicated |  |
+| `cell` | 39 file(s) | dedicated | Cell. |
+| `target` | 27 file(s) | dedicated | Target. |
+| `color` | 16 file(s) | dedicated |  |
+| `players` | 33 file(s) | dedicated | Recipients (default all). |
+| `durationMs` | 1 file(s) | dedicated |  |
 
 ## action:skipTurn
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
-| `turns` | 6 file(s) | dedicated | Turns. |
+| `player` | 44 file(s) | dedicated | Player. |
+| `turns` | 7 file(s) | dedicated | Turns. |
 
 ## action:startClock
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 
 ## action:stopClock
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `player` | 40 file(s) | dedicated | Player. |
+| `player` | 44 file(s) | dedicated | Player. |
 
 ## action:swapPieces
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `a` | 38 file(s) | dedicated | First piece. |
-| `b` | 24 file(s) | dedicated | Second piece. |
+| `a` | 50 file(s) | dedicated | First piece. |
+| `b` | 32 file(s) | dedicated | Second piece. |
 
 ## action:teleportPiece
 
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Piece. |
-| `to` | 30 file(s) | dedicated | Destination. |
+| `piece` | 42 file(s) | dedicated | Piece. |
+| `to` | 37 file(s) | dedicated | Destination. |
 | `ifOccupied` | 1 file(s) | generic form | What to do if the target cell is occupied or missing. |
 | `countsAsMove` | 1 file(s) | generic form |  |
 
@@ -2102,8 +2146,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Piece. |
-| `player` | 40 file(s) | dedicated | Reserve owner (default the piece's owner). |
+| `piece` | 42 file(s) | dedicated | Piece. |
+| `player` | 44 file(s) | dedicated | Reserve owner (default the piece's owner). |
 | `changeOwner` | 2 file(s) | dedicated |  |
 
 ## action:transformPiece
@@ -2111,8 +2155,8 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `piece` | 41 file(s) | dedicated | Piece. |
-| `to` | 30 file(s) | dedicated | New type (expression; may be random). |
+| `piece` | 42 file(s) | dedicated | Piece. |
+| `to` | 37 file(s) | dedicated | New type (expression; may be random). |
 | `preserveState` | 2 file(s) | generic form |  |
 
 ## action:unblockCell
@@ -2120,5 +2164,5 @@ Every field content can set, by definition kind and primitive. *Runtime* lists t
 | Field | Runtime | Editor | Description |
 |---|---|---|---|
 | `onFailure` | 2 file(s) | dedicated | abort: roll back the whole action chain; skip: undo only this action and continue. |
-| `cell` | 37 file(s) | dedicated | Cell. |
+| `cell` | 39 file(s) | dedicated | Cell. |
 

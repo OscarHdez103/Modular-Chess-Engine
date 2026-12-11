@@ -1,0 +1,15 @@
+{
+  "name": "Unvalued Piece",
+  "target": "piece",
+  "schemaVersion": 1,
+  "description": "",
+  "modifiers": [
+    {
+      "type": "materialValue",
+      "set": 0
+    },
+    {
+      "type": "preventMovement"
+    }
+  ]
+}

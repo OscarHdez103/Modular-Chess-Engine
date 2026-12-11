@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "name": "Sniper Bishop",
+  "description": "Slides any distance diagonally and takes without moving",
+  "author": "LaSetaXD",
+  "tags": [
+    "minor_piece",
+    "bishop",
+    "promotion_target",
+    "sniper"
+  ],
+  "symbol": "B",
+  "materialValue": 4,
+  "appearance": {
+    "glyph": "bishop",
+    "overlays": [
+      "sniper_bishops:asset/sniper_overlay"
+    ]
+  },
+  "movementRules": [
+    {
+      "id": "ranged",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited",
+      "destination": {
+        "empty": false,
+        "enemy": true
+      },
+      "relocate": false
+    },
+    {
+      "id": "diagonal",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited",
+      "destination": {
+        "empty": true,
+        "enemy": false
+      },
+      "capture": "none",
+      "threatens": false
+    }
+  ]
+}

@@ -103,7 +103,7 @@ describe("analysis branches", () => {
       x.start();
       return x;
     };
-    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white", "black"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     for (const m of ["e4", "e5", "Nf3", "Nc6"]) expect(ctl.play(m).ok).toBe(true);
     ctl.resign("white");
     const def = r.content.registry!.get("standard:engine/generic")!;

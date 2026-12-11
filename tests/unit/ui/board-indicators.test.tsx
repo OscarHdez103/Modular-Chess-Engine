@@ -21,7 +21,7 @@ describe("board rendering", () => {
     const { runtime, registry } = await runtimeWith(files);
     expect(registry.entry("t:gamemode/g")?.status).toBe("valid");
     const s = runtime.createSession("t:gamemode/g", { seed: "t", clock: null });
-    const ctl = new GameController(s, { humanPlayers: ["white"], premovesEnabled: false, premoveClockCostMs: 0, autoQueen: true, lowTimeMs: 0 });
+    const ctl = new GameController(s, { humanPlayers: ["white"], premovesEnabled: false, autoQueen: true, lowTimeMs: 0 });
     const theme = boardTheme(resolveTheme(registry, "standard:theme/classic"), { highlightColors: ["#f00"] }, registry);
     const render = () =>
       renderToStaticMarkup(

@@ -37,6 +37,35 @@ interface ClockMeta {
 export class ClockSystem implements ClockApi {
   constructor(private readonly host: ActionHost, private readonly now: () => number) {}
 
+  /**
+   * Clocks timed elsewhere (network games: a remote player's own device measures their thinking
+   * time and reports it with the action). While true for a key, local time is not charged to it.
+   * Not part of the game state.
+   */
+  externalTiming: ((key: string) => boolean) | null = null;
+
+  /**
+   * Charges a clock timed elsewhere: `elapsedMs` of thinking for the current turn (reported by the
+   * player's device), applied through the normal rules (delay, Bronstein, hourglass, flag fall).
+   */
+  chargeExternal(player: string, elapsedMs: number): void {
+    if (!this.enabled()) return;
+    const key = this.keyOf(player);
+    const e = this.state.clocks[key] as unknown as ClockEntry | undefined;
+    if (!e || !e.active || e.flagged) return;
+    const ext = this.externalTiming;
+    this.externalTiming = (k) => k !== key && !!ext?.(k);
+    try {
+      // Already-charged time this turn (pauses excluded) is not charged twice.
+      const already = e.turnElapsedMs;
+      const add = Math.max(0, elapsedMs - already);
+      this.host.writer.set(this.state.clocks, key, { ...e, lastUpdate: this.now() - add } as unknown as JsonObject);
+      this.update();
+    } finally {
+      this.externalTiming = ext;
+    }
+  }
+
   private get state() {
     return this.host.state;
   }
@@ -104,6 +133,7 @@ export class ClockSystem implements ClockApi {
     const m = this.meta;
     if (!m) return true;
     if (m.paused) return true;
+    if (this.externalTiming?.(key)) return true;
     const pd = (this.def()?.pauseDuring ?? {}) as { choices?: boolean; animations?: boolean; engine?: boolean; disconnection?: boolean };
     if (pd.choices && m.flags.choice) return true;
     if (pd.animations && m.flags.animation) return true;
@@ -289,11 +319,41 @@ export class ClockSystem implements ClockApi {
     }
   }
 
+  /**
+   * Display estimate for a clock timed on another device (online games): when its current turn
+   * began, on this device's clock. Lets every device show the running clock ticking although only
+   * the moving player's device measures it.
+   */
+  turnStartedAt: { key: string; at: number } | null = null;
+
+  /** Current time on this clock's time base. */
+  time(): number {
+    return this.now();
+  }
+  /** Marks that `player`'s turn began `elapsedMs` ago (display estimate for clocks timed elsewhere). */
+  showTurnStart(player: string | null, elapsedMs: number): void {
+    this.turnStartedAt = player ? { key: this.keyOf(player), at: this.now() - Math.max(0, elapsedMs) } : null;
+  }
+
   remaining(player: string): number | null {
     if (!this.enabled()) return null;
     const e = this.entry(player);
     if (!e) return null;
-    if (!e.active || e.flagged || this.pausedNow(this.keyOf(player))) return e.remainingMs;
+    const key = this.keyOf(player);
+    const est = this.turnStartedAt;
+    if (e.active && !e.flagged && est?.key === key && this.externalTiming?.(key)) {
+      const ext = this.externalTiming;
+      this.externalTiming = null;
+      const otherwisePaused = this.pausedNow(key);
+      this.externalTiming = ext;
+      if (!otherwisePaused) {
+        const delay = this.meta!.type === "delay" ? e.delayMs : 0;
+        const charged = (t: number) => Math.max(0, t - delay);
+        const start = e.remainingMs + charged(e.turnElapsedMs);
+        return Math.max(0, start - charged(Math.max(0, this.now() - est.at)));
+      }
+    }
+    if (!e.active || e.flagged || this.pausedNow(key)) return e.remainingMs;
     const elapsed = Math.max(0, this.now() - e.lastUpdate);
     if (this.meta!.type === "delay") return e.remainingMs - (Math.max(0, e.turnElapsedMs + elapsed - e.delayMs) - Math.max(0, e.turnElapsedMs - e.delayMs));
     return Math.max(0, e.remainingMs - elapsed);

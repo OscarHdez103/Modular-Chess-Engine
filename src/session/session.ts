@@ -397,7 +397,7 @@ export class GameSession {
 
   // ───────────────────────── submitting ─────────────────────────
 
-  submit(input: MoveInput, opts: { player?: string } = {}): SubmitResult {
+  submit(input: MoveInput, opts: { player?: string; premove?: boolean } = {}): SubmitResult {
     if (!this.started) return { ok: false, error: "The game has not started" };
     if (this.state.result) return { ok: false, error: "The game is over" };
     if (this.pendingChoice) return { ok: false, error: "A choice must be resolved first" };
@@ -422,7 +422,14 @@ export class GameSession {
       if (this.control.actingPlayers().length === 0) this.resolveSimultaneous();
       return { ok: true, action };
     }
-    return this.commit(action, deferChoice);
+    const res = this.commit(action, deferChoice);
+    // A played premove costs the mover the game's premove time (game option, same for everyone).
+    const cost = opts.premove ? (this.state.options?.premoveCostMs ?? 0) : 0;
+    if (res.ok && cost > 0 && this.clocks.enabled() && !this.state.result) {
+      this.writer.transaction(() => this.clocks.adjust(action!.player, -cost));
+      this.writer.commit();
+    }
+    return res;
   }
 
   private commit(action: GameAction, _deferChoice = false): SubmitResult {
@@ -949,6 +956,34 @@ export class GameSession {
       this.effects.advance("ms");
       this.bus.endRoot();
     });
+    this.writer.commit();
+  }
+
+  /**
+   * Network games: charges a remote player's own measured thinking time for the current turn
+   * (their device stops their clock when they act; latency is never charged). A flag fall is
+   * handled like tick().
+   */
+  chargeClock(player: string, elapsedMs: number): void {
+    if (!this.started || this.state.result || !this.clocks.enabled()) return;
+    this.writer.transaction(() => {
+      this.bus.beginRoot(this.writer.nextId("action", "a"));
+      this.clocks.chargeExternal(player, elapsedMs);
+      const flagged = this.clocks.update();
+      const e = this.clocks.entry(player);
+      if (e?.flagged && !flagged.includes(player)) flagged.push(player);
+      for (const p of flagged) {
+        if (!this.state.result && this.state.players[p]?.status === "active" && !this.bus.hasListeners("clock.expired", "after", false)) this.lose([p], "timeout");
+      }
+      this.bus.endRoot();
+    });
+    this.writer.commit();
+  }
+
+  /** Network games: marks a player (dis)connected; clocks may pause per pauseDuring.disconnection. */
+  setPlayerConnected(player: string, connected: boolean): void {
+    if (!this.started || this.state.result || !this.clocks.enabled()) return;
+    this.writer.transaction(() => this.clocks.setDisconnected(player, !connected));
     this.writer.commit();
   }
 

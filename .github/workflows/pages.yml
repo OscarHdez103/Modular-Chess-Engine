@@ -1,0 +1,51 @@
+# Publishes the web version of the game to GitHub Pages on every push to the main branch.
+# One-time setup: repository Settings → Pages → Source: "GitHub Actions".
+# The web version is the same app as the desktop one (built from the same code), so it never
+# needs separate updates. Online joining uses the connection service in online.config.json.
+name: Publish web version
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Check
+        run: npm run typecheck && npm run validate-content
+      - name: Build the web version
+        run: npm run build:web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/renderer
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

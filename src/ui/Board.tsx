@@ -5,7 +5,7 @@
  */
 import { buildPieceLook } from "./indicators.js";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type KeyboardEvent as RKeyboardEvent } from "react";
-import { jumpKeyframes, pieceAnimations } from "./piece-animation.js";
+import { jumpKeyframes, pieceAnimations, ruleAnimation, ruleKeyOfAction } from "./piece-animation.js";
 import type { GameAction } from "../rules/types.js";
 import type { GameState } from "../state/types.js";
 import type { GameWorld } from "../state/world.js";
@@ -401,9 +401,13 @@ export function Board(p: BoardProps) {
         continue;
       }
       if (before.cell === cur.cell) continue;
+      // The movement rule that made this move may set its own animation.
+      const last = state.history.actions.at(-1)?.data as { key?: string; piece?: string | null } | undefined;
+      const rk = last?.piece === id ? ruleKeyOfAction(last.key) : undefined;
+      const mv = rk ? pieceAnimations(world, cur.type, p.animationMs, ruleAnimation(world, rk)).move : an.move;
       const half = S / 2;
-      if (an.move.style === "jump") el.animate(jumpKeyframes([before.at[0] - half, before.at[1] - half], [cur.at[0] - half, cur.at[1] - half], S), { duration: an.move.durationMs, easing: an.move.easing });
-      else if (an.move.style === "fade") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: an.move.durationMs, easing: "ease-in" });
+      if (mv.style === "jump") el.animate(jumpKeyframes([before.at[0] - half, before.at[1] - half], [cur.at[0] - half, cur.at[1] - half], S), { duration: mv.durationMs, easing: mv.easing });
+      else if (mv.style === "fade") el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: mv.durationMs, easing: "ease-in" });
     }
   });
   return (
@@ -482,7 +486,9 @@ export function Board(p: BoardProps) {
             style={{
               transform: `translate(${cx - S / 2}px, ${cy - S / 2}px)`,
               transition: (() => {
-                const m = animOf(pc.type).move;
+                const last = state.history.actions.at(-1)?.data as { key?: string; piece?: string | null } | undefined;
+                const rk = last?.piece === pc.id ? ruleKeyOfAction(last.key) : undefined;
+                const m = rk ? pieceAnimations(world, pc.type, p.animationMs, ruleAnimation(world, rk)).move : animOf(pc.type).move;
                 return dragging || m.style !== "slide" || m.durationMs <= 0 ? "none" : `transform ${m.durationMs}ms ${m.easing}`;
               })(),
               pointerEvents: "none",

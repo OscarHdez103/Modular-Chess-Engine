@@ -150,8 +150,14 @@ export class StateWriter {
    * committed and recorded in history). Rollback can no longer cross this point.
    */
   commit(): void {
-    if (this.openTransactions === 0 && this.simulationDepth === 0) this.journal.length = 0;
+    if (this.openTransactions === 0 && this.simulationDepth === 0) {
+      this.journal.length = 0;
+      this.onCommit?.();
+    }
   }
+
+  /** Called after every committed change (network hosts use it to send positions). */
+  onCommit: (() => void) | null = null;
 
   /** Executes fn with the authoritative RNG; the advanced RNG state is written back (journaled). */
   withRng<T>(fn: (rng: Rng) => T): T {

@@ -112,24 +112,6 @@
           "const": "fairy",
           "type": "string"
         },
-        "skillOption": {
-          "description": "UCI option for difficulty, e.g. \"Skill Level\".",
-          "type": "string"
-        },
-        "skillRange": {
-          "type": "array",
-          "items": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "integer"
-            }
-          ],
-          "additionalItems": false,
-          "minItems": 2,
-          "maxItems": 2
-        },
         "eloOptions": {
           "additionalProperties": false,
           "description": "Engine-supported Elo limiting (e.g. UCI_LimitStrength/UCI_Elo 1320–3190).",
@@ -266,12 +248,49 @@
             }
           }
         },
-        "levelElo": {
-          "description": "Measured or estimated Elo of each difficulty level (difficulty.min upwards). Lets players pick a target Elo for engines without native Elo limiting; the closest level is used.",
+        "model": {
+          "minItems": 1,
+          "description": "Engines without native Elo limiting: settings at anchor Elo values, interpolated in between. Players choose an approximate Elo between the first and last anchor; the last is full strength.",
           "type": "array",
           "items": {
-            "minimum": 0,
-            "type": "integer"
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "elo"
+            ],
+            "properties": {
+              "elo": {
+                "minimum": 0,
+                "maximum": 4000,
+                "type": "integer"
+              },
+              "depth": {
+                "minimum": 1,
+                "description": "Search depth (plies).",
+                "type": "integer"
+              },
+              "timeMs": {
+                "minimum": 10,
+                "description": "Time per move.",
+                "type": "integer"
+              },
+              "quiescence": {
+                "minimum": 0,
+                "description": "Capture search at the horizon (0: hanging pieces are not seen).",
+                "type": "integer"
+              },
+              "mistakeRate": {
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Chance of a deliberate mistake per move.",
+                "type": "number"
+              },
+              "mistakeTemperature": {
+                "minimum": 0.05,
+                "description": "How costly mistakes are (pawns): higher picks worse moves more often.",
+                "type": "number"
+              }
+            }
           }
         },
         "calibrated": {
@@ -341,22 +360,6 @@
                 "type": "string"
               }
             ]
-          }
-        },
-        "difficulty": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "min",
-            "max"
-          ],
-          "properties": {
-            "min": {
-              "type": "integer"
-            },
-            "max": {
-              "type": "integer"
-            }
           }
         },
         "nonMovementActions": {
@@ -559,35 +562,6 @@
           "x-expression": "number",
           "x-context": "endCondition",
           "description": "Extra score (centipawns) for $player, the player to move."
-        }
-      }
-    },
-    "difficultyCurve": {
-      "additionalProperties": false,
-      "description": "Engines with a difficulty scale: per step (index = difficulty − min), the search depth, time and chance of a random move.",
-      "type": "object",
-      "properties": {
-        "depth": {
-          "type": "array",
-          "items": {
-            "minimum": 1,
-            "type": "integer"
-          }
-        },
-        "timeMs": {
-          "type": "array",
-          "items": {
-            "minimum": 10,
-            "type": "integer"
-          }
-        },
-        "randomness": {
-          "type": "array",
-          "items": {
-            "minimum": 0,
-            "maximum": 1,
-            "type": "number"
-          }
         }
       }
     }

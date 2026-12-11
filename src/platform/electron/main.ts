@@ -8,6 +8,9 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync }
 import { safeRelativePath } from "../../content/fs.js";
 import * as path from "node:path";
 import { guardAppContent } from "../builtin-guard.js";
+import { NodeLanBridge } from "../lan.js";
+import type { LanListening } from "../../networking/routes.js";
+import type { Transport } from "../../networking/transport.js";
 
 const ROOT = process.env.MODULAR_CHESS_ROOT ?? path.resolve(__dirname, "../..");
 const SETTINGS = path.join(ROOT, "settings", "settings.json");
@@ -101,6 +104,41 @@ function walkData(dir: string, base = dir, out: Record<string, true> = {}): Reco
   return out;
 }
 ipcMain.on("app:exit", () => app.quit());
+
+// Multiplayer lobbies on the local network: the renderer's lobby host owns the game; this process
+// only listens and relays connections (and answers discovery for the lobby's code hash).
+const lan = new NodeLanBridge();
+const lanListens = new Map<string, LanListening>();
+const lanConns = new Map<string, Transport>();
+let lanSeq = 0;
+ipcMain.handle("lan:listen", async (e, id: string) => {
+  const lid = `l${++lanSeq}`;
+  const l = await lan.listen(String(id), (c) => {
+    const conn = `c${++lanSeq}`;
+    lanConns.set(conn, c.transport);
+    e.sender.send("lan:event", { kind: "open", lid, conn, remote: c.remote });
+    c.transport.onMessage((text) => !e.sender.isDestroyed() && e.sender.send("lan:event", { kind: "msg", conn, text }));
+    c.transport.onClose((reason) => {
+      lanConns.delete(conn);
+      if (!e.sender.isDestroyed()) e.sender.send("lan:event", { kind: "close", conn, reason });
+    });
+  });
+  lanListens.set(lid, l);
+  return { lid, port: l.port, addresses: l.addresses };
+});
+ipcMain.handle("lan:stop", (_e, lid: string) => {
+  lanListens.get(lid)?.stop();
+  lanListens.delete(lid);
+});
+ipcMain.on("lan:send", (_e, conn: string, text: string) => {
+  try {
+    lanConns.get(conn)?.send(String(text));
+  } catch {
+    /* closed */
+  }
+});
+ipcMain.on("lan:close", (_e, conn: string, reason: string) => lanConns.get(conn)?.close(String(reason)));
+ipcMain.handle("lan:discover", (_e, id: string, ms: number) => lan.discover(String(id), Math.min(3000, Number(ms) || 800)));
 /** Shows a content file (or folder) in the system file manager. */
 ipcMain.on("content:reveal", (_e, builtin: boolean, rel: string) => {
   const base = builtin ? path.join(ROOT, "content", "builtin") : CUSTOM;

@@ -1,6 +1,10 @@
 /** Main menu, play setup, settings, content packs and documentation screens (spec §30, §39). */
 import { DefIcon } from "./DefIcon.js";
-import { botAvailability, botLabel, botProfiles, strengthControl, type BotChoice, type EnginePlatform } from "./bots.js";
+import { BoardPicker, GamemodePicker, GameOptionsEditor, RulesEditor, TimeControlPicker, type Param } from "./setup.js";
+import { DEFAULT_GAME_OPTIONS, normalizeGameOptions, type GameOptions } from "../session/options.js";
+import { randomSeed, seatRulesFromContent } from "../session/seats.js";
+export { MiniBoard } from "./setup.js";
+import { availableBooks, botAvailability, botLabel, botProfiles, strengthControl, type BotChoice, type EnginePlatform } from "./bots.js";
 import { botSettings } from "../engines/bots.js";
 import { useEffect, useMemo, useState } from "react";
 import type { ContentRegistry } from "../content/registry.js";
@@ -32,7 +36,7 @@ function MenuHero({ light, dark }: { light: string; dark: string }) {
   );
 }
 
-export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEditor, onExit, onLibrary, resume, board }: { onPlay: () => void; onSettings: () => void; onPacks: () => void; onDocs: () => void; onMatches?: () => void; onEditor?: () => void; onExit?: () => void; onLibrary?: () => void; resume?: { label: string; detail: string; onResume: () => void } | null; board: { light: string; dark: string } }) {
+export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEditor, onExit, onLibrary, onFriends, onProfile, resume, board }: { onFriends?: () => void; onProfile?: () => void; onPlay: () => void; onSettings: () => void; onPacks: () => void; onDocs: () => void; onMatches?: () => void; onEditor?: () => void; onExit?: () => void; onLibrary?: () => void; resume?: { label: string; detail: string; onResume: () => void } | null; board: { light: string; dark: string } }) {
   return (
     <div className="menu" data-testid="main-menu">
       <div className="hero">
@@ -52,6 +56,12 @@ export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEdi
             <span className="ico">♟</span>
             <span><div className="t">Play</div><div className="d">Standard, King Capture, Chess960 and more</div></span>
           </button>
+          {onFriends && (
+            <button className="menu-card" data-testid="menu-friends" onClick={onFriends}>
+              <span className="ico">👥</span>
+              <span><div className="t">Play with friends</div><div className="d">Host a private lobby or join one with its code — no accounts, no servers</div></span>
+            </button>
+          )}
           <button className="menu-card" data-testid="menu-editor" onClick={onEditor} disabled={!onEditor}>
             <span className="ico">✎</span>
             <span><div className="t">Open Editor</div><div className="d">Create pieces, boards, gamemodes and bots — visually</div></span>
@@ -62,6 +72,7 @@ export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEdi
             {onMatches && <button className="btn-secondary" onClick={onMatches} data-testid="menu-matches">⚔ Engine matches</button>}
           </div>
           <div className="menu-row">
+            {onProfile && <button className="btn-ghost" onClick={onProfile} data-testid="menu-profile">👤 Profile</button>}
             <button className="btn-ghost" onClick={onLibrary} disabled={!onLibrary} data-testid="menu-library">Saved games &amp; replays</button>
             <button className="btn-ghost" onClick={onDocs}>Docs</button>
             {onExit && <button className="btn-ghost" onClick={onExit}>Exit</button>}
@@ -85,101 +96,15 @@ export interface PlayConfig {
   controllers?: Record<string, BotChoice>;
   /** Names the user typed (generated names are recomputed). */
   manualNames?: Record<string, string>;
+  /** Opening book for bots and review (id, or "none"); absent = the gamemode's default. */
+  openingBook?: string;
+  /** Game options (premoves, takebacks, training aids); absent = the last used. */
+  options?: GameOptions;
 }
 
-interface Param {
-  key: string;
-  label: string;
-  description?: string;
-  type: "integer" | "number" | "boolean" | "string" | "choice";
-  default: JsonValue;
-  min?: number;
-  max?: number;
-  step?: number;
-  options?: { value: JsonValue; label: string }[];
-}
-
-/** Generated fallback when a gamemode declares no `icon`: the first letter of its name. */
-function modeIcon(_id: string, def: Record<string, unknown> | undefined): string {
-  return String(def?.name ?? "?").trim().charAt(0).toUpperCase() || "♞";
-}
-
-/** Clock definitions grouped by speed for the time-control chips. */
-function clockGroup(def: Record<string, unknown> | undefined): { group: string; icon: string } {
-  const t = String(def?.type ?? "none");
-  const sec = Number(def?.initialSeconds ?? 0);
-  if (t === "none" || !sec) return { group: "Unlimited", icon: "∞" };
-  if (sec < 180) return { group: "Bullet", icon: "⚡" };
-  if (sec < 600) return { group: "Blitz", icon: "🔥" };
-  if (sec < 1800) return { group: "Rapid", icon: "⏱" };
-  return { group: "Classical", icon: "♛" };
-}
-
-/** Static preview of a gamemode's starting position (any board shape). */
-export function MiniBoard({ runtime, gamemode, startingBoard, theme }: { runtime: Runtime; gamemode: string; startingBoard: string; theme: BoardTheme }) {
-  const session = useMemo(() => {
-    try {
-      return runtime.createSession(gamemode, { startingBoard, seed: "preview" });
-    } catch {
-      return null;
-    }
-  }, [runtime, gamemode, startingBoard]);
-  if (!session) return null;
-  const st = session.state;
-  const topo = session.world.topology;
-  const coords = Object.keys(st.board.cells).map((id) => [id, topo.coordOf(id)!] as const).filter(([, c]) => c);
-  const minX = Math.min(...coords.map(([, c]) => c[0])), maxX = Math.max(...coords.map(([, c]) => c[0]));
-  const minY = Math.min(...coords.map(([, c]) => c[1])), maxY = Math.max(...coords.map(([, c]) => c[1]));
-  const W = maxX - minX + 1, H = maxY - minY + 1;
-  const at = (c: readonly number[]) => [(c[0]! - minX) * 100, (maxY - c[1]!) * 100] as const;
-  return (
-    <svg className="mini-board" viewBox={`0 0 ${W * 100} ${H * 100}`} aria-label="Starting position preview">
-      {coords.map(([id, c]) => {
-        if (!st.board.cells[id]!.exists) return null;
-        const [x, y] = at(c);
-        return <rect key={id} x={x} y={y} width={100} height={100} fill={(c[0] - minX + c[1] - minY) % 2 === 1 ? theme.light : theme.dark} />;
-      })}
-      {Object.values(st.pieces).filter((p) => p.location === "board" && p.cell).map((p) => {
-        const [x, y] = at(topo.coordOf(p.cell!)!);
-        const order = st.playerOrder.indexOf(p.owner ?? "");
-        const base = st.players[p.owner ?? ""]?.pieceColor ?? "#888";
-        const color = order === 0 && theme.pieceLight ? theme.pieceLight : order === 1 && theme.pieceDark ? theme.pieceDark : base;
-        const t = session.world.pieceType(p.type);
-        return (
-          <g key={p.id} transform={`translate(${x} ${y})`}>
-            <PieceShape world={session.world} look={{ type: p.type, color, outline: theme.outline, label: t.symbol || t.name[0]!, owner: p.owner }} set="vector" />
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, platform }: { runtime: Runtime; registry: ContentRegistry; initial?: PlayConfig; onStart: (c: PlayConfig) => void; onBack: () => void; theme: BoardTheme; platform: EnginePlatform }) {
-  const gamemodes = registry.list("gamemode").sort((a, b) => (a.packId === "standard" ? -1 : 0) - (b.packId === "standard" ? -1 : 0) || String(a.resolved?.name).localeCompare(String(b.resolved?.name)));
-  const [gm, setGm] = useState(initial?.gamemode ?? (gamemodes.find((g) => g.id === "standard:gamemode/classic") ?? gamemodes[0])?.id ?? "");
-  // Categories come from the content: a gamemode's category, else its pack's gamemodeCategory or name.
-  const categoryOf = (g: (typeof gamemodes)[number]) => {
-    const d = g.resolved as { category?: string } | undefined;
-    const m = registry.packs.get(g.packId)?.manifest as { gamemodeCategory?: string; name?: string } | null | undefined;
-    return String(d?.category ?? m?.gamemodeCategory ?? m?.name ?? g.packId);
-  };
-  const categories = useMemo(() => {
-    const c = new Map<string, number>();
-    for (const g of gamemodes) c.set(categoryOf(g), (c.get(categoryOf(g)) ?? 0) + 1);
-    return [...c].sort((a, b) => (a[0] === "Standard" ? -1 : b[0] === "Standard" ? 1 : a[0].localeCompare(b[0])));
-  }, [registry]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [modeQuery, setModeQuery] = useState("");
-  const [modeCat, setModeCat] = useState("");
-  const [modeTag, setModeTag] = useState("");
-  const inCat = gamemodes.filter((g) => !modeCat || categoryOf(g) === modeCat);
-  const tagList = [...new Set(inCat.flatMap((g) => ((g.resolved as { tags?: string[] } | undefined)?.tags ?? []).filter((t) => t !== "example")))].sort().slice(0, 24);
-  const shownModes = inCat.filter((g) => {
-    const d = g.resolved as { name?: string; description?: string; tags?: string[] } | undefined;
-    if (modeTag && !(d?.tags ?? []).includes(modeTag)) return false;
-    const hay = `${d?.name ?? ""} ${d?.description ?? ""} ${(d?.tags ?? []).join(" ")} ${categoryOf(g)} ${g.id}`.toLowerCase();
-    return modeQuery.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
-  });
+export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, platform, defaultOptions }: { runtime: Runtime; registry: ContentRegistry; initial?: PlayConfig; onStart: (c: PlayConfig) => void; onBack: () => void; theme: BoardTheme; platform: EnginePlatform; defaultOptions?: GameOptions }) {
+  const firstMode = registry.list("gamemode").find((g) => g.id === "standard:gamemode/classic")?.id ?? registry.list("gamemode")[0]?.id ?? "";
+  const [gm, setGm] = useState(initial?.gamemode ?? firstMode);
   const def = registry.get(gm) as Record<string, unknown> | undefined;
   const boards = (def?.startingBoards ?? []) as string[];
   const clocks = (def?.clocks ?? []) as string[];
@@ -188,9 +113,11 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   const [clock, setClock] = useState<string | null | undefined>(initial?.clock);
   const [values, setValues] = useState<Record<string, JsonValue>>(initial?.params ?? {});
   const [seed, setSeed] = useState(initial?.seed ?? "");
+  const [options, setOptions] = useState<GameOptions>(normalizeGameOptions(initial?.options ?? defaultOptions ?? DEFAULT_GAME_OPTIONS));
   /** Names the user typed; every other name is generated (player colour or bot description) and follows changes. */
   const [manualNames, setManualNames] = useState<Record<string, string>>(initial?.manualNames ?? {});
   const [fen, setFen] = useState(initial?.fen ?? "");
+  const [book, setBook] = useState<string>(initial?.openingBook ?? "");
   const [controllers, setControllers] = useState<Record<string, BotChoice>>(initial?.controllers ?? {});
   const profiles = useMemo(() => botProfiles(registry), [registry]);
   const preview = useMemo(() => {
@@ -202,21 +129,17 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   }, [runtime, gm, board, boards]);
   const availability = useMemo(() => new Map(profiles.map((p) => [p.id, botAvailability(registry, p.id, preview, platform)])), [registry, preview, platform, profiles]);
   const notation = registry.get(String(def?.notation ?? "")) as { fen?: unknown } | undefined;
-  const players = useMemo(() => {
-    const sb = registry.get(board || boards[0] || "") as { players?: string[] } | undefined;
-    return (sb?.players ?? (def?.players as string[] | undefined) ?? []).map((pid) => {
-      const p = registry.get(pid) as { playerId?: string; name?: string; color?: string; controller?: string; display?: { hidden?: boolean } } | undefined;
-      return { id: String(p?.playerId ?? pid), name: String(p?.name ?? pid), color: String(p?.color ?? "#888"), controller: String(p?.controller ?? "any"), hidden: !!p?.display?.hidden };
-    });
-  }, [registry, board, boards, def]);
+  // Who may play each player: one rule for local games and lobbies (nobody-controlled and hidden players never get a person or bot).
+  const players = useMemo(() => seatRulesFromContent((id) => registry.get(id) as JsonObject | undefined, gm, board || boards[0]), [registry, gm, board, boards]);
+  const playable = players.filter((p) => p.required);
   // Seats whose player definition says "bot by default" start with the first available bot
   // (the setup choice overrides the definition's default for this game).
   useEffect(() => {
-    const wanted = players.filter((p) => p.controller === "bot" && !controllers[p.id]);
+    const wanted = players.filter((p) => p.bot && p.controller === "bot" && !controllers[p.player]);
     if (!wanted.length) return;
     const first = profiles.find((x) => availability.get(x.id)?.ok);
     if (!first) return;
-    setControllers((c) => ({ ...c, ...Object.fromEntries(wanted.map((p) => [p.id, { profile: first.id }])) }));
+    setControllers((c) => ({ ...c, ...Object.fromEntries(wanted.map((p) => [p.player, { profile: first.id }])) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [players]);
   const compat = useMemo(() => {
@@ -234,95 +157,37 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
     setClock(undefined);
     setValues({});
   };
-  const groups = new Map<string, { icon: string; ids: string[] }>();
-  for (const c of clocks) {
-    const g = clockGroup(registry.get(c) as Record<string, unknown> | undefined);
-    if (!groups.has(g.group)) groups.set(g.group, { icon: g.icon, ids: [] });
-    groups.get(g.group)!.ids.push(c);
-  }
-  const [timeGroup, setTimeGroup] = useState<string | null>(null);
-  const selectedGroup = [...groups].find(([, g]) => g.ids.includes(effClock ?? ""))?.[0];
-  const activeGroup = timeGroup && groups.has(timeGroup) ? timeGroup : (selectedGroup ?? [...groups.keys()][0] ?? "");
-  const activeBots = Object.fromEntries(Object.entries(controllers).filter(([pid, c]) => players.some((p) => p.id === pid) && availability.get(c.profile)?.ok));
-  const botIssues = Object.entries(controllers).filter(([pid, c]) => players.some((p) => p.id === pid) && !availability.get(c.profile)?.ok);
+  const activeBots = Object.fromEntries(Object.entries(controllers).filter(([pid, c]) => playable.some((p) => p.player === pid && p.bot) && availability.get(c.profile)?.ok));
+  const botIssues = Object.entries(controllers).filter(([pid, c]) => playable.some((p) => p.player === pid) && !availability.get(c.profile)?.ok);
   const [randomSides, setRandomSides] = useState(false);
-  const swapped = (src: Record<string, BotChoice>) => {
-    const [a, b] = [players[0]!.id, players[1]!.id];
-    const n: Record<string, BotChoice> = {};
-    if (src[a]) n[b] = src[a]!;
-    if (src[b]) n[a] = src[b]!;
+  /** Rotates who controls the playable seats (two seats: a swap); other players are never touched. */
+  const rotated = (src: Record<string, BotChoice>, by = 1) => {
+    const ids = playable.map((p) => p.player);
+    const n: Record<string, BotChoice> = { ...src };
+    for (const id of ids) delete n[id];
+    ids.forEach((id, i) => {
+      const from = ids[(i - by + ids.length * 4) % ids.length]!;
+      if (src[from] && playable.find((p) => p.player === id)?.bot) n[id] = src[from]!;
+    });
     return n;
   };
-  const swap = () => players.length === 2 && setControllers(swapped(controllers));
+  const swap = () => playable.length >= 2 && setControllers(rotated(controllers));
   const start = () => {
-    const coin = new Uint8Array(1);
-    globalThis.crypto.getRandomValues(coin);
-    const bots = randomSides && players.length === 2 && coin[0]! & 1 ? swapped(activeBots) : activeBots;
+    const bots = randomSides && playable.length >= 2 ? rotated(activeBots, randomSeed() % playable.length) : activeBots;
     launch(bots);
   };
-  const autoName = (pid: string, bots: Record<string, BotChoice>) => (bots[pid] ? botLabel(registry, bots[pid]!) : (players.find((p) => p.id === pid)?.name ?? pid));
+  const autoName = (pid: string, bots: Record<string, BotChoice>) => (bots[pid] ? botLabel(registry, bots[pid]!) : (players.find((p) => p.player === pid)?.name ?? pid));
   const nameOf = (pid: string) => manualNames[pid] ?? autoName(pid, controllers);
-  const launch = (activeBots: Record<string, BotChoice>) => onStart({ gamemode: gm, startingBoard: board || boards[0]!, clock: effClock, params: { ...Object.fromEntries(params.map((p) => [p.key, p.default])), ...values }, seed: seed.trim(), names: Object.fromEntries(players.map((p) => [p.id, manualNames[p.id] ?? autoName(p.id, activeBots)])), manualNames, controllers: activeBots, ...(fen.trim() ? { fen: fen.trim() } : {}) });
+  const launch = (activeBots: Record<string, BotChoice>) => onStart({ gamemode: gm, startingBoard: board || boards[0]!, clock: effClock, params: { ...Object.fromEntries(params.map((p) => [p.key, p.default])), ...values }, seed: seed.trim(), names: Object.fromEntries(players.map((p) => [p.player, manualNames[p.player] ?? autoName(p.player, activeBots)])), manualNames, controllers: activeBots, options, ...(fen.trim() ? { fen: fen.trim() } : {}), ...(book ? { openingBook: book } : {}) });
 
   return (
     <div className="setup" data-testid="play-setup">
       <div className="panel">
         <h2>New game</h2>
         <h3>Game mode</h3>
-        <div className="mode-find">
-          <input type="search" placeholder={`Search ${gamemodes.length} game modes (name, rules, tags)…`} value={modeQuery} onChange={(e) => setModeQuery(e.target.value)} aria-label="Search game modes" data-testid="mode-search" />
-        </div>
-        <div className="mode-cats" role="tablist" aria-label="Categories">
-          {["", ...categories.map(([c]) => c)].map((c) => (
-            <button key={c || "all"} role="tab" aria-selected={modeCat === c} className="time-tab" onClick={() => setModeCat(c)} data-testid={`mode-cat-${c || "all"}`}>
-              {c || "All"} <span className="muted small">{c ? categories.find(([x]) => x === c)![1] : gamemodes.length}</span>
-            </button>
-          ))}
-        </div>
-        {tagList.length > 0 && (
-          <div className="chips mode-tags" aria-label="Filter by tag">
-            {tagList.map((t) => <button key={t} className="tagchip" aria-pressed={modeTag === t} onClick={() => setModeTag(modeTag === t ? "" : t)}>{t.replace(/_/g, " ")}</button>)}
-          </div>
-        )}
-        <div className="mode-grid" role="radiogroup" aria-label="Game mode">
-          {shownModes.length === 0 && <div className="muted small">No game mode matches.</div>}
-          {shownModes.map((g) => {
-            const d = g.resolved as Record<string, unknown> | undefined;
-            return (
-              <button key={g.id} className="mode-card" role="radio" aria-pressed={g.id === gm} aria-checked={g.id === gm} data-testid={`mode-${g.id}`} title={String(d?.description ?? "")} onClick={() => pick(g.id)}>
-                <span className="ico"><DefIcon icon={d?.icon} lookup={(x) => registry.get(x)} size={26} className="mode-img" fallback={modeIcon(g.id, { ...d, icon: undefined })} /></span>
-                <span className="t">{String(d?.name ?? g.id)}</span>
-                <span className="d">{String(d?.description ?? "")}</span>
-                {!modeCat && <span className="muted tiny">{categoryOf(g)}</span>}
-              </button>
-            );
-          })}
-        </div>
-        {boards.length > 0 && compat.length === 0 && (
-          <div className="board-pick">
-            <h3>Starting position {boards.length > 1 && <span className="muted small">— {boards.length} for this game mode</span>}</h3>
-            <div className="board-cards" role="radiogroup" aria-label="Starting position">
-              {boards.map((b) => {
-                const sb = registry.get(b) as { name?: string; description?: string; players?: string[]; board?: string } | undefined;
-                const bd = registry.get(String(sb?.board ?? "")) as { name?: string; width?: number; height?: number; dimensions?: { width?: number; height?: number } } | undefined;
-                const size = bd?.dimensions?.width ? `${bd.dimensions.width}×${bd.dimensions.height}` : bd?.width ? `${bd.width}×${bd.height}` : "";
-                const on = (board || boards[0]) === b && !fen.trim();
-                return (
-                  <button key={b} className="board-card" role="radio" aria-checked={on} aria-pressed={on} data-testid={`board-${b}`} onClick={() => { setBoard(b); setFen(""); }} title={sb?.description}>
-                    <MiniBoard runtime={runtime} gamemode={gm} startingBoard={b} theme={theme} />
-                    <span className="t">{String(sb?.name ?? b)}</span>
-                    {sb?.description ? <span className="d">{sb.description}</span> : null}
-                    <span className="muted tiny">
-                      {[bd?.name && size && String(bd.name).includes(size) ? bd.name : [bd?.name, size].filter(Boolean).join(" "), `${(sb?.players ?? []).length || players.length} players`].filter(Boolean).join(" · ")}
-                      {(sb?.players ?? []).map((pid) => <i key={pid} className="dot" style={{ background: String((registry.get(pid) as { color?: string } | undefined)?.color ?? "#888") }} />)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {fen.trim() && <div className="muted small">A custom position (FEN) is set under Advanced; it replaces the starting position.</div>}
-          </div>
-        )}
+        <GamemodePicker registry={registry} value={gm} onPick={pick} />
+        {compat.length === 0 && <BoardPicker runtime={runtime} registry={registry} gamemode={gm} value={board} onPick={(b) => { setBoard(b); setFen(""); }} theme={theme} overridden={!!fen.trim()} />}
+        {fen.trim() && <div className="muted small">A custom position (FEN) is set under Advanced; it replaces the starting position.</div>}
         <div className="mode-preview">
           <div>
             <div className="t">{String(def?.name ?? gm)}</div>
@@ -333,29 +198,16 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
       </div>
 
       <div className="setup-side">
-      <div className="panel time-panel" aria-label="Time control">
-          <h3>⏱ Time control</h3>
-          <div className="time-tabs" role="tablist">
-            {[...groups].map(([name, g]) => (
-              <button key={name} role="tab" className="time-tab" aria-selected={name === activeGroup} onClick={() => setTimeGroup(name)}>
-                <span className="ico">{g.icon}</span>{name}
-              </button>
-            ))}
-          </div>
-          <div className="chips time-chips">
-            {(groups.get(activeGroup)?.ids ?? []).map((c) => (
-              <button key={c} className="chip" aria-pressed={c === effClock} data-testid={`clock-${c}`} onClick={() => setClock(c)}>
-                {String(registry.get(c)?.name ?? c)}
-              </button>
-            ))}
-          </div>
-          <div className="muted small">Selected: <strong>{String(registry.get(effClock ?? "")?.name ?? "No clock")}</strong>{(registry.get(effClock ?? "") as { startOn?: string } | undefined)?.startOn === "firstAction" ? " · starts after the first move" : ""}</div>
+      <div className="panel time-panel">
+        <h3>⏱ Time control</h3>
+        <TimeControlPicker registry={registry} clocks={clocks} value={effClock} onPick={setClock} />
       </div>
       <div className="panel">
         <div className="section">
           <h3>Players</h3>
           <div className="players">
-            {players.filter((p) => !p.hidden).map((p) => {
+            {players.filter((p) => !p.hidden).map((sr) => {
+              const p = { ...sr, id: sr.player };
               const c = controllers[p.id];
               const prof = profiles.find((x) => x.id === c?.profile);
               const ctlInfo = prof ? strengthControl(prof.def, prof.engine) : null;
@@ -377,7 +229,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
                   {p.controller === "automation" ? (
                     <span className="muted small" data-testid={`controller-${p.id}`} title="This seat's player definition says nobody plays it: it acts only through the rules.">⚙ Automatic (rules)</span>
                   ) : (
-                  <select aria-label={`${p.name} controller`} data-testid={`controller-${p.id}`} value={c?.profile ?? "human"} onChange={(e) => setChoice(e.target.value === "human" ? null : { profile: e.target.value })} title={p.controller === "human" || p.controller === "remote" ? "This seat is for a person (its player definition allows no bots)." : "Who plays this seat in this game (overrides the player definition's default)."}>
+                  <select aria-label={`${p.name} controller`} data-testid={`controller-${p.id}`} value={c?.profile ?? "human"} onChange={(e) => setChoice(e.target.value === "human" ? null : { profile: e.target.value })} title={!p.bot ? "This seat is for a person (its player definition allows no bots)." : "Who plays this seat in this game (overrides the player definition's default)."}>
                     <option value="human">👤 Human</option>
                     {(["engine", "challenge", "casual"] as const).map((cat) => {
                       const list = profiles.filter((x) => x.category === cat);
@@ -386,7 +238,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
                         <optgroup key={cat} label={cat === "engine" ? "Engines" : cat === "challenge" ? "Challenge bots" : "Casual"}>
                           {list.map((x) => {
                             const a = availability.get(x.id);
-                            const humanOnly = p.controller === "human" || p.controller === "remote";
+                            const humanOnly = !p.bot;
                             return <option key={x.id} value={x.id} disabled={!a?.ok || humanOnly} title={humanOnly ? "This seat is for a person." : a?.ok ? x.description : a?.reasons.join(" ")}>{x.icon} {x.name}{a?.ok ? "" : " (unavailable)"}</option>;
                           })}
                         </optgroup>
@@ -418,36 +270,36 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
             })}
           </div>
           <div className="row small" style={{ marginTop: 4, gap: 8, alignItems: "center" }}>
-            {players.length === 2 && <button className="small-btn" onClick={swap} data-testid="swap-sides" title="Swap who controls each side">⇅ Swap sides</button>}
-            {players.length === 2 && <label className="small" title="Pick sides at random when the game starts"><input type="checkbox" checked={randomSides} onChange={(e) => setRandomSides(e.target.checked)} data-testid="random-sides" /> 🎲 Random sides</label>}
-            <span className="muted">{Object.keys(activeBots).length === 0 ? "Local game — everyone plays on this device." : Object.keys(activeBots).length === players.length ? "Engine versus engine — watch, pause or step in from the game screen." : "Play against the computer. Premoves are available."}</span>
+            {playable.length >= 2 && <button className="small-btn" onClick={swap} data-testid="swap-sides" title="Swap who controls each side">⇅ {playable.length === 2 ? "Swap sides" : "Rotate seats"}</button>}
+            {playable.length >= 2 && <label className="small" title="Pick sides at random when the game starts"><input type="checkbox" checked={randomSides} onChange={(e) => setRandomSides(e.target.checked)} data-testid="random-sides" /> 🎲 Random sides</label>}
+            <span className="muted">{Object.keys(activeBots).length === 0 ? "Local game — everyone plays on this device." : Object.keys(activeBots).length === playable.length ? "Engine versus engine — watch, pause or step in from the game screen." : "Play against the computer."}</span>
           </div>
           {botIssues.length > 0 && <div className="warn small">Unavailable bots will be replaced by human players.</div>}
         </div>
         {params.length > 0 && (
           <div className="section">
             <h3>Rules</h3>
-            {params.map((p) => {
-              const v = p.key in values ? values[p.key] : p.default;
-              const set = (x: JsonValue) => setValues({ ...values, [p.key]: x });
-              return (
-                <label key={p.key} title={p.description} className={p.type === "boolean" ? "check" : ""}>
-                  {p.type === "boolean" && <input type="checkbox" checked={v === true} onChange={(e) => set(e.target.checked)} />}
-                  {p.label}
-                  {(p.type === "integer" || p.type === "number") && <input type="number" value={Number(v)} min={p.min} max={p.max} step={p.step ?? (p.type === "integer" ? 1 : "any")} onChange={(e) => set(Number(e.target.value))} />}
-                  {p.type === "string" && <input value={String(v ?? "")} onChange={(e) => set(e.target.value)} />}
-                  {p.type === "choice" && (
-                    <select value={JSON.stringify(v)} onChange={(e) => set(JSON.parse(e.target.value) as JsonValue)}>
-                      {(p.options ?? []).map((o) => <option key={JSON.stringify(o.value)} value={JSON.stringify(o.value)}>{o.label}</option>)}
-                    </select>
-                  )}
-                </label>
-              );
-            })}
+            <RulesEditor params={params} values={values} onChange={setValues} />
           </div>
         )}
+        <div className="section">
+          <h3>Game options</h3>
+          <GameOptionsEditor value={options} onChange={setOptions} gamemode={def} />
+        </div>
         <details className="adv">
-          <summary>Advanced: custom position (FEN), seed</summary>
+          <summary>Advanced: custom position (FEN), opening book, seed</summary>
+          {(() => {
+            const books = availableBooks(registry, def as never);
+            return books.length ? (
+              <label>Opening book (bots and review)
+                <select value={book} onChange={(e) => setBook(e.target.value)} data-testid="setup-book">
+                  <option value="">{String(books[0]!.name)} (default)</option>
+                  {books.slice(1).map((b) => <option key={String(b.id)} value={String(b.id)}>{String(b.name)}</option>)}
+                  <option value="none">No opening book</option>
+                </select>
+              </label>
+            ) : null;
+          })()}
           {notation?.fen ? (
             <label>Start position (FEN)
               <input data-testid="setup-fen" value={fen} onChange={(e) => setFen(e.target.value)} placeholder="standard starting position" />
@@ -468,13 +320,14 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   );
 }
 
-type SettingsTab = "appearance" | "board" | "moves" | "sound" | "access" | "system";
+type SettingsTab = "appearance" | "board" | "moves" | "sound" | "access" | "network" | "system";
 const TABS: { id: SettingsTab; icon: string; label: string }[] = [
   { id: "appearance", icon: "🎨", label: "Appearance" },
   { id: "board", icon: "♟", label: "Board" },
   { id: "moves", icon: "⇄", label: "Moves" },
   { id: "sound", icon: "🔊", label: "Sound" },
   { id: "access", icon: "♿", label: "Accessibility" },
+  { id: "network", icon: "🌐", label: "Friends" },
   { id: "system", icon: "⚙", label: "System" },
 ];
 
@@ -553,12 +406,11 @@ export function SettingsPanel({ registry, settings, onChange, onBack, inGame }: 
           <div className="grid2">
             {toggle("autoQueen", "Auto-queen", "only where a queen is offered")}
             {toggle("keyboardShortcuts", "Keyboard shortcuts", "F flip, ←/→ history")}
-            {toggle("premoves", "Premoves", "engine and online games")}
+            {toggle("premoves", "Use premoves", "when the game allows them (each game sets premoves and their clock cost in its setup)")}
             {toggle("engineAnalysis", "Engine analysis", "background evaluation (live only where the gamemode allows it; always after the game)")}
             {toggle("showEvaluation", "Evaluation bar", "left of the board")}
             {toggle("showMoveQuality", "Move-quality marks", "?!, ?, ?? in the move list and on the moved piece")}
             {range("bestMoveArrows", "Best-move arrows", 0, 3, 1)}
-            {range("premoveClockCostMs", "Premove clock cost", 0, 1000, 50, " ms")}
           </div>
         )}
         {tab === "sound" && (
@@ -577,6 +429,20 @@ export function SettingsPanel({ registry, settings, onChange, onBack, inGame }: 
             {range("animationMs", "Animation speed", 0, 600, 20, " ms")}
             <button className="btn-secondary" onClick={() => set({ theme: "standard:theme/high_contrast" })}>Use high-contrast theme</button>
             <button className="btn-secondary" onClick={() => set({ pieceSet: "letters" })}>Use letter pieces</button>
+          </div>
+        )}
+        {tab === "network" && (
+          <div className="grid2">
+            <label className="span2 check"><input type="checkbox" checked={settings.onlineService} onChange={(e) => set({ onlineService: e.target.checked })} data-testid="online-service" /> Use the online service to join by code over the internet</label>
+            <p className="muted small span2">The project's own free service (on Cloudflare) introduces your device to your friends' and, when your networks need it, relays the connection. It sees your IP address and connection offers, never your games or chat (they are encrypted between the devices). Turn it off to play only on your network or with code pairs.</p>
+            <label className="span2">Signalling relay — optional (ws:// or wss://)
+              <input value={settings.relayUrl} placeholder="wss://relay.example.org" onChange={(e) => set({ relayUrl: e.target.value.trim() })} data-testid="relay-url" />
+            </label>
+            <p className="muted small span2">With a relay, friends anywhere can join your lobby with the code alone: the relay only introduces your devices (it sees a hash of the code, your IP addresses and connection offers), then the game runs directly between you. None is built in. Run your own with <code>npm run relay</code> (see the multiplayer guide) or use one you trust. Without a relay: the code works on the same network (desktop app), and “code@address” works over VPNs or a forwarded port.</p>
+            <label className="span2">Connection helpers (STUN/TURN servers), one per line — optional
+              <textarea rows={4} value={settings.iceServers} placeholder={"stun:stun.example.org:3478\nturn:turn.example.org:3478 user password"} onChange={(e) => set({ iceServers: e.target.value })} data-testid="ice-servers" />
+            </label>
+            <p className="muted small span2">Games with friends connect directly between your devices; no server of this project is involved and none is used unless you add one here. Without helpers, connections work on the same network, through most home routers and over VPNs you already use (Tailscale, ZeroTier…); some mobile and company networks block direct connections. A STUN server helps devices find their public address; a TURN server (yours or a service you trust) relays the game when nothing else works.</p>
           </div>
         )}
         {tab === "system" && (
