@@ -657,3 +657,7 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .game-nav { flex: none; align-self: flex-start; }
 /* Wide screens: the game's back button sits in the screen's top-left corner like everywhere else. */
 @media (min-width: 1100px) { .game { position: relative; } .game > .game-nav { position: absolute; top: 0; left: 0; z-index: 5; } }
+.game-options .opt-card.aids .aids-head { display: flex; flex-direction: column; gap: 2px; }
+.game-options .opt-card.aids.off .aid-chips .chip { opacity: .55; }
+.game-options .opt-card.aids.off .aid-chips .chip:hover { opacity: .85; }
+.switch input:disabled + .track { opacity: .4; cursor: not-allowed; }

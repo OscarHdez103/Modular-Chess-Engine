@@ -10436,8 +10436,8 @@
     "subsection": "Human versus human",
     "leadIn": null,
     "kind": "bullet",
-    "text": "Online games keep takebacks off, but engine help is available where it cannot give a player an advantage: spectators see the evaluation, engine lines and move marks live (a lobby option, on by default) and everyone can review with the engine after the game; training aids for players follow the game settings.",
-    "hash": "0f648ea2ea2f"
+    "text": "Online games keep takebacks off, but engine help is available where it cannot give a player an advantage: spectator aids (evaluation bar, move-quality marks, best-move arrows) are chosen separately, above the players' training aids, shown live only to spectators and never enabling anything for the players (all on by default; off = same as the players); everyone can review with the engine after the game; training aids for players follow the game settings.",
+    "hash": "02d44051e977"
   },
   {
     "id": "R28.61",

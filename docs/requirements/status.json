@@ -1941,6 +1941,19 @@
     "status": "not_started",
     "hash": "6dc6c42fbbe0"
   },
+  "R8.106": {
+    "status": "not_started",
+    "hash": "0ff5f4fecaa0"
+  },
+  "R8.107": {
+    "status": "tested",
+    "hash": "07fe5562abeb",
+    "evidence": [
+      "tests/integration/promotion-review.test.ts",
+      "e2e/promotion-review.spec.ts"
+    ],
+    "note": "Queen, rook, bishop and knight offered (including under-promotion)."
+  },
   "R9.1": {
     "status": "implemented",
     "hash": "5bf8838dd420",
@@ -7906,6 +7919,14 @@
       "e2e/engines.spec.ts"
     ]
   },
+  "R27.45": {
+    "status": "tested",
+    "hash": "91934009eede",
+    "evidence": [
+      "tests/integration/engines.test.ts",
+      "e2e/engines.spec.ts"
+    ]
+  },
   "R28.1": {
     "status": "tested",
     "hash": "58d3a1b0ba6f",
@@ -8382,14 +8403,15 @@
   },
   "R28.60": {
     "status": "tested",
-    "hash": "0f648ea2ea2f",
+    "hash": "02d44051e977",
     "evidence": [
-      "src/ui/App.tsx",
       "src/ui/setup.tsx",
       "src/session/options.ts",
+      "src/ui/App.tsx",
+      "tests/unit/session/options.test.ts",
       "e2e/multiplayer.spec.ts"
     ],
-    "note": "Analysis attached to online games on each device; spectators get live aids unless the lobby turns it off; review after the game always."
+    "note": "Spectator aids card above player aids; spectators only; null = same as players."
   },
   "R28.61": {
     "status": "tested",
@@ -8400,6 +8422,125 @@
       "e2e/multiplayer.spec.ts"
     ],
     "note": "BackButton/ScreenHeader on setup, friends, lobby, game, editor, settings, packs, docs, matches, profile, library."
+  },
+  "R28.62": {
+    "status": "tested",
+    "hash": "8bc2acfe8d6b",
+    "evidence": [
+      "e2e/multiplayer.spec.ts"
+    ],
+    "note": "src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog."
+  },
+  "R28.63": {
+    "status": "tested",
+    "hash": "a2dce5720a67",
+    "evidence": [
+      "tests/integration/lobby-codes.test.ts"
+    ],
+    "note": "src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill)."
+  },
+  "R28.64": {
+    "status": "tested",
+    "hash": "7ab66a012219",
+    "evidence": [
+      "tests/integration/lobby-codes.test.ts",
+      "e2e/multiplayer.spec.ts"
+    ],
+    "note": "claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle."
+  },
+  "R28.65": {
+    "status": "tested",
+    "hash": "8b8cf9a75e27",
+    "evidence": [
+      "tests/integration/lobby-codes.test.ts",
+      "tests/unit/networking/activity.test.ts",
+      "e2e/multiplayer.spec.ts"
+    ],
+    "note": "Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device."
+  },
+  "R28.66": {
+    "status": "tested",
+    "hash": "9b374eb92f6b",
+    "evidence": [
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R28.67": {
+    "status": "tested",
+    "hash": "e48e3ab13369",
+    "evidence": [
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R28.68": {
+    "status": "tested",
+    "hash": "a9445105eb8e",
+    "evidence": [
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R28.69": {
+    "status": "tested",
+    "hash": "c046b70eb920",
+    "evidence": [
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R28.70": {
+    "status": "tested",
+    "hash": "cabb058f9e65",
+    "evidence": [
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R28.71": {
+    "status": "tested",
+    "hash": "b728d043286a",
+    "evidence": [
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R28.72": {
+    "status": "tested",
+    "hash": "02255050b8f6",
+    "evidence": [
+      "e2e/engines.spec.ts",
+      "tests/integration/engines.test.ts"
+    ]
+  },
+  "R28.73": {
+    "status": "tested",
+    "hash": "3dc8f9787e80",
+    "evidence": [
+      "e2e/engines.spec.ts",
+      "tests/integration/engines.test.ts"
+    ]
+  },
+  "R28.74": {
+    "status": "tested",
+    "hash": "d36d549dc961",
+    "evidence": [
+      "e2e/engines.spec.ts",
+      "tests/integration/engines.test.ts"
+    ]
+  },
+  "R28.75": {
+    "status": "tested",
+    "hash": "dd918caccfff",
+    "evidence": [
+      "e2e/engines.spec.ts",
+      "tests/integration/engines.test.ts"
+    ]
+  },
+  "R28.76": {
+    "status": "partial",
+    "hash": "bca8b2b45999",
+    "note": "Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet)."
+  },
+  "R28.77": {
+    "status": "implemented",
+    "hash": "7708fe0da359",
+    "note": "Seats are per player; any mix of humans and bots runs through the same validated session path for every player count."
   },
   "R29.1": {
     "status": "tested",
@@ -14075,145 +14216,5 @@
   "R44.17": {
     "status": "partial",
     "hash": "c4b5fc024fd7"
-  },
-  "R8.106": {
-    "status": "not_started",
-    "hash": "0ff5f4fecaa0"
-  },
-  "R8.107": {
-    "status": "tested",
-    "hash": "07fe5562abeb",
-    "evidence": [
-      "tests/integration/promotion-review.test.ts",
-      "e2e/promotion-review.spec.ts"
-    ],
-    "note": "Queen, rook, bishop and knight offered (including under-promotion)."
-  },
-  "R27.45": {
-    "status": "tested",
-    "hash": "91934009eede",
-    "evidence": [
-      "tests/integration/engines.test.ts",
-      "e2e/engines.spec.ts"
-    ]
-  },
-  "R28.62": {
-    "status": "tested",
-    "hash": "8bc2acfe8d6b",
-    "evidence": [
-      "e2e/multiplayer.spec.ts"
-    ],
-    "note": "src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog."
-  },
-  "R28.63": {
-    "status": "tested",
-    "hash": "a2dce5720a67",
-    "evidence": [
-      "tests/integration/lobby-codes.test.ts"
-    ],
-    "note": "src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill)."
-  },
-  "R28.64": {
-    "status": "tested",
-    "hash": "7ab66a012219",
-    "evidence": [
-      "tests/integration/lobby-codes.test.ts",
-      "e2e/multiplayer.spec.ts"
-    ],
-    "note": "claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle."
-  },
-  "R28.65": {
-    "status": "tested",
-    "hash": "8b8cf9a75e27",
-    "evidence": [
-      "tests/integration/lobby-codes.test.ts",
-      "tests/unit/networking/activity.test.ts",
-      "e2e/multiplayer.spec.ts"
-    ],
-    "note": "Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device."
-  },
-  "R28.66": {
-    "status": "tested",
-    "hash": "9b374eb92f6b",
-    "evidence": [
-      "e2e/engines.spec.ts"
-    ]
-  },
-  "R28.67": {
-    "status": "tested",
-    "hash": "e48e3ab13369",
-    "evidence": [
-      "e2e/engines.spec.ts"
-    ]
-  },
-  "R28.68": {
-    "status": "tested",
-    "hash": "a9445105eb8e",
-    "evidence": [
-      "e2e/engines.spec.ts"
-    ]
-  },
-  "R28.69": {
-    "status": "tested",
-    "hash": "c046b70eb920",
-    "evidence": [
-      "e2e/engines.spec.ts"
-    ]
-  },
-  "R28.70": {
-    "status": "tested",
-    "hash": "cabb058f9e65",
-    "evidence": [
-      "e2e/engines.spec.ts"
-    ]
-  },
-  "R28.71": {
-    "status": "tested",
-    "hash": "b728d043286a",
-    "evidence": [
-      "e2e/engines.spec.ts"
-    ]
-  },
-  "R28.72": {
-    "status": "tested",
-    "hash": "02255050b8f6",
-    "evidence": [
-      "e2e/engines.spec.ts",
-      "tests/integration/engines.test.ts"
-    ]
-  },
-  "R28.73": {
-    "status": "tested",
-    "hash": "3dc8f9787e80",
-    "evidence": [
-      "e2e/engines.spec.ts",
-      "tests/integration/engines.test.ts"
-    ]
-  },
-  "R28.74": {
-    "status": "tested",
-    "hash": "d36d549dc961",
-    "evidence": [
-      "e2e/engines.spec.ts",
-      "tests/integration/engines.test.ts"
-    ]
-  },
-  "R28.75": {
-    "status": "tested",
-    "hash": "dd918caccfff",
-    "evidence": [
-      "e2e/engines.spec.ts",
-      "tests/integration/engines.test.ts"
-    ]
-  },
-  "R28.76": {
-    "status": "partial",
-    "hash": "bca8b2b45999",
-    "note": "Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet)."
-  },
-  "R28.77": {
-    "status": "implemented",
-    "hash": "7708fe0da359",
-    "note": "Seats are per player; any mix of humans and bots runs through the same validated session path for every player count."
   }
 }

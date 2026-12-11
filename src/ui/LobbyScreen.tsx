@@ -499,8 +499,8 @@ function GameSummary({ lobby, runtime, theme, snapshot, registry }: { lobby: Lob
           <span className="chip">⏱ {st.clockName}</span>
           <span className="chip" title="Premoves and their clock cost">{o.premoves ? `⏩ ${(o.premoveCostMs / 1000).toFixed(1)} s` : "⏩ off"}</span>
           <span className="chip" title="Takebacks are never available online">↶ no takebacks</span>
-          {o.assistance && <span className="chip" title="Training aids during play">🎓 {[o.assistance.evaluation && "eval", o.assistance.moveQuality && "marks", o.assistance.suggestions && "arrows"].filter(Boolean).join(", ") || "none"}</span>}
-          <span className="chip" title="Spectators see the engine evaluation live; everyone can review with it after the game">{o.spectatorAids === false ? "👁 no eval for spectators" : "👁 eval for spectators"}</span>
+          {o.assistance && <span className="chip" title="Aids for the players during play">🎓 {[o.assistance.evaluation && "eval", o.assistance.moveQuality && "marks", o.assistance.suggestions && "arrows"].filter(Boolean).join(", ") || "none"}</span>}
+          <span className="chip" title="Aids shown live to spectators only; everyone can review with the engine after the game">👁 {o.spectatorAids ? [o.spectatorAids.evaluation && "eval", o.spectatorAids.moveQuality && "marks", o.spectatorAids.suggestions && "arrows"].filter(Boolean).join(", ") || "none" : "as players"}</span>
           {Object.keys(st.params).length > 0 && <span className="chip">⚙ {Object.keys(st.params).length} rule options</span>}
         </div>
       </div>

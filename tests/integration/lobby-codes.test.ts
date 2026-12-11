@@ -281,7 +281,7 @@ describe("seats and shared settings", () => {
     await until(() => h.startProblems().length === 0);
     h.startGame({ seed: "opt" });
     await until(() => !!a.guest!.game);
-    expect(a.guest!.game!.session.state.options).toEqual({ premoves: true, premoveCostMs: 700, takebacks: false, assistance: null });
+    expect(a.guest!.game!.session.state.options).toEqual({ premoves: true, premoveCostMs: 700, takebacks: false, assistance: null, spectatorAids: { evaluation: true, moveQuality: true, suggestions: true } });
     expect(a.guest!.game!.session.submit("e4").ok).toBe(true);
     await until(() => h.session!.state.history.actions.length === 1);
     expect(h.session!.submit("e5", { player: "black" }).ok).toBe(true);

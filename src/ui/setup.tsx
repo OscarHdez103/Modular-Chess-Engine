@@ -243,6 +243,31 @@ const AIDS: { key: "evaluation" | "moveQuality" | "suggestions"; icon: string; l
   { key: "suggestions", icon: "➹", label: "Best-move arrows" },
 ];
 
+type Aids = { evaluation: boolean; moveQuality: boolean; suggestions: boolean };
+
+/** A switch plus one chip per aid; turning a chip on also turns the switch on. */
+function AidsCard({ icon, title, hint, value, fallback, onChange, testId, switchTestId, whom }: { icon: string; title: string; hint: string; value: Aids | null; fallback: Aids; onChange(v: Aids | null): void; testId: string; switchTestId?: string; whom: string }) {
+  const shown = value ?? fallback;
+  return (
+    <div className={`opt-card aids${value ? "" : " off"}`} data-testid={`${testId}-card`}>
+      <div className="aids-head">
+        <label className="switch" title={hint}>
+          <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked ? { ...shown } : null)} data-testid={switchTestId ?? `${testId}s-custom`} /> <span className="track" />
+          <span>{icon} {title}</span>
+        </label>
+        <span className="muted tiny">{hint}</span>
+      </div>
+      <div className="aid-chips">
+        {AIDS.map((a) => (
+          <button key={a.key} type="button" className="chip" aria-pressed={shown[a.key]} title={value ? `${a.label} ${whom}` : `${a.label}: click to choose`} onClick={() => onChange({ ...shown, [a.key]: !shown[a.key] })} data-testid={`${testId}-${a.key}`}>
+            {a.icon} {a.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Game options shared by everyone in the game (premoves, takebacks, training aids). */
 export function GameOptionsEditor({ value, onChange, gamemode, online, readOnly }: { value: GameOptions; onChange?: (o: GameOptions) => void; gamemode?: { assistance?: unknown } | null; online?: boolean; readOnly?: boolean }) {
   const o = value ?? DEFAULT_GAME_OPTIONS;
@@ -253,7 +278,7 @@ export function GameOptionsEditor({ value, onChange, gamemode, online, readOnly 
     <fieldset className="game-options" disabled={readOnly} data-testid="game-options">
       <div className="opt-card">
         <label className="switch" title="Players may queue moves while waiting for their turn">
-          <input type="checkbox" checked={o.premoves} onChange={(e) => set({ premoves: e.target.checked })} data-testid="opt-premoves" />
+          <input type="checkbox" checked={o.premoves} onChange={(e) => set({ premoves: e.target.checked })} data-testid="opt-premoves" /> <span className="track" />
           <span>⏩ Premoves</span>
         </label>
         {o.premoves && (
@@ -265,33 +290,34 @@ export function GameOptionsEditor({ value, onChange, gamemode, online, readOnly 
       </div>
       <div className="opt-card">
         <label className="switch" title={online ? "Online games never allow takebacks" : "Moves may be taken back"}>
-          <input type="checkbox" checked={o.takebacks && !online} disabled={online} onChange={(e) => set({ takebacks: e.target.checked })} data-testid="opt-takebacks" />
+          <input type="checkbox" checked={o.takebacks && !online} disabled={online} onChange={(e) => set({ takebacks: e.target.checked })} data-testid="opt-takebacks" /> <span className="track" />
           <span>↶ Takebacks</span>
         </label>
         {online && <span className="muted tiny">not online</span>}
       </div>
-      <div className="opt-card aids">
-        <label className="switch" title="Training aids for the players during play; off = what the game mode allows">
-          <input type="checkbox" checked={!!o.assistance} onChange={(e) => set({ assistance: e.target.checked ? { ...aids } : null })} data-testid="opt-aids-custom" />
-          <span>🎓 Training aids</span>
-        </label>
-        <div className="aid-chips">
-          {AIDS.map((a) => (
-            <button key={a.key} type="button" className="chip" aria-pressed={aids[a.key]} title={o.assistance ? `${a.label} during play` : `${a.label}: as the game mode says (click to choose)`} onClick={() => set({ assistance: { ...aids, [a.key]: !aids[a.key] } })} data-testid={`opt-aid-${a.key}`}>
-              {a.icon} {a.label}
-            </button>
-          ))}
-        </div>
-      </div>
       {online && (
-        <div className="opt-card">
-          <label className="switch" title="People watching (not playing) see the evaluation bar, engine lines and move marks while the game runs. Everyone can review with the engine once the game is over.">
-            <input type="checkbox" checked={o.spectatorAids !== false} onChange={(e) => set({ spectatorAids: e.target.checked })} data-testid="opt-spectator-aids" />
-            <span>👁 Evaluation for spectators</span>
-          </label>
-          <span className="muted tiny">review after the game: always</span>
-        </div>
+        <AidsCard
+          icon="👁"
+          title="Spectator aids"
+          hint="Shown live only to people watching, never to the players. Off: spectators see what the players see."
+          value={o.spectatorAids ?? null}
+          fallback={o.spectatorAids ?? aids}
+          onChange={(v) => set({ spectatorAids: v })}
+          testId="opt-spectator"
+          whom="for spectators"
+        />
       )}
+      <AidsCard
+        icon="🎓"
+        title={online ? "Player aids" : "Training aids"}
+        hint={`Training aids for the players during play. Off: what the game mode allows.${online ? " Everyone can review with the engine after the game." : ""}`}
+        value={o.assistance}
+        fallback={aids}
+        onChange={(v) => set({ assistance: v })}
+        testId="opt-aid"
+        switchTestId="opt-aids-custom"
+        whom="during play"
+      />
     </fieldset>
   );
 }

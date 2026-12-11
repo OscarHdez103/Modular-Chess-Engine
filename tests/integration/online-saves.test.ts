@@ -39,7 +39,7 @@ describe("online saves", () => {
     expect(r.history).toHaveLength(3);
     expect(Object.values(r.session.state.pieces).some((p) => p.type === "standard:piece/knight")).toBe(false);
     expect(r.session.state.history.actions).toHaveLength(2);
-    expect(r.session.state.options).toEqual({ premoves: true, premoveCostMs: 500, takebacks: false, assistance: null });
+    expect(r.session.state.options).toEqual({ premoves: true, premoveCostMs: 500, takebacks: false, assistance: null, spectatorAids: { evaluation: true, moveQuality: true, suggestions: true } });
   });
 
   it("statistics count a lobby game once, whatever reconnections or host changes happen", async () => {

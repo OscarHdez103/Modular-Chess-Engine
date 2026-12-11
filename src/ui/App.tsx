@@ -181,7 +181,8 @@ export function App({ platform }: { platform: PlatformServices }) {
     controller.undoEnabled = false;
     controller.assistance = effectiveAssistance(session.state, session.world.gamemode);
     // Spectators may follow with the engine (a lobby option); everyone reviews with it after the game.
-    if (!mine.length && gameOptionsOf(session.state).spectatorAids !== false) controller.assistance = { evaluation: true, moveQuality: true, suggestions: true };
+    // Spectators get their own aids (never shown to the players); off = the same as the players.
+    if (!mine.length) controller.assistance = gameOptionsOf(session.state).spectatorAids ?? controller.assistance;
     // Analysis runs on this device only. Not on views with hidden information (the engine would
     // search a partial position) until the game is over, nor where engine rules play moves (the host does).
     const an = registry && !hasEngineRules(session) ? analysisEngineFor(registry, session, platform) : null;

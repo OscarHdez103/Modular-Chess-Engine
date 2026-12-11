@@ -39,5 +39,6 @@
   "noticeSeconds": 6,
   "iceServers": "",
   "relayUrl": "",
+  "onlineService": true,
   "disabledPacks": []
 }

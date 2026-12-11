@@ -136,8 +136,19 @@ test("manual invitation codes still work without any relay", async ({ browser })
   // Setup through the same building blocks as local games; options reach the guest.
   await a.getByTestId("lobby-setup").click();
   await a.getByTestId("opt-premove-cost").fill("1200");
+  // Spectator aids sit above the players' aids and change only the spectators' set.
+  const spec = a.getByTestId("opt-spectator-card");
+  const players = a.getByTestId("opt-aid-card");
+  expect((await spec.boundingBox())!.y).toBeLessThan((await players.boundingBox())!.y);
+  await expect(a.getByTestId("opt-spectators-custom")).toBeChecked();
+  await a.getByTestId("opt-spectator-suggestions").click();
+  await expect(a.getByTestId("opt-spectator-suggestions")).toHaveAttribute("aria-pressed", "false");
+  await expect(a.getByTestId("opt-aids-custom")).not.toBeChecked();
+  await expect(a.getByTestId("opt-aid-evaluation")).toHaveAttribute("aria-pressed", "false");
+  await a.getByTestId("game-options").screenshot({ path: "test-results/lobby-options.png" });
   await a.getByTestId("lobby-setup-done").click();
   await expect(b.getByTestId("lobby-game")).toContainText("1.2 s", { timeout: 10_000 });
+  await expect(b.getByTestId("lobby-game")).toContainText("👁 eval, marks");
   await b.getByTestId("take-white").click();
   await a.getByTestId("take-black").click();
   await b.getByTestId("lobby-ready").click();

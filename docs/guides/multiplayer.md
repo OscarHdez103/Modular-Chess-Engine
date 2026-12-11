@@ -132,10 +132,11 @@ to each player: the host chooses them in the setup, everyone gets the same, they
 game and cannot change during it. Takebacks are never available online. The host's last choices are
 remembered.
 
-Engine help online: training aids for the players follow the game options. **👁 Evaluation for
-spectators** (on by default) gives people who are watching the evaluation bar, engine lines and move
-marks while the game runs. After a game everyone can review it with the engine. The engine runs on
-each device (nothing is sent to anyone); games with hidden information are analysed only once over. Personal settings (theme, sounds, board look, whether *you* use premoves) stay personal.
+Engine help online: the setup has **👁 Spectator aids** above **🎓 Player aids**, each with the same
+three switches (evaluation bar, move-quality marks, best-move arrows). Spectator aids are shown live
+only to people watching and never turn anything on for the players (all on by default; switched off,
+spectators see what the players see). After a game everyone can review it with the engine. The
+engine runs on each device; games with hidden information are analysed only once over.
 
 ## Saves and profiles
 

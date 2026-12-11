@@ -351,3 +351,4 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - In-game chat has 🧹 clear (shared `useChatLines`).
 - `BackButton`/`ScreenHeader` (src/ui/BackButton.tsx): one back control, top-left, on every screen.
 - Dependencies: vitest 3 → 5 (fixes 2 critical tinypool + 1 moderate @vitest/mocker advisories), patch updates; `npm audit`: 0 vulnerabilities (app and worker).
+- (later, user feedback) Spectator aids are now a full aids card (same three switches) above the players' aids, stored as `GameOptions.spectatorAids` (object | null; old yes/no read as all/none); they never change the players' aids. The game-option switches now draw their toggle track (they had none, so they read as plain text).

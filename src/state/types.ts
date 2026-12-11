@@ -204,6 +204,9 @@ export interface GameOptions {
   takebacks: boolean;
   /** Training aids during play; null = what the gamemode allows. */
   assistance: { evaluation: boolean; moveQuality: boolean; suggestions: boolean } | null;
-  /** Online games: spectators get the evaluation, engine lines and move marks live (default true). */
-  spectatorAids?: boolean;
+  /**
+   * Online games: aids shown live to spectators only (never to the players). null = spectators get
+   * the same aids as the players. Missing = all on (old saves and settings).
+   */
+  spectatorAids?: { evaluation: boolean; moveQuality: boolean; suggestions: boolean } | null;
 }

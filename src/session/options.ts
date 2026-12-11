@@ -8,19 +8,25 @@ import type { GameOptions } from "../state/types.js";
 
 export type { GameOptions };
 
-export const DEFAULT_GAME_OPTIONS: GameOptions = { premoves: true, premoveCostMs: 500, takebacks: true, assistance: null };
+export const ALL_AIDS = { evaluation: true, moveQuality: true, suggestions: true } as const;
+
+export const DEFAULT_GAME_OPTIONS: GameOptions = { premoves: true, premoveCostMs: 500, takebacks: true, assistance: null, spectatorAids: { ...ALL_AIDS } };
+
+const aidsOf = (a: { evaluation?: unknown; moveQuality?: unknown; suggestions?: unknown }) => ({ evaluation: a.evaluation === true, moveQuality: a.moveQuality === true, suggestions: a.suggestions === true });
 
 /** Bounded, complete options from anything (old saves, network input, settings). */
 export function normalizeGameOptions(x: unknown): GameOptions {
   const o = (x && typeof x === "object" ? x : {}) as Partial<GameOptions>;
   const a = o.assistance && typeof o.assistance === "object" ? o.assistance : null;
+  const sp = o.spectatorAids as unknown;
   const cost = Number(o.premoveCostMs);
   return {
     premoves: o.premoves !== false,
     premoveCostMs: Number.isFinite(cost) ? Math.max(0, Math.min(10_000, Math.round(cost))) : DEFAULT_GAME_OPTIONS.premoveCostMs,
     takebacks: o.takebacks !== false,
-    assistance: a ? { evaluation: a.evaluation === true, moveQuality: a.moveQuality === true, suggestions: a.suggestions === true } : null,
-    ...(o.spectatorAids === false ? { spectatorAids: false } : {}),
+    assistance: a ? aidsOf(a) : null,
+    // Older versions stored a yes/no switch: false meant none beyond the players' aids.
+    spectatorAids: sp === null || sp === false ? null : sp && typeof sp === "object" ? aidsOf(sp) : { ...ALL_AIDS },
   };
 }
 
