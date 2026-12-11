@@ -1,4 +1,5 @@
 /** Application root: loads content and settings through the platform, routes between screens. */
+import { BackButton, ScreenHeader } from "./BackButton.js";
 import { closeAllPopovers } from "./editor/Popover.js";
 import { ErrorBoundary } from "./ErrorBoundary.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -27,7 +28,7 @@ import { GameLibrary, MemoryStore, ProfileStore } from "../persistence/store.js"
 import type { GameState } from "../state/types.js";
 import type { JsonValue } from "../core/json.js";
 import type { BotChoice } from "./bots.js";
-import { JoinPanel, LobbyScreen } from "./LobbyScreen.js";
+import { JoinPanel, LobbyScreen, useChatLines } from "./LobbyScreen.js";
 import { ProfileScreen } from "./ProfileScreen.js";
 import { LobbyPeer, type PeerOptions } from "../networking/lobby.js";
 import type { BotOffer } from "../networking/host.js";
@@ -165,6 +166,9 @@ export function App({ platform }: { platform: PlatformServices }) {
   });
   /** Opens (or re-opens after a host change) the game screen for a network game. */
   const openNetGame = (session: GameSession, mine: string[], bots: Record<string, BotChoice>, reg: ContentRegistry | null, lobbyId: string, gameId: string, view: boolean) => {
+    // The same game again (a host change, a reconnection): refresh it without pulling the player
+    // away from the lobby screen if they went there.
+    const sameGame = gameRef.current?.id === `net-${lobbyId}-${gameId}`;
     netCtl.current?.dispose();
     const controller = new GameController(session, {
       humanPlayers: mine,
@@ -176,6 +180,21 @@ export function App({ platform }: { platform: PlatformServices }) {
     });
     controller.undoEnabled = false;
     controller.assistance = effectiveAssistance(session.state, session.world.gamemode);
+    // Spectators may follow with the engine (a lobby option); everyone reviews with it after the game.
+    if (!mine.length && gameOptionsOf(session.state).spectatorAids !== false) controller.assistance = { evaluation: true, moveQuality: true, suggestions: true };
+    // Analysis runs on this device only. Not on views with hidden information (the engine would
+    // search a partial position) until the game is over, nor where engine rules play moves (the host does).
+    const an = registry && !hasEngineRules(session) ? analysisEngineFor(registry, session, platform) : null;
+    if (an && registry && (!view || session.state.result)) {
+      const limits = an.engine.provider === "uci" ? { depth: 14, timeMs: 3000 } : { depth: 4, timeMs: 2000 };
+      controller.attachAnalysis(providerFor(registry, session, an.id, an.engine, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }), {
+        limits,
+        deepLimits: an.engine.provider === "uci" ? { depth: 24, timeMs: 8000 } : { depth: 7, timeMs: 4000 },
+        books: applicableBooks(registry, session),
+        wanted: settings.engineAnalysis,
+        info: { engine: String(an.engine.name ?? an.id), level: an.level, approximations: an.approximations },
+      });
+    }
     if (reg && Object.keys(bots).length) controller.attachBots(createSeats(reg, session, bots, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }));
     // Saved like any game (one save per lobby game, kept through reconnections and host changes).
     const id = `net-${lobbyId}-${gameId}`;
@@ -189,7 +208,7 @@ export function App({ platform }: { platform: PlatformServices }) {
     setNotices([]);
     setNetGame((g) => g + 1);
     setGameId((g) => g + 1);
-    setScreen("game");
+    if (!sameGame) setScreen("game");
     return controller;
   };
   /** Follows the peer: opens games as they start, re-attaches after role changes. */
@@ -506,7 +525,7 @@ export function App({ platform }: { platform: PlatformServices }) {
       )}
       {screen === "friends" && (
         <div className="friends" data-testid="friends">
-          <h2>Play with friends</h2>
+          <ScreenHeader back={<BackButton onClick={() => setScreen("menu")} testId="friends-back" />} title="Play with friends" />
           <p className="muted">Private games between your devices. One of you hosts — only the host needs the content packs — and everyone else joins with the lobby code. No accounts, no matchmaking, no project servers.</p>
           <div className="friends-grid">
             <section className="lb-card">
@@ -519,13 +538,12 @@ export function App({ platform }: { platform: PlatformServices }) {
               <JoinPanel settings={settings} online={!!onlineServiceUrl() && settings.onlineService} onJoin={(t) => joinLobby(t)} onJoinManual={joinManual} />
             </section>
           </div>
-          <button className="btn-ghost" onClick={() => setScreen("menu")}>Back</button>
         </div>
       )}
       {screen === "lobby" && peer && (
         <LobbyScreen peer={peer} runtime={runtime} registry={registry} settings={settings} theme={bTheme} onLeave={leaveLobby} onOpenGame={() => netCtl.current && setScreen("game")} gameRunning={netRunning && !!netCtl.current} onEditProfile={() => { setProfileBack("lobby"); setScreen("profile"); }} onOptionsUsed={(o) => updateSettings({ lastGameOptions: { ...o, takebacks: settings.lastGameOptions.takebacks } })} />
       )}
-      {screen === "profile" && <ProfileScreen profiles={profiles} library={library} onBack={() => { shareProfile(); setScreen(profileBack); }} onChanged={() => shareProfile()} onOpenGame={(id) => void library.load(id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message))} />}
+      {screen === "profile" && <ProfileScreen profiles={profiles} library={library} backLabel={profileBack === "lobby" ? "Lobby" : "Menu"} onBack={() => { shareProfile(); setScreen(profileBack); }} onChanged={() => shareProfile()} onOpenGame={(id) => void library.load(id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message))} />}
       {screen === "library" && <LibraryScreen runtime={runtime} library={library} profiles={profiles} onOpen={(g, copy) => openSaved(g, copy)} onBack={() => setScreen("menu")} />}
       {screen === "menu" && <MainMenu onFriends={() => (peer ? setScreen("lobby") : setScreen("friends"))} onProfile={() => { setProfileBack("menu"); setScreen("profile"); }} onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} />}
       {screen === "matches" && <MatchScreen runtime={runtime} registry={registry} platform={platform} resources={{ threads: settings.engineThreads, hashMb: settings.engineMemoryMb }} onBack={() => setScreen("menu")} />}
@@ -551,7 +569,7 @@ export function App({ platform }: { platform: PlatformServices }) {
           onOpenSettings={() => setSettingsOverlay(true)}
           asset={(id) => (testing?.registry ?? registry).get(id)}
           onExit={isNetGame ? () => setScreen("lobby") : () => { ctl.dispose(); setCtl(null); setScreen(testing ? "editor" : "menu"); setTesting(null); }}
-          exitLabel={isNetGame ? "Lobby" : testing ? "Back to editor" : undefined}
+          exitLabel={isNetGame ? "Lobby" : testing ? "Editor" : undefined}
           onRematch={isNetGame ? (peer!.host ? () => { try { peer!.host!.rematch("swap"); } catch (e) { setError((e as Error).message); } } : null) : () => { ctl.setBotsPaused(true); if (testing && config) start(config, testing); else setScreen("setup"); }}
           rematchLabel={isNetGame ? "Rematch (swap seats)" : undefined}
           sidePanel={isNetGame ? <NetChat peer={peer!} key={netGame} /> : undefined}
@@ -607,7 +625,8 @@ function NetChat({ peer }: { peer: LobbyPeer }) {
   const [text, setText] = useState("");
   useEffect(() => peer.subscribe(() => force((x) => x + 1)), [peer]);
   const lobby = peer.host ? peer.host.view() : peer.guest?.lobby;
-  const lines = (lobby?.chat ?? []).slice(-4);
+  const chat = useChatLines(peer, lobby?.chat ?? []);
+  const lines = chat.lines.slice(-4);
   const disconnected = (lobby?.participants ?? []).filter((p) => !p.connected).map((p) => p.profile.name);
   return (
     <div className="net-chat" data-testid="net-chat">
@@ -617,7 +636,8 @@ function NetChat({ peer }: { peer: LobbyPeer }) {
       {peer.status === "ended" && <div className="notice error small">{peer.endReason}</div>}
       {lines.map((l, i) => <div key={i} className={l.system ? "sys small" : "small"}>{l.system ? l.text : <><b>{l.name}</b> {l.text}</>}</div>)}
       <form onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; if (peer.host) peer.host.say(text); else peer.guest?.chat(text); setText(""); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Chat…" aria-label="Chat" maxLength={500} />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Chat…" aria-label="Chat" maxLength={500} data-testid="net-chat-input" />
+        <button type="button" className="btn-ghost btn-sm" onClick={chat.clear} disabled={!chat.lines.length} title={chat.title} aria-label={chat.title} data-testid="net-chat-clear">🧹</button>
       </form>
     </div>
   );

@@ -1,4 +1,5 @@
 /** The play screen: board, player bars, clocks, move history, actions and dialogs (spec §29). */
+import { BackButton } from "./BackButton.js";
 import { buildPieceLook } from "./indicators.js";
 import { DefIcon } from "./DefIcon.js";
 import { strengthLabel } from "../engines/bots.js";
@@ -34,7 +35,7 @@ export interface GameScreenProps {
   /** Looks up content definitions not in the game snapshot (assets referenced by icons/avatars). */
   asset: (id: string) => unknown;
   onExit: () => void;
-  /** Label of the exit button (default "Main menu"; "Back to editor" for test games). */
+  /** Where the back button goes (default "Menu"; "Editor" for test games, "Lobby" online). */
   exitLabel?: string;
   /** Absent: no "New game" button (network guests). */
   onRematch?: (() => void) | null;
@@ -394,6 +395,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
   );
   return (
     <div className={`game${dev && devShown ? " dev-open" : ""}`} data-testid="game-screen" style={{ ["--board-max" as string]: `${settings.boardSize}px`, ["--aspect" as string]: String(aspect) }}>
+      <div className="game-nav"><BackButton label={exitLabel ?? "Menu"} onClick={onExit} testId="game-exit" /></div>
       <div className="board-col">
         {top.map(playerBar)}
         <div className={`board-wrap${showEval ? " with-eval" : ""}`}>
@@ -611,7 +613,6 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
         {sidePanel}
         <footer className="side-foot">
           {onRematch && <button className="btn-primary btn-sm" onClick={onRematch} data-testid="rematch">{rematchLabel ?? "New game"}</button>}
-          <button className="btn-ghost btn-sm" onClick={onExit} data-testid="game-exit">{exitLabel ?? "Main menu"}</button>
         </footer>
         {settings.debug && <DebugPanel ctl={ctl} />}
       </aside>
@@ -652,7 +653,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             <div className="choices">
               {onRematch && <button className="btn-primary" onClick={onRematch}>{rematchLabel ?? "New game"}</button>}
               <button className="btn-secondary" onClick={() => setResultSeen(true)}>Review game</button>
-              <button className="btn-ghost" onClick={onExit}>{exitLabel ?? "Main menu"}</button>
+              <button className="btn-ghost" onClick={onExit}>{exitLabel ? `Back to ${exitLabel.toLowerCase()}` : "Main menu"}</button>
             </div>
           </div>
         </div>

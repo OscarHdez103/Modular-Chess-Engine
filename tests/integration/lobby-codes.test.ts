@@ -120,6 +120,24 @@ describe("lobby codes", () => {
     await until(() => again.goodbye !== null);
     expect(again.goodbye!.code).toBe("kicked");
   });
+
+  it("a kick without a ban lets the player join again; offline players can be removed", async () => {
+    const w = await world();
+    const a = await w.join("Ann");
+    w.host.host!.kick(a.guest!.you!, false);
+    await until(() => a.status === "ended");
+    const back = new LobbyGuest({ runtime: new Runtime({ sources: [] }), profile: card("Ann"), code: w.host.host!.code, token: a.guest!.token! });
+    back.connect(await w.net.device("Ann2").dial({ code: w.host.host!.code }));
+    await until(() => back.connected);
+    expect(back.goodbye).toBeNull();
+    // A disconnected player stays listed until the host removes them.
+    const b = await w.join("Bo");
+    const bid = b.guest!.you!;
+    w.net.disconnect("Bo");
+    await until(() => w.host.host!.participants.get(bid)?.transport?.open !== true);
+    w.host.host!.kick(bid, false);
+    expect(w.host.host!.participants.has(bid)).toBe(false);
+  });
 });
 
 describe("host migration", () => {
@@ -391,6 +409,10 @@ describe("lobby activity", () => {
       await new Promise((r) => setTimeout(r, 200)); // the client's own pace
     }
     await until(() => h.activity.view().knights![a.guest!.you!] === pos);
+    // Every answered move is acknowledged by number, refused ones too, so predictions end in order.
+    a.guest!.play({ op: "paint", cell: pos, seq: 41 }); // not a knight move: refused
+    await until(() => a.guest!.lobby!.activity.acks?.[a.guest!.you!] === 41);
+    expect(h.activity.view().knights![a.guest!.you!]).toBe(pos);
     // Leaving mid-round is immediate.
     a.guest!.play({ op: "leave" });
     await until(() => a.guest!.lobby!.activity.players.length === 0, 2000);

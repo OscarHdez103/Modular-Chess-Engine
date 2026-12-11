@@ -4,6 +4,7 @@
  * Reload, Undo, Redo, Validate, Test and Play. Built-in content is read-only and can be duplicated
  * into the user's packs.
  */
+import { BackButton } from "../BackButton.js";
 import { closeAllPopovers } from "./Popover.js";
 import { ErrorBoundary } from "../ErrorBoundary.js";
 import { PlayerRegions } from "./RegionsPanel.js";
@@ -264,7 +265,7 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
   return (
     <div className="editor" data-testid="editor">
       <header className="ed-toolbar">
-        <button className="btn-ghost" onClick={() => (dirtyCount ? setDialog({ kind: "leave" }) : onBack())} aria-label="Back to the main menu">← Menu</button>
+        <BackButton onClick={() => (dirtyCount ? setDialog({ kind: "leave" }) : onBack())} testId="editor-back" />
         <div className="ed-title">
           <span className="ed-logo">✎</span> Content editor
         </div>

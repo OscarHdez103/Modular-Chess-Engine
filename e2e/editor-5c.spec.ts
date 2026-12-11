@@ -134,7 +134,7 @@ test("run last test: remembers the configuration and keeps unsaved edits", async
   await page.getByTestId("ed-test").click();
   await expect(page.getByTestId("game-screen")).toBeVisible();
   await expect(page.getByTestId("game-screen")).toContainText("Edited chess 2");
-  await page.getByRole("button", { name: "Back to editor" }).click();
+  await page.getByTestId("game-exit").click();
   await expect(page.getByTestId("ed-test")).toContainText("Run last test");
   await expect(page.getByTestId("ed-test")).toContainText("Edited chess 2");
   await page.getByTestId("ed-test-menu").click();
@@ -143,7 +143,7 @@ test("run last test: remembers the configuration and keeps unsaved edits", async
   await page.getByTestId("ed-test-opponent").selectOption({ index: 1 });
   await page.getByTestId("ed-test-run").click();
   await expect(page.getByTestId("game-screen")).toBeVisible();
-  await page.getByRole("button", { name: "Back to editor" }).click();
+  await page.getByTestId("game-exit").click();
   // The new document is still unsaved (tests never save or discard edits).
   await expect(page.locator(".ed-tab .dot-dirty")).toHaveCount(1);
 });

@@ -20,6 +20,7 @@ export function normalizeGameOptions(x: unknown): GameOptions {
     premoveCostMs: Number.isFinite(cost) ? Math.max(0, Math.min(10_000, Math.round(cost))) : DEFAULT_GAME_OPTIONS.premoveCostMs,
     takebacks: o.takebacks !== false,
     assistance: a ? { evaluation: a.evaluation === true, moveQuality: a.moveQuality === true, suggestions: a.suggestions === true } : null,
+    ...(o.spectatorAids === false ? { spectatorAids: false } : {}),
   };
 }
 

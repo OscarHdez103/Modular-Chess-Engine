@@ -10376,11 +10376,21 @@
     "subsection": "Human versus human",
     "leadIn": null,
     "kind": "bullet",
+    "text": "Each participant has a visible options button (⋯) in the lobby: profile and statistics for everyone; for the host, make host, kick (may rejoin with the code), ban (cannot rejoin this lobby) and removing disconnected participants. The chat can be cleared in the lobby and inside a game (by the host for everyone, by a guest on their own device).",
+    "hash": "5517e9d79248"
+  },
+  {
+    "id": "R28.55",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
     "text": "Participants reconnect automatically wherever the route allows it.",
     "hash": "ee077f7a5881"
   },
   {
-    "id": "R28.55",
+    "id": "R28.56",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10390,7 +10400,7 @@
     "hash": "7a421ef62d78"
   },
   {
-    "id": "R28.56",
+    "id": "R28.57",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10400,7 +10410,7 @@
     "hash": "52ed8e72ffa9"
   },
   {
-    "id": "R28.57",
+    "id": "R28.58",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10410,7 +10420,7 @@
     "hash": "886192da720a"
   },
   {
-    "id": "R28.58",
+    "id": "R28.59",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10420,7 +10430,27 @@
     "hash": "b26d83c2b3e7"
   },
   {
-    "id": "R28.59",
+    "id": "R28.60",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Online games keep takebacks off, but engine help is available where it cannot give a player an advantage: spectators see the evaluation, engine lines and move marks live (a lobby option, on by default) and everyone can review with the engine after the game; training aids for players follow the game settings.",
+    "hash": "0f648ea2ea2f"
+  },
+  {
+    "id": "R28.61",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Every screen offers going back with the same control in the same place (top-left), labelled with where it leads.",
+    "hash": "85b9f34fff96"
+  },
+  {
+    "id": "R28.62",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10430,7 +10460,7 @@
     "hash": "8bc2acfe8d6b"
   },
   {
-    "id": "R28.60",
+    "id": "R28.63",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10440,7 +10470,7 @@
     "hash": "a2dce5720a67"
   },
   {
-    "id": "R28.61",
+    "id": "R28.64",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10450,7 +10480,7 @@
     "hash": "7ab66a012219"
   },
   {
-    "id": "R28.62",
+    "id": "R28.65",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10460,7 +10490,7 @@
     "hash": "8b8cf9a75e27"
   },
   {
-    "id": "R28.63",
+    "id": "R28.66",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10470,7 +10500,7 @@
     "hash": "9b374eb92f6b"
   },
   {
-    "id": "R28.64",
+    "id": "R28.67",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10480,7 +10510,7 @@
     "hash": "e48e3ab13369"
   },
   {
-    "id": "R28.65",
+    "id": "R28.68",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10490,7 +10520,7 @@
     "hash": "a9445105eb8e"
   },
   {
-    "id": "R28.66",
+    "id": "R28.69",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10500,7 +10530,7 @@
     "hash": "c046b70eb920"
   },
   {
-    "id": "R28.67",
+    "id": "R28.70",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10510,7 +10540,7 @@
     "hash": "cabb058f9e65"
   },
   {
-    "id": "R28.68",
+    "id": "R28.71",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10520,7 +10550,7 @@
     "hash": "b728d043286a"
   },
   {
-    "id": "R28.69",
+    "id": "R28.72",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10530,7 +10560,7 @@
     "hash": "02255050b8f6"
   },
   {
-    "id": "R28.70",
+    "id": "R28.73",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10540,7 +10570,7 @@
     "hash": "3dc8f9787e80"
   },
   {
-    "id": "R28.71",
+    "id": "R28.74",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10550,7 +10580,7 @@
     "hash": "d36d549dc961"
   },
   {
-    "id": "R28.72",
+    "id": "R28.75",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10560,7 +10590,7 @@
     "hash": "dd918caccfff"
   },
   {
-    "id": "R28.73",
+    "id": "R28.76",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10570,7 +10600,7 @@
     "hash": "bca8b2b45999"
   },
   {
-    "id": "R28.74",
+    "id": "R28.77",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Mixed controllers",

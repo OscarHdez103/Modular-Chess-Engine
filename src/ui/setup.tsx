@@ -271,18 +271,27 @@ export function GameOptionsEditor({ value, onChange, gamemode, online, readOnly 
         {online && <span className="muted tiny">not online</span>}
       </div>
       <div className="opt-card aids">
-        <label className="switch" title="Training aids during play; off = what the game mode allows">
+        <label className="switch" title="Training aids for the players during play; off = what the game mode allows">
           <input type="checkbox" checked={!!o.assistance} onChange={(e) => set({ assistance: e.target.checked ? { ...aids } : null })} data-testid="opt-aids-custom" />
           <span>🎓 Training aids</span>
         </label>
         <div className="aid-chips">
           {AIDS.map((a) => (
-            <button key={a.key} type="button" className="chip" aria-pressed={aids[a.key]} disabled={!o.assistance} title={o.assistance ? a.label : `${a.label}: as the game mode says`} onClick={() => set({ assistance: { ...aids, [a.key]: !aids[a.key] } })} data-testid={`opt-aid-${a.key}`}>
+            <button key={a.key} type="button" className="chip" aria-pressed={aids[a.key]} title={o.assistance ? `${a.label} during play` : `${a.label}: as the game mode says (click to choose)`} onClick={() => set({ assistance: { ...aids, [a.key]: !aids[a.key] } })} data-testid={`opt-aid-${a.key}`}>
               {a.icon} {a.label}
             </button>
           ))}
         </div>
       </div>
+      {online && (
+        <div className="opt-card">
+          <label className="switch" title="People watching (not playing) see the evaluation bar, engine lines and move marks while the game runs. Everyone can review with the engine once the game is over.">
+            <input type="checkbox" checked={o.spectatorAids !== false} onChange={(e) => set({ spectatorAids: e.target.checked })} data-testid="opt-spectator-aids" />
+            <span>👁 Evaluation for spectators</span>
+          </label>
+          <span className="muted tiny">review after the game: always</span>
+        </div>
+      )}
     </fieldset>
   );
 }

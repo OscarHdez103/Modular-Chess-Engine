@@ -15,12 +15,12 @@ export const ACTIVITY_KINDS: { kind: ActivityKind; name: string; icon: string }[
   { kind: "territory", name: "Territory", icon: "▦" },
 ];
 
-export const ACTIVITY = { size: 12, boardSize: 8, roundMs: 60_000, breakMs: 6_000, cooldownMs: 200, stars: 3, coins: 3, maxPlayers: 16 } as const;
+export const ACTIVITY = { size: 12, boardSize: 8, roundMs: 60_000, breakMs: 6_000, cooldownMs: 120, stars: 3, coins: 3, maxPlayers: 16 } as const;
 /**
  * Host-side pace limit: at most this many moves per player per second. A rate (not a gap between
  * arrivals) so moves that the network delivers bunched together are never refused.
  */
-const HOST_MOVES_PER_SECOND = 7;
+const HOST_MOVES_PER_SECOND = 10;
 
 export interface ActivityPlayer {
   id: string;
@@ -47,16 +47,22 @@ export interface ActivityView {
   last?: number[];
   /** Knight rush: square of each player's knight (by player id). */
   knights?: Record<string, number>;
+  /**
+   * Per player id: sequence number of the last move the host has handled (applied or refused).
+   * Lets a device drop exactly the predictions the host has answered, in order.
+   */
+  acks?: Record<string, number>;
   /** Local receipt time (set by the receiving device; not sent). */
   at?: number;
 }
 
-export type ActivityOp = { op: "join" } | { op: "leave" } | { op: "paint"; cell: number } | { op: "switch"; kind: ActivityKind };
+export type ActivityOp = { op: "join" } | { op: "leave" } | { op: "paint"; cell: number; seq?: number } | { op: "switch"; kind: ActivityKind };
 
 export function activityOpOk(o: unknown): o is ActivityOp {
   if (!o || typeof o !== "object") return false;
-  const x = o as { op?: unknown; cell?: unknown; kind?: unknown };
-  return x.op === "join" || x.op === "leave" || (x.op === "paint" && Number.isInteger(x.cell) && (x.cell as number) >= 0 && (x.cell as number) < ACTIVITY.size * ACTIVITY.size) || (x.op === "switch" && ACTIVITY_KINDS.some((k) => k.kind === x.kind));
+  const x = o as { op?: unknown; cell?: unknown; kind?: unknown; seq?: unknown };
+  const seqOk = x.seq === undefined || (Number.isSafeInteger(x.seq) && (x.seq as number) >= 0);
+  return x.op === "join" || x.op === "leave" || (x.op === "paint" && seqOk && Number.isInteger(x.cell) && (x.cell as number) >= 0 && (x.cell as number) < ACTIVITY.size * ACTIVITY.size) || (x.op === "switch" && ACTIVITY_KINDS.some((k) => k.kind === x.kind));
 }
 
 const COLORS = ["#e8590c", "#1c7ed6", "#2f9e44", "#ae3ec9", "#f08c00", "#0c8599", "#e03131", "#5f3dc4", "#66a80f", "#c2255c", "#1971c2", "#d9480f", "#087f5b", "#9c36b5", "#f59f00", "#495057"];
@@ -110,6 +116,7 @@ export class LobbyActivities {
   private knights = new Map<string, number>();
   private players: ActivityPlayer[] = [];
   private recentMoves = new Map<string, number[]>();
+  private acks = new Map<string, number>();
   private last: number[] = [];
   phase: ActivityView["phase"] = "idle";
   private phaseEndsAt = 0;
@@ -142,7 +149,7 @@ export class LobbyActivities {
   view(): ActivityView {
     this.advance();
     const remaining = this.phase === "paused" ? this.pausedLeft : this.phase === "idle" ? 0 : Math.max(0, this.phaseEndsAt - this.now());
-    const base = { kind: this.kind, players: this.players.map((p) => ({ ...p })), phase: this.phase, remainingMs: Math.round(remaining), round: this.round, lastWinners: [...this.lastWinners], stars: [...this.stars] };
+    const base = { kind: this.kind, players: this.players.map((p) => ({ ...p })), phase: this.phase, remainingMs: Math.round(remaining), round: this.round, lastWinners: [...this.lastWinners], stars: [...this.stars], acks: Object.fromEntries(this.acks) };
     return this.kind === "territory" ? { ...base, grid: this.grid.join(""), last: [...this.last] } : { ...base, knights: Object.fromEntries(this.knights) };
   }
 
@@ -151,7 +158,13 @@ export class LobbyActivities {
     this.advance();
     if (op.op === "join") return this.join(id, name);
     if (op.op === "leave") return this.leave(id);
-    if (op.op === "paint") return this.kind === "territory" ? this.paint(id, op.cell) : this.jump(id, op.cell);
+    if (op.op === "paint") {
+      const changed = this.kind === "territory" ? this.paint(id, op.cell) : this.jump(id, op.cell);
+      // An answered move (applied or refused) is acknowledged so the mover stops predicting it.
+      if (op.seq === undefined || !this.players.some((p) => p.id === id)) return changed;
+      this.acks.set(id, op.seq);
+      return true;
+    }
     if (op.op === "switch") return this.switchTo(op.kind, mayRule);
     return false;
   }
@@ -227,6 +240,7 @@ export class LobbyActivities {
     const ch = String.fromCharCode(97 + i);
     this.players.splice(i, 1);
     this.knights.delete(id);
+    this.acks.delete(id);
     // Re-letter the grid for the remaining players.
     this.grid = this.grid.map((c) => (c === ch ? "." : c > ch && c !== "." ? String.fromCharCode(c.charCodeAt(0) - 1) : c));
     this.last.splice(i, 1);
@@ -330,6 +344,7 @@ export class LobbyActivities {
     if (s.grid) this.grid = [...s.grid];
     this.stars = [...(s.stars ?? [])];
     this.knights = new Map(Object.entries(s.knights ?? {}));
+    this.acks = new Map(Object.entries(s.acks ?? {}));
     this.players = s.players.map((p) => ({ ...p }));
     this.round = s.round;
     this.lastWinners = [...s.lastWinners];

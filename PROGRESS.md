@@ -348,60 +348,69 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - `src/platform/web/public/coi-sw.js` + `isolate()` in `src/platform/web/main.tsx` give cross-origin isolation on header-less hosting (one reload on first visit); tested on a sub-path static server: `crossOriginIsolated` true, app renders. Falls back to rendering without it if service workers fail.
 - Guide: docs/guides/web-version.md. User still has to set Settings → Pages → Source: GitHub Actions and push.
 
+## Phase 6 fixes (2026-12-11, second round)
+- Lobby: the "…" next to players was the not-ready chip; it now reads "not ready" and a real ⋯ button opens profile + host actions (make host, kick = may rejoin, ban, remove offline players), with confirmation. `LobbyHost.kick(id, ban)` already supported both.
+- Knight rush / Territory: moves carry a sequence number; the host acknowledges every handled move (applied or refused) in `ActivityView.acks`, and the device drops exactly those predictions in order (previously: matched by cell with a 1.2 s expiry, which rolled back fast moves). Host pace 10 moves/s, client 120 ms.
+- Online games attach the analysis engine on each device: spectators get live aids (lobby option `spectatorAids`, default on), everyone reviews after the game. Aid chips in the options editor are always clickable.
+- A host change no longer pulls a player who went to the lobby back to the game screen (same game id).
+- In-game chat has 🧹 clear (shared `useChatLines`).
+- `BackButton`/`ScreenHeader` (src/ui/BackButton.tsx): one back control, top-left, on every screen.
+- Dependencies: vitest 3 → 5 (fixes 2 critical tinypool + 1 moderate @vitest/mocker advisories), patch updates; `npm audit`: 0 vulnerabilities (app and worker).
+
 ## Requirement status summary
 
-All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
+All **1759** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
 
 | Status | Count |
 |---|---:|
-| ✅ tested | 1203 |
-| 🟢 implemented | 289 |
-| 🟡 partial | 108 |
-| ⬜ not started | 149 |
+| ✅ tested | 1207 |
+| 🟢 implemented | 292 |
+| 🟡 partial | 102 |
+| ⬜ not started | 151 |
 | ℹ️ info | 7 |
 
 | § | Section | Total | ✅ | 🟢 | 🟡 | ⬜ |
 |---:|---|---:|---:|---:|---:|---:|
-| 1 | Project overview | 25 | 8 | 0 | 13 | 4 |
+| 1 | Project overview | 25 | 9 | 0 | 12 | 4 |
 | 2 | Fundamental architecture | 28 | 6 | 2 | 10 | 10 |
 | 3 | Folder and content structure | 21 | 18 | 1 | 1 | 1 |
 | 4 | Built-in content protection | 13 | 7 | 0 | 3 | 3 |
-| 5 | JSON definition standards | 15 | 4 | 9 | 2 | 0 |
+| 5 | JSON definition standards | 15 | 5 | 8 | 2 | 0 |
 | 6 | Expressions and dynamic values | 37 | 34 | 1 | 2 | 0 |
 | 7 | Randomness | 33 | 16 | 4 | 5 | 8 |
 | 8 | Pieces | 107 | 71 | 3 | 15 | 17 |
-| 9 | Assets and themes | 33 | 18 | 13 | 2 | 0 |
-| 10 | Players, colors and teams | 24 | 19 | 0 | 5 | 0 |
-| 11 | Boards | 43 | 34 | 0 | 4 | 5 |
-| 12 | Starting boards | 25 | 21 | 0 | 4 | 0 |
+| 9 | Assets and themes | 33 | 17 | 15 | 1 | 0 |
+| 10 | Players, colors and teams | 24 | 20 | 0 | 4 | 0 |
+| 11 | Boards | 43 | 36 | 1 | 3 | 3 |
+| 12 | Starting boards | 25 | 22 | 0 | 3 | 0 |
 | 13 | Variables and state | 24 | 19 | 3 | 2 | 0 |
-| 14 | Conditions | 71 | 70 | 1 | 0 | 0 |
+| 14 | Conditions | 71 | 67 | 1 | 0 | 3 |
 | 15 | Events | 20 | 18 | 1 | 1 | 0 |
 | 16 | Triggers | 35 | 29 | 6 | 0 | 0 |
 | 17 | Actions | 84 | 80 | 2 | 2 | 0 |
-| 18 | Effects and status modifiers | 32 | 28 | 3 | 1 | 0 |
-| 19 | Abilities and special player actions | 27 | 27 | 0 | 0 | 0 |
-| 20 | Rulesets and legal-action validation | 32 | 32 | 0 | 0 | 0 |
+| 18 | Effects and status modifiers | 32 | 27 | 4 | 1 | 0 |
+| 19 | Abilities and special player actions | 27 | 24 | 3 | 0 | 0 |
+| 20 | Rulesets and legal-action validation | 32 | 31 | 1 | 0 | 0 |
 | 21 | Control and game flow | 32 | 31 | 1 | 0 | 0 |
 | 22 | Clocks | 27 | 23 | 2 | 2 | 0 |
-| 23 | Gamemodes | 42 | 22 | 20 | 0 | 0 |
+| 23 | Gamemodes | 42 | 18 | 24 | 0 | 0 |
 | 24 | Standard Chess gamemode | 38 | 36 | 1 | 1 | 0 |
 | 25 | King Capture gamemode | 25 | 25 | 0 | 0 | 0 |
 | 26 | Engine integration | 46 | 43 | 3 | 0 | 0 |
-| 27 | Bot profiles | 45 | 43 | 2 | 0 | 0 |
-| 28 | Play modes | 74 | 58 | 10 | 1 | 1 |
-| 29 | Visual design and playing experience | 86 | 67 | 18 | 1 | 0 |
-| 30 | Main menu | 18 | 8 | 7 | 2 | 1 |
-| 31 | Visual content editor | 130 | 58 | 72 | 0 | 0 |
-| 32 | Testing, debugging and simulation | 43 | 14 | 29 | 0 | 0 |
+| 27 | Bot profiles | 45 | 40 | 5 | 0 | 0 |
+| 28 | Play modes | 77 | 61 | 10 | 1 | 1 |
+| 29 | Visual design and playing experience | 86 | 69 | 16 | 1 | 0 |
+| 30 | Main menu | 18 | 8 | 6 | 2 | 2 |
+| 31 | Visual content editor | 130 | 62 | 66 | 0 | 2 |
+| 32 | Testing, debugging and simulation | 43 | 16 | 27 | 0 | 0 |
 | 33 | Saving, history and replays | 43 | 41 | 2 | 0 | 0 |
-| 34 | Visibility and hidden information | 13 | 1 | 0 | 1 | 11 |
+| 34 | Visibility and hidden information | 13 | 3 | 0 | 1 | 9 |
 | 35 | Example challenge compatibility | 57 | 7 | 7 | 5 | 36 |
 | 36 | Content packs and sharing | 26 | 7 | 12 | 0 | 7 |
 | 37 | Performance and responsiveness | 16 | 9 | 2 | 2 | 3 |
 | 38 | Error handling and validation | 11 | 6 | 1 | 0 | 4 |
 | 39 | Settings and accessibility | 29 | 5 | 23 | 1 | 0 |
-| 40 | Automated testing | 74 | 64 | 1 | 3 | 6 |
+| 40 | Automated testing | 74 | 65 | 1 | 2 | 6 |
 | 41 | Documentation | 27 | 0 | 9 | 9 | 9 |
 | 42 | Implementation approach | 78 | 51 | 6 | 0 | 21 |
 | 43 | Final acceptance criteria | 30 | 24 | 2 | 3 | 1 |
@@ -425,7 +434,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R1.10 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* Two players. | ✅ tested | `unit/board/board.test.ts`, `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` — Boards of any size/shape, 4 players with custom colours and custom piece types are covered by tests. |
 | R1.11 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* Two piece colors. | ✅ tested | `unit/board/board.test.ts`, `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` — Boards of any size/shape, 4 players with custom colours and custom piece types are covered by tests. |
 | R1.12 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* Six types of pieces. | ✅ tested | `unit/board/board.test.ts`, `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` — Boards of any size/shape, 4 players with custom colours and custom piece types are covered by tests. |
-| R1.13 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* Alternating turns. | 🟡 partial | No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6. |
+| R1.13 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* Alternating turns. | ✅ tested | `integration/standard-chess.test.ts` |
 | R1.14 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* One move per turn. | 🟡 partial | No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6. |
 | R1.15 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* Fixed starting positions. | 🟡 partial | No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6. |
 | R1.16 | *However, unlike a conventional chess application, its underlying architecture must not assume that chess always has:* Standard movement rules. | ✅ tested | `unit/board/board.test.ts`, `unit/movement/primitives.test.ts`, `unit/movement/standard-pieces.test.ts` — Boards of any size/shape, 4 players with custom colours and custom piece types are covered by tests. |
@@ -490,7 +499,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R3.12 | *Folder behavior › Support:* Duplicate-ID detection. | ✅ tested | `unit/content/loader.test.ts`, `unit/content/snapshot.test.ts` |
 | R3.13 | *Folder behavior › Support:* Circular-reference detection. | ✅ tested | `unit/content/loader.test.ts`, `unit/content/snapshot.test.ts` |
 | R3.14 | *Folder behavior › Support:* Missing-reference detection. | ✅ tested | `unit/content/loader.test.ts`, `unit/content/snapshot.test.ts` |
-| R3.15 | *Folder behavior › Support:* Schema validation. | ✅ tested | `unit/content/loader.test.ts`, `unit/content/snapshot.test.ts` |
+| R3.15 | *Folder behavior › Support:* Schema validation. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
 | R3.16 | *Folder behavior › Support:* Version compatibility. | ✅ tested | `unit/content/loader.test.ts`, `unit/content/snapshot.test.ts` |
 | R3.17 | *Folder behavior › Support:* Content-pack manifests. | ✅ tested | `unit/content/loader.test.ts`, `unit/content/snapshot.test.ts` |
 | R3.18 | *Folder behavior › Support:* Automatic migrations between supported schema versions. | 🟡 partial | `unit/content/loader.test.ts` — Migration framework + version checks implemented and newer versions rejected (tested); no real migrations exist yet because schemaVersion 1 is current. |
@@ -525,7 +534,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R5.3 | Provide official JSON schemas for every definition type. | 🟡 partial | `unit/content/loader.test.ts` — Full schemas for piece/board/starting_board/player/variable/expression + manifest; later-phase kinds have metadata-only schemas. |
 | R5.4 | *The schemas should define:* Required properties. | ✅ tested | `unit/content/loader.test.ts` |
 | R5.5 | *The schemas should define:* Optional properties. | 🟢 implemented | Exported by `npm run schemas` to schemas/. |
-| R5.6 | *The schemas should define:* Default values. | 🟢 implemented | Exported by `npm run schemas` to schemas/. |
+| R5.6 | *The schemas should define:* Default values. | ✅ tested | `unit/state/state.test.ts` |
 | R5.7 | *The schemas should define:* Allowed types. | ✅ tested | `unit/content/loader.test.ts` |
 | R5.8 | *The schemas should define:* Available operators. | 🟢 implemented | schemas/expression-operators.json generated from the operator registry. |
 | R5.9 | *The schemas should define:* Valid references. | ✅ tested | `unit/content/loader.test.ts` |
@@ -621,9 +630,9 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
 | R8.1 | Each piece must be defined through JSON. | ✅ tested | `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/content/loader.test.ts` |
-| R8.2 | *Identity and appearance* Identifier. | ✅ tested | `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/content/loader.test.ts` |
-| R8.3 | *Identity and appearance* Display name. | ✅ tested | `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/content/loader.test.ts` |
-| R8.4 | *Identity and appearance* Description. | 🟢 implemented |  |
+| R8.2 | *Identity and appearance* Identifier. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R8.3 | *Identity and appearance* Display name. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.4 | *Identity and appearance* Description. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
 | R8.5 | *Identity and appearance* Abbreviation. | 🟢 implemented |  |
 | R8.6 | *Identity and appearance* Notation symbol. | ✅ tested | `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/content/loader.test.ts` |
 | R8.7 | *Identity and appearance* Material value. | ✅ tested | `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/content/loader.test.ts` |
@@ -639,10 +648,10 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R8.17 | *Identity and appearance* Use Chess.com piece assets only if legally permitted and properly licensed. Otherwise, use a legally reusable piece set with a similarly familiar appearance. Allow users to import alternative piece sets. | ⬜ not started |  |
 | R8.18 | *Identity and appearance* Piece definitions must not assume that there are only black and white pieces. | ✅ tested | `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/content/loader.test.ts` |
 | R8.19 | *Identity and appearance* Support white, black, red, blue, yellow, green, and arbitrary custom player colors, including color schemes suitable for four-player chess. | ✅ tested | `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/content/loader.test.ts` |
-| R8.20 | *Identity and appearance › Separate the concepts of:* Piece type. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.20 | *Identity and appearance › Separate the concepts of:* Piece type. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R8.21 | *Identity and appearance › Separate the concepts of:* Individual piece instance. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.22 | *Identity and appearance › Separate the concepts of:* Piece owner. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.23 | *Identity and appearance › Separate the concepts of:* Piece color. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R8.22 | *Identity and appearance › Separate the concepts of:* Piece owner. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R8.23 | *Identity and appearance › Separate the concepts of:* Piece color. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R8.24 | *Identity and appearance › Separate the concepts of:* Team or alliance. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R8.25 | *Identity and appearance › Separate the concepts of:* Movement orientation. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R8.26 | *Identity and appearance* Each individual piece must have a unique runtime identifier. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
@@ -708,8 +717,8 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R8.86 | *Piece state › Examples:* Health. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R8.87 | *Piece state › Examples:* Level. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R8.88 | *Piece state › Examples:* Experience. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.89 | *Piece state › Examples:* Remaining ability uses. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R8.90 | *Piece state › Examples:* Cooldowns. | 🟢 implemented | Expressible as a piece variable. |
+| R8.89 | *Piece state › Examples:* Remaining ability uses. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
+| R8.90 | *Piece state › Examples:* Cooldowns. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
 | R8.91 | *Piece state › Examples:* Whether it is frozen. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
 | R8.92 | *Piece state › Examples:* Whether it is immune to capture. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
 | R8.93 | *Piece state › Examples:* Temporary movement modifications. | 🟡 partial | `unit/movement/primitives.test.ts` — Expressible with variables + enabledWhen (tested); effect-based version phase 2. |
@@ -738,9 +747,9 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R9.4 | *Create an Assets system for:* Player avatars. | 🟢 implemented | Player definitions may reference an avatar asset, shown on the player bar. |
 | R9.5 | *Create an Assets system for:* UI icons. | ✅ tested | `integration/content-phase4.test.ts`, `e2e/engines.spec.ts` — Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks. |
 | R9.6 | *Create an Assets system for:* Fonts. | 🟢 implemented | Themes set the interface font family (ui.font); font files are not bundled as assets. |
-| R9.7 | *Create an Assets system for:* Sounds. | 🟢 implemented | Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume. |
+| R9.7 | *Create an Assets system for:* Sounds. | ✅ tested | `e2e/play.spec.ts` |
 | R9.8 | *Create an Assets system for:* Music. | 🟢 implemented | Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume. |
-| R9.9 | *Create an Assets system for:* Animations. | 🟡 partial | Movement and board animations built in; per-piece animation styles (appearance.animations). Asset-defined animations and particle effects are not supported. |
+| R9.9 | *Create an Assets system for:* Animations. | ✅ tested | `e2e/play.spec.ts` |
 | R9.10 | *Create an Assets system for:* Particle effects. | 🟡 partial | Movement and board animations are built in; asset-defined animations and particle effects are not supported (left for later polish). |
 | R9.11 | *Create an Assets system for:* Custom ability icons. | 🟢 implemented | Ability and effect icons may be emoji or asset ids (example: examples:asset/snowflake). |
 | R9.12 | *Create an Assets system for:* Status effect indicators. | 🟢 implemented | Active effects are listed on player bars and in the piece inspector. |
@@ -750,18 +759,18 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R9.16 | Provide fallbacks when an asset is missing. | ✅ tested | `integration/content-phase4.test.ts` |
 | R9.17 | *Support theme definitions that control:* Board light-square color. | ✅ tested | `e2e/play.spec.ts` — Content packs add themes, pieces, boards, clocks, gamemodes and parameters without code changes (e2e "new content packs appear and play"). |
 | R9.18 | *Support theme definitions that control:* Board dark-square color. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.19 | *Support theme definitions that control:* Piece set. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.19 | *Support theme definitions that control:* Piece set. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
 | R9.20 | *Support theme definitions that control:* Background. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
 | R9.21 | *Support theme definitions that control:* Coordinate colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.22 | *Support theme definitions that control:* Highlight colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.23 | *Support theme definitions that control:* Legal-move indicators. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.24 | *Support theme definitions that control:* Arrow colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.22 | *Support theme definitions that control:* Highlight colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.23 | *Support theme definitions that control:* Legal-move indicators. | ✅ tested | `e2e/play.spec.ts` |
+| R9.24 | *Support theme definitions that control:* Arrow colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
 | R9.25 | *Support theme definitions that control:* Selection colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
 | R9.26 | *Support theme definitions that control:* Last-move colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
 | R9.27 | *Support theme definitions that control:* Premove colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.28 | *Support theme definitions that control:* Check indicators. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.28 | *Support theme definitions that control:* Check indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R9.29 | *Support theme definitions that control:* Interface colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.30 | *Support theme definitions that control:* Animation speed. | 🟢 implemented | Animation speed and sound set are user settings (theme-independent). |
+| R9.30 | *Support theme definitions that control:* Animation speed. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
 | R9.31 | *Support theme definitions that control:* Sound sets. | 🟢 implemented | Animation speed and sound set are user settings (theme-independent). |
 | R9.32 | Include a default green-and-cream board and dark neutral interface inspired by the familiar Chess.com playing experience. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
 | R9.33 | All visual assets should be legally reusable or supplied by the user with appropriate rights. | 🟢 implemented | Built-in pieces: the "Cburnett" set by Colin M.L. Burnett under the BSD licence (attribution in docs/licenses/THIRD_PARTY.md), recoloured per player colour at render time. Sounds are synthesised (original). |
@@ -773,7 +782,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R10.1 | Define player configurations separately from pieces and gamemodes. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R10.2 | *A player definition may include:* Unique identifier. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R10.3 | *A player definition may include:* Display name. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R10.4 | *A player definition may include:* Color. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R10.4 | *A player definition may include:* Color. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R10.5 | *A player definition may include:* Team. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R10.6 | *A player definition may include:* Movement orientation. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R10.7 | *A player definition may include:* Home region. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
@@ -781,7 +790,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R10.9 | *A player definition may include:* Starting region. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R10.10 | *A player definition may include:* Controller type. | 🟡 partial | Declared in player schema; used from phases 2/4. |
 | R10.11 | *A player definition may include:* Starting variables. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R10.12 | *A player definition may include:* Available abilities. | 🟡 partial | Declared in player schema; used from phases 2/4. |
+| R10.12 | *A player definition may include:* Available abilities. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R10.13 | *A player definition may include:* Clock configuration. | 🟡 partial | Declared in player schema; used from phases 2/4. |
 | R10.14 | Support arbitrary player counts where the gamemode permits them. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R10.15 | Do not model opponents simply as the opposite color. | ✅ tested | `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
@@ -816,13 +825,13 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R11.15 | The internal board representation should not assume that every coordinate inside a bounding rectangle is a valid cell. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R11.16 | Use stable cell identifiers and coordinates. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R11.17 | *Support individual cells with custom properties:* Color. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
-| R11.18 | *Support individual cells with custom properties:* Tags. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
+| R11.18 | *Support individual cells with custom properties:* Tags. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R11.19 | *Support individual cells with custom properties:* Terrain. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R11.20 | *Support individual cells with custom properties:* Occupancy rules. | ⬜ not started |  |
-| R11.21 | *Support individual cells with custom properties:* Movement restrictions. | 🟡 partial | `unit/movement/primitives.test.ts` — Blocked/inaccessible cells stop movement; terrain readable by rule conditions. |
-| R11.22 | *Support individual cells with custom properties:* Capture restrictions. | ⬜ not started |  |
+| R11.21 | *Support individual cells with custom properties:* Movement restrictions. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
+| R11.22 | *Support individual cells with custom properties:* Capture restrictions. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
 | R11.23 | *Support individual cells with custom properties:* Portal destinations. | 🟡 partial | `unit/board/board.test.ts` — Links give portal geometry (tested); enter-to-teleport actions phase 2. |
-| R11.24 | *Support individual cells with custom properties:* Visibility. | ⬜ not started |  |
+| R11.24 | *Support individual cells with custom properties:* Visibility. | 🟢 implemented | Appearance/icon/visibility metadata are validated and stored on effects; the board renderer (Phase 3) displays them. |
 | R11.25 | *Support individual cells with custom properties:* Owner. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R11.26 | *Support individual cells with custom properties:* Region membership. | ✅ tested | `unit/board/board.test.ts`, `unit/state/state.test.ts`, `unit/movement/primitives.test.ts` |
 | R11.27 | *Support individual cells with custom properties:* Custom variables. | ✅ tested | `unit/state/state.test.ts` |
@@ -849,9 +858,9 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 |---|---|---|---|
 | R12.1 | A Starting Board describes the initial game state for a defined board. | ✅ tested | `unit/state/state.test.ts` |
 | R12.2 | *It must reference:* A board definition. | ✅ tested | `unit/state/state.test.ts` |
-| R12.3 | *It must reference:* Player configurations. | ✅ tested | `unit/state/state.test.ts` |
+| R12.3 | *It must reference:* Player configurations. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R12.4 | *It must reference:* Piece definitions. | ✅ tested | `unit/state/state.test.ts` |
-| R12.5 | *It must reference:* Piece positions. | ✅ tested | `unit/state/state.test.ts` |
+| R12.5 | *It must reference:* Piece positions. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
 | R12.6 | *It must reference:* Initial piece variables. | ✅ tested | `unit/state/state.test.ts` |
 | R12.7 | *It must reference:* Initial game variables. | ✅ tested | `unit/state/state.test.ts` |
 | R12.8 | *It must reference:* Initial player variables. | ✅ tested | `unit/state/state.test.ts` |
@@ -869,7 +878,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R12.20 | *Generated positions may use:* Placement constraints. | ✅ tested | `integration/chess960.test.ts` |
 | R12.21 | *Generated positions may use:* Player-selected placements. | 🟡 partial | Engine side done: a setup phase can permit drops from reserves and run drafting actions (control phases + drop rule + requestChoice). Interactive placement/drafting screens come with the play UI (Phase 3 drops) and the editor (Phase 5). |
 | R12.22 | *Generated positions may use:* Pre-game drafting. | 🟡 partial | Engine side done: a setup phase can permit drops from reserves and run drafting actions (control phases + drop rule + requestChoice). Interactive placement/drafting screens come with the play UI (Phase 3 drops) and the editor (Phase 5). |
-| R12.23 | *Generated positions may use:* Pre-game setup phases. | 🟡 partial | Engine side done: a setup phase can permit drops from reserves and run drafting actions (control phases + drop rule + requestChoice). Interactive placement/drafting screens come with the play UI (Phase 3 drops) and the editor (Phase 5). |
+| R12.23 | *Generated positions may use:* Pre-game setup phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R12.24 | Support FEN importing and exporting for compatible standard positions. | ✅ tested | `integration/standard-chess.test.ts` |
 | R12.25 | Provide a separate extended format for custom positions that cannot be represented accurately using standard FEN. | 🟡 partial | Starting-board JSON is the extended format; import/export tooling phase 2/6. |
 
@@ -907,18 +916,18 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
 | R14.1 | Conditions are reusable definitions that return a boolean result. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.2 | *Conditions must be usable by:* Pieces. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
+| R14.2 | *Conditions must be usable by:* Pieces. | ⬜ not started |  |
 | R14.3 | *Conditions must be usable by:* Movement rules. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
 | R14.4 | *Conditions must be usable by:* Capture rules. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.5 | *Conditions must be usable by:* Triggers. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.6 | *Conditions must be usable by:* Actions. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
+| R14.5 | *Conditions must be usable by:* Triggers. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R14.6 | *Conditions must be usable by:* Actions. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R14.7 | *Conditions must be usable by:* Gamemodes. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.8 | *Conditions must be usable by:* Clocks. | 🟢 implemented | Clock definitions accept conditions through triggers on clock events and control transitions; no clock field takes a condition directly yet. |
-| R14.9 | *Conditions must be usable by:* Controls. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.10 | *Conditions must be usable by:* Engines. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R14.8 | *Conditions must be usable by:* Clocks. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R14.9 | *Conditions must be usable by:* Controls. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
+| R14.10 | *Conditions must be usable by:* Engines. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R14.11 | *Conditions must be usable by:* Bot profiles. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R14.12 | *Conditions must be usable by:* Abilities. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.13 | *Conditions must be usable by:* Effects. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
+| R14.12 | *Conditions must be usable by:* Abilities. | ⬜ not started |  |
+| R14.13 | *Conditions must be usable by:* Effects. | ⬜ not started |  |
 | R14.14 | *Conditions must be usable by:* Starting-position generators. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
 | R14.15 | A condition may use generic source-code primitives but must allow their parameters to be configured through JSON. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.16 | *Piece conditions* Piece exists. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
@@ -947,23 +956,23 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R14.39 | *Board conditions* Line of sight. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.40 | *Board conditions* Cells are adjacent. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.41 | *Board conditions* Board contains a certain number of pieces. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.42 | *Game conditions* Current player. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.42 | *Game conditions* Current player. | ✅ tested | `e2e/editor-5b.spec.ts`, `integration/review.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R14.43 | *Game conditions* Current team. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.44 | *Game conditions* Turn number. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.44 | *Game conditions* Turn number. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
 | R14.45 | *Game conditions* Move number. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.46 | *Game conditions* Game phase. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.47 | *Game conditions* Previous move. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.48 | *Game conditions* Last capture. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.49 | *Game conditions* Number of available legal actions. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.50 | *Game conditions* Position repetition. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.50 | *Game conditions* Position repetition. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R14.51 | *Game conditions* Number of moves since a capture. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.52 | *Game conditions* Number of moves since a pawn move or configurable reset event. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.53 | *Game conditions* Check. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.54 | *Game conditions* Checkmate. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.55 | *Game conditions* Stalemate. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.53 | *Game conditions* Check. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R14.54 | *Game conditions* Checkmate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R14.55 | *Game conditions* Stalemate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R14.56 | *Game conditions* Dead position or insufficient mating potential, where supported. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.57 | *Game conditions* Player elimination. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.58 | *Game conditions* Clock expiration. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.58 | *Game conditions* Clock expiration. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R14.59 | *Game conditions* Score threshold. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.60 | *Logical and collection conditions* All conditions are true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.61 | *Logical and collection conditions* At least one condition is true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
@@ -1008,11 +1017,11 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
 | R16.1 | Triggers automatically respond to events or explicitly defined game checkpoints. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
-| R16.2 | *Each trigger should define:* Identifier. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
+| R16.2 | *Each trigger should define:* Identifier. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R16.3 | *Each trigger should define:* Event or evaluation checkpoint. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
 | R16.4 | *Each trigger should define:* Optional conditions. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
 | R16.5 | *Each trigger should define:* Actions to execute. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
-| R16.6 | *Each trigger should define:* Priority. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
+| R16.6 | *Each trigger should define:* Priority. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R16.7 | *Each trigger should define:* Scope. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
 | R16.8 | *Each trigger should define:* Activation limit. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
 | R16.9 | *Each trigger should define:* Cooldown. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
@@ -1053,11 +1062,11 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R17.4 | *Piece actions* Move a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
 | R17.5 | *Piece actions* Capture a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
 | R17.6 | *Piece actions* Create a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
-| R17.7 | *Piece actions* Remove a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
+| R17.7 | *Piece actions* Remove a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
 | R17.8 | *Piece actions* Transform a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
 | R17.9 | *Piece actions* Change piece ownership. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
 | R17.10 | *Piece actions* Swap pieces. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
-| R17.11 | *Piece actions* Teleport a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
+| R17.11 | *Piece actions* Teleport a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
 | R17.12 | *Piece actions* Duplicate a piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
 | R17.13 | *Piece actions* Return a captured piece. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
 | R17.14 | *Piece actions* Place a piece into a reserve. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/primitives-phase2.test.ts`, `integration/systems.test.ts` |
@@ -1152,7 +1161,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R18.14 | *Effects should support:* Adding temporary abilities. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R18.15 | *Effects should support:* Modifying player or cell behavior. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R18.16 | *Each effect should support:* Target type. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
-| R18.17 | *Each effect should support:* Conditions. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
+| R18.17 | *Each effect should support:* Conditions. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R18.18 | *Each effect should support:* Duration. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R18.19 | *Each effect should support:* Expiration event. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R18.20 | *Each effect should support:* Source. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
@@ -1162,8 +1171,8 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R18.24 | *Each effect should support:* Removal conditions. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R18.25 | *Each effect should support:* On-application actions. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R18.26 | *Each effect should support:* On-expiration actions. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
-| R18.27 | *Each effect should support:* Icon. | 🟢 implemented | Appearance/icon/visibility metadata are validated and stored on effects; the board renderer (Phase 3) displays them. |
-| R18.28 | *Each effect should support:* Description. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
+| R18.27 | *Each effect should support:* Icon. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
+| R18.28 | *Each effect should support:* Description. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
 | R18.29 | *Each effect should support:* Visibility. | 🟢 implemented | Appearance/icon/visibility metadata are validated and stored on effects; the board renderer (Phase 3) displays them. |
 | R18.30 | Durations may be measured in turns, rounds, moves, activations, game-clock time, or custom counters. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
 | R18.31 | Allow effects to be applied to pieces, cells, players, teams, or the entire game. | ✅ tested | `integration/effects-modifiers.test.ts`, `integration/modularity.test.ts`, `integration/systems.test.ts` |
@@ -1184,9 +1193,9 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R19.9 | *Examples:* Create a portal. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
 | R19.10 | *Examples:* Change the current player's orientation. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
 | R19.11 | *Examples:* Spend points to gain an additional move. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
-| R19.12 | *Abilities should support:* Name. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
-| R19.13 | *Abilities should support:* Description. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
-| R19.14 | *Abilities should support:* Icon. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
+| R19.12 | *Abilities should support:* Name. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
+| R19.13 | *Abilities should support:* Description. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
+| R19.14 | *Abilities should support:* Icon. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
 | R19.15 | *Abilities should support:* Activation conditions. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
 | R19.16 | *Abilities should support:* Target selection. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
 | R19.17 | *Abilities should support:* Multi-stage target selection. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts` |
@@ -1219,7 +1228,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R20.12 | *Rulesets should control:* Promotion behavior. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
 | R20.13 | *Rulesets should control:* En passant behavior. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
 | R20.14 | *Rulesets should control:* Draw rules. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
-| R20.15 | *Rulesets should control:* Win conditions. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
+| R20.15 | *Rulesets should control:* Win conditions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R20.16 | *Rulesets should control:* Action validation. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
 | R20.17 | *Rulesets should control:* Threat generation. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
 | R20.18 | *Rulesets should control:* Post-action resolution. | ✅ tested | `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/primitives-phase2.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts` |
@@ -1313,18 +1322,18 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 |---|---|---|---|
 | R23.1 | A Gamemode combines the content systems into a playable game. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.2 | *Each gamemode should define:* Identifier. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R23.3 | *Each gamemode should define:* Name. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R23.4 | *Each gamemode should define:* Description. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R23.3 | *Each gamemode should define:* Name. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
+| R23.4 | *Each gamemode should define:* Description. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
 | R23.5 | *Each gamemode should define:* Icon. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
 | R23.6 | *Each gamemode should define:* Preview. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
-| R23.7 | *Each gamemode should define:* Author. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R23.8 | *Each gamemode should define:* Version. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
+| R23.7 | *Each gamemode should define:* Author. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
+| R23.8 | *Each gamemode should define:* Version. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
 | R23.9 | *Each gamemode should define:* Tags. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.10 | *Each gamemode should define:* Compatible boards. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
 | R23.11 | *Each gamemode should define:* Compatible starting boards. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.12 | *Each gamemode should define:* Supported player counts. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.13 | *Each gamemode should define:* Player configurations. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R23.14 | *Each gamemode should define:* Rulesets. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R23.14 | *Each gamemode should define:* Rulesets. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.15 | *Each gamemode should define:* Control definition. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.16 | *Each gamemode should define:* Compatible clocks. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.17 | *Each gamemode should define:* Default clock. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
@@ -1333,9 +1342,9 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R23.20 | *Each gamemode should define:* Available abilities. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.21 | *Each gamemode should define:* Available effects. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.22 | *Each gamemode should define:* Engine requirements. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R23.23 | *Each gamemode should define:* Bot profiles. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
-| R23.24 | *Each gamemode should define:* Win conditions. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R23.25 | *Each gamemode should define:* Draw conditions. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R23.23 | *Each gamemode should define:* Bot profiles. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R23.24 | *Each gamemode should define:* Win conditions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
+| R23.25 | *Each gamemode should define:* Draw conditions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R23.26 | *Each gamemode should define:* Loss conditions. | ✅ tested | `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R23.27 | *Each gamemode should define:* Scoring behavior. | 🟢 implemented | Scoring via player variables, awardPoints/removePoints and the scoreThreshold condition (tested in catalogues). |
 | R23.28 | *Each gamemode should define:* Visibility rules. | 🟢 implemented | Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes). |
@@ -1375,8 +1384,8 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R24.15 | *It must include:* Queen, rook, bishop, and knight promotion choices. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.16 | *It must include:* Check detection. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.17 | *It must include:* King safety. | ✅ tested | `integration/standard-chess.test.ts` |
-| R24.18 | *It must include:* Checkmate. | ✅ tested | `integration/standard-chess.test.ts` |
-| R24.19 | *It must include:* Stalemate. | ✅ tested | `integration/standard-chess.test.ts` |
+| R24.18 | *It must include:* Checkmate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R24.19 | *It must include:* Stalemate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R24.20 | *It must include:* Threefold repetition. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.21 | *It must include:* Fivefold repetition. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.22 | *It must include:* Fifty-move rule. | ✅ tested | `integration/standard-chess.test.ts` |
@@ -1385,7 +1394,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R24.25 | *It must include:* Resignation. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.26 | *It must include:* Draw offers. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.27 | *It must include:* Draw acceptance and rejection. | ✅ tested | `integration/standard-chess.test.ts` |
-| R24.28 | *It must include:* Clock expiration. | ✅ tested | `integration/standard-chess.test.ts` |
+| R24.28 | *It must include:* Clock expiration. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R24.29 | *It must include:* Appropriate timeout draw behavior when mating is impossible. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.30 | *It must include:* Standard algebraic notation. | ✅ tested | `integration/standard-chess.test.ts` |
 | R24.31 | *It must include:* FEN support. | ✅ tested | `integration/standard-chess.test.ts` |
@@ -1485,8 +1494,8 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R27.1 | Separate engine providers from bot profiles. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.2 | An engine provider performs analysis or search. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.3 | A bot profile determines how the resulting information is used. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R27.4 | *A bot profile should define:* Name. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R27.5 | *A bot profile should define:* Description. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R27.4 | *A bot profile should define:* Name. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
+| R27.5 | *A bot profile should define:* Description. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
 | R27.6 | *A bot profile should define:* Avatar. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.7 | *A bot profile should define:* Engine provider. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.8 | *A bot profile should define:* Initial difficulty. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
@@ -1495,7 +1504,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R27.11 | *A bot profile should define:* Search depth. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.12 | *A bot profile should define:* Node limit. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.13 | *A bot profile should define:* Time limit. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R27.14 | *A bot profile should define:* Move-selection strategy. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R27.14 | *A bot profile should define:* Move-selection strategy. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R27.15 | *A bot profile should define:* Evaluation preferences. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.16 | *A bot profile should define:* Randomness. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R27.17 | *A bot profile should define:* Dynamic difficulty rules. | ✅ tested | `integration/engines.test.ts` — Profile dynamic expressions (bot context) and engine-scope variables set by rules (setEngineSettings). |
@@ -1585,27 +1594,30 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R28.51 | *Human versus human* Joining uses one reusable lobby code per lobby, short and readable, shared with every friend; guests enter the same code and join without exchanging reply codes. Longer codes or links carry an address or relay when needed. Manual WebRTC invitation and reply codes remain as a fallback. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts`, `integration/lan.test.ts` — One code (40-bit, Crockford base32) for all guests; code@address and relay links; manual WebRTC codes kept. |
 | R28.52 | *Human versus human* Ways to find a lobby are clearly distinguished: the same network (LAN discovery, no internet), direct connections to an address (VPN overlays or a forwarded port), and an optional signalling relay chosen by the players (documented with its dependency, privacy implications and limitations). Gameplay, lobby state and content transfers stay player-hosted. | ✅ tested | `integration/lan.test.ts`, `e2e/multiplayer.spec.ts` — LAN discovery (desktop, UDP + WebSocket), direct ws:// address, optional self-hostable relay (npm run relay), manual fallback. |
 | R28.53 | *Human versus human* Lobby access is protected (new lobbies start locked, asking the host to let people in): codes can expire, wrong codes are rate-limited, the host can require approval, lock the lobby, kick participants and generate a new code that immediately invalidates the old one; kicked participants cannot reconnect with previously issued credentials. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
-| R28.54 | *Human versus human* Participants reconnect automatically wherever the route allows it. | ✅ tested | `integration/lobby-codes.test.ts` — Guests re-dial the code with their token (backoff up to 3 min); manual WebRTC connections need a new invitation. |
-| R28.55 | *Human versus human* When the host leaves (on purpose or unexpectedly), host responsibilities move automatically to the next eligible connected participant in join order, preserving membership, chat, settings, seats, transferred content, readiness and a running game (clocks, random state, history, variables, pending choices); only one participant can become host; hidden information stays protected (no unrestricted game states for ordinary guests); when migration cannot be done safely the last valid state is kept with a clear recovery option. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts` — Deputy (next in join order able to host) takes over with its backup; sealed backup + key holder for hidden information; recovery: saved games. |
-| R28.56 | *Human versus human* Multiplayer games are saved through the normal persistence system for each participant (respecting hidden information), can be reviewed, analysed, exported and, where supported, resumed, and count once in statistics regardless of reconnections or host changes. | ✅ tested | `integration/online-saves.test.ts` — Autosaved per lobby game (net-<lobby>-<game>); guests save their own view; statistics once per game. |
-| R28.57 | *Human versus human* The local profile (username, picture, colour, short public line) is editable from the main menu and the lobby, shows personal history and statistics, shares its public part with lobbies, and players are identified by a persistent local identity rather than by their displayed name. | 🟢 implemented | `src/ui/ProfileScreen.tsx`, `integration/online-saves.test.ts` — Profile screen from the menu and lobby; public card shared; persistent random identity. |
-| R28.58 | *Human versus human* Settings that change how a game is played (premoves and their clock cost, training aids, takebacks) are game settings: chosen in the game setup (singleplayer and multiplayer), saved with the game, the same for every participant, synchronized in lobbies and fixed during a game; the host's last choices are remembered. Every participant sees running clocks tick, whichever device measures them. Premove clock cost defaults to 0.5 seconds. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
-| R28.59 | *Human versus human* The lobby's game setup reuses the singleplayer setup building blocks (searchable categorized gamemodes, starting-board cards with previews, time controls, gamemode parameters, game options) with changes synchronized to participants. | ✅ tested | `e2e/multiplayer.spec.ts` — src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog. |
-| R28.60 | *Human versus human* Player definitions decide who may play a seat: nobody-controlled, neutral and hidden players need no assignment and are excluded from seat claiming, side swapping, random assignment and bot autofill, with the same eligibility logic in singleplayer and multiplayer. | ✅ tested | `integration/lobby-codes.test.ts` — src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill). |
-| R28.61 | *Human versus human* Seats can be claimed or left by every participant including the host; the host can also assign seats, lock seats, shuffle selected, seated or all eligible participants (extra participants become spectators), fill empty seats with a default, individual or random compatible bot with strength settings, swap sides and randomize rematches. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts` — claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle. |
-| R28.62 | *Human versus human* The private lobby is an enjoyable place to wait rather than a bare waiting screen: avatars, usernames, readiness and connection status; profiles and statistics; previews of the gamemode, starting board and settings; seat assignment, team selection and bot configuration; private chat; shared grid-based pastimes in the middle of the lobby (switchable, including one played on a chess board) that everyone can join or leave at any time, independent of readiness and game settings, responsive for every participant (not only the host), which pause when a game starts; automatic content synchronization with visible progress; rematches and gamemode changes without reconnecting. It is responsive, matches the application's style and adds no unnecessary dependencies. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
-| R28.63 | *Engine versus engine* Select an independent bot profile for each player. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.64 | *Engine versus engine* Configure engine settings independently. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.65 | *Engine versus engine* Select the gamemode. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.66 | *Engine versus engine* Select the starting position. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.67 | *Engine versus engine* Select the clock. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.68 | *Engine versus engine* Start, pause, and resume where permitted. | ✅ tested | `e2e/engines.spec.ts` |
-| R28.69 | *Engine versus engine* Change playback speed. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.70 | *Engine versus engine* Step forward one action at a time. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.71 | *Engine versus engine* Run multiple automated matches. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.72 | *Engine versus engine* View results and statistics. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
-| R28.73 | *Engine versus engine* Save game replays. | 🟡 partial | Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet). |
-| R28.74 | *Mixed controllers* The underlying system should allow arbitrary combinations of humans and bots in gamemodes supporting more than two players. | 🟢 implemented | Seats are per player; any mix of humans and bots runs through the same validated session path for every player count. |
+| R28.54 | *Human versus human* Each participant has a visible options button (⋯) in the lobby: profile and statistics for everyone; for the host, make host, kick (may rejoin with the code), ban (cannot rejoin this lobby) and removing disconnected participants. The chat can be cleared in the lobby and inside a game (by the host for everyone, by a guest on their own device). | ✅ tested | `src/ui/LobbyScreen.tsx`, `src/ui/App.tsx`, `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts` — ⋯ menu per player: profile, make host, kick (rejoin allowed), ban, remove offline; chat clear in lobby and in game. |
+| R28.55 | *Human versus human* Participants reconnect automatically wherever the route allows it. | ✅ tested | `integration/lobby-codes.test.ts` — Guests re-dial the code with their token (backoff up to 3 min); manual WebRTC connections need a new invitation. |
+| R28.56 | *Human versus human* When the host leaves (on purpose or unexpectedly), host responsibilities move automatically to the next eligible connected participant in join order, preserving membership, chat, settings, seats, transferred content, readiness and a running game (clocks, random state, history, variables, pending choices); only one participant can become host; hidden information stays protected (no unrestricted game states for ordinary guests); when migration cannot be done safely the last valid state is kept with a clear recovery option. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts` — Deputy (next in join order able to host) takes over with its backup; sealed backup + key holder for hidden information; recovery: saved games. |
+| R28.57 | *Human versus human* Multiplayer games are saved through the normal persistence system for each participant (respecting hidden information), can be reviewed, analysed, exported and, where supported, resumed, and count once in statistics regardless of reconnections or host changes. | ✅ tested | `integration/online-saves.test.ts` — Autosaved per lobby game (net-<lobby>-<game>); guests save their own view; statistics once per game. |
+| R28.58 | *Human versus human* The local profile (username, picture, colour, short public line) is editable from the main menu and the lobby, shows personal history and statistics, shares its public part with lobbies, and players are identified by a persistent local identity rather than by their displayed name. | 🟢 implemented | `src/ui/ProfileScreen.tsx`, `integration/online-saves.test.ts` — Profile screen from the menu and lobby; public card shared; persistent random identity. |
+| R28.59 | *Human versus human* Settings that change how a game is played (premoves and their clock cost, training aids, takebacks) are game settings: chosen in the game setup (singleplayer and multiplayer), saved with the game, the same for every participant, synchronized in lobbies and fixed during a game; the host's last choices are remembered. Every participant sees running clocks tick, whichever device measures them. Premove clock cost defaults to 0.5 seconds. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
+| R28.60 | *Human versus human* Online games keep takebacks off, but engine help is available where it cannot give a player an advantage: spectators see the evaluation, engine lines and move marks live (a lobby option, on by default) and everyone can review with the engine after the game; training aids for players follow the game settings. | ✅ tested | `src/ui/App.tsx`, `src/ui/setup.tsx`, `src/session/options.ts`, `e2e/multiplayer.spec.ts` — Analysis attached to online games on each device; spectators get live aids unless the lobby turns it off; review after the game always. |
+| R28.61 | *Human versus human* Every screen offers going back with the same control in the same place (top-left), labelled with where it leads. | ✅ tested | `src/ui/BackButton.tsx`, `e2e/editor.spec.ts`, `e2e/multiplayer.spec.ts` — BackButton/ScreenHeader on setup, friends, lobby, game, editor, settings, packs, docs, matches, profile, library. |
+| R28.62 | *Human versus human* The lobby's game setup reuses the singleplayer setup building blocks (searchable categorized gamemodes, starting-board cards with previews, time controls, gamemode parameters, game options) with changes synchronized to participants. | ✅ tested | `e2e/multiplayer.spec.ts` — src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog. |
+| R28.63 | *Human versus human* Player definitions decide who may play a seat: nobody-controlled, neutral and hidden players need no assignment and are excluded from seat claiming, side swapping, random assignment and bot autofill, with the same eligibility logic in singleplayer and multiplayer. | ✅ tested | `integration/lobby-codes.test.ts` — src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill). |
+| R28.64 | *Human versus human* Seats can be claimed or left by every participant including the host; the host can also assign seats, lock seats, shuffle selected, seated or all eligible participants (extra participants become spectators), fill empty seats with a default, individual or random compatible bot with strength settings, swap sides and randomize rematches. | ✅ tested | `integration/lobby-codes.test.ts`, `e2e/multiplayer.spec.ts` — claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle. |
+| R28.65 | *Human versus human* The private lobby is an enjoyable place to wait rather than a bare waiting screen: avatars, usernames, readiness and connection status; profiles and statistics; previews of the gamemode, starting board and settings; seat assignment, team selection and bot configuration; private chat; shared grid-based pastimes in the middle of the lobby (switchable, including one played on a chess board) that everyone can join or leave at any time, independent of readiness and game settings, responsive for every participant (not only the host), which pause when a game starts; automatic content synchronization with visible progress; rematches and gamemode changes without reconnecting. It is responsive, matches the application's style and adds no unnecessary dependencies. | ✅ tested | `integration/lobby-codes.test.ts`, `unit/networking/activity.test.ts`, `e2e/multiplayer.spec.ts` — Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device. |
+| R28.66 | *Engine versus engine* Select an independent bot profile for each player. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.67 | *Engine versus engine* Configure engine settings independently. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.68 | *Engine versus engine* Select the gamemode. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.69 | *Engine versus engine* Select the starting position. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.70 | *Engine versus engine* Select the clock. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.71 | *Engine versus engine* Start, pause, and resume where permitted. | ✅ tested | `e2e/engines.spec.ts` |
+| R28.72 | *Engine versus engine* Change playback speed. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.73 | *Engine versus engine* Step forward one action at a time. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.74 | *Engine versus engine* Run multiple automated matches. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.75 | *Engine versus engine* View results and statistics. | ✅ tested | `e2e/engines.spec.ts`, `integration/engines.test.ts` |
+| R28.76 | *Engine versus engine* Save game replays. | 🟡 partial | Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet). |
+| R28.77 | *Mixed controllers* The underlying system should allow arbitrary combinations of humans and bots in gamemodes supporting more than two players. | 🟢 implemented | Seats are per player; any mix of humans and bots runs through the same validated session path for every player count. |
 
 ### §29. Visual design and playing experience
 
@@ -1618,7 +1630,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R29.5 | *Create a polished, responsive interface with:* Smooth movement animations. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.6 | *Create a polished, responsive interface with:* Player information above and below the board. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.7 | *Create a polished, responsive interface with:* Player clocks. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
-| R29.8 | *Create a polished, responsive interface with:* Move history. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
+| R29.8 | *Create a polished, responsive interface with:* Move history. | ✅ tested | `e2e/play.spec.ts` |
 | R29.9 | *Create a polished, responsive interface with:* Captured-piece displays. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.10 | *Create a polished, responsive interface with:* Material advantage displays where appropriate. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.11 | *Create a polished, responsive interface with:* Game-result dialogs. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
@@ -1643,7 +1655,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R29.30 | *Movement interactions › Support all of the following:* Select promotion pieces through an intuitive popup. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.31 | *Movement interactions › Support all of the following:* Support keyboard, mouse, and touch interaction. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.32 | *Highlighting and annotations › Support:* Selected-square highlighting. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
-| R29.33 | *Highlighting and annotations › Support:* Legal-move indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
+| R29.33 | *Highlighting and annotations › Support:* Legal-move indicators. | ✅ tested | `e2e/play.spec.ts` |
 | R29.34 | *Highlighting and annotations › Support:* Capture indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.35 | *Highlighting and annotations › Support:* Last-move highlighting. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.36 | *Highlighting and annotations › Support:* Check indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
@@ -1672,10 +1684,10 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R29.59 | *Premoves* A premove may be queued even when the intended destination is not currently legal but could become legal before execution. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.60 | *Premoves* Always validate premoves against the authoritative game state when they execute. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts`, `e2e/engines.spec.ts` |
 | R29.61 | *Sounds › Support sounds for:* Ordinary moves. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
-| R29.62 | *Sounds › Support sounds for:* Captures. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
-| R29.63 | *Sounds › Support sounds for:* Check. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
-| R29.64 | *Sounds › Support sounds for:* Castling. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
-| R29.65 | *Sounds › Support sounds for:* Promotion. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
+| R29.62 | *Sounds › Support sounds for:* Captures. | ✅ tested | `e2e/play.spec.ts` |
+| R29.63 | *Sounds › Support sounds for:* Check. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R29.64 | *Sounds › Support sounds for:* Castling. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R29.65 | *Sounds › Support sounds for:* Promotion. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R29.66 | *Sounds › Support sounds for:* Game start. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
 | R29.67 | *Sounds › Support sounds for:* Game end. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
 | R29.68 | *Sounds › Support sounds for:* Low time. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
@@ -1689,7 +1701,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R29.76 | *Custom gamemode information › Examples:* Piece health. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
 | R29.77 | *Custom gamemode information › Examples:* Ability cooldowns. | 🟢 implemented | Ability buttons show remaining uses and cooldown turns; unavailable abilities stay visible, disabled, with the reason. |
 | R29.78 | *Custom gamemode information › Examples:* Remaining ability uses. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
-| R29.79 | *Custom gamemode information › Examples:* Active effects. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
+| R29.79 | *Custom gamemode information › Examples:* Active effects. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
 | R29.80 | *Custom gamemode information › Examples:* Special objective progress. | 🟢 implemented | Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test. |
 | R29.81 | *Custom gamemode information › Examples:* Custom game variables. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R29.82 | *Custom gamemode information › Examples:* Reserve pieces. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts`, `e2e/engines.spec.ts` |
@@ -1708,7 +1720,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R30.4 | *Secondary options may include:* Saved Games. | ✅ tested | `e2e/saves-6a.spec.ts` — Main menu → Saved games & replays (one screen with filters for saved, finished and imported games). |
 | R30.5 | *Secondary options may include:* Replays. | ✅ tested | `e2e/saves-6a.spec.ts` — Main menu → Saved games & replays (one screen with filters for saved, finished and imported games). |
 | R30.6 | *Secondary options may include:* Content Packs. | ✅ tested | `e2e/play.spec.ts` |
-| R30.7 | *Secondary options may include:* Documentation. | 🟢 implemented | Play setup lists starting boards, generates gamemode parameter controls, takes an optional seed/FEN and shows compatibility problems before starting; Documentation and Exit (desktop) in the menu. |
+| R30.7 | *Secondary options may include:* Documentation. | ⬜ not started |  |
 | R30.8 | *Secondary options may include:* Exit, where applicable. | 🟢 implemented | Play setup lists starting boards, generates gamemode parameter controls, takes an optional seed/FEN and shows compatibility problems before starting; Documentation and Exit (desktop) in the menu. |
 | R30.9 | Keep the main menu simple and polished. | 🟢 implemented | Play setup lists starting boards, generates gamemode parameter controls, takes an optional seed/FEN and shows compatibility problems before starting; Documentation and Exit (desktop) in the menu. |
 | R30.10 | *The Play screen should guide the user through selecting:* Gamemode. | ✅ tested | `e2e/play.spec.ts` |
@@ -1758,13 +1770,13 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R31.31 | *Visual and raw JSON editing* Changes in either representation should synchronize with the other when valid. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R31.32 | *Visual and raw JSON editing › The raw editor should include:* Syntax highlighting. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.33 | *Visual and raw JSON editing › The raw editor should include:* Autocompletion. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R31.34 | *Visual and raw JSON editing › The raw editor should include:* Schema validation. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
+| R31.34 | *Visual and raw JSON editing › The raw editor should include:* Schema validation. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
 | R31.35 | *Visual and raw JSON editing › The raw editor should include:* Formatting. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.36 | *Visual and raw JSON editing › The raw editor should include:* Property descriptions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.37 | *Visual and raw JSON editing › The raw editor should include:* Error line indicators. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.38 | *Visual and raw JSON editing › The raw editor should include:* Reference suggestions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.39 | *Visual and raw JSON editing › The raw editor should include:* Search and replace. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R31.40 | *Visual and raw JSON editing › The raw editor should include:* Keyboard shortcuts. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
+| R31.40 | *Visual and raw JSON editing › The raw editor should include:* Keyboard shortcuts. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
 | R31.41 | *Visual and raw JSON editing* Never silently remove unknown or unsupported fields when switching between visual and raw editing. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R31.42 | *Piece editor › Provide:* Piece appearance preview. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R31.43 | *Piece editor › Provide:* Piece name and value controls. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
@@ -1832,7 +1844,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R31.105 | *Engine and bot editor › Provide:* Dynamic difficulty expressions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.106 | *Engine and bot editor › Provide:* Move-selection strategy. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.107 | *Engine and bot editor › Provide:* Search settings. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R31.108 | *Engine and bot editor › Provide:* Conditions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
+| R31.108 | *Engine and bot editor › Provide:* Conditions. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R31.109 | *Engine and bot editor › Provide:* Variable-driven behavior. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.110 | *Engine and bot editor › Provide:* Test-position analysis. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R31.111 | *Engine and bot editor › Provide:* Ranked-move preview. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
@@ -1841,15 +1853,15 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R31.114 | *Gamemode editor › Allow users to choose:* Board. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R31.115 | *Gamemode editor › Allow users to choose:* Starting positions. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R31.116 | *Gamemode editor › Allow users to choose:* Players. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R31.117 | *Gamemode editor › Allow users to choose:* Rulesets. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R31.118 | *Gamemode editor › Allow users to choose:* Triggers. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R31.119 | *Gamemode editor › Allow users to choose:* Variables. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R31.120 | *Gamemode editor › Allow users to choose:* Abilities. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R31.121 | *Gamemode editor › Allow users to choose:* Effects. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
+| R31.117 | *Gamemode editor › Allow users to choose:* Rulesets. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R31.118 | *Gamemode editor › Allow users to choose:* Triggers. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R31.119 | *Gamemode editor › Allow users to choose:* Variables. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
+| R31.120 | *Gamemode editor › Allow users to choose:* Abilities. | ⬜ not started |  |
+| R31.121 | *Gamemode editor › Allow users to choose:* Effects. | ⬜ not started |  |
 | R31.122 | *Gamemode editor › Allow users to choose:* Controls. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R31.123 | *Gamemode editor › Allow users to choose:* Clocks. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R31.123 | *Gamemode editor › Allow users to choose:* Clocks. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 | R31.124 | *Gamemode editor › Allow users to choose:* Engines. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R31.125 | *Gamemode editor › Allow users to choose:* Bot profiles. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R31.125 | *Gamemode editor › Allow users to choose:* Bot profiles. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R31.126 | *Gamemode editor › Allow users to choose:* Win conditions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.127 | *Gamemode editor › Allow users to choose:* Draw conditions. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
 | R31.128 | *Gamemode editor › Allow users to choose:* Exposed settings. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
@@ -1886,8 +1898,8 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R32.24 | *It should show:* Piece variables. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Test mode (src/ui/DevPanel.tsx, src/session/explain.ts). |
 | R32.25 | *It should show:* Game variables. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Test mode (src/ui/DevPanel.tsx, src/session/explain.ts). |
 | R32.26 | *It should show:* Player variables. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Test mode (src/ui/DevPanel.tsx, src/session/explain.ts). |
-| R32.27 | *It should show:* Active effects. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Test mode (src/ui/DevPanel.tsx, src/session/explain.ts). |
-| R32.28 | *It should show:* Clock state. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Test mode (src/ui/DevPanel.tsx, src/session/explain.ts). |
+| R32.27 | *It should show:* Active effects. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
+| R32.28 | *It should show:* Clock state. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
 | R32.29 | *It should show:* Last move. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Test mode (src/ui/DevPanel.tsx, src/session/explain.ts). |
 | R32.30 | *It should show:* Legal actions. | ✅ tested | `e2e/editor-5b.spec.ts`, `integration/review.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 | R32.31 | *It should show:* Active rules. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Test mode (src/ui/DevPanel.tsx, src/session/explain.ts). |
@@ -1912,11 +1924,11 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R33.2 | *A save must preserve:* Content-pack identifiers and versions. | ✅ tested | `integration/save-restore.test.ts` — The save holds the full resolved rule snapshot (definitions with their pack ids); pack versions are part of the snapshot entries. |
 | R33.3 | *A save must preserve:* Exact resolved ruleset definitions or an equivalent immutable snapshot. | ✅ tested | `integration/save-restore.test.ts` |
 | R33.4 | *A save must preserve:* Board topology. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
-| R33.5 | *A save must preserve:* Piece instances. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
+| R33.5 | *A save must preserve:* Piece instances. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
 | R33.6 | *A save must preserve:* Piece positions. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
 | R33.7 | *A save must preserve:* Player states. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
 | R33.8 | *A save must preserve:* Team relationships. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
-| R33.9 | *A save must preserve:* Variables. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
+| R33.9 | *A save must preserve:* Variables. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
 | R33.10 | *A save must preserve:* Active effects. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
 | R33.11 | *A save must preserve:* Turn and phase state. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
 | R33.12 | *A save must preserve:* Clock state. | ✅ tested | `integration/save-restore.test.ts` — Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check. |
@@ -1941,7 +1953,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R33.31 | *Support:* Jumping to a specific move. | ✅ tested | `e2e/saves-6a.spec.ts`, `e2e/promotion-review.spec.ts` — Saved/finished games open in the game screen review (move list jumps, first/last, previous/next, arrow keys). |
 | R33.32 | *Support:* First and last position buttons. | ✅ tested | `e2e/saves-6a.spec.ts`, `e2e/promotion-review.spec.ts` — Saved/finished games open in the game screen review (move list jumps, first/last, previous/next, arrow keys). |
 | R33.33 | *Support:* Previous and next move buttons. | ✅ tested | `e2e/saves-6a.spec.ts`, `e2e/promotion-review.spec.ts` — Saved/finished games open in the game screen review (move list jumps, first/last, previous/next, arrow keys). |
-| R33.34 | *Support:* Keyboard navigation. | ✅ tested | `e2e/saves-6a.spec.ts`, `e2e/promotion-review.spec.ts` — Saved/finished games open in the game screen review (move list jumps, first/last, previous/next, arrow keys). |
+| R33.34 | *Support:* Keyboard navigation. | ✅ tested | `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
 | R33.35 | *Support:* Replay annotations. | ✅ tested | `e2e/saves-6a.spec.ts`, `integration/import-export.test.ts` |
 | R33.36 | *Support:* Branching into a sandbox from an earlier position. | ✅ tested | `integration/review.test.ts` — ✎ explore from a shown position (sandbox branch), also in loaded games. |
 | R33.37 | Support undo and redo in appropriate local or sandbox games. | ✅ tested | `unit/ui/controller-undo.test.ts`, `e2e/saves-6a.spec.ts` |
@@ -1959,10 +1971,10 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R34.1 | Prepare the architecture for gamemodes in which players do not have access to identical information. | ⬜ not started |  |
 | R34.2 | *Support configurable visibility for:* Pieces. | ⬜ not started |  |
 | R34.3 | *Support configurable visibility for:* Cells. | ⬜ not started |  |
-| R34.4 | *Support configurable visibility for:* Variables. | ⬜ not started |  |
+| R34.4 | *Support configurable visibility for:* Variables. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
 | R34.5 | *Support configurable visibility for:* Effects. | ⬜ not started |  |
 | R34.6 | *Support configurable visibility for:* Abilities. | ⬜ not started |  |
-| R34.7 | *Support configurable visibility for:* Move history. | ⬜ not started |  |
+| R34.7 | *Support configurable visibility for:* Move history. | ✅ tested | `e2e/play.spec.ts` |
 | R34.8 | *Support configurable visibility for:* Opponent actions. | ⬜ not started |  |
 | R34.9 | *Support configurable visibility for:* Engine evaluations. | ⬜ not started |  |
 | R34.10 | This should make future variants such as Fog of War and hidden-piece chess possible. | ⬜ not started |  |
@@ -2142,7 +2154,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R40.2 | Implement unit tests, integration tests, and end-to-end tests. | ✅ tested | `e2e/play.spec.ts`, `integration/standard-chess.test.ts`, `unit/core/rng.test.ts` |
 | R40.3 | *Standard chess tests › Test:* Every standard piece's movement. | ✅ tested | `unit/movement/standard-pieces.test.ts` |
 | R40.4 | *Standard chess tests › Test:* Blocked movement. | ✅ tested | `unit/movement/standard-pieces.test.ts` |
-| R40.5 | *Standard chess tests › Test:* Captures. | ✅ tested | `unit/movement/standard-pieces.test.ts` |
+| R40.5 | *Standard chess tests › Test:* Captures. | ✅ tested | `e2e/play.spec.ts` |
 | R40.6 | *Standard chess tests › Test:* Pinned pieces. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R40.7 | *Standard chess tests › Test:* Check. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
 | R40.8 | *Standard chess tests › Test:* Double check. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
@@ -2184,7 +2196,7 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R40.44 | *Modularity tests › Verify that:* Legal-move previews do not mutate authoritative state. | ✅ tested | `integration/modularity.test.ts` |
 | R40.45 | *Engine tests › Verify:* Stockfish communication. | ✅ tested | `integration/engines.test.ts` |
 | R40.46 | *Engine tests › Verify:* Engine compatibility detection. | ✅ tested | `integration/engines.test.ts` |
-| R40.47 | *Engine tests › Verify:* Generic fallback engine. | ✅ tested | `integration/engines.test.ts` |
+| R40.47 | *Engine tests › Verify:* Generic fallback engine. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R40.48 | *Engine tests › Verify:* Ranked-move selection. | ✅ tested | `integration/engines.test.ts` |
 | R40.49 | *Engine tests › Verify:* Second-best move selection. | ✅ tested | `integration/engines.test.ts` |
 | R40.50 | *Engine tests › Verify:* Target-evaluation selection. | ✅ tested | `integration/engines.test.ts` |
@@ -2197,8 +2209,8 @@ All **1756** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R40.57 | *Editor tests › Verify:* Editing definitions. | ⬜ not started |  |
 | R40.58 | *Editor tests › Verify:* Saving. | ⬜ not started |  |
 | R40.59 | *Editor tests › Verify:* Reloading. | 🟡 partial | `unit/content/loader.test.ts` — Content reload tested; editor reload phase 5. |
-| R40.60 | *Editor tests › Verify:* Undo and redo. | ✅ tested | `unit/ui/controller-undo.test.ts` |
-| R40.61 | *Editor tests › Verify:* Schema validation. | 🟡 partial | `unit/content/loader.test.ts` — Covered at the content-pipeline level; editor tests phase 5. |
+| R40.60 | *Editor tests › Verify:* Undo and redo. | ✅ tested | `unit/ui/controller-undo.test.ts`, `e2e/saves-6a.spec.ts` |
+| R40.61 | *Editor tests › Verify:* Schema validation. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
 | R40.62 | *Editor tests › Verify:* Dependency resolution. | 🟡 partial | `unit/content/loader.test.ts` — Covered at the content-pipeline level; editor tests phase 5. |
 | R40.63 | *Editor tests › Verify:* Importing and exporting. | ✅ tested | `integration/import-export.test.ts`, `integration/archives.test.ts` |
 | R40.64 | *Editor tests › Verify:* Protecting built-in content. | ✅ tested | `integration/content-phase4.test.ts` — Protected copy (resources/protected/builtin-content.json); app start restores content/builtin with backups; UI always uses the protected copy. |

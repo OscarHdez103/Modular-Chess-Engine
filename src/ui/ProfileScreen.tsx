@@ -3,6 +3,7 @@
  * personal game history. Profiles are local: no account. Lobbies see the public part (name,
  * picture, colour, line, totals) and tell players apart by the profile's random identity.
  */
+import { BackButton, ScreenHeader } from "./BackButton.js";
 import { useCallback, useEffect, useState } from "react";
 import type { GameLibrary, Profile, ProfileStore } from "../persistence/store.js";
 import type { SaveMeta } from "../persistence/save.js";
@@ -38,7 +39,7 @@ async function imageToAvatar(data: Uint8Array, type: string): Promise<string> {
   return c.toDataURL("image/png");
 }
 
-export function ProfileScreen({ profiles, library, onBack, onOpenGame, onChanged }: { profiles: ProfileStore; library: GameLibrary; onBack: () => void; onOpenGame?: (id: string) => void; onChanged?: (p: Profile) => void }) {
+export function ProfileScreen({ profiles, library, onBack, backLabel, onOpenGame, onChanged }: { profiles: ProfileStore; library: GameLibrary; onBack: () => void; backLabel?: string; onOpenGame?: (id: string) => void; onChanged?: (p: Profile) => void }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [all, setAll] = useState<Profile[]>([]);
   const [games, setGames] = useState<SaveMeta[]>([]);
@@ -68,18 +69,14 @@ export function ProfileScreen({ profiles, library, onBack, onOpenGame, onChanged
   const oppName = (k: string) => (k.startsWith("bot:") ? `🤖 ${k.slice(4).split("/").pop()}` : k.startsWith("human:") ? `👥 ${k.slice(6)}` : k === "human" ? "👤 Local player" : k);
   return (
     <div className="profile-screen" data-testid="profile-screen">
-      <header className="library-head">
-        <h2>Profile</h2>
-        <div className="row">
+      <ScreenHeader back={<BackButton label={backLabel ?? "Menu"} onClick={onBack} testId="profile-back" />} title="Profile">
           {all.length > 1 && (
             <select value={profile.id} aria-label="Profile" onChange={(e) => void act(() => profiles.select(e.target.value))} data-testid="profile-switch">
               {all.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           )}
           <button className="btn-ghost btn-sm" onClick={() => void act(async () => profiles.create(`Player ${all.length + 1}`))}>+ New profile</button>
-          <button className="btn-ghost btn-sm" onClick={onBack} data-testid="profile-back">Back</button>
-        </div>
-      </header>
+      </ScreenHeader>
       {error && <div className="error small" role="alert">{error}</div>}
       <div className="pf-grid">
         <section className="lb-card pf-card">

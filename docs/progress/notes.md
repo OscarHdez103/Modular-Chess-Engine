@@ -342,3 +342,12 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - `.github/workflows/pages.yml` builds (`npm run build:web`) and publishes `dist/renderer` on every push to master/main, after typecheck and content validation. Verified from a clean `npm ci` copy.
 - `src/platform/web/public/coi-sw.js` + `isolate()` in `src/platform/web/main.tsx` give cross-origin isolation on header-less hosting (one reload on first visit); tested on a sub-path static server: `crossOriginIsolated` true, app renders. Falls back to rendering without it if service workers fail.
 - Guide: docs/guides/web-version.md. User still has to set Settings → Pages → Source: GitHub Actions and push.
+
+## Phase 6 fixes (2026-12-11, second round)
+- Lobby: the "…" next to players was the not-ready chip; it now reads "not ready" and a real ⋯ button opens profile + host actions (make host, kick = may rejoin, ban, remove offline players), with confirmation. `LobbyHost.kick(id, ban)` already supported both.
+- Knight rush / Territory: moves carry a sequence number; the host acknowledges every handled move (applied or refused) in `ActivityView.acks`, and the device drops exactly those predictions in order (previously: matched by cell with a 1.2 s expiry, which rolled back fast moves). Host pace 10 moves/s, client 120 ms.
+- Online games attach the analysis engine on each device: spectators get live aids (lobby option `spectatorAids`, default on), everyone reviews after the game. Aid chips in the options editor are always clickable.
+- A host change no longer pulls a player who went to the lobby back to the game screen (same game id).
+- In-game chat has 🧹 clear (shared `useChatLines`).
+- `BackButton`/`ScreenHeader` (src/ui/BackButton.tsx): one back control, top-left, on every screen.
+- Dependencies: vitest 3 → 5 (fixes 2 critical tinypool + 1 moderate @vitest/mocker advisories), patch updates; `npm audit`: 0 vulnerabilities (app and worker).

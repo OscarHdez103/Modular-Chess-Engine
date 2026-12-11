@@ -1,4 +1,5 @@
 /** Main menu, play setup, settings, content packs and documentation screens (spec §30, §39). */
+import { BackButton, ScreenHeader } from "./BackButton.js";
 import { DefIcon } from "./DefIcon.js";
 import { BoardPicker, GamemodePicker, GameOptionsEditor, RulesEditor, TimeControlPicker, type Param } from "./setup.js";
 import { DEFAULT_GAME_OPTIONS, normalizeGameOptions, type GameOptions } from "../session/options.js";
@@ -182,8 +183,8 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
 
   return (
     <div className="setup" data-testid="play-setup">
+      <ScreenHeader back={<BackButton onClick={onBack} testId="setup-back" />} title="New game" />
       <div className="panel">
-        <h2>New game</h2>
         <h3>Game mode</h3>
         <GamemodePicker registry={registry} value={gm} onPick={pick} />
         {compat.length === 0 && <BoardPicker runtime={runtime} registry={registry} gamemode={gm} value={board} onPick={(b) => { setBoard(b); setFen(""); }} theme={theme} overridden={!!fen.trim()} />}
@@ -311,7 +312,6 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
         </details>
         {compat.length > 0 && <div className="error small" role="alert">{compat.map((c, i) => <div key={i}>{c}</div>)}</div>}
         <div className="start-bar">
-          <button className="btn-ghost" onClick={onBack}>← Back</button>
           <button className="btn-primary" data-testid="setup-start" disabled={compat.length > 0} onClick={start}>Start game</button>
         </div>
       </div>
@@ -358,10 +358,7 @@ export function SettingsPanel({ registry, settings, onChange, onBack, inGame }: 
   );
   return (
     <div className={`settings${inGame ? " in-game" : ""}`} data-testid="settings">
-      <div className="settings-head">
-        <h2>Settings</h2>
-        <button className="btn-primary btn-sm" data-testid="settings-back" onClick={onBack}>{inGame ? "Back to game" : "Done"}</button>
-      </div>
+      <ScreenHeader back={<BackButton label={inGame ? "Game" : "Menu"} onClick={onBack} testId="settings-back" />} title="Settings" sub="Changes are saved as you make them" />
       <nav className="tabs" role="tablist">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} className="tab" data-testid={`tab-${t.id}`} onClick={() => setTab(t.id)}>
@@ -487,7 +484,7 @@ export function PacksScreen({ registry, onBack, onToggle, onExportArchive, onImp
   };
   return (
     <div className="settings" data-testid="packs">
-      <h2>Content packs</h2>
+      <ScreenHeader back={<BackButton onClick={onBack} testId="packs-back" />} title="Content packs" />
       <p className="muted small">Switch packs on or off; the choice is remembered. A pack that needs a switched-off pack is switched off with it. Standard Chess is required and always on.</p>
       <table className="packs">
         <thead><tr><th>On</th><th>Pack</th><th>Version</th><th>Status</th><th>Needs</th><th>Definitions</th><th>Problems</th>{onExportArchive ? <th>Share</th> : null}</tr></thead>
@@ -546,7 +543,6 @@ export function PacksScreen({ registry, onBack, onToggle, onExportArchive, onImp
           </div>
         </div>
       )}
-      <button onClick={onBack}>Back</button>
     </div>
   );
 }
@@ -555,9 +551,12 @@ export function DocsScreen({ docs, onBack }: { docs: Record<string, string>; onB
   const names = Object.keys(docs).sort();
   const [cur, setCur] = useState(names[0] ?? "");
   return (
-    <div className="docs">
-      <nav>{names.map((n) => <button key={n} className={n === cur ? "sel" : ""} onClick={() => setCur(n)}>{n}</button>)}<button onClick={onBack}>Back</button></nav>
-      <pre>{docs[cur] ?? "No documentation bundled."}</pre>
+    <div className="docs-screen" data-testid="docs">
+      <ScreenHeader back={<BackButton onClick={onBack} testId="docs-back" />} title="Docs" />
+      <div className="docs">
+        <nav>{names.map((n) => <button key={n} className={n === cur ? "sel" : ""} onClick={() => setCur(n)}>{n}</button>)}</nav>
+        <pre>{docs[cur] ?? "No documentation bundled."}</pre>
+      </div>
     </div>
   );
 }

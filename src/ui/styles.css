@@ -475,7 +475,7 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .lb-activities .tabs button { background: transparent; border-radius: 999px; padding: 4px 12px; }
 .lb-activities .tabs button.sel { background: var(--accent); color: #fff; }
 .net-chat { display: flex; flex-direction: column; gap: 3px; padding: 6px 10px; border-top: 1px solid rgba(255,255,255,.06); }
-.net-chat input { width: 100%; }
+.net-chat input { flex: 1; min-width: 0; }
 /* Game options (shared by local setup and lobby) */
 .game-options { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
 .game-options .opt-card { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
@@ -628,3 +628,32 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .lb-game { min-width: 0; }
 .lb-summary { grid-template-columns: 110px minmax(0, 1fr); }
 .lb-summary .chips { flex-wrap: wrap; }
+
+/* Lobby player options (⋯) */
+.lb-more { width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 4px; transition: background .15s, border-color .15s; }
+.lb-more:hover, .lb-more.on { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); }
+.lb-more:focus-visible { outline: 2px solid var(--accent, #81b64c); outline-offset: 2px; }
+.chip.muted { opacity: .6; }
+.lb-pop-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lb-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+
+/* ── Back navigation: one look and one place (top-left) on every screen ── */
+.btn-back { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 7px 14px 7px 9px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); color: var(--text); font-weight: 600; font-size: .92em; line-height: 1; box-shadow: none; transition: background .15s, border-color .15s; }
+.btn-back svg { transition: transform .15s; }
+.btn-back:hover:not(:disabled) { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.3); filter: none; }
+.btn-back:hover:not(:disabled) svg { transform: translateX(-2px); }
+.screen-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; min-height: 36px; }
+.screen-head .screen-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.screen-head h2 { margin: 0; font-size: 1.5em; line-height: 1.15; }
+.screen-head .screen-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.screen-wrap { max-width: 1180px; margin: 0 auto; }
+.setup > .screen-head { grid-column: 1 / -1; margin-bottom: 0; }
+.setup:has(> .screen-head) { grid-template-rows: auto minmax(0, 1fr); }
+.docs-screen { display: flex; flex-direction: column; height: calc(100vh - 28px); }
+.docs-screen .docs { height: auto; flex: 1; min-height: 0; }
+.game-back { position: absolute; top: 12px; left: 14px; z-index: 5; }
+.lb-head { justify-content: flex-start; gap: 14px; }
+.lb-head .lb-title { flex: 1; min-width: 0; }
+.game-nav { flex: none; align-self: flex-start; }
+/* Wide screens: the game's back button sits in the screen's top-left corner like everywhere else. */
+@media (min-width: 1100px) { .game { position: relative; } .game > .game-nav { position: absolute; top: 0; left: 0; z-index: 5; } }

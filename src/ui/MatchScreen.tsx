@@ -1,4 +1,5 @@
 /** Automated engine-versus-engine matches with results and statistics (spec §28 R28.29–R28.30). */
+import { BackButton, ScreenHeader } from "./BackButton.js";
 import { useMemo, useRef, useState } from "react";
 import type { ContentRegistry } from "../content/registry.js";
 import { runMatch, type MatchGame, type MatchStats } from "../engines/batch.js";
@@ -66,8 +67,8 @@ export function MatchScreen({ runtime, registry, platform, resources, onBack }: 
 
   return (
     <div className="setup match" data-testid="match-screen">
+      <ScreenHeader back={<BackButton onClick={onBack} disabled={running} title={running ? "Cancel the match first" : undefined} testId="match-back" />} title="Engine matches" />
       <div className="panel">
-        <h2>Engine matches</h2>
         <p className="muted small">Bots play a series of games against each other, alternating sides. Every action goes through the rules engine.</p>
         <label>
           Game mode
@@ -100,7 +101,6 @@ export function MatchScreen({ runtime, registry, platform, resources, onBack }: 
         </div>
         {!bots.every((b) => ok(b.profile)) && <div className="warn small">A selected bot cannot play this gamemode.</div>}
         <div className="start-bar">
-          <button className="btn-ghost" onClick={onBack} disabled={running}>Back</button>
           {running ? <button className="btn-danger" onClick={() => abort.current?.abort()} data-testid="match-cancel">Cancel</button> : <button className="btn-primary" disabled={!bots.every((b) => ok(b.profile))} onClick={() => void start()} data-testid="match-start">Start match</button>}
         </div>
         {error && <div className="error small" role="alert">{error}</div>}

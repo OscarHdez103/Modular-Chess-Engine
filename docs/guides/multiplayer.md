@@ -69,8 +69,13 @@ contain network addresses). None is built in or used unless you enter one.
   lets you **Let in** or **Decline** them. Turn **Ask me** off while locked to refuse everyone new;
   **🔓 Open** with Ask me off lets anyone with the code straight in. Reconnections always work.
 * **↻ New code:** the old code stops working immediately.
-* **Remove** (in a player's profile card): they are banned from this lobby by their profile identity
-  and reconnection token, so they cannot come back automatically.
+* **The ⋯ button on each player** opens their profile and statistics. The host also gets:
+  * **👑 Make host** — hands the lobby over (you stay as a guest).
+  * **Kick** — removes them; they can join again with the code.
+  * **Ban** — removes them and refuses their profile identity and reconnection token in this lobby.
+  * **Remove from lobby** (disconnected players) — frees their seat and drops them from the list.
+* **🧹 Clear** empties the chat — for everyone when the host does it, on your own device otherwise.
+  The same button sits next to the chat box inside a game.
 
 ## Reconnection and host changes
 
@@ -125,7 +130,12 @@ stops answering. Every device shows the running clock ticking from when the turn
 Premoves (and their clock cost, default 0.5 s), takebacks and training aids belong to the game, not
 to each player: the host chooses them in the setup, everyone gets the same, they are saved with the
 game and cannot change during it. Takebacks are never available online. The host's last choices are
-remembered. Personal settings (theme, sounds, board look, whether *you* use premoves) stay personal.
+remembered.
+
+Engine help online: training aids for the players follow the game options. **👁 Evaluation for
+spectators** (on by default) gives people who are watching the evaluation bar, engine lines and move
+marks while the game runs. After a game everyone can review it with the engine. The engine runs on
+each device (nothing is sent to anyone); games with hidden information are analysed only once over. Personal settings (theme, sounds, board look, whether *you* use premoves) stay personal.
 
 ## Saves and profiles
 

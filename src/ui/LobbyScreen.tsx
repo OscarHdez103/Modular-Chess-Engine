@@ -4,6 +4,7 @@
  * blocks as local games), seats with claiming, locking, shuffling and bot autofill; chat;
  * automatic reconnection and host changes. Host controls appear only for the host.
  */
+import { BackButton } from "./BackButton.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ContentRegistry } from "../content/registry.js";
 import type { JsonValue } from "../core/json.js";
@@ -81,8 +82,8 @@ export function LobbyScreen({ peer, runtime, registry, settings, theme, onLeave,
   if (!lobby) {
     return (
       <div className="lobby" data-testid="lobby">
+        <header className="lb-head"><BackButton onClick={onLeave} describe="Cancel and go back to the menu" testId="lobby-leave" /></header>
         <div className="lb-card">{peer.status === "pending" ? "Waiting for the host to let you in…" : "Connecting to the lobby…"}</div>
-        <button className="btn-ghost" onClick={onLeave}>Cancel</button>
       </div>
     );
   }
@@ -93,14 +94,14 @@ export function LobbyScreen({ peer, runtime, registry, settings, theme, onLeave,
   return (
     <div className="lobby" data-testid="lobby">
       <header className="lb-head">
-        <div>
+        <BackButton label={isHost ? "Close lobby" : "Leave lobby"} describe={isHost ? "Close the lobby and go back to the menu" : "Leave the lobby and go back to the menu"} onClick={onLeave} testId="lobby-leave" />
+        <div className="lb-title">
           <h2>{lobby.name}</h2>
           <div className="muted small">{isHost ? "You are the host · only you need the content packs" : `Hosted by ${lobby.participants.find((p) => p.host)?.profile.name ?? "?"}`}{lobby.epoch > 1 ? " · the host changed during this lobby" : ""}</div>
         </div>
         <CodeChip peer={peer} lobby={lobby} onError={setError} />
         <div className="row">
           {gameRunning && <button className="btn-primary" onClick={onOpenGame} data-testid="lobby-open-game">▶ Back to the game</button>}
-          <button className="btn-ghost" onClick={onLeave} data-testid="lobby-leave">{isHost ? "Close lobby" : "Leave"}</button>
         </div>
       </header>
       {peer.status === "reconnecting" && <div className="notice warn" data-testid="lobby-reconnecting">Connection lost — reconnecting automatically…</div>}
@@ -226,9 +227,25 @@ function ManualInvite({ host, settings }: { host: LobbyHost; settings: Settings 
 
 function PlayerRow({ p, me, host, deputy, onError, onHandOver }: { p: ParticipantView; me: boolean; host: LobbyHost | null; deputy: boolean; onError(e: string): void; onHandOver(): void }) {
   const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState<"kick" | "ban" | null>(null);
+  const ref = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) { setOpen(false); setConfirm(null); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); setConfirm(null); } };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
   const s = p.profile.stats;
+  const manage = !!host && !me && !p.pending;
+  const remove = (ban: boolean) => {
+    try { host?.kick(p.id, ban); } catch (e) { onError((e as Error).message); }
+    setOpen(false);
+    setConfirm(null);
+  };
   return (
-    <li className={`lb-player${p.connected ? "" : " offline"}${p.pending ? " pending" : ""}`} data-testid={`player-${p.profile.name}`}>
+    <li ref={ref} className={`lb-player${p.connected ? "" : " offline"}${p.pending ? " pending" : ""}`} data-testid={`player-${p.profile.name}`}>
       <button className="lb-who" onClick={() => setOpen(!open)} title="Profile">
         <ProfileAvatar avatar={p.profile.avatar} color={p.profile.color} size={36} />
       </button>
@@ -239,11 +256,11 @@ function PlayerRow({ p, me, host, deputy, onError, onHandOver }: { p: Participan
           {p.host && <span className="chip host">host</span>}
           {deputy && <span className="chip" title="Takes over if the host leaves">next host</span>}
         </div>
-        <div className="muted small">{p.pending ? "wants to join" : p.seats.length ? `plays ${p.seats.join(", ")}` : "watching"}{p.latencyMs !== undefined ? ` · ${p.latencyMs} ms` : ""}</div>
+        <div className="muted small">{p.pending ? "wants to join" : !p.connected ? "offline" : p.seats.length ? `plays ${p.seats.join(", ")}` : "watching"}{p.latencyMs !== undefined && p.connected ? ` · ${p.latencyMs} ms` : ""}</div>
       </div>
       <div className="state">
         {p.content === "syncing" && !p.pending && <span className="chip warn" title="Receiving the game's content">⟳</span>}
-        {!p.host && !p.pending && <span className={`chip ${p.ready ? "ok" : ""}`}>{p.ready ? "✓ ready" : "…"}</span>}
+        {!p.host && !p.pending && <span className={`chip ${p.ready ? "ok" : "muted"}`}>{p.ready ? "✓ ready" : "not ready"}</span>}
         <i className={`dot ${p.connected ? "on" : "off"}`} title={p.connected ? "Connected" : "Disconnected"} />
         {host && !me && p.pending && (
           <>
@@ -251,18 +268,31 @@ function PlayerRow({ p, me, host, deputy, onError, onHandOver }: { p: Participan
             <button className="btn-ghost btn-sm" onClick={() => host.reject(p.id)}>✕</button>
           </>
         )}
+        {!p.pending && (
+          <button className={`lb-more${open ? " on" : ""}`} onClick={() => { setOpen(!open); setConfirm(null); }} aria-haspopup="menu" aria-expanded={open} aria-label={`Options for ${p.profile.name}`} title={manage ? "Profile and host actions" : "Profile"} data-testid={`more-${p.profile.name}`}>⋯</button>
+        )}
       </div>
       {open && (
         <div className="lb-profile-pop" data-testid={`profile-pop-${p.profile.name}`}>
           <ProfileAvatar avatar={p.profile.avatar} color={p.profile.color} size={64} />
-          <div>
+          <div className="lb-pop-body">
             <b>{p.profile.name}</b>
             {p.profile.motto && <div className="small">“{p.profile.motto}”</div>}
             <div className="muted small">{s ? `${s.games} games · ${s.wins} W · ${s.draws} D · ${s.losses} L` : "No statistics shared"}</div>
-            {host && !me && !p.pending && (
-              <div className="row">
-                {p.connected && p.canHost !== false && <button className="btn-ghost btn-sm" onClick={() => { setOpen(false); onHandOver(); }} data-testid={`make-host-${p.profile.name}`}>👑 Make host</button>}
-                <button className="btn-danger btn-sm" onClick={() => { try { host.kick(p.id); } catch (e) { onError((e as Error).message); } }} data-testid={`kick-${p.profile.name}`}>Remove</button>
+            {manage && !confirm && (
+              <div className="lb-actions" role="menu">
+                {p.connected && p.canHost !== false && <button role="menuitem" className="btn-secondary btn-sm" onClick={() => { setOpen(false); onHandOver(); }} data-testid={`make-host-${p.profile.name}`}>👑 Make host</button>}
+                {p.connected
+                  ? <button role="menuitem" className="btn-secondary btn-sm" onClick={() => setConfirm("kick")} data-testid={`kick-${p.profile.name}`} title="Removes them; they can join again with the code">Kick</button>
+                  : <button role="menuitem" className="btn-secondary btn-sm" onClick={() => remove(false)} data-testid={`kick-${p.profile.name}`} title="Removes this offline player and frees their seat">Remove from lobby</button>}
+                <button role="menuitem" className="btn-danger btn-sm" onClick={() => setConfirm("ban")} data-testid={`ban-${p.profile.name}`} title="Removes them and stops them joining this lobby again">Ban</button>
+              </div>
+            )}
+            {manage && confirm && (
+              <div className="lb-actions">
+                <span className="small">{confirm === "kick" ? `Kick ${p.profile.name}? They can rejoin with the code.` : `Ban ${p.profile.name}? They can't rejoin this lobby.`}</span>
+                <button className="btn-danger btn-sm" onClick={() => remove(confirm === "ban")} data-testid="confirm-remove">{confirm === "kick" ? "Kick" : "Ban"}</button>
+                <button className="btn-ghost btn-sm" onClick={() => setConfirm(null)}>Cancel</button>
               </div>
             )}
           </div>
@@ -272,11 +302,30 @@ function PlayerRow({ p, me, host, deputy, onError, onHandOver }: { p: Participan
   );
 }
 
+/** Guests clear the chat on their own device only (kept per lobby connection, shared by the lobby and the game). */
+const guestClears = new WeakMap<LobbyPeer, number>();
+
+/** Chat lines this device shows, and a function that clears them (for everyone when hosting). */
+export function useChatLines(peer: LobbyPeer, chat: LobbyView["chat"]): { lines: LobbyView["chat"]; clear(): void; title: string } {
+  const [, force] = useState(0);
+  const clearedAt = guestClears.get(peer) ?? 0;
+  const lines = chat.filter((l) => l.at > clearedAt);
+  return {
+    lines,
+    title: peer.host ? "Clear the chat for everyone" : "Clear the chat on this device",
+    clear: () => {
+      if (peer.host) peer.host.clearChat();
+      else {
+        guestClears.set(peer, lines.at(-1)?.at ?? clearedAt);
+        force((x) => x + 1);
+      }
+    },
+  };
+}
+
 function Chat({ peer, lobby, me }: { peer: LobbyPeer; lobby: LobbyView; me: string | null }) {
   const [text, setText] = useState("");
-  /** Guests clear their own view; the host clears the chat for everyone. */
-  const [clearedAt, setClearedAt] = useState(0);
-  const lines = lobby.chat.filter((l) => l.at > clearedAt);
+  const { lines, clear, title } = useChatLines(peer, lobby.chat);
   const say = () => {
     if (!text.trim()) return;
     if (peer.host) peer.host.say(text);
@@ -287,7 +336,7 @@ function Chat({ peer, lobby, me }: { peer: LobbyPeer; lobby: LobbyView; me: stri
     <section className="lb-card lb-chat">
       <h3>
         Chat
-        <button className="btn-ghost btn-sm lb-chat-clear" onClick={() => (peer.host ? peer.host.clearChat() : setClearedAt(lines.at(-1)?.at ?? 0))} title={peer.host ? "Clear the chat for everyone" : "Clear the chat on this device"} data-testid="chat-clear" disabled={!lines.length}>🧹 Clear</button>
+        <button className="btn-ghost btn-sm lb-chat-clear" onClick={clear} title={title} data-testid="chat-clear" disabled={!lines.length}>🧹 Clear</button>
       </h3>
       <div className="lb-chat-log" data-testid="lobby-chat">
         {lines.length === 0 && <div className="muted small">Messages appear here.</div>}
@@ -303,13 +352,15 @@ function Chat({ peer, lobby, me }: { peer: LobbyPeer; lobby: LobbyView; me: stri
 
 // ───────────────────────────── the shared pastimes ─────────────────────────────
 
-type PlayOp = { op: "join" } | { op: "leave" } | { op: "paint"; cell: number } | { op: "switch"; kind: ActivityKind };
+type PlayOp = { op: "join" } | { op: "leave" } | { op: "paint"; cell: number; seq?: number } | { op: "switch"; kind: ActivityKind };
 
 /** Lobby pastimes: switchable, with this device's own moves shown at once (the host confirms). */
 function Activity({ view, me, isHost, onPlay }: { view: ActivityView; me: string | null; isHost: boolean; onPlay(op: PlayOp): void }) {
-  const [pending, setPending] = useState<{ cell: number; at: number; kind: ActivityKind; round: number }[]>([]);
+  const [pending, setPending] = useState<{ cell: number; at: number; kind: ActivityKind; round: number; seq: number }[]>([]);
   const [, tick] = useState(0);
   const lastClick = useRef(0);
+  /** Move numbers; start from the clock so a remount never reuses numbers the host already answered. */
+  const seq = useRef(Date.now());
   useEffect(() => {
     if (view.phase !== "playing" && view.phase !== "break") return;
     const id = setInterval(() => tick((x) => x + 1), 250);
@@ -326,8 +377,9 @@ function Activity({ view, me, isHost, onPlay }: { view: ActivityView; me: string
   }, [wanted]);
   const playing = wanted ?? idx >= 0;
   const now = Date.now();
-  // Drop predictions the host has confirmed (or not confirmed within a moment).
-  const live = pending.filter((p) => p.kind === view.kind && p.round === view.round && now - p.at < 1200 && !(view.kind === "territory" ? view.grid?.[p.cell] === String.fromCharCode(97 + idx) : view.knights?.[me ?? ""] === p.cell));
+  // Drop, in order, the predictions the host has answered (applied or refused); a lost message expires.
+  const ack = (me ? view.acks?.[me] : undefined) ?? -1;
+  const live = pending.filter((p) => p.kind === view.kind && p.round === view.round && p.seq > ack && now - p.at < 4000);
   if (live.length !== pending.length) queueMicrotask(() => setPending(live));
   const remaining = Math.max(0, view.remainingMs - (view.at ? now - view.at : 0));
   const secs = Math.ceil(remaining / 1000);
@@ -335,8 +387,9 @@ function Activity({ view, me, isHost, onPlay }: { view: ActivityView; me: string
     const t = Date.now();
     if (t - lastClick.current < ACTIVITY.cooldownMs) return;
     lastClick.current = t;
-    setPending((p) => [...p, { cell, at: t, kind: view.kind, round: view.round }]);
-    onPlay({ op: "paint", cell });
+    const n = ++seq.current;
+    setPending((p) => [...p, { cell, at: t, kind: view.kind, round: view.round, seq: n }]);
+    onPlay({ op: "paint", cell, seq: n });
   };
   const sorted = [...view.players].sort((a, b) => b.score - a.score);
   const canSwitch = isHost || view.phase !== "playing";
@@ -447,6 +500,7 @@ function GameSummary({ lobby, runtime, theme, snapshot, registry }: { lobby: Lob
           <span className="chip" title="Premoves and their clock cost">{o.premoves ? `⏩ ${(o.premoveCostMs / 1000).toFixed(1)} s` : "⏩ off"}</span>
           <span className="chip" title="Takebacks are never available online">↶ no takebacks</span>
           {o.assistance && <span className="chip" title="Training aids during play">🎓 {[o.assistance.evaluation && "eval", o.assistance.moveQuality && "marks", o.assistance.suggestions && "arrows"].filter(Boolean).join(", ") || "none"}</span>}
+          <span className="chip" title="Spectators see the engine evaluation live; everyone can review with it after the game">{o.spectatorAids === false ? "👁 no eval for spectators" : "👁 eval for spectators"}</span>
           {Object.keys(st.params).length > 0 && <span className="chip">⚙ {Object.keys(st.params).length} rule options</span>}
         </div>
       </div>

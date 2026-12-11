@@ -2,6 +2,7 @@
  * Saved games and game history (spec §25, Phase 6A): continue, replay, rename, export, delete and
  * import games; the local profile with its avatar and statistics.
  */
+import { BackButton, ScreenHeader } from "./BackButton.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Runtime } from "../runtime/bootstrap.js";
 import type { GameLibrary, Profile, ProfileStore } from "../persistence/store.js";
@@ -127,14 +128,10 @@ export function LibraryScreen({ runtime, library, profiles, onOpen, onBack }: { 
   }, []);
   return (
     <div className="library" data-testid="library">
-      <header className="library-head">
-        <h2>Saved games</h2>
-        <div className="row">
+      <ScreenHeader back={<BackButton onClick={onBack} testId="library-back" />} title="Saved games">
           <button className="btn-secondary btn-sm" onClick={() => void importFile()} data-testid="library-import">⤒ Import file</button>
           <button className="btn-secondary btn-sm" onClick={() => setPasting(pasting === null ? "" : null)} data-testid="library-paste">Paste PGN / FEN</button>
-          <button className="btn-ghost btn-sm" onClick={onBack}>Back</button>
-        </div>
-      </header>
+      </ScreenHeader>
 
       {profile && (
         <section className="profile-card" data-testid="profile-card">

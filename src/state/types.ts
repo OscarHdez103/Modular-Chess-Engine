@@ -204,4 +204,6 @@ export interface GameOptions {
   takebacks: boolean;
   /** Training aids during play; null = what the gamemode allows. */
   assistance: { evaluation: boolean; moveQuality: boolean; suggestions: boolean } | null;
+  /** Online games: spectators get the evaluation, engine lines and move marks live (default true). */
+  spectatorAids?: boolean;
 }

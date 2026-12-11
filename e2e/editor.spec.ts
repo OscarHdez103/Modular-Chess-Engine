@@ -22,7 +22,7 @@ test("editor: duplicate built-in content, edit visually, save, test the gamemode
   await page.getByTestId("ed-mode-visual").click();
   await page.getByTestId("ed-test").click();
   await expect(page.getByTestId("board")).toBeVisible();
-  await expect(page.getByTestId("game-exit")).toHaveText("Back to editor");
+  await expect(page.getByTestId("game-exit")).toHaveAccessibleName("Back to editor");
   await clickMove(page, "e2", "e4");
   await page.getByTestId("game-exit").click();
   await expect(page.getByTestId("editor")).toBeVisible();

@@ -84,19 +84,21 @@
     "note": "Boards of any size/shape, 4 players with custom colours and custom piece types are covered by tests."
   },
   "R1.13": {
-    "status": "partial",
+    "status": "tested",
     "hash": "f3904b28bdb3",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "evidence": [
+      "tests/integration/standard-chess.test.ts"
+    ]
   },
   "R1.14": {
     "status": "partial",
     "hash": "89c772b262cb",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
   },
   "R1.15": {
     "status": "partial",
     "hash": "aa0ee7ed7794",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
   },
   "R1.16": {
     "status": "tested",
@@ -121,27 +123,27 @@
   "R1.18": {
     "status": "partial",
     "hash": "963114443a4d",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
   },
   "R1.19": {
     "status": "partial",
     "hash": "dd8294f7069c",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
   },
   "R1.20": {
     "status": "partial",
     "hash": "b586430df4e4",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
   },
   "R1.21": {
     "status": "partial",
     "hash": "4f77ba7652c2",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
   },
   "R1.22": {
     "status": "partial",
     "hash": "0bf699f174df",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
   },
   "R1.23": {
     "status": "partial",
@@ -444,7 +446,12 @@
     "hash": "7209985315b7",
     "evidence": [
       "tests/unit/content/loader.test.ts",
-      "tests/unit/content/snapshot.test.ts"
+      "tests/unit/expressions/expressions.test.ts",
+      "tests/unit/state/state.test.ts",
+      "tests/unit/board/board.test.ts",
+      "tests/unit/movement/standard-pieces.test.ts",
+      "tests/unit/movement/primitives.test.ts",
+      "tests/unit/events/bus.test.ts"
     ]
   },
   "R3.16": {
@@ -609,9 +616,11 @@
     "note": "Exported by `npm run schemas` to schemas/."
   },
   "R5.6": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "ede465f31e82",
-    "note": "Exported by `npm run schemas` to schemas/."
+    "evidence": [
+      "tests/unit/state/state.test.ts"
+    ]
   },
   "R5.7": {
     "status": "tested",
@@ -1200,23 +1209,28 @@
     "status": "tested",
     "hash": "224b96ece74a",
     "evidence": [
-      "tests/unit/movement/standard-pieces.test.ts",
-      "tests/unit/movement/primitives.test.ts",
-      "tests/unit/content/loader.test.ts"
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R8.3": {
     "status": "tested",
     "hash": "c08f8b94d61c",
     "evidence": [
-      "tests/unit/movement/standard-pieces.test.ts",
-      "tests/unit/movement/primitives.test.ts",
-      "tests/unit/content/loader.test.ts"
+      "tests/unit/state/state.test.ts",
+      "tests/unit/movement/primitives.test.ts"
     ]
   },
   "R8.4": {
     "status": "implemented",
-    "hash": "1ba25cb7b121"
+    "hash": "1ba25cb7b121",
+    "evidence": [
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R8.5": {
     "status": "implemented",
@@ -1252,7 +1266,7 @@
   "R8.9": {
     "status": "tested",
     "hash": "ddac42b2f46d",
-    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/\u2026) embedded at load.",
+    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/…) embedded at load.",
     "evidence": [
       "tests/integration/content-phase4.test.ts",
       "e2e/play.spec.ts"
@@ -1261,7 +1275,7 @@
   "R8.10": {
     "status": "tested",
     "hash": "14492bf43c57",
-    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/\u2026) embedded at load.",
+    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/…) embedded at load.",
     "evidence": [
       "tests/integration/content-phase4.test.ts",
       "e2e/play.spec.ts"
@@ -1330,8 +1344,9 @@
     "status": "tested",
     "hash": "c5848e4ae2a2",
     "evidence": [
-      "tests/unit/state/state.test.ts",
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts"
     ]
   },
   "R8.21": {
@@ -1346,16 +1361,18 @@
     "status": "tested",
     "hash": "4f1ac6331ed3",
     "evidence": [
-      "tests/unit/state/state.test.ts",
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts"
     ]
   },
   "R8.23": {
     "status": "tested",
     "hash": "e8d2f1c8ec6b",
     "evidence": [
-      "tests/unit/state/state.test.ts",
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts"
     ]
   },
   "R8.24": {
@@ -1830,17 +1847,18 @@
     ]
   },
   "R8.89": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "e945daf74ba7",
-    "evidence": [
-      "tests/unit/state/state.test.ts",
-      "tests/unit/movement/primitives.test.ts"
-    ]
+    "note": "Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test."
   },
   "R8.90": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "ea8bea43c83d",
-    "note": "Expressible as a piece variable."
+    "evidence": [
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/systems.test.ts"
+    ]
   },
   "R8.91": {
     "status": "partial",
@@ -1931,12 +1949,12 @@
   "R9.2": {
     "status": "implemented",
     "hash": "fc21dd91bf64",
-    "note": "Theme fields board.texture, board.terrain (terrain \u2192 asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
+    "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
   "R9.3": {
     "status": "implemented",
     "hash": "15588372f252",
-    "note": "Theme fields board.texture, board.terrain (terrain \u2192 asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
+    "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
   "R9.4": {
     "status": "implemented",
@@ -1958,9 +1976,11 @@
     "note": "Themes set the interface font family (ui.font); font files are not bundled as assets."
   },
   "R9.7": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "cc7ec80387a8",
-    "note": "Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume."
+    "evidence": [
+      "e2e/play.spec.ts"
+    ]
   },
   "R9.8": {
     "status": "implemented",
@@ -1968,9 +1988,11 @@
     "note": "Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume."
   },
   "R9.9": {
-    "status": "partial",
+    "status": "tested",
     "hash": "4ed251d6f60b",
-    "note": "Movement and board animations built in; per-piece animation styles (appearance.animations). Asset-defined animations and particle effects are not supported."
+    "evidence": [
+      "e2e/play.spec.ts"
+    ]
   },
   "R9.10": {
     "status": "partial",
@@ -1990,7 +2012,7 @@
   "R9.13": {
     "status": "implemented",
     "hash": "8b19757fc959",
-    "note": "Theme fields board.texture, board.terrain (terrain \u2192 asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
+    "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
   "R9.14": {
     "status": "tested",
@@ -2030,12 +2052,9 @@
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
   "R9.19": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "5eeee669e546",
-    "evidence": [
-      "e2e/play.spec.ts"
-    ],
-    "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
+    "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
   "R9.20": {
     "status": "tested",
@@ -2054,28 +2073,21 @@
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
   "R9.22": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "a9f615df12b5",
-    "evidence": [
-      "e2e/play.spec.ts"
-    ],
-    "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
+    "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
   "R9.23": {
     "status": "tested",
     "hash": "a681e3f6a72a",
     "evidence": [
       "e2e/play.spec.ts"
-    ],
-    "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
+    ]
   },
   "R9.24": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "764a4fa3a2a5",
-    "evidence": [
-      "e2e/play.spec.ts"
-    ],
-    "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
+    "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
   "R9.25": {
     "status": "tested",
@@ -2105,9 +2117,10 @@
     "status": "tested",
     "hash": "77686fca3e2b",
     "evidence": [
-      "e2e/play.spec.ts"
-    ],
-    "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
+      "e2e/electron.spec.ts",
+      "e2e/play.spec.ts",
+      "tests/unit/ui/controller.test.ts"
+    ]
   },
   "R9.29": {
     "status": "tested",
@@ -2120,7 +2133,7 @@
   "R9.30": {
     "status": "implemented",
     "hash": "b0938810497e",
-    "note": "Animation speed and sound set are user settings (theme-independent)."
+    "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
   "R9.31": {
     "status": "implemented",
@@ -2168,6 +2181,7 @@
     "status": "tested",
     "hash": "b3fbb9a6faba",
     "evidence": [
+      "tests/unit/board/board.test.ts",
       "tests/unit/state/state.test.ts",
       "tests/unit/movement/primitives.test.ts"
     ]
@@ -2226,9 +2240,15 @@
     ]
   },
   "R10.12": {
-    "status": "partial",
+    "status": "tested",
     "hash": "fbe50ec52847",
-    "note": "Declared in player schema; used from phases 2/4."
+    "evidence": [
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
+    ]
   },
   "R10.13": {
     "status": "partial",
@@ -2457,9 +2477,11 @@
     "status": "tested",
     "hash": "abca583cf7c5",
     "evidence": [
-      "tests/unit/board/board.test.ts",
-      "tests/unit/state/state.test.ts",
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R11.19": {
@@ -2476,16 +2498,26 @@
     "hash": "a83b4dbe709d"
   },
   "R11.21": {
-    "status": "partial",
+    "status": "tested",
     "hash": "03ef875acd3e",
     "evidence": [
-      "tests/unit/movement/primitives.test.ts"
-    ],
-    "note": "Blocked/inaccessible cells stop movement; terrain readable by rule conditions."
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/primitives-phase2.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts"
+    ]
   },
   "R11.22": {
-    "status": "not_started",
-    "hash": "738c07990a11"
+    "status": "tested",
+    "hash": "738c07990a11",
+    "evidence": [
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/primitives-phase2.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts"
+    ]
   },
   "R11.23": {
     "status": "partial",
@@ -2496,8 +2528,9 @@
     "note": "Links give portal geometry (tested); enter-to-teleport actions phase 2."
   },
   "R11.24": {
-    "status": "not_started",
-    "hash": "fc72b5b5fe67"
+    "status": "implemented",
+    "hash": "fc72b5b5fe67",
+    "note": "Appearance/icon/visibility metadata are validated and stored on effects; the board renderer (Phase 3) displays them."
   },
   "R11.25": {
     "status": "tested",
@@ -2655,7 +2688,11 @@
     "status": "tested",
     "hash": "7f1c841ba36d",
     "evidence": [
-      "tests/unit/state/state.test.ts"
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R12.4": {
@@ -2669,8 +2706,9 @@
     "status": "tested",
     "hash": "24cd9ec7ca67",
     "evidence": [
-      "tests/unit/state/state.test.ts"
-    ]
+      "tests/integration/save-restore.test.ts"
+    ],
+    "note": "Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check."
   },
   "R12.6": {
     "status": "tested",
@@ -2788,9 +2826,14 @@
     "note": "Engine side done: a setup phase can permit drops from reserves and run drafting actions (control phases + drop rule + requestChoice). Interactive placement/drafting screens come with the play UI (Phase 3 drops) and the editor (Phase 5)."
   },
   "R12.23": {
-    "status": "partial",
+    "status": "tested",
     "hash": "c5dd5b349b5b",
-    "note": "Engine side done: a setup phase can permit drops from reserves and run drafting actions (control phases + drop rule + requestChoice). Interactive placement/drafting screens come with the play UI (Phase 3 drops) and the editor (Phase 5)."
+    "evidence": [
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
+    ]
   },
   "R12.24": {
     "status": "tested",
@@ -2983,16 +3026,8 @@
     ]
   },
   "R14.2": {
-    "status": "tested",
-    "hash": "165b5757fc79",
-    "evidence": [
-      "tests/integration/chess960.test.ts",
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/effects-modifiers.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/movement/primitives.test.ts"
-    ]
+    "status": "not_started",
+    "hash": "165b5757fc79"
   },
   "R14.3": {
     "status": "tested",
@@ -3022,24 +3057,28 @@
     "status": "tested",
     "hash": "640c5e2a2cf0",
     "evidence": [
-      "tests/integration/chess960.test.ts",
+      "tests/integration/actions-catalogue.test.ts",
       "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/effects-modifiers.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
       "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R14.6": {
     "status": "tested",
     "hash": "86d8dc128931",
     "evidence": [
-      "tests/integration/chess960.test.ts",
+      "tests/integration/actions-catalogue.test.ts",
       "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/effects-modifiers.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
       "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R14.7": {
@@ -3055,28 +3094,41 @@
     ]
   },
   "R14.8": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "c1962f1af3b6",
-    "note": "Clock definitions accept conditions through triggers on clock events and control transitions; no clock field takes a condition directly yet."
+    "evidence": [
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
+    ]
   },
   "R14.9": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "33eea6cde86f",
+    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "tests/integration/chess960.test.ts",
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/effects-modifiers.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/movement/primitives.test.ts"
+      "e2e/editor-5c.spec.ts",
+      "tests/integration/editor-logic.test.ts",
+      "tests/integration/patch-5d.test.ts",
+      "e2e/patch-5d.spec.ts"
     ]
   },
   "R14.10": {
     "status": "tested",
     "hash": "46bbed5f99c1",
     "evidence": [
-      "tests/integration/engines.test.ts",
-      "e2e/engines.spec.ts"
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/editor-5c.spec.ts",
+      "tests/integration/editor-logic.test.ts",
+      "tests/integration/patch-5d.test.ts",
+      "e2e/patch-5d.spec.ts"
     ]
   },
   "R14.11": {
@@ -3088,28 +3140,12 @@
     ]
   },
   "R14.12": {
-    "status": "tested",
-    "hash": "8f24436f6096",
-    "evidence": [
-      "tests/integration/chess960.test.ts",
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/effects-modifiers.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/movement/primitives.test.ts"
-    ]
+    "status": "not_started",
+    "hash": "8f24436f6096"
   },
   "R14.13": {
-    "status": "tested",
-    "hash": "ba3c24632792",
-    "evidence": [
-      "tests/integration/chess960.test.ts",
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/effects-modifiers.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/movement/primitives.test.ts"
-    ]
+    "status": "not_started",
+    "hash": "ba3c24632792"
   },
   "R14.14": {
     "status": "tested",
@@ -3370,9 +3406,12 @@
     "status": "tested",
     "hash": "8ea8c8d248a7",
     "evidence": [
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "e2e/editor-5b.spec.ts",
+      "tests/integration/review.test.ts",
+      "e2e/editor-5c.spec.ts",
+      "tests/integration/editor-logic.test.ts",
+      "tests/integration/patch-5d.test.ts",
+      "e2e/patch-5d.spec.ts"
     ]
   },
   "R14.43": {
@@ -3388,9 +3427,9 @@
     "status": "tested",
     "hash": "92e9502665a6",
     "evidence": [
-      "tests/integration/conditions-catalogue.test.ts",
       "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/systems.test.ts",
+      "tests/unit/events/bus.test.ts"
     ]
   },
   "R14.45": {
@@ -3442,9 +3481,8 @@
     "status": "tested",
     "hash": "a9f6fa487c12",
     "evidence": [
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R14.51": {
@@ -3469,27 +3507,24 @@
     "status": "tested",
     "hash": "977140663c32",
     "evidence": [
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R14.54": {
     "status": "tested",
     "hash": "212ff7f397c3",
     "evidence": [
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R14.55": {
     "status": "tested",
     "hash": "0b9979e1d8b2",
     "evidence": [
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R14.56": {
@@ -3514,9 +3549,8 @@
     "status": "tested",
     "hash": "d94f8d778514",
     "evidence": [
-      "tests/integration/conditions-catalogue.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R14.59": {
@@ -3808,9 +3842,11 @@
     "status": "tested",
     "hash": "224b96ece74a",
     "evidence": [
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/events/bus.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R16.3": {
@@ -3844,9 +3880,9 @@
     "status": "tested",
     "hash": "1358b75bfdef",
     "evidence": [
+      "tests/integration/effects-modifiers.test.ts",
       "tests/integration/modularity.test.ts",
-      "tests/integration/systems.test.ts",
-      "tests/unit/events/bus.test.ts"
+      "tests/integration/systems.test.ts"
     ]
   },
   "R16.7": {
@@ -4145,7 +4181,7 @@
     "hash": "8edac69ce935",
     "evidence": [
       "tests/integration/actions-catalogue.test.ts",
-      "tests/integration/primitives-phase2.test.ts",
+      "tests/integration/rulesets.test.ts",
       "tests/integration/systems.test.ts"
     ]
   },
@@ -4181,7 +4217,7 @@
     "hash": "f903e9ab082e",
     "evidence": [
       "tests/integration/actions-catalogue.test.ts",
-      "tests/integration/primitives-phase2.test.ts",
+      "tests/integration/rulesets.test.ts",
       "tests/integration/systems.test.ts"
     ]
   },
@@ -4958,8 +4994,13 @@
     "status": "tested",
     "hash": "89c8c1b57c2b",
     "evidence": [
-      "tests/integration/effects-modifiers.test.ts",
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts",
       "tests/integration/systems.test.ts"
     ]
   },
@@ -5047,16 +5088,15 @@
   "R18.27": {
     "status": "implemented",
     "hash": "7fe6be765e6f",
-    "note": "Appearance/icon/visibility metadata are validated and stored on effects; the board renderer (Phase 3) displays them."
+    "note": "Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes)."
   },
   "R18.28": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "1ba25cb7b121",
     "evidence": [
-      "tests/integration/effects-modifiers.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/systems.test.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R18.29": {
     "status": "implemented",
@@ -5190,31 +5230,25 @@
     ]
   },
   "R19.12": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "77df984b5d73",
     "evidence": [
-      "tests/integration/actions-catalogue.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R19.13": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "1ba25cb7b121",
     "evidence": [
-      "tests/integration/actions-catalogue.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R19.14": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "7fe6be765e6f",
-    "evidence": [
-      "tests/integration/actions-catalogue.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/systems.test.ts"
-    ]
+    "note": "Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes)."
   },
   "R19.15": {
     "status": "tested",
@@ -5485,14 +5519,14 @@
     ]
   },
   "R20.15": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "5446479c711b",
+    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "tests/integration/king-capture.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/primitives-phase2.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "e2e/editor-5c.spec.ts",
+      "tests/integration/editor-logic.test.ts",
+      "tests/integration/patch-5d.test.ts",
+      "e2e/patch-5d.spec.ts"
     ]
   },
   "R20.16": {
@@ -6291,26 +6325,20 @@
     ]
   },
   "R23.3": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "77df984b5d73",
     "evidence": [
-      "tests/integration/control-clocks.test.ts",
-      "tests/integration/king-capture.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts",
-      "tests/integration/systems.test.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R23.4": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "1ba25cb7b121",
     "evidence": [
-      "tests/integration/control-clocks.test.ts",
-      "tests/integration/king-capture.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts",
-      "tests/integration/systems.test.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R23.5": {
     "status": "implemented",
@@ -6323,20 +6351,20 @@
     "note": "Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes)."
   },
   "R23.7": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "3913d4eed9d0",
     "evidence": [
-      "tests/integration/control-clocks.test.ts",
-      "tests/integration/king-capture.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts",
-      "tests/integration/systems.test.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R23.8": {
     "status": "implemented",
     "hash": "69911bad3eeb",
-    "note": "Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes)."
+    "evidence": [
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R23.9": {
     "status": "tested",
@@ -6391,9 +6419,12 @@
     "status": "tested",
     "hash": "791f82f7e58a",
     "evidence": [
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/conditions-catalogue.test.ts",
       "tests/integration/control-clocks.test.ts",
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
+      "tests/integration/rulesets.test.ts",
       "tests/integration/standard-chess.test.ts",
       "tests/integration/systems.test.ts"
     ]
@@ -6487,30 +6518,33 @@
     ]
   },
   "R23.23": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "791b80ef9e74",
-    "note": "Field defined and validated in the gamemode schema; used by later phases (menus, bots, visibility, play modes)."
+    "evidence": [
+      "tests/integration/engines.test.ts",
+      "e2e/engines.spec.ts"
+    ]
   },
   "R23.24": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "5446479c711b",
+    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "tests/integration/control-clocks.test.ts",
-      "tests/integration/king-capture.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts",
-      "tests/integration/systems.test.ts"
+      "e2e/editor-5c.spec.ts",
+      "tests/integration/editor-logic.test.ts",
+      "tests/integration/patch-5d.test.ts",
+      "e2e/patch-5d.spec.ts"
     ]
   },
   "R23.25": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "a30188a3127f",
+    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "tests/integration/control-clocks.test.ts",
-      "tests/integration/king-capture.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts",
-      "tests/integration/systems.test.ts"
+      "e2e/editor-5c.spec.ts",
+      "tests/integration/editor-logic.test.ts",
+      "tests/integration/patch-5d.test.ts",
+      "e2e/patch-5d.spec.ts"
     ]
   },
   "R23.26": {
@@ -6733,14 +6767,16 @@
     "status": "tested",
     "hash": "212ff7f397c3",
     "evidence": [
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R24.19": {
     "status": "tested",
     "hash": "0b9979e1d8b2",
     "evidence": [
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R24.20": {
@@ -6804,7 +6840,8 @@
     "status": "tested",
     "hash": "d94f8d778514",
     "evidence": [
-      "tests/integration/standard-chess.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R24.29": {
@@ -7549,20 +7586,20 @@
     ]
   },
   "R27.4": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "77df984b5d73",
     "evidence": [
-      "tests/integration/engines.test.ts",
-      "e2e/engines.spec.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R27.5": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "1ba25cb7b121",
     "evidence": [
-      "tests/integration/engines.test.ts",
-      "e2e/engines.spec.ts"
-    ]
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R27.6": {
     "status": "tested",
@@ -7629,11 +7666,14 @@
     ]
   },
   "R27.14": {
-    "status": "tested",
+    "status": "implemented",
     "hash": "31cd23edb09c",
+    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "tests/integration/engines.test.ts",
-      "e2e/engines.spec.ts"
+      "e2e/editor-5c.spec.ts",
+      "tests/integration/editor-logic.test.ts",
+      "tests/integration/patch-5d.test.ts",
+      "e2e/patch-5d.spec.ts"
     ]
   },
   "R27.15": {
@@ -7820,7 +7860,7 @@
       "tests/integration/engines.test.ts",
       "e2e/engines.spec.ts"
     ],
-    "note": "Offered 0\u20133600; native ranges (Stockfish 1320\u20133190, Fairy 500\u20132850) passed to the engine."
+    "note": "Offered 0–3600; native ranges (Stockfish 1320–3190, Fairy 500–2850) passed to the engine."
   },
   "R27.40": {
     "status": "tested",
@@ -7834,7 +7874,7 @@
   "R27.41": {
     "status": "tested",
     "hash": "f2d1d29ebdbc",
-    "note": "Labels: native / \u2248 estimated / Maximum; never shown as measured ratings.",
+    "note": "Labels: native / ≈ estimated / Maximum; never shown as measured ratings.",
     "evidence": [
       "tests/integration/engines.test.ts",
       "e2e/engines.spec.ts"
@@ -8020,22 +8060,22 @@
   "R28.21": {
     "status": "informational",
     "hash": "1c9128e9b66b",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
   },
   "R28.22": {
     "status": "informational",
     "hash": "52cc756cc15c",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
   },
   "R28.23": {
     "status": "informational",
     "hash": "3dca6947d8e0",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
   },
   "R28.24": {
     "status": "informational",
     "hash": "79a999139c40",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
   },
   "R28.25": {
     "status": "tested",
@@ -8049,17 +8089,17 @@
   "R28.26": {
     "status": "implemented",
     "hash": "45a98f510e63",
-    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE \u00a712b) keeps it so."
+    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so."
   },
   "R28.27": {
     "status": "implemented",
     "hash": "31232ad67827",
-    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE \u00a712b) keeps it so."
+    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so."
   },
   "R28.28": {
     "status": "implemented",
     "hash": "02d8843e781b",
-    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE \u00a712b) keeps it so."
+    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so."
   },
   "R28.29": {
     "status": "tested",
@@ -8219,7 +8259,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.47": {
     "status": "implemented",
@@ -8228,7 +8268,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.48": {
     "status": "implemented",
@@ -8237,7 +8277,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.49": {
     "status": "implemented",
@@ -8246,7 +8286,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.50": {
     "status": "tested",
@@ -8287,13 +8327,24 @@
   },
   "R28.54": {
     "status": "tested",
+    "hash": "5517e9d79248",
+    "evidence": [
+      "src/ui/LobbyScreen.tsx",
+      "src/ui/App.tsx",
+      "tests/integration/lobby-codes.test.ts",
+      "e2e/multiplayer.spec.ts"
+    ],
+    "note": "⋯ menu per player: profile, make host, kick (rejoin allowed), ban, remove offline; chat clear in lobby and in game."
+  },
+  "R28.55": {
+    "status": "tested",
     "hash": "ee077f7a5881",
     "evidence": [
       "tests/integration/lobby-codes.test.ts"
     ],
     "note": "Guests re-dial the code with their token (backoff up to 3 min); manual WebRTC connections need a new invitation."
   },
-  "R28.55": {
+  "R28.56": {
     "status": "tested",
     "hash": "7a421ef62d78",
     "evidence": [
@@ -8302,7 +8353,7 @@
     ],
     "note": "Deputy (next in join order able to host) takes over with its backup; sealed backup + key holder for hidden information; recovery: saved games."
   },
-  "R28.56": {
+  "R28.57": {
     "status": "tested",
     "hash": "52ed8e72ffa9",
     "evidence": [
@@ -8310,7 +8361,7 @@
     ],
     "note": "Autosaved per lobby game (net-<lobby>-<game>); guests save their own view; statistics once per game."
   },
-  "R28.57": {
+  "R28.58": {
     "status": "implemented",
     "hash": "886192da720a",
     "evidence": [
@@ -8319,7 +8370,7 @@
     ],
     "note": "Profile screen from the menu and lobby; public card shared; persistent random identity."
   },
-  "R28.58": {
+  "R28.59": {
     "status": "tested",
     "hash": "b26d83c2b3e7",
     "evidence": [
@@ -8329,30 +8380,26 @@
     ],
     "note": "Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device."
   },
-  "R28.59": {
-    "status": "tested",
-    "hash": "8bc2acfe8d6b",
-    "evidence": [
-      "e2e/multiplayer.spec.ts"
-    ],
-    "note": "src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog."
-  },
   "R28.60": {
     "status": "tested",
-    "hash": "a2dce5720a67",
+    "hash": "0f648ea2ea2f",
     "evidence": [
-      "tests/integration/lobby-codes.test.ts"
+      "src/ui/App.tsx",
+      "src/ui/setup.tsx",
+      "src/session/options.ts",
+      "e2e/multiplayer.spec.ts"
     ],
-    "note": "src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill)."
+    "note": "Analysis attached to online games on each device; spectators get live aids unless the lobby turns it off; review after the game always."
   },
   "R28.61": {
     "status": "tested",
-    "hash": "7ab66a012219",
+    "hash": "85b9f34fff96",
     "evidence": [
-      "tests/integration/lobby-codes.test.ts",
+      "src/ui/BackButton.tsx",
+      "e2e/editor.spec.ts",
       "e2e/multiplayer.spec.ts"
     ],
-    "note": "claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle."
+    "note": "BackButton/ScreenHeader on setup, friends, lobby, game, editor, settings, packs, docs, matches, profile, library."
   },
   "R29.1": {
     "status": "tested",
@@ -8421,9 +8468,7 @@
     "status": "tested",
     "hash": "9270263f37e1",
     "evidence": [
-      "e2e/electron.spec.ts",
-      "e2e/play.spec.ts",
-      "tests/unit/ui/controller.test.ts"
+      "e2e/play.spec.ts"
     ]
   },
   "R29.9": {
@@ -8635,9 +8680,7 @@
     "status": "tested",
     "hash": "a681e3f6a72a",
     "evidence": [
-      "e2e/electron.spec.ts",
-      "e2e/play.spec.ts",
-      "tests/unit/ui/controller.test.ts"
+      "e2e/play.spec.ts"
     ]
   },
   "R29.34": {
@@ -8891,32 +8934,31 @@
     "status": "tested",
     "hash": "f2a9f4fec1c3",
     "evidence": [
-      "e2e/electron.spec.ts",
-      "e2e/play.spec.ts",
-      "tests/unit/ui/controller.test.ts"
+      "e2e/play.spec.ts"
     ]
   },
   "R29.63": {
     "status": "tested",
     "hash": "977140663c32",
     "evidence": [
-      "e2e/electron.spec.ts",
-      "e2e/play.spec.ts",
-      "tests/unit/ui/controller.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R29.64": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "66b813cb4877",
-    "note": "Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test."
+    "evidence": [
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
+    ]
   },
   "R29.65": {
     "status": "tested",
     "hash": "b58cdc789ae9",
     "evidence": [
-      "e2e/electron.spec.ts",
-      "e2e/play.spec.ts",
-      "tests/unit/ui/controller.test.ts"
+      "tests/integration/standard-chess.test.ts",
+      "tools/perft-suite.ts"
     ]
   },
   "R29.66": {
@@ -9004,9 +9046,12 @@
     "note": "Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test."
   },
   "R29.79": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "011a3cc4fbdd",
-    "note": "Implemented in the play screen (settings, fullscreen, rotation, touch annotation mode, sounds, inspector, ability uses, effects, phase); exercised manually, not by a dedicated automated test."
+    "evidence": [
+      "tests/integration/save-restore.test.ts"
+    ],
+    "note": "Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check."
   },
   "R29.80": {
     "status": "implemented",
@@ -9078,7 +9123,7 @@
   "R30.4": {
     "status": "tested",
     "hash": "ab840d50ab04",
-    "note": "Main menu \u2192 Saved games & replays (one screen with filters for saved, finished and imported games).",
+    "note": "Main menu → Saved games & replays (one screen with filters for saved, finished and imported games).",
     "evidence": [
       "e2e/saves-6a.spec.ts"
     ]
@@ -9086,7 +9131,7 @@
   "R30.5": {
     "status": "tested",
     "hash": "91cff4f8fcdc",
-    "note": "Main menu \u2192 Saved games & replays (one screen with filters for saved, finished and imported games).",
+    "note": "Main menu → Saved games & replays (one screen with filters for saved, finished and imported games).",
     "evidence": [
       "e2e/saves-6a.spec.ts"
     ]
@@ -9099,9 +9144,8 @@
     ]
   },
   "R30.7": {
-    "status": "implemented",
-    "hash": "7da070f7523a",
-    "note": "Play setup lists starting boards, generates gamemode parameter controls, takes an optional seed/FEN and shows compatibility problems before starting; Documentation and Exit (desktop) in the menu."
+    "status": "not_started",
+    "hash": "7da070f7523a"
   },
   "R30.8": {
     "status": "implemented",
@@ -9580,14 +9624,16 @@
     ]
   },
   "R31.34": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "7209985315b7",
-    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
+      "tests/unit/content/loader.test.ts",
+      "tests/unit/expressions/expressions.test.ts",
+      "tests/unit/state/state.test.ts",
+      "tests/unit/board/board.test.ts",
+      "tests/unit/movement/standard-pieces.test.ts",
+      "tests/unit/movement/primitives.test.ts",
+      "tests/unit/events/bus.test.ts"
     ]
   },
   "R31.35": {
@@ -9648,13 +9694,7 @@
   "R31.40": {
     "status": "implemented",
     "hash": "6788f9f3ea7d",
-    "note": "Editor Phase 5 (src/ui/editor).",
-    "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
-    ]
+    "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
   "R31.41": {
     "status": "tested",
@@ -10434,14 +10474,17 @@
     ]
   },
   "R31.108": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "89c8c1b57c2b",
-    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R31.109": {
@@ -10548,58 +10591,50 @@
     "status": "tested",
     "hash": "791f82f7e58a",
     "evidence": [
-      "e2e/editor.spec.ts",
-      "e2e/editor-5b.spec.ts",
-      "tests/integration/editor-workspace.test.ts",
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R31.118": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "640c5e2a2cf0",
-    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R31.119": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "c1f58a5e9b56",
-    "note": "Editor Phase 5 (src/ui/editor).",
     "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
+      "tests/unit/content/loader.test.ts",
+      "tests/unit/expressions/expressions.test.ts",
+      "tests/unit/state/state.test.ts",
+      "tests/unit/board/board.test.ts",
+      "tests/unit/movement/standard-pieces.test.ts",
+      "tests/unit/movement/primitives.test.ts",
+      "tests/unit/events/bus.test.ts"
     ]
   },
   "R31.120": {
-    "status": "implemented",
-    "hash": "8f24436f6096",
-    "note": "Editor Phase 5 (src/ui/editor).",
-    "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
-    ]
+    "status": "not_started",
+    "hash": "8f24436f6096"
   },
   "R31.121": {
-    "status": "implemented",
-    "hash": "ba3c24632792",
-    "note": "Editor Phase 5 (src/ui/editor).",
-    "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
-    ]
+    "status": "not_started",
+    "hash": "ba3c24632792"
   },
   "R31.122": {
     "status": "implemented",
@@ -10616,13 +10651,14 @@
     "status": "tested",
     "hash": "c1962f1af3b6",
     "evidence": [
-      "e2e/editor.spec.ts",
-      "e2e/editor-5b.spec.ts",
-      "tests/integration/editor-workspace.test.ts",
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
+      "tests/integration/actions-catalogue.test.ts",
+      "tests/integration/conditions-catalogue.test.ts",
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
     ]
   },
   "R31.124": {
@@ -10642,13 +10678,8 @@
     "status": "tested",
     "hash": "791b80ef9e74",
     "evidence": [
-      "e2e/editor.spec.ts",
-      "e2e/editor-5b.spec.ts",
-      "tests/integration/editor-workspace.test.ts",
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
+      "tests/integration/engines.test.ts",
+      "e2e/engines.spec.ts"
     ]
   },
   "R31.126": {
@@ -11007,26 +11038,20 @@
     ]
   },
   "R32.27": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "011a3cc4fbdd",
-    "note": "Test mode (src/ui/DevPanel.tsx, src/session/explain.ts).",
     "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
-    ]
+      "tests/integration/save-restore.test.ts"
+    ],
+    "note": "Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check."
   },
   "R32.28": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "ebcf806cd352",
-    "note": "Test mode (src/ui/DevPanel.tsx, src/session/explain.ts).",
     "evidence": [
-      "e2e/editor-5c.spec.ts",
-      "tests/integration/editor-logic.test.ts",
-      "tests/integration/patch-5d.test.ts",
-      "e2e/patch-5d.spec.ts"
-    ]
+      "tests/integration/save-restore.test.ts"
+    ],
+    "note": "Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check."
   },
   "R32.29": {
     "status": "implemented",
@@ -11232,9 +11257,14 @@
     "status": "tested",
     "hash": "4daae19a4693",
     "evidence": [
-      "tests/integration/save-restore.test.ts"
-    ],
-    "note": "Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check."
+      "tests/unit/content/loader.test.ts",
+      "tests/unit/expressions/expressions.test.ts",
+      "tests/unit/state/state.test.ts",
+      "tests/unit/board/board.test.ts",
+      "tests/unit/movement/standard-pieces.test.ts",
+      "tests/unit/movement/primitives.test.ts",
+      "tests/unit/events/bus.test.ts"
+    ]
   },
   "R33.6": {
     "status": "tested",
@@ -11264,9 +11294,14 @@
     "status": "tested",
     "hash": "c1f58a5e9b56",
     "evidence": [
-      "tests/integration/save-restore.test.ts"
-    ],
-    "note": "Complete GameState serialized; restore verified by replay and continuation for classic, explosive, random_order, reserve_freeze, crazyhouse, three_check."
+      "tests/unit/content/loader.test.ts",
+      "tests/unit/expressions/expressions.test.ts",
+      "tests/unit/state/state.test.ts",
+      "tests/unit/board/board.test.ts",
+      "tests/unit/movement/standard-pieces.test.ts",
+      "tests/unit/movement/primitives.test.ts",
+      "tests/unit/events/bus.test.ts"
+    ]
   },
   "R33.10": {
     "status": "tested",
@@ -11469,10 +11504,9 @@
     "status": "tested",
     "hash": "1b000a4a7c78",
     "evidence": [
-      "e2e/saves-6a.spec.ts",
-      "e2e/promotion-review.spec.ts"
-    ],
-    "note": "Saved/finished games open in the game screen review (move list jumps, first/last, previous/next, arrow keys)."
+      "e2e/play.spec.ts",
+      "tests/unit/ui/controller.test.ts"
+    ]
   },
   "R33.35": {
     "status": "tested",
@@ -11488,7 +11522,7 @@
     "evidence": [
       "tests/integration/review.test.ts"
     ],
-    "note": "\u270e explore from a shown position (sandbox branch), also in loaded games."
+    "note": "✎ explore from a shown position (sandbox branch), also in loaded games."
   },
   "R33.37": {
     "status": "tested",
@@ -11552,8 +11586,17 @@
     "hash": "0fe11b2a4b5b"
   },
   "R34.4": {
-    "status": "not_started",
-    "hash": "c1f58a5e9b56"
+    "status": "tested",
+    "hash": "c1f58a5e9b56",
+    "evidence": [
+      "tests/unit/content/loader.test.ts",
+      "tests/unit/expressions/expressions.test.ts",
+      "tests/unit/state/state.test.ts",
+      "tests/unit/board/board.test.ts",
+      "tests/unit/movement/standard-pieces.test.ts",
+      "tests/unit/movement/primitives.test.ts",
+      "tests/unit/events/bus.test.ts"
+    ]
   },
   "R34.5": {
     "status": "not_started",
@@ -11564,8 +11607,11 @@
     "hash": "8f24436f6096"
   },
   "R34.7": {
-    "status": "not_started",
-    "hash": "9270263f37e1"
+    "status": "tested",
+    "hash": "9270263f37e1",
+    "evidence": [
+      "e2e/play.spec.ts"
+    ]
   },
   "R34.8": {
     "status": "not_started",
@@ -12048,7 +12094,7 @@
       "tests/integration/standard-chess.test.ts",
       "tools/perft-suite.ts"
     ],
-    "note": "~150k\u2013300k leaf nodes/s per core in perft with full generic legality (start position depth 5 in ~34 s on 2 cores). Worker offloading for engines is Phase 4."
+    "note": "~150k–300k leaf nodes/s per core in perft with full generic legality (start position depth 5 in ~34 s on 2 cores). Worker offloading for engines is Phase 4."
   },
   "R37.2": {
     "status": "tested",
@@ -12324,7 +12370,7 @@
   "R39.19": {
     "status": "implemented",
     "hash": "9a3b1ed123eb",
-    "note": "Settings \u2192 System: engine threads and hash for UCI engines; search limits (depth/time/nodes), table-size cap, timeouts."
+    "note": "Settings → System: engine threads and hash for UCI engines; search limits (depth/time/nodes), table-size cap, timeouts."
   },
   "R39.20": {
     "status": "tested",
@@ -12419,7 +12465,7 @@
     "status": "tested",
     "hash": "f2a9f4fec1c3",
     "evidence": [
-      "tests/unit/movement/standard-pieces.test.ts"
+      "e2e/play.spec.ts"
     ]
   },
   "R40.6": {
@@ -12757,7 +12803,8 @@
     "status": "tested",
     "hash": "d68486984183",
     "evidence": [
-      "tests/integration/engines.test.ts"
+      "tests/integration/engines.test.ts",
+      "e2e/engines.spec.ts"
     ]
   },
   "R40.48": {
@@ -12840,16 +12887,22 @@
     "status": "tested",
     "hash": "c8766819b5b9",
     "evidence": [
-      "tests/unit/ui/controller-undo.test.ts"
+      "tests/unit/ui/controller-undo.test.ts",
+      "e2e/saves-6a.spec.ts"
     ]
   },
   "R40.61": {
-    "status": "partial",
+    "status": "tested",
     "hash": "7209985315b7",
     "evidence": [
-      "tests/unit/content/loader.test.ts"
-    ],
-    "note": "Covered at the content-pipeline level; editor tests phase 5."
+      "tests/unit/content/loader.test.ts",
+      "tests/unit/expressions/expressions.test.ts",
+      "tests/unit/state/state.test.ts",
+      "tests/unit/board/board.test.ts",
+      "tests/unit/movement/standard-pieces.test.ts",
+      "tests/unit/movement/primitives.test.ts",
+      "tests/unit/events/bus.test.ts"
+    ]
   },
   "R40.62": {
     "status": "partial",
@@ -13058,7 +13111,7 @@
   "R41.25": {
     "status": "implemented",
     "hash": "7b1d6a7f6142",
-    "note": "docs/guides/rules-and-gamemodes.md \u00a78."
+    "note": "docs/guides/rules-and-gamemodes.md §8."
   },
   "R41.26": {
     "status": "partial",
@@ -13077,7 +13130,7 @@
   "R42.2": {
     "status": "implemented",
     "hash": "766ac6f16788",
-    "note": "ROADMAP.md follows this order; Phases 1\u20132 done in order."
+    "note": "ROADMAP.md follows this order; Phases 1–2 done in order."
   },
   "R42.3": {
     "status": "implemented",
@@ -14003,17 +14056,17 @@
   "R44.13": {
     "status": "implemented",
     "hash": "46ef3cb2e95f",
-    "note": "docs/ARCHITECTURE.md \u00a71 (Electron + root-scoped ContentFileSystem)."
+    "note": "docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem)."
   },
   "R44.14": {
     "status": "implemented",
     "hash": "bd43ccce8e80",
-    "note": "docs/ARCHITECTURE.md \u00a71 (Electron + root-scoped ContentFileSystem)."
+    "note": "docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem)."
   },
   "R44.15": {
     "status": "implemented",
     "hash": "00f4cf8eeb16",
-    "note": "docs/ARCHITECTURE.md \u00a71 (Electron + root-scoped ContentFileSystem)."
+    "note": "docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem)."
   },
   "R44.16": {
     "status": "partial",
@@ -14046,6 +14099,31 @@
   },
   "R28.62": {
     "status": "tested",
+    "hash": "8bc2acfe8d6b",
+    "evidence": [
+      "e2e/multiplayer.spec.ts"
+    ],
+    "note": "src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog."
+  },
+  "R28.63": {
+    "status": "tested",
+    "hash": "a2dce5720a67",
+    "evidence": [
+      "tests/integration/lobby-codes.test.ts"
+    ],
+    "note": "src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill)."
+  },
+  "R28.64": {
+    "status": "tested",
+    "hash": "7ab66a012219",
+    "evidence": [
+      "tests/integration/lobby-codes.test.ts",
+      "e2e/multiplayer.spec.ts"
+    ],
+    "note": "claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle."
+  },
+  "R28.65": {
+    "status": "tested",
     "hash": "8b8cf9a75e27",
     "evidence": [
       "tests/integration/lobby-codes.test.ts",
@@ -14054,49 +14132,49 @@
     ],
     "note": "Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device."
   },
-  "R28.63": {
+  "R28.66": {
     "status": "tested",
     "hash": "9b374eb92f6b",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.64": {
+  "R28.67": {
     "status": "tested",
     "hash": "e48e3ab13369",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.65": {
+  "R28.68": {
     "status": "tested",
     "hash": "a9445105eb8e",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.66": {
+  "R28.69": {
     "status": "tested",
     "hash": "c046b70eb920",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.67": {
+  "R28.70": {
     "status": "tested",
     "hash": "cabb058f9e65",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.68": {
+  "R28.71": {
     "status": "tested",
     "hash": "b728d043286a",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.69": {
+  "R28.72": {
     "status": "tested",
     "hash": "02255050b8f6",
     "evidence": [
@@ -14104,7 +14182,7 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.70": {
+  "R28.73": {
     "status": "tested",
     "hash": "3dc8f9787e80",
     "evidence": [
@@ -14112,7 +14190,7 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.71": {
+  "R28.74": {
     "status": "tested",
     "hash": "d36d549dc961",
     "evidence": [
@@ -14120,7 +14198,7 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.72": {
+  "R28.75": {
     "status": "tested",
     "hash": "dd918caccfff",
     "evidence": [
@@ -14128,12 +14206,12 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.73": {
+  "R28.76": {
     "status": "partial",
     "hash": "bca8b2b45999",
     "note": "Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet)."
   },
-  "R28.74": {
+  "R28.77": {
     "status": "implemented",
     "hash": "7708fe0da359",
     "note": "Seats are per player; any mix of humans and bots runs through the same validated session path for every player count."

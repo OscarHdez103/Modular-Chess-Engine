@@ -19,7 +19,7 @@ async function device(browser: Browser, relay?: string): Promise<Page> {
     await p.getByTestId("menu-settings").click();
     await p.getByRole("tab", { name: /Friends/ }).click().catch(async () => p.getByText("Friends", { exact: false }).first().click());
     await p.getByTestId("relay-url").fill(relay);
-    await p.getByRole("button", { name: /Back|Done|Close/ }).first().click();
+    await p.getByTestId("settings-back").click();
   }
   return p;
 }
@@ -82,6 +82,10 @@ test("one lobby code for several friends through a relay; play, activity, rematc
     await clickMove(a, "e7", "e5");
     await expect(b.getByTestId("move-list")).toContainText("e5", { timeout: 10_000 });
     await expect(c.getByTestId("move-list")).toContainText("e5", { timeout: 10_000 });
+    // A guest clears the chat on its own device from inside the game.
+    await expect(c.getByTestId("net-chat")).toContainText("hello from b");
+    await c.getByTestId("net-chat-clear").click();
+    await expect(c.getByTestId("net-chat")).not.toContainText("hello from b");
 
     // The host's browser closes: the next host takes over and the game goes on.
     await a.context().close();
@@ -94,6 +98,15 @@ test("one lobby code for several friends through a relay; play, activity, rematc
     await expect(hostRow).toHaveCount(1, { timeout: 30_000 });
     // The new host is a former guest (not the closed browser's player).
     await expect(hostRow).not.toHaveClass(/offline/);
+    // A guest's browser closes too; the new host removes offline players through the ⋯ menu.
+    await c.context().close();
+    await b.getByTestId("game-exit").click();
+    await expect(b.getByTestId("lobby")).toBeVisible();
+    const gone = b.getByTestId("lobby").locator(".lb-player.offline");
+    await expect(gone).toHaveCount(2, { timeout: 30_000 }); // the old host and c
+    await gone.first().locator(".lb-more").click();
+    await gone.first().locator('[data-testid^="kick-"]').click();
+    await expect(gone).toHaveCount(1, { timeout: 10_000 });
   } finally {
     relay.close();
   }
