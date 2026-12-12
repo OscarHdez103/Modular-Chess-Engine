@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "name": "Shop Turns",
+  "description": "White begins; players alternate, one move per turn.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "standard"
+  ],
+  "initialPlayer": "white",
+  "actionsPerTurn": 1,
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "buy",
+      "permits": [
+        "drop",
+        "ability"
+      ],
+      "transitions": [
+        {
+          "to": "play",
+          "when": {
+            "op": "compare",
+            "left": {
+              "op": "variable",
+              "scope": "game",
+              "key": "finished_shop"
+            },
+            "operator": "equal",
+            "right": true
+          }
+        }
+      ],
+      "actionsPerTurn": 2
+    },
+    {
+      "id": "play",
+      "permits": [
+        "move",
+        "drop"
+      ]
+    }
+  ],
+  "turnOrder": [
+    "white",
+    "black"
+  ]
+}

@@ -6,6 +6,7 @@
  * Optional fields are added explicitly ("+ Add"), defaults are never written, and fields the schema
  * does not know are shown and kept as they are.
  */
+import { suggestable } from "./hidden-packs.js";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Popover, usePopover } from "./Popover.js";
 import { ErrorBoundary } from "../ErrorBoundary.js";
@@ -617,8 +618,8 @@ export function RefPicker({ kind, value, onChange, ctx, placeholder, exclude = [
   const options = useMemo(() => {
     const all = [...ctx.registry.list(kind as DefinitionKind, { includeInvalid: true }).map((e) => ({ id: e.id, name: String(e.raw.name ?? e.id), icon: e.raw.icon, invalid: e.status !== "valid" })), ...(ctx.extraIds ?? []).filter((x) => x.kind === kind).map((x) => ({ id: x.id, name: x.name, icon: undefined, invalid: false }))];
     const seen = new Set<string>();
-    return all.filter((o) => !seen.has(o.id) && seen.add(o.id) && !exclude.includes(o.id) && `${o.id} ${o.name}`.toLowerCase().includes(q.toLowerCase()));
-  }, [ctx, kind, q, exclude]);
+    return all.filter((o) => !seen.has(o.id) && seen.add(o.id) && !exclude.includes(o.id) && (o.id === value || suggestable(o.id)) && `${o.id} ${o.name}`.toLowerCase().includes(q.toLowerCase()));
+  }, [ctx, kind, q, exclude, value]);
   const missing = value && !ctx.registry.entry(value) && !ctx.extraIds?.some((x) => x.id === value);
   return (
     <div className={`ed-ref${missing ? " missing" : ""}`}>

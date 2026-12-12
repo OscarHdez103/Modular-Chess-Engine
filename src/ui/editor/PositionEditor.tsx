@@ -4,6 +4,7 @@
  * clear / reset, mirror and rotate, random placement, FEN import/export, and per-piece properties
  * (variables, colour). Initial variables, reserves, generators and effects remain in the form.
  */
+import { suggestable } from "./hidden-packs.js";
 import { useMemo, useState, type DragEvent } from "react";
 import type { JsonObject, JsonValue } from "../../core/json.js";
 import { GridTopology } from "../../board/topology.js";
@@ -177,7 +178,7 @@ export function PositionEditor({ value, onChange, ctx, saved }: { value: JsonObj
   };
   const fenMismatch = storedFen !== null && pieces.length > 0 && storedFen.trim().split(/\s+/)[0] !== toFen();
 
-  const palette = ctx.registry.list("piece").filter((e) => `${String(e.raw.name ?? e.id)} ${e.id}`.toLowerCase().includes(q.toLowerCase()));
+  const palette = ctx.registry.list("piece").filter((e) => suggestable(e.id)).filter((e) => `${String(e.raw.name ?? e.id)} ${e.id}`.toLowerCase().includes(q.toLowerCase()));
   const used = new Set(pieces.map((p) => p.type));
   palette.sort((a, b) => Number(used.has(b.id)) - Number(used.has(a.id)) || Number(b.id.startsWith("standard:")) - Number(a.id.startsWith("standard:")));
   const selPiece = sel !== null && at.has(sel) ? pieces[at.get(sel)!]! : null;

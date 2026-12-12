@@ -196,7 +196,7 @@ export class GameSession {
     const triggerIds: string[] = [];
     for (const e of compiled.byType("triggers")) triggerIds.push(...((e.raw.triggers ?? []) as string[]));
     triggerIds.push(...((gm.triggers ?? []) as string[]));
-    this.triggers.install(this.bus, [...new Set(triggerIds)]);
+    this.triggers.install(this.bus, [...new Set(triggerIds)], compiled.triggerConditions);
     for (const ev of this.effects.expireEvents()) {
       const r = this.catalog.resolve(ev);
       if (r) this.bus.on({ id: `effects:${ev}`, event: ev, timing: r.timing, priority: -1000, includeSimulated: true, handle: (e) => this.effects.handleEvent(e) });

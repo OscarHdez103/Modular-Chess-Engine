@@ -4,6 +4,7 @@
  * hopping, a combined board preview, presets and "copy movement from another piece". Every other
  * field of a rule stays editable under "All settings", and raw JSON is always available.
  */
+import { suggestable } from "./hidden-packs.js";
 import { useMemo, useRef, useState } from "react";
 import { stableStringify, type JsonObject, type JsonValue } from "../../core/json.js";
 import { Field, ObjectFields, type FormContext } from "./form.js";
@@ -484,7 +485,7 @@ function CopyMovement({ ctx, onPick, onClose }: { ctx: FormContext; onPick(rules
   const [q, setQ] = useState("");
   const [piece, setPiece] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Set<number>>(new Set());
-  const pieces = useMemo(() => ctx.registry.list("piece").map((e) => ({ id: e.id, name: String(e.raw.name ?? e.id), rules: ((ctx.registry.get(e.id)?.movementRules ?? e.raw.movementRules ?? []) as Rule[]) })).filter((p) => p.rules.length), [ctx.registry]);
+  const pieces = useMemo(() => ctx.registry.list("piece").filter((e) => suggestable(e.id)).map((e) => ({ id: e.id, name: String(e.raw.name ?? e.id), rules: ((ctx.registry.get(e.id)?.movementRules ?? e.raw.movementRules ?? []) as Rule[]) })).filter((p) => p.rules.length), [ctx.registry]);
   const shown = pieces.filter((p) => `${p.name} ${p.id}`.toLowerCase().includes(q.toLowerCase()));
   const cur = pieces.find((p) => p.id === piece);
   return (

@@ -52,7 +52,11 @@ export class TriggerSystem {
     private readonly catalog: EventCatalog,
   ) {}
 
-  install(bus: EventBus, triggerIds: string[]): void {
+  /** Extra conditions per trigger (from "amend" rule entries), all of which must hold. */
+  private extra = new Map<string, unknown[]>();
+
+  install(bus: EventBus, triggerIds: string[], extraConditions?: Map<string, unknown[]>): void {
+    if (extraConditions) this.extra = extraConditions;
     const defs = triggerIds.map((id, order) => ({ id, order, def: this.host.world.def(id) }));
     for (const { id, def } of defs) {
       const cp = def.checkpoint as string | undefined;
@@ -121,6 +125,15 @@ export class TriggerSystem {
         throw this.failure(id, def, event, "conditions", e, base);
       }
       if (ok !== true) return this.record({ ...base, activated: false, reason: "conditions false" });
+    }
+    for (const c of this.extra.get(id) ?? []) {
+      let ok: unknown;
+      try {
+        ok = this.host.world.evaluator(s, { purity: "pure" }).evaluate(this.host.world.expandCondition(c), bindings);
+      } catch (e) {
+        throw this.failure(id, def, event, "conditions", e, base);
+      }
+      if (ok !== true) return this.record({ ...base, activated: false, reason: "amended condition false" });
     }
     const matches = Number(st._matches ?? 0) + 1;
     if (def.every !== undefined) {

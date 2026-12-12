@@ -1,6 +1,5 @@
 {
   "name": "Level Knight",
-  "target": "piece",
   "schemaVersion": 1,
   "description": "",
   "event": "piece.captured",

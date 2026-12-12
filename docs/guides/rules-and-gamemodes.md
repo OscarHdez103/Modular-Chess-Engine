@@ -70,6 +70,20 @@ replaces the earlier one and `{ "key": "x", "type": "disable" }` removes it. Ent
 | `drop`, `pass` | reserve drops into a region; passing |
 | `triggers`, `variables` | activate triggers / declare variables as part of the ruleset |
 | `positionKey` | what makes two positions equal for repetition |
+| `amend` | changes other entries without replacing them (see below) |
+
+**Amending rules.** An `amend` entry targets other entries by key (`rules`), every entry of whole
+ruleset files (`rulesets`) and/or triggers (`triggers`). `when` is an extra condition the targets
+need to apply (`$player` = the player to act); several amendments on one entry must all hold.
+`set` merges properties into the targets (their key and type stay). The originals keep working
+unchanged elsewhere, and amendments are applied after all rulesets are merged:
+
+```json
+{ "key": "after_opening", "type": "amend", "rulesets": ["my:ruleset/house_rules"], "rules": ["no_knights"],
+  "when": { "type": "compare", "left": "$state.ply", "operator": "greaterOrEqual", "right": 10 } }
+```
+
+Fairy-Stockfish cannot express conditional rules: it applies amended rules always and reports it.
 
 Selectors (`pieces`) match `types`, `tags` and `players` — this is how rules are scoped to players.
 

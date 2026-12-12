@@ -79,6 +79,13 @@ export const RULE_ENTRIES: PrimitiveSchema[] = [
   entry("drop", "Lets reserve pieces be placed on empty cells of a region.", { pieces: selector, region: { type: "string", default: "all" }, when: cond("Bindings: $piece, $destination, $player."), tags: { type: "array", items: { type: "string" } } }, ["pieces"]),
   entry("pass", "Allows passing.", { when: cond("Bindings: $player.") }),
   entry("triggers", "Activates triggers as part of the ruleset.", { triggers: { type: "array", items: { type: "string", "x-ref": { kind: "trigger" } } } }, ["triggers"]),
+  entry("amend", "Changes other rule entries without replacing them: adds a condition they need to apply and/or sets properties. Targets entries by key and/or every entry of whole rulesets.", {
+    rules: { type: "array", items: { type: "string" }, description: "Keys of the rule entries to amend." },
+    rulesets: { type: "array", items: { type: "string", "x-ref": { kind: "ruleset" } }, description: "Amend every entry defined in these rulesets." },
+    triggers: { type: "array", items: { type: "string", "x-ref": { kind: "trigger" } }, description: "Triggers that also need `when` to hold before they fire (checked with the trigger's own bindings)." },
+    when: cond("The amended entries only apply while this holds. Bindings: $player (the player to act)."),
+    set: { type: "object", description: "Properties merged into each amended entry (its key and type stay)." },
+  }),
   entry("variables", "Declares variables used by the ruleset.", { variables: { type: "array", items: { type: "object" } } }, ["variables"]),
 ];
 

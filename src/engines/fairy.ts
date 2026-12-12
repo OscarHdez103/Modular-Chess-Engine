@@ -292,6 +292,9 @@ function translate(session: GameSession): FairyResult {
   let drops = false;
   let promotion: string[] = [];
   for (const e of compiled.entries) {
+    if (e.when?.length) {
+      approx.push(`rule "${e.key}" only applies under a condition (amended by ${e.amendedBy?.join(", ")}); the engine applies it always`);
+    }
     const want = KNOWN_RULES[e.key];
     if (!want || want !== e.raw.type) {
       approx.push(`rule "${e.key}" (${String(e.raw.type)}) is ignored`);

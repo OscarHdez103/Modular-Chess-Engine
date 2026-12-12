@@ -5,6 +5,7 @@
  * nested expressions. Every node can be switched to raw JSON and back; unknown keys are kept, so
  * the visual editor never loses information.
  */
+import { suggestable } from "./hidden-packs.js";
 import { useMemo, useRef, useState } from "react";
 import type { JsonObject, JsonValue } from "../../core/json.js";
 import { adaptExample, exampleOfParam, fullOpExample } from "./examples.js";
@@ -277,12 +278,12 @@ export function declaredVariables(ctx: FormContext): { key: string; scope: strin
   const add = (v: unknown, scope?: string) => {
     if (isObj(v) && typeof v.key === "string") out.push({ key: v.key, scope: String(v.scope ?? scope ?? "game"), type: String(v.type ?? "integer"), description: typeof v.description === "string" ? v.description : undefined });
   };
-  for (const e of ctx.registry.list("variable" as never)) add((e.raw as JsonObject).variable);
-  for (const e of ctx.registry.list("gamemode" as never)) {
+  for (const e of ctx.registry.list("variable" as never).filter((x) => suggestable(x.id))) add((e.raw as JsonObject).variable);
+  for (const e of ctx.registry.list("gamemode" as never).filter((x) => suggestable(x.id))) {
     for (const v of ((e.raw as JsonObject).variables ?? []) as unknown[]) add(v);
     for (const v of ((e.raw as JsonObject).gameVariables ?? []) as unknown[]) add(v, "game");
   }
-  for (const e of ctx.registry.list("piece" as never)) for (const v of ((e.raw as JsonObject).variables ?? []) as unknown[]) add(v, "piece");
+  for (const e of ctx.registry.list("piece" as never).filter((x) => suggestable(x.id))) for (const v of ((e.raw as JsonObject).variables ?? []) as unknown[]) add(v, "piece");
   const seen = new Set<string>();
   return out.filter((x) => !seen.has(`${x.scope}:${x.key}`) && seen.add(`${x.scope}:${x.key}`));
 }

@@ -557,18 +557,29 @@ export function Board(p: BoardProps) {
         );
       })()}
       {p.showCoordinates &&
-        geo.ids.flatMap((id) => {
+        (() => {
+          // Labels go on the first existing square of each row (from the left) and the last existing
+          // square of each column (from the bottom), so boards with holes still show every label.
+          const rowStart = new Map<number, number>();
+          const colEnd = new Map<number, number>();
+          for (const id of geo.ids) {
+            if (!state.board.cells[id]!.exists) continue;
+            const [vc, vr] = geo.seen(id);
+            if (!(rowStart.get(vr)! <= vc)) rowStart.set(vr, vc);
+            if (!(colEnd.get(vc)! >= vr)) colEnd.set(vc, vr);
+          }
+          return geo.ids.flatMap((id) => {
           if (!state.board.cells[id]!.exists) return [];
           const [vc, vr] = geo.seen(id);
-          const vRows = geo.visual % 180 === 0 ? geo.rows : geo.cols;
           const co = topo.coordOf(id)!;
           const light = (co[0] - geo.minX + co[1] - geo.minY) % 2 === 1;
           const fill = t.coordinates ?? (light ? t.dark : t.light);
           const out = [];
-          if (vc === 0) out.push(<text key={`r${id}`} className="coord" x={vc * S + 6} y={vr * S + 22} fontSize={20} fontWeight={700} fill={fill}>{coordLabel(id, "rank")}</text>);
-          if (vr === vRows - 1) out.push(<text key={`f${id}`} className="coord" x={vc * S + S - 18} y={vr * S + S - 8} fontSize={20} fontWeight={700} fill={fill}>{coordLabel(id, "file")}</text>);
+          if (rowStart.get(vr) === vc) out.push(<text key={`r${id}`} className="coord" x={vc * S + 6} y={vr * S + 22} fontSize={20} fontWeight={700} fill={fill}>{coordLabel(id, "rank")}</text>);
+          if (colEnd.get(vc) === vr) out.push(<text key={`f${id}`} className="coord" x={vc * S + S - 18} y={vr * S + S - 8} fontSize={20} fontWeight={700} fill={fill}>{coordLabel(id, "file")}</text>);
           return out;
-        })}
+          });
+        })()}
     </svg>
   );
 }

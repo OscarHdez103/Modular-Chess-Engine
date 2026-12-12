@@ -14,9 +14,14 @@
   "premoves": true,
   "lastGameOptions": {
     "premoves": true,
-    "premoveCostMs": 500,
+    "premoveCostMs": 1000,
     "takebacks": true,
-    "assistance": null
+    "assistance": null,
+    "spectatorAids": {
+      "evaluation": true,
+      "moveQuality": true,
+      "suggestions": true
+    }
   },
   "autoQueen": false,
   "boardRotation": 0,
@@ -40,5 +45,11 @@
   "iceServers": "",
   "relayUrl": "",
   "onlineService": true,
-  "disabledPacks": []
+  "disabledPacks": [
+    "behind_the_mirror",
+    "custom_gr",
+    "eval",
+    "p4_player_chess",
+    "sniper_bishops"
+  ]
 }

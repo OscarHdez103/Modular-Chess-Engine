@@ -6,6 +6,7 @@
  * Built-in packs are read-only: they can be opened, inspected and duplicated into a custom pack.
  * Writes go to the pack's file system (the platform persists custom content to disk or storage).
  */
+import { findInJson, type SearchHit, type SearchOptions } from "./search.js";
 import { KIND_FOLDERS, type DefinitionKind } from "../../core/ids.js";
 import type { Diagnostic } from "../../core/diagnostics.js";
 import type { JsonObject } from "../../core/json.js";
@@ -67,6 +68,14 @@ export const slug = (name: string) =>
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .replace(/^(\d)/, "_$1") || "untitled";
+
+export interface DeepSearchResult {
+  packId: string;
+  file: string;
+  id?: string;
+  name: string;
+  hits: SearchHit[];
+}
 
 export class EditorWorkspace {
   readonly docs = new Map<string, EditorDoc>();
@@ -140,6 +149,35 @@ export class EditorWorkspace {
         return `${e.id} ${String(e.raw.name ?? "")} ${e.file}`.toLowerCase().includes(t);
       }),
     );
+  }
+
+  /**
+   * Deep search: every place a text appears inside any definition or pack manifest (keys and
+   * values, at any depth), including unsaved changes. Packs in `skipPacks` are left out.
+   */
+  findEverywhere(query: string, opts: SearchOptions = {}, skipPacks: ReadonlySet<string> = new Set()): DeepSearchResult[] {
+    if (!query) return [];
+    const out: DeepSearchResult[] = [];
+    const value = (packId: string, file: string, fallback: unknown): unknown => {
+      const d = this.docs.get(`${packId}/${file}`);
+      if (!d) return fallback;
+      try {
+        return JSON.parse(d.text) as unknown;
+      } catch {
+        return d.text; // unparsable while editing: search the raw text
+      }
+    };
+    for (const p of this.packs()) {
+      if (skipPacks.has(p.id)) continue;
+      const files: { file: string; id?: string; name: string; v: unknown }[] = [];
+      if (p.manifest) files.push({ file: "manifest.json", name: `${String(p.manifest.name ?? p.id)} (manifest)`, v: value(p.id, "manifest.json", p.manifest) });
+      for (const e of this.entries(p.id)) files.push({ file: e.file, id: e.id, name: String(e.raw.name ?? e.id), v: value(p.id, e.file, e.raw) });
+      for (const f of files) {
+        const hits = typeof f.v === "string" ? findInJson({ text: f.v }, query, opts) : findInJson(f.v, query, opts);
+        if (hits.length) out.push({ packId: p.id, file: f.file, ...(f.id ? { id: f.id } : {}), name: f.name, hits });
+      }
+    }
+    return out;
   }
 
   /** Definitions referencing `id` (with the JSON pointer of each reference). */

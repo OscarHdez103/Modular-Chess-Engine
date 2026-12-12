@@ -7154,13 +7154,23 @@
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
+    "leadIn": "Rulesets should control:",
+    "kind": "bullet",
+    "text": "Rule entries can amend other rule entries without replacing them (an extra condition they need to apply and/or changed properties), targeting entries by key, every entry of whole ruleset files, and triggers.",
+    "hash": "53571dc069e5"
+  },
+  {
+    "id": "R20.20",
+    "section": 20,
+    "sectionTitle": "Rulesets and legal-action validation",
+    "subsection": null,
     "leadIn": "Clearly distinguish between:",
     "kind": "numbered",
     "text": "Geometrically possible movements.",
     "hash": "57ae42371e64"
   },
   {
-    "id": "R20.20",
+    "id": "R20.21",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7170,7 +7180,7 @@
     "hash": "1987f4585475"
   },
   {
-    "id": "R20.21",
+    "id": "R20.22",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7180,7 +7190,7 @@
     "hash": "7ceb73eed348"
   },
   {
-    "id": "R20.22",
+    "id": "R20.23",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7190,7 +7200,7 @@
     "hash": "fce3db801695"
   },
   {
-    "id": "R20.23",
+    "id": "R20.24",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7200,7 +7210,7 @@
     "hash": "44dce91fba7f"
   },
   {
-    "id": "R20.24",
+    "id": "R20.25",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7210,7 +7220,7 @@
     "hash": "d1d76af1b646"
   },
   {
-    "id": "R20.25",
+    "id": "R20.26",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7220,7 +7230,7 @@
     "hash": "44ef3754a359"
   },
   {
-    "id": "R20.26",
+    "id": "R20.27",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7230,7 +7240,7 @@
     "hash": "73a02b6e292c"
   },
   {
-    "id": "R20.27",
+    "id": "R20.28",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7240,7 +7250,7 @@
     "hash": "ace1bcca07dc"
   },
   {
-    "id": "R20.28",
+    "id": "R20.29",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7250,7 +7260,7 @@
     "hash": "479c624d55ef"
   },
   {
-    "id": "R20.29",
+    "id": "R20.30",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7260,7 +7270,7 @@
     "hash": "2f8d4ce72ad9"
   },
   {
-    "id": "R20.30",
+    "id": "R20.31",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7270,7 +7280,7 @@
     "hash": "ef5b5f1946a1"
   },
   {
-    "id": "R20.31",
+    "id": "R20.32",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -7280,7 +7290,7 @@
     "hash": "0fd688f3d53a"
   },
   {
-    "id": "R20.32",
+    "id": "R20.33",
     "section": 20,
     "sectionTitle": "Rulesets and legal-action validation",
     "subsection": null,
@@ -10456,11 +10466,21 @@
     "subsection": "Human versus human",
     "leadIn": null,
     "kind": "bullet",
+    "text": "Screens fit the window: long lists (such as the gamemode list) scroll inside their own box instead of the page scrolling; the game screen's back control never covers the board or player names.",
+    "hash": "7226fe157419"
+  },
+  {
+    "id": "R28.63",
+    "section": 28,
+    "sectionTitle": "Play modes",
+    "subsection": "Human versus human",
+    "leadIn": null,
+    "kind": "bullet",
     "text": "The lobby's game setup reuses the singleplayer setup building blocks (searchable categorized gamemodes, starting-board cards with previews, time controls, gamemode parameters, game options) with changes synchronized to participants.",
     "hash": "8bc2acfe8d6b"
   },
   {
-    "id": "R28.63",
+    "id": "R28.64",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10470,7 +10490,7 @@
     "hash": "a2dce5720a67"
   },
   {
-    "id": "R28.64",
+    "id": "R28.65",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10480,7 +10500,7 @@
     "hash": "7ab66a012219"
   },
   {
-    "id": "R28.65",
+    "id": "R28.66",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Human versus human",
@@ -10490,7 +10510,7 @@
     "hash": "8b8cf9a75e27"
   },
   {
-    "id": "R28.66",
+    "id": "R28.67",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10500,7 +10520,7 @@
     "hash": "9b374eb92f6b"
   },
   {
-    "id": "R28.67",
+    "id": "R28.68",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10510,7 +10530,7 @@
     "hash": "e48e3ab13369"
   },
   {
-    "id": "R28.68",
+    "id": "R28.69",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10520,7 +10540,7 @@
     "hash": "a9445105eb8e"
   },
   {
-    "id": "R28.69",
+    "id": "R28.70",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10530,7 +10550,7 @@
     "hash": "c046b70eb920"
   },
   {
-    "id": "R28.70",
+    "id": "R28.71",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10540,7 +10560,7 @@
     "hash": "cabb058f9e65"
   },
   {
-    "id": "R28.71",
+    "id": "R28.72",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10550,7 +10570,7 @@
     "hash": "b728d043286a"
   },
   {
-    "id": "R28.72",
+    "id": "R28.73",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10560,7 +10580,7 @@
     "hash": "02255050b8f6"
   },
   {
-    "id": "R28.73",
+    "id": "R28.74",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10570,7 +10590,7 @@
     "hash": "3dc8f9787e80"
   },
   {
-    "id": "R28.74",
+    "id": "R28.75",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10580,7 +10600,7 @@
     "hash": "d36d549dc961"
   },
   {
-    "id": "R28.75",
+    "id": "R28.76",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10590,7 +10610,7 @@
     "hash": "dd918caccfff"
   },
   {
-    "id": "R28.76",
+    "id": "R28.77",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Engine versus engine",
@@ -10600,7 +10620,7 @@
     "hash": "bca8b2b45999"
   },
   {
-    "id": "R28.77",
+    "id": "R28.78",
     "section": 28,
     "sectionTitle": "Play modes",
     "subsection": "Mixed controllers",
@@ -12046,11 +12066,31 @@
     "subsection": "Visual and raw JSON editing",
     "leadIn": "The raw editor should include:",
     "kind": "bullet",
+    "text": "Deep search across all content (keys and values at any depth, unsaved changes included), opening the definition at the match.",
+    "hash": "702ce2e21294"
+  },
+  {
+    "id": "R31.41",
+    "section": 31,
+    "sectionTitle": "Visual content editor",
+    "subsection": "Visual and raw JSON editing",
+    "leadIn": "The raw editor should include:",
+    "kind": "bullet",
+    "text": "Packs can be hidden from the editor (tree, search and suggestions) and shown again, without disabling them for games.",
+    "hash": "e896a058a26a"
+  },
+  {
+    "id": "R31.42",
+    "section": 31,
+    "sectionTitle": "Visual content editor",
+    "subsection": "Visual and raw JSON editing",
+    "leadIn": "The raw editor should include:",
+    "kind": "bullet",
     "text": "Keyboard shortcuts.",
     "hash": "6788f9f3ea7d"
   },
   {
-    "id": "R31.41",
+    "id": "R31.43",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Visual and raw JSON editing",
@@ -12060,7 +12100,7 @@
     "hash": "b7864b300c32"
   },
   {
-    "id": "R31.42",
+    "id": "R31.44",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12070,7 +12110,7 @@
     "hash": "09ff513d905d"
   },
   {
-    "id": "R31.43",
+    "id": "R31.45",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12080,7 +12120,7 @@
     "hash": "f6a15e464cfc"
   },
   {
-    "id": "R31.44",
+    "id": "R31.46",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12090,7 +12130,7 @@
     "hash": "1f5ef7e0ee04"
   },
   {
-    "id": "R31.45",
+    "id": "R31.47",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12100,7 +12140,7 @@
     "hash": "bd6730e7d094"
   },
   {
-    "id": "R31.46",
+    "id": "R31.48",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12110,7 +12150,7 @@
     "hash": "b9496c6a2eea"
   },
   {
-    "id": "R31.47",
+    "id": "R31.49",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12120,7 +12160,7 @@
     "hash": "45c1524aca5c"
   },
   {
-    "id": "R31.48",
+    "id": "R31.50",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12130,7 +12170,7 @@
     "hash": "89ce288bae27"
   },
   {
-    "id": "R31.49",
+    "id": "R31.51",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12140,7 +12180,7 @@
     "hash": "9bdb81a46c95"
   },
   {
-    "id": "R31.50",
+    "id": "R31.52",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12150,7 +12190,7 @@
     "hash": "8a64eb5e4040"
   },
   {
-    "id": "R31.51",
+    "id": "R31.53",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12160,7 +12200,7 @@
     "hash": "3699d64096e5"
   },
   {
-    "id": "R31.52",
+    "id": "R31.54",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12170,7 +12210,7 @@
     "hash": "9375c8d99ab6"
   },
   {
-    "id": "R31.53",
+    "id": "R31.55",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12180,7 +12220,7 @@
     "hash": "4009097a5831"
   },
   {
-    "id": "R31.54",
+    "id": "R31.56",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Piece editor",
@@ -12190,7 +12230,7 @@
     "hash": "338057f093be"
   },
   {
-    "id": "R31.55",
+    "id": "R31.57",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12200,7 +12240,7 @@
     "hash": "29778f445c7b"
   },
   {
-    "id": "R31.56",
+    "id": "R31.58",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12210,7 +12250,7 @@
     "hash": "6a66bd837d74"
   },
   {
-    "id": "R31.57",
+    "id": "R31.59",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12220,7 +12260,7 @@
     "hash": "1663f21644a6"
   },
   {
-    "id": "R31.58",
+    "id": "R31.60",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12230,7 +12270,7 @@
     "hash": "3fc3d84a6d93"
   },
   {
-    "id": "R31.59",
+    "id": "R31.61",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12240,7 +12280,7 @@
     "hash": "6424c9d7f5d1"
   },
   {
-    "id": "R31.60",
+    "id": "R31.62",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12250,7 +12290,7 @@
     "hash": "d136ee5c71e7"
   },
   {
-    "id": "R31.61",
+    "id": "R31.63",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12260,7 +12300,7 @@
     "hash": "760201a8729f"
   },
   {
-    "id": "R31.62",
+    "id": "R31.64",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12270,7 +12310,7 @@
     "hash": "2924b7f9e337"
   },
   {
-    "id": "R31.63",
+    "id": "R31.65",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12280,7 +12320,7 @@
     "hash": "0ee7e00f7ce2"
   },
   {
-    "id": "R31.64",
+    "id": "R31.66",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12290,7 +12330,7 @@
     "hash": "84557a9caa52"
   },
   {
-    "id": "R31.65",
+    "id": "R31.67",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Board editor",
@@ -12300,7 +12340,7 @@
     "hash": "59b75736614d"
   },
   {
-    "id": "R31.66",
+    "id": "R31.68",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12310,7 +12350,7 @@
     "hash": "2cb5b43d7d14"
   },
   {
-    "id": "R31.67",
+    "id": "R31.69",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12320,7 +12360,7 @@
     "hash": "a88cf38a8848"
   },
   {
-    "id": "R31.68",
+    "id": "R31.70",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12330,7 +12370,7 @@
     "hash": "baacc7cd32ed"
   },
   {
-    "id": "R31.69",
+    "id": "R31.71",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12340,7 +12380,7 @@
     "hash": "95231cdd56f9"
   },
   {
-    "id": "R31.70",
+    "id": "R31.72",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12350,7 +12390,7 @@
     "hash": "125067c04122"
   },
   {
-    "id": "R31.71",
+    "id": "R31.73",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12360,7 +12400,7 @@
     "hash": "d68ab7c0ede4"
   },
   {
-    "id": "R31.72",
+    "id": "R31.74",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12370,7 +12410,7 @@
     "hash": "842e6dd09a4e"
   },
   {
-    "id": "R31.73",
+    "id": "R31.75",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12380,7 +12420,7 @@
     "hash": "2e360b590e14"
   },
   {
-    "id": "R31.74",
+    "id": "R31.76",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12390,7 +12430,7 @@
     "hash": "0cbac21ec22a"
   },
   {
-    "id": "R31.75",
+    "id": "R31.77",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12400,7 +12440,7 @@
     "hash": "34601b2d4e4b"
   },
   {
-    "id": "R31.76",
+    "id": "R31.78",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12410,7 +12450,7 @@
     "hash": "94fe74115891"
   },
   {
-    "id": "R31.77",
+    "id": "R31.79",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Starting-board editor",
@@ -12420,7 +12460,7 @@
     "hash": "b20fdf4422c9"
   },
   {
-    "id": "R31.78",
+    "id": "R31.80",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Condition editor",
@@ -12430,7 +12470,7 @@
     "hash": "52301f074b77"
   },
   {
-    "id": "R31.79",
+    "id": "R31.81",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Condition editor",
@@ -12440,7 +12480,7 @@
     "hash": "3ffea214422c"
   },
   {
-    "id": "R31.80",
+    "id": "R31.82",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Trigger editor",
@@ -12450,7 +12490,7 @@
     "hash": "bd1282fd9a36"
   },
   {
-    "id": "R31.81",
+    "id": "R31.83",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Trigger editor",
@@ -12460,7 +12500,7 @@
     "hash": "f17763bff20b"
   },
   {
-    "id": "R31.82",
+    "id": "R31.84",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12470,7 +12510,7 @@
     "hash": "9c651d6136a4"
   },
   {
-    "id": "R31.83",
+    "id": "R31.85",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12480,7 +12520,7 @@
     "hash": "0847083d6034"
   },
   {
-    "id": "R31.84",
+    "id": "R31.86",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12490,7 +12530,7 @@
     "hash": "98d690522723"
   },
   {
-    "id": "R31.85",
+    "id": "R31.87",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12500,7 +12540,7 @@
     "hash": "0a0b88f1f0cb"
   },
   {
-    "id": "R31.86",
+    "id": "R31.88",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12510,7 +12550,7 @@
     "hash": "963040cdb555"
   },
   {
-    "id": "R31.87",
+    "id": "R31.89",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12520,7 +12560,7 @@
     "hash": "e3b590391d66"
   },
   {
-    "id": "R31.88",
+    "id": "R31.90",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12530,7 +12570,7 @@
     "hash": "8674bddd020b"
   },
   {
-    "id": "R31.89",
+    "id": "R31.91",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12540,7 +12580,7 @@
     "hash": "2678b0f18447"
   },
   {
-    "id": "R31.90",
+    "id": "R31.92",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Action editor",
@@ -12550,7 +12590,7 @@
     "hash": "b501af152328"
   },
   {
-    "id": "R31.91",
+    "id": "R31.93",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12560,7 +12600,7 @@
     "hash": "2ab2faef69a1"
   },
   {
-    "id": "R31.92",
+    "id": "R31.94",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12570,7 +12610,7 @@
     "hash": "4b5d90f759a2"
   },
   {
-    "id": "R31.93",
+    "id": "R31.95",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12580,7 +12620,7 @@
     "hash": "f735ed42f576"
   },
   {
-    "id": "R31.94",
+    "id": "R31.96",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12590,7 +12630,7 @@
     "hash": "e0f8dc8d5020"
   },
   {
-    "id": "R31.95",
+    "id": "R31.97",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12600,7 +12640,7 @@
     "hash": "eefa2e985843"
   },
   {
-    "id": "R31.96",
+    "id": "R31.98",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12610,7 +12650,7 @@
     "hash": "5f2fb57d6580"
   },
   {
-    "id": "R31.97",
+    "id": "R31.99",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12620,7 +12660,7 @@
     "hash": "f709ec78a835"
   },
   {
-    "id": "R31.98",
+    "id": "R31.100",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12630,7 +12670,7 @@
     "hash": "4a9f1b468255"
   },
   {
-    "id": "R31.99",
+    "id": "R31.101",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12640,7 +12680,7 @@
     "hash": "481a58ecaff5"
   },
   {
-    "id": "R31.100",
+    "id": "R31.102",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Control editor",
@@ -12650,7 +12690,7 @@
     "hash": "9ce7daea6057"
   },
   {
-    "id": "R31.101",
+    "id": "R31.103",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Clock editor",
@@ -12660,7 +12700,7 @@
     "hash": "14de9b670b49"
   },
   {
-    "id": "R31.102",
+    "id": "R31.104",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Clock editor",
@@ -12670,7 +12710,7 @@
     "hash": "92aeb45132b4"
   },
   {
-    "id": "R31.103",
+    "id": "R31.105",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12680,7 +12720,7 @@
     "hash": "3ecd22f0dfa9"
   },
   {
-    "id": "R31.104",
+    "id": "R31.106",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12690,7 +12730,7 @@
     "hash": "a909e68547cf"
   },
   {
-    "id": "R31.105",
+    "id": "R31.107",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12700,7 +12740,7 @@
     "hash": "fc1171125bad"
   },
   {
-    "id": "R31.106",
+    "id": "R31.108",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12710,7 +12750,7 @@
     "hash": "31cd23edb09c"
   },
   {
-    "id": "R31.107",
+    "id": "R31.109",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12720,7 +12760,7 @@
     "hash": "85d504d79271"
   },
   {
-    "id": "R31.108",
+    "id": "R31.110",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12730,7 +12770,7 @@
     "hash": "89c8c1b57c2b"
   },
   {
-    "id": "R31.109",
+    "id": "R31.111",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12740,7 +12780,7 @@
     "hash": "dffbb744240d"
   },
   {
-    "id": "R31.110",
+    "id": "R31.112",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12750,7 +12790,7 @@
     "hash": "efa5a84f4237"
   },
   {
-    "id": "R31.111",
+    "id": "R31.113",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12760,7 +12800,7 @@
     "hash": "767395cd4092"
   },
   {
-    "id": "R31.112",
+    "id": "R31.114",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Engine and bot editor",
@@ -12770,7 +12810,7 @@
     "hash": "423ec3f8b07d"
   },
   {
-    "id": "R31.113",
+    "id": "R31.115",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12780,7 +12820,7 @@
     "hash": "d5f0242c7cad"
   },
   {
-    "id": "R31.114",
+    "id": "R31.116",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12790,7 +12830,7 @@
     "hash": "724f4b7304b0"
   },
   {
-    "id": "R31.115",
+    "id": "R31.117",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12800,7 +12840,7 @@
     "hash": "9ccffc4b363d"
   },
   {
-    "id": "R31.116",
+    "id": "R31.118",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12810,7 +12850,7 @@
     "hash": "01a841734721"
   },
   {
-    "id": "R31.117",
+    "id": "R31.119",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12820,7 +12860,7 @@
     "hash": "791f82f7e58a"
   },
   {
-    "id": "R31.118",
+    "id": "R31.120",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12830,7 +12870,7 @@
     "hash": "640c5e2a2cf0"
   },
   {
-    "id": "R31.119",
+    "id": "R31.121",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12840,7 +12880,7 @@
     "hash": "c1f58a5e9b56"
   },
   {
-    "id": "R31.120",
+    "id": "R31.122",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12850,7 +12890,7 @@
     "hash": "8f24436f6096"
   },
   {
-    "id": "R31.121",
+    "id": "R31.123",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12860,7 +12900,7 @@
     "hash": "ba3c24632792"
   },
   {
-    "id": "R31.122",
+    "id": "R31.124",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12870,7 +12910,7 @@
     "hash": "33eea6cde86f"
   },
   {
-    "id": "R31.123",
+    "id": "R31.125",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12880,7 +12920,7 @@
     "hash": "c1962f1af3b6"
   },
   {
-    "id": "R31.124",
+    "id": "R31.126",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12890,7 +12930,7 @@
     "hash": "46bbed5f99c1"
   },
   {
-    "id": "R31.125",
+    "id": "R31.127",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12900,7 +12940,7 @@
     "hash": "791b80ef9e74"
   },
   {
-    "id": "R31.126",
+    "id": "R31.128",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12910,7 +12950,7 @@
     "hash": "5446479c711b"
   },
   {
-    "id": "R31.127",
+    "id": "R31.129",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12920,7 +12960,7 @@
     "hash": "a30188a3127f"
   },
   {
-    "id": "R31.128",
+    "id": "R31.130",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12930,7 +12970,7 @@
     "hash": "271f2bf7e82e"
   },
   {
-    "id": "R31.129",
+    "id": "R31.131",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -12940,7 +12980,7 @@
     "hash": "00207af2b541"
   },
   {
-    "id": "R31.130",
+    "id": "R31.132",
     "section": 31,
     "sectionTitle": "Visual content editor",
     "subsection": "Gamemode editor",
@@ -15126,11 +15166,21 @@
     "subsection": null,
     "leadIn": "Include persistent application settings for:",
     "kind": "bullet",
+    "text": "Coordinate labels go on the next existing square of each rank and file on boards with missing squares.",
+    "hash": "bf22bb97d8c4"
+  },
+  {
+    "id": "R39.10",
+    "section": 39,
+    "sectionTitle": "Settings and accessibility",
+    "subsection": null,
+    "leadIn": "Include persistent application settings for:",
+    "kind": "bullet",
     "text": "Show last move.",
     "hash": "f3ecb313bb5d"
   },
   {
-    "id": "R39.10",
+    "id": "R39.11",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15140,7 +15190,7 @@
     "hash": "c80b3cc9f9a6"
   },
   {
-    "id": "R39.11",
+    "id": "R39.12",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15150,7 +15200,7 @@
     "hash": "64fbc0fbbc2d"
   },
   {
-    "id": "R39.12",
+    "id": "R39.13",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15160,7 +15210,7 @@
     "hash": "fac3aaa617be"
   },
   {
-    "id": "R39.13",
+    "id": "R39.14",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15170,7 +15220,7 @@
     "hash": "c196c7142616"
   },
   {
-    "id": "R39.14",
+    "id": "R39.15",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15180,7 +15230,7 @@
     "hash": "764a4fa3a2a5"
   },
   {
-    "id": "R39.15",
+    "id": "R39.16",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15190,7 +15240,7 @@
     "hash": "a9f615df12b5"
   },
   {
-    "id": "R39.16",
+    "id": "R39.17",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15200,7 +15250,7 @@
     "hash": "a34250ab3692"
   },
   {
-    "id": "R39.17",
+    "id": "R39.18",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15210,7 +15260,7 @@
     "hash": "6788f9f3ea7d"
   },
   {
-    "id": "R39.18",
+    "id": "R39.19",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15220,7 +15270,7 @@
     "hash": "ddb9c4d17803"
   },
   {
-    "id": "R39.19",
+    "id": "R39.20",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15230,7 +15280,7 @@
     "hash": "9a3b1ed123eb"
   },
   {
-    "id": "R39.20",
+    "id": "R39.21",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15240,7 +15290,7 @@
     "hash": "2c7a429a4d27"
   },
   {
-    "id": "R39.21",
+    "id": "R39.22",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15250,7 +15300,7 @@
     "hash": "1e8557a95748"
   },
   {
-    "id": "R39.22",
+    "id": "R39.23",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15260,7 +15310,7 @@
     "hash": "cb9f445f70a5"
   },
   {
-    "id": "R39.23",
+    "id": "R39.24",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15270,7 +15320,7 @@
     "hash": "c1771a407c74"
   },
   {
-    "id": "R39.24",
+    "id": "R39.25",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15280,7 +15330,7 @@
     "hash": "1b000a4a7c78"
   },
   {
-    "id": "R39.25",
+    "id": "R39.26",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15290,7 +15340,7 @@
     "hash": "fb7dc0b31c2f"
   },
   {
-    "id": "R39.26",
+    "id": "R39.27",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15300,7 +15350,7 @@
     "hash": "39bf70674ae6"
   },
   {
-    "id": "R39.27",
+    "id": "R39.28",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15310,7 +15360,7 @@
     "hash": "d46638a69a6d"
   },
   {
-    "id": "R39.28",
+    "id": "R39.29",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,
@@ -15320,7 +15370,7 @@
     "hash": "d6f60c571bee"
   },
   {
-    "id": "R39.29",
+    "id": "R39.30",
     "section": 39,
     "sectionTitle": "Settings and accessibility",
     "subsection": null,

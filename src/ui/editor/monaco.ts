@@ -2,6 +2,7 @@
  * Monaco (raw JSON editor) set-up, loaded on demand: JSON language with the definition schemas,
  * reference suggestions (ids of the referenced kind), primitive type suggestions, the app's colours.
  */
+import { suggestable } from "./hidden-packs.js";
 import * as monaco from "monaco-editor/esm/vs/editor/editor.api.js";
 import "monaco-editor/esm/vs/editor/editor.all.js";
 import "monaco-editor/esm/vs/language/json/monaco.contribution.js";
@@ -32,7 +33,7 @@ monaco.editor.defineTheme("mc-dark", {
 export function editorSchema(kind: DefinitionKind, registry: ContentRegistry, ext: ContentExtensions): unknown {
   const ids = new Map<string, string[]>();
   const idsOf = (k: string) => {
-    if (!ids.has(k)) ids.set(k, registry.list(k as DefinitionKind).map((e) => e.id).slice(0, 300));
+    if (!ids.has(k)) ids.set(k, registry.list(k as DefinitionKind).map((e) => e.id).filter(suggestable).slice(0, 300));
     return ids.get(k)!;
   };
   // Primitives nest (an "if" action holds actions): each category is expanded once per branch.

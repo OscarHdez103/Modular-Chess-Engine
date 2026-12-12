@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "shop_variant",
+  "name": "Shop Variant",
+  "version": "1.0.0",
+  "engineVersion": ">=0.1.0 <1.0.0",
+  "description": "",
+  "author": "",
+  "dependencies": {
+    "standard": "^1.0.0"
+  }
+}

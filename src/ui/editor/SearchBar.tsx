@@ -7,13 +7,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { JsonObject, JsonValue } from "../../core/json.js";
 import { findInJson, replaceInJson, type SearchHit } from "./search.js";
 
-export function SearchBar({ value, readOnly, replaceOpen, onClose, onReplace, onReveal }: { value: JsonObject; readOnly: boolean; replaceOpen: boolean; onClose(): void; onReplace(v: JsonValue, note: string): void; onReveal(hit: SearchHit | null): void }) {
-  const [q, setQ] = useState("");
+export function SearchBar({ value, readOnly, replaceOpen, onClose, onReplace, onReveal, initial }: { value: JsonObject; readOnly: boolean; replaceOpen: boolean; onClose(): void; onReplace(v: JsonValue, note: string): void; onReveal(hit: SearchHit | null): void; /** Opens on this query and match (from the editor's deep search). */ initial?: { query: string; caseSensitive: boolean; wholeWord: boolean; pointer: string; start: number } }) {
+  const [q, setQ] = useState(initial?.query ?? "");
   const [r, setR] = useState("");
-  const [cs, setCs] = useState(false);
-  const [ww, setWw] = useState(false);
+  const [cs, setCs] = useState(initial?.caseSensitive ?? false);
+  const [ww, setWw] = useState(initial?.wholeWord ?? false);
   const [showReplace, setShowReplace] = useState(replaceOpen);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(() => {
+    if (!initial) return 0;
+    const at = findInJson(value, initial.query, { caseSensitive: initial.caseSensitive, wholeWord: initial.wholeWord }).findIndex((h) => h.pointer === initial.pointer && h.start === initial.start);
+    return Math.max(0, at);
+  });
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => setShowReplace((x) => x || replaceOpen), [replaceOpen]);
   useEffect(() => input.current?.select(), [replaceOpen]);

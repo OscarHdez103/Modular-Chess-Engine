@@ -9,7 +9,6 @@
   "license": "MIT",
   "dependencies": {
     "standard": "^1.0.0",
-    "examples": "^1.0.0",
-    "p4_player_chess": "^1.0.0"
+    "examples": "^1.0.0"
   }
 }

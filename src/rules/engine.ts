@@ -78,6 +78,8 @@ export class RulesEngine implements RuleProvider, GameServices {
   private readonly simpleTopology: boolean;
 
   constructor(private readonly ctx: RulesContext, readonly rules: CompiledRuleset) {
+    this.gated = rules.entries.filter((e) => e.when?.length);
+    this.gatedMovement = this.gated.some((e) => e.type === "addMovement" || e.type === "modifyMovement");
     const topo = ctx.world.topology;
     // The arithmetic attack test is only valid on plain grids (no wrapping, links or occupancy rules).
     this.simpleTopology = !topo.wrapX && !topo.wrapY && !topo.hasLinks && !Object.values(ctx.host.state.board.cells).some((c) => c.occupancy);
@@ -90,12 +92,34 @@ export class RulesEngine implements RuleProvider, GameServices {
   }
 
   private enabled(e: RuleEntryBase): boolean {
-    return this.state.toggles.rules[e.key] !== false;
+    if (this.state.toggles.rules[e.key] === false) return false;
+    return !e.when || this.gateHolds(e);
+  }
+
+  /** Entries with conditions added by "amend" entries (empty for most games). */
+  private readonly gated: RuleEntryBase[];
+  private readonly gatedMovement: boolean;
+
+  private gateHolds(e: RuleEntryBase): boolean {
+    const world = this.ctx.world;
+    const s = this.state;
+    const ev = world.evaluator(s, { purity: "pure" });
+    const player = s.control.currentPlayer;
+    const bindings = { state: STATE_REF, params: s.params, player: player ? makeRef("player", player) : null };
+    return e.when!.every((c) => ev.evaluate(world.expandCondition(c), bindings) === true);
+  }
+
+  /** Which amended entries apply right now, as a cache key part ("" when there are none). */
+  private gateKey(): string {
+    if (!this.gated.length) return "";
+    let k = "|g:";
+    for (const e of this.gated) k += this.gateHolds(e) ? "1" : "0";
+    return k;
   }
 
   entries(type: string): RuleEntryBase[] {
     const toggles = this.state.toggles.rules;
-    let tkey = "";
+    let tkey = this.gateKey();
     if (!isEmptyObject(toggles)) for (const k in toggles) tkey += `${k}=${toggles[k]};`;
     if (!this.entryCache || this.entryCache.toggles !== tkey) {
       this.entryCache = { toggles: tkey, byType: new Map() };
@@ -110,7 +134,7 @@ export class RulesEngine implements RuleProvider, GameServices {
 
   rulesFor(piece: PieceInstance, state: GameState): CompiledRule[] {
     const toggles = state.toggles.rules;
-    const plain = state.counters.effect === 0 && isEmptyObject(toggles);
+    const plain = state.counters.effect === 0 && isEmptyObject(toggles) && !this.gatedMovement;
     if (plain) {
       // Fast path: no effects ever applied and no runtime rule toggles.
       let byOwner = this.plainCache.get(piece.type);
@@ -120,7 +144,7 @@ export class RulesEngine implements RuleProvider, GameServices {
       return rules;
     }
     const sig = this.ctx.effects.signature(piece);
-    let tkey = "";
+    let tkey = this.gatedMovement ? this.gateKey() : "";
     for (const k in toggles) tkey += `${k}=${toggles[k]};`;
     const key = `${piece.type}|${piece.owner}|${sig}|${tkey}`;
     let rules = this.ruleCache.get(key);

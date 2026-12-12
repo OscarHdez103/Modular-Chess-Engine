@@ -225,6 +225,20 @@ whole words. Replace changes only editable values: text, and numbers by numbers;
 the identifier (use *Change id…*) and built-in content are never changed, and every replacement is
 validated like any other edit. In JSON mode the keys open the code editor's own find/replace.
 
+**Find in all files** (bottom panel, **Ctrl+Shift+F**) is a deep search: it finds a text anywhere
+inside every definition and pack manifest — keys and values at any depth, unsaved changes included —
+so you can track where a variable, an id or a message is used. *Aa* and *ab* work as above. Results
+are grouped by file with the path inside it; clicking one opens the definition with its find bar on
+that match.
+
+## Hiding packs
+
+Hover a pack in the tree and click 🙈 (or right-click → *Hide pack from the editor*) to hide it: it
+is left out of the tree, the deep search and every suggestion (reference pickers, JSON completion,
+piece palettes, the library), so you do not depend on it by mistake. Hiding is only an editor view
+choice on this device: games and validation still use the pack, and values that already reference
+it keep working. "N hidden packs · show" at the bottom of the tree lists them; 👁 shows one again.
+
 ## Tabs
 
 Right-click a tab: *Close*, *Close others*, *Close all*, *Close saved tabs*, *Find references*,

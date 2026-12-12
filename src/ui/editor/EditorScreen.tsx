@@ -4,6 +4,7 @@
  * Reload, Undo, Redo, Validate, Test and Play. Built-in content is read-only and can be duplicated
  * into the user's packs.
  */
+import { hiddenPacks, hiddenPacksVersion, onHiddenPacks, suggestable } from "./hidden-packs.js";
 import { BackButton } from "../BackButton.js";
 import { closeAllPopovers } from "./Popover.js";
 import { ErrorBoundary } from "../ErrorBoundary.js";
@@ -27,7 +28,7 @@ import { logRecords, logVersion, onLog } from "../../core/log.js";
 import { DefIcon } from "../DefIcon.js";
 import { MiniBoard } from "../screens.js";
 import type { BoardTheme } from "../Board.js";
-import { EditorWorkspace, parseDoc, stringify, type EditorDoc } from "./workspace.js";
+import { EditorWorkspace, parseDoc, stringify, type DeepSearchResult, type EditorDoc } from "./workspace.js";
 import { Field, GENERAL, ObjectFields, initialValue, type FormContext } from "./form.js";
 import { JsonEditor, formatJson, openJsonFind } from "./JsonEditor.js";
 import { AppearancePreview, MovementTester } from "./PieceTester.js";
@@ -103,7 +104,20 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
     saveOpenState(n);
     setOpenStateRaw(n);
   };
-  const [bottom, setBottom] = useState<"problems" | "log" | null>("problems");
+  const [bottom, setBottom] = useState<"problems" | "log" | "find" | null>("problems");
+  /** A deep-search hit to show in the opened definition (its find bar opens on that match). */
+  const [findReq, setFindReq] = useState<FindRequest | null>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setBottom("find");
+        setTimeout(() => (document.querySelector('[data-testid="ed-deep-input"]') as HTMLInputElement | null)?.focus(), 0);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   useEffect(() => {
     if (dialog) closeAllPopovers();
@@ -375,6 +389,7 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
             lookup={lookup}
             openDefinition={openDefinition}
             jump={jump}
+            find={findReq?.key === doc.key ? findReq : null}
             theme={theme}
             sandbox={sandbox}
             onDuplicate={() => doc.id && setDialog({ kind: "duplicate", entry: ws.registry.entry(doc.id)! })}
@@ -401,11 +416,30 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
             Problems {errors ? <span className="badge err">{errors}</span> : null}
             {problems.length - errors ? <span className="badge warn">{problems.length - errors}</span> : null}
           </button>
+          <button role="tab" aria-selected={bottom === "find"} onClick={() => setBottom(bottom === "find" ? null : "find")} title="Deep search: any text inside every definition (Ctrl+Shift+F)" data-testid="ed-deep-tab">🔎 Find in all files</button>
           <button role="tab" aria-selected={bottom === "log"} onClick={() => setBottom(bottom === "log" ? null : "log")}>Log</button>
           <span className="ed-status muted small">{dirtyCount ? `${dirtyCount} unsaved` : "All saved"} · {ws.registry.list().length} definitions</span>
         </div>
         {bottom === "problems" && <Problems problems={problems} ws={ws} onGo={async (d) => { if (d.packId && d.file) { await open(d.packId, d.file); const line = lineOfPointer(ws.docs.get(`${d.packId}/${d.file}`)?.text ?? "", d.pointer); if (line) { setMode((m) => ({ ...m, [`${d.packId}/${d.file}`]: "json" })); setJump({ line, column: 1, at: Date.now() }); } } }} />}
         {bottom === "log" && <LogView />}
+        {bottom === "find" && (
+          <DeepSearch
+            ws={ws}
+            onGo={async (r, hit, q) => {
+              await open(r.packId, r.file);
+              const key = `${r.packId}/${r.file}`;
+              const d = ws.docs.get(key);
+              if (d && parseDoc(d.text).error) {
+                const line = lineOfPointer(d.text, hit.pointer);
+                setMode((m) => ({ ...m, [key]: "json" }));
+                if (line) setJump({ line, column: 1, at: Date.now() });
+              } else {
+                setMode((m) => ({ ...m, [key]: "visual" }));
+                setFindReq({ key, ...q, pointer: hit.pointer, start: hit.start, at: Date.now() });
+              }
+            }}
+          />
+        )}
       </footer>
 
       {toast && <div className="ed-toast" role="status">{toast}</div>}
@@ -554,7 +588,7 @@ function Welcome({ ws, onNew, onOpen }: { ws: EditorWorkspace; onNew(): void; on
 
 // ───────────────────────────── document view ─────────────────────────────
 
-function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, theme, sandbox, onDuplicate, onTest, openState, setOpenState, platform, onCopyField, onEnablePack }: { onEnablePack?(packId: string): Promise<void>; ws: EditorWorkspace; doc: EditorDoc; mode: "visual" | "json"; setMode(m: "visual" | "json"): void; lookup: (id: string) => unknown; openDefinition(id: string): void; jump: { line: number; column: number; at: number } | null; theme: BoardTheme; sandbox: { runtime: Runtime; registry: ContentRegistry } | null; onDuplicate(): void; onTest(startingBoard?: string): void; openState: Record<string, boolean>; setOpenState(s: Record<string, boolean>): void; platform: PlatformServices; onCopyField(field: string, kind: DefinitionKind, apply: (v: JsonValue) => void): void }) {
+function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, theme, sandbox, onDuplicate, onTest, openState, setOpenState, platform, onCopyField, onEnablePack }: { onEnablePack?(packId: string): Promise<void>; ws: EditorWorkspace; doc: EditorDoc; mode: "visual" | "json"; setMode(m: "visual" | "json"): void; lookup: (id: string) => unknown; openDefinition(id: string): void; jump: { line: number; column: number; at: number } | null; find?: FindRequest | null; theme: BoardTheme; sandbox: { runtime: Runtime; registry: ContentRegistry } | null; onDuplicate(): void; onTest(startingBoard?: string): void; openState: Record<string, boolean>; setOpenState(s: Record<string, boolean>): void; platform: PlatformServices; onCopyField(field: string, kind: DefinitionKind, apply: (v: JsonValue) => void): void }) {
   // Starting board chosen in the gamemode overview: also used by the Test buttons.
   const [testBoard, setTestBoard] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -572,6 +606,10 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, theme, 
   // Find / replace (Ctrl+F, Ctrl+H): the visual editor's own bar, or the code editor's widget.
   const [search, setSearch] = useState<{ replace: boolean; at: number } | null>(null);
   const [reveal, setReveal] = useState<string | null>(null);
+  // A deep-search hit: open this definition's find bar on it.
+  useEffect(() => {
+    if (find) setSearch({ replace: false, at: find.at });
+  }, [find?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   const [findNote, setFindNote] = useState("");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -698,7 +736,8 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, theme, 
       </div>
       {search && effectiveMode === "visual" && v && (
         <SearchBar
-          key={doc.key}
+          key={`${doc.key}|${find?.at ?? 0}`}
+          {...(find ? { initial: find } : {})}
           value={v}
           readOnly={doc.readOnly}
           replaceOpen={search.replace}
@@ -1163,6 +1202,82 @@ function Inspector({ ws, doc, openDefinition, lookup, onRename, onChangeId, note
 
 // ───────────────────────────── bottom panel ─────────────────────────────
 
+interface FindRequest {
+  key: string;
+  query: string;
+  caseSensitive: boolean;
+  wholeWord: boolean;
+  pointer: string;
+  start: number;
+  at: number;
+}
+
+/** Deep search: a text anywhere inside every definition and manifest (keys and values). */
+function DeepSearch({ ws, onGo }: { ws: EditorWorkspace; onGo(r: DeepSearchResult, hit: SearchHit, q: { query: string; caseSensitive: boolean; wholeWord: boolean }): void }) {
+  const [q, setQ] = useState("");
+  const [cs, setCs] = useState(false);
+  const [ww, setWw] = useState(false);
+  const [withHidden, setWithHidden] = useState(false);
+  const [deferred, setDeferred] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setDeferred(q), 200);
+    return () => clearTimeout(t);
+  }, [q]);
+  useSyncExternalStore(onHiddenPacks, hiddenPacksVersion);
+  const hidden = hiddenPacks();
+  const results = useMemo(() => ws.findEverywhere(deferred, { caseSensitive: cs, wholeWord: ww }, withHidden ? new Set() : hidden), [ws, ws.version, deferred, cs, ww, withHidden, hidden]); // eslint-disable-line react-hooks/exhaustive-deps
+  const total = results.reduce((n, r) => n + r.hits.length, 0);
+  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  return (
+    <div className="ed-deep" data-testid="ed-deep">
+      <div className="ed-deep-bar">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Text anywhere: a variable, an id, a key, a message…" aria-label="Find in all files" data-testid="ed-deep-input" autoFocus />
+        <button className="ed-mini" aria-pressed={cs} onClick={() => setCs(!cs)} title="Match case">Aa</button>
+        <button className="ed-mini" aria-pressed={ww} onClick={() => setWw(!ww)} title="Whole word">ab</button>
+        {hidden.size > 0 && (
+          <label className="small"><input type="checkbox" checked={withHidden} onChange={(e) => setWithHidden(e.target.checked)} /> include hidden packs</label>
+        )}
+        <span className="muted small" data-testid="ed-deep-count">{deferred ? `${total} match${total === 1 ? "" : "es"} in ${results.length} file${results.length === 1 ? "" : "s"}` : "Searches keys and values at any depth, unsaved changes included"}</span>
+      </div>
+      <ul className="ed-deep-results">
+        {results.map((r) => {
+          const k = `${r.packId}/${r.file}`;
+          return (
+            <li key={k}>
+              <button className="ed-deep-file" onClick={() => setClosed({ ...closed, [k]: !closed[k] })}>
+                <span className="caret">{closed[k] ? "▸" : "▾"}</span> <b>{r.name}</b> <span className="muted small">{k}</span> <span className="count">{r.hits.length}</span>
+              </button>
+              {!closed[k] && (
+                <ul>
+                  {r.hits.slice(0, 100).map((h, i) => (
+                    <li key={i}>
+                      <button className="ed-deep-hit" onClick={() => onGo(r, h, { query: deferred, caseSensitive: cs, wholeWord: ww })} data-testid="ed-deep-hit">
+                        <span className="muted mono small">{h.pointer.replace(/~1/g, "/").replace(/~0/g, "~") || "/"}{h.kind === "key" ? " (key)" : ""}</span>
+                        <span className="mono small">{snippet(h)}</span>
+                      </button>
+                    </li>
+                  ))}
+                  {r.hits.length > 100 && <li className="muted small">… {r.hits.length - 100} more in this file</li>}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function snippet(h: SearchHit) {
+  const from = Math.max(0, h.start - 40);
+  const to = Math.min(h.text.length, h.start + h.length + 40);
+  return (
+    <>
+      {from > 0 ? "…" : ""}{h.text.slice(from, h.start)}<mark>{h.text.slice(h.start, h.start + h.length)}</mark>{h.text.slice(h.start + h.length, to)}{to < h.text.length ? "…" : ""}
+    </>
+  );
+}
+
 function Problems({ problems, onGo }: { problems: Diagnostic[]; ws: EditorWorkspace; onGo(d: Diagnostic): void }) {
   if (!problems.length) return <div className="ed-problems muted small pad" data-testid="ed-problems">No problems. ✓</div>;
   return (
@@ -1267,7 +1382,7 @@ function DialogView({ dialog, ws, close, onBack, note, open, setActive, onSaved 
   switch (dialog.kind) {
     case "new": {
       title = "New definition";
-      const sources = ws.registry.list(kind);
+      const sources = ws.registry.list(kind).filter((e) => suggestable(e.id));
       body = (
         <>
           <div className="ed-kind-grid" role="radiogroup" aria-label="Kind">
@@ -1416,7 +1531,7 @@ function DialogView({ dialog, ws, close, onBack, note, open, setActive, onSaved 
     }
     case "library": {
       title = "Library — learn from existing content";
-      const list = libKind ? ws.registry.list(libKind as DefinitionKind) : [];
+      const list = libKind ? ws.registry.list(libKind as DefinitionKind).filter((e) => suggestable(e.id)) : [];
       body = (
         <div className="ed-library" data-testid="library">
           <div className="seg wrap">{KIND_ORDER.map((k) => <button key={k} aria-selected={k === libKind} onClick={() => setLibKind(k)}>{KIND_ICON[k]} {KIND_LABEL[k]}</button>)}</div>

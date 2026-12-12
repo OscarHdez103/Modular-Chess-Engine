@@ -4,8 +4,9 @@
  * delete), drag and drop to move files and folders, keyboard cut/copy/paste. Built-in packs are
  * read-only: they can be opened, copied, duplicated and revealed, never changed.
  */
+import { hiddenPacks, hiddenPacksVersion, onHiddenPacks, setPackHidden } from "./hidden-packs.js";
 import { closeAllPopovers } from "./Popover.js";
-import { useEffect, useMemo, useState, type DragEvent, type MouseEvent, type ReactElement } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type DragEvent, type MouseEvent, type ReactElement } from "react";
 import { KIND_FOLDERS } from "../../core/ids.js";
 import type { DefinitionEntry, PackInfo } from "../../content/registry.js";
 import { DefIcon } from "../DefIcon.js";
@@ -37,6 +38,9 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
   const [menu, setMenu] = useState<Menu | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ packId: string; path: string; folder: boolean } | null>(null);
+  const [showHidden, setShowHidden] = useState(false);
+  useSyncExternalStore(onHiddenPacks, hiddenPacksVersion);
+  const hidden = hiddenPacks();
   useEffect(() => {
     const close = () => setMenu(null);
     window.addEventListener("click", close);
@@ -179,14 +183,24 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
   );
   const parentOf = (path: string, folder: boolean) => (folder ? path : path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
 
+  const hiddenHere = ws.packs().filter((p) => hidden.has(p.id));
   return (
     <div className="ed-tree-body" role="tree" tabIndex={0} onKeyDown={(e) => void onKey(e)}>
       {ws.packs().map((p) => {
+        const isHidden = hidden.has(p.id);
+        if (isHidden && !showHidden) return null;
         const count = (ws.files.get(p.id) ?? []).filter((f) => !filtering || matches.has(`${p.id}/${f}`)).length;
         if (filtering && !count) return null;
         const open = filtering || (collapsed[p.id] ?? !p.builtin);
         return (
-          <div key={p.id} className="ed-pack" role="treeitem" aria-expanded={open}>
+          <div key={p.id} className={`ed-pack${isHidden ? " hidden-pack" : ""}`} role="treeitem" aria-expanded={open}>
+            <button
+              className="ed-pack-hide"
+              onClick={(e) => { e.stopPropagation(); setPackHidden(p.id, !isHidden); note(isHidden ? `Showing "${String(p.manifest?.name ?? p.id)}" again.` : `Hid "${String(p.manifest?.name ?? p.id)}": it is left out of the tree, search and suggestions (games still use it).`); }}
+              title={isHidden ? "Show this pack in the editor again" : "Hide this pack from the editor (tree, search and suggestions). Games still use it."}
+              aria-label={isHidden ? `Show pack ${p.id}` : `Hide pack ${p.id}`}
+              data-testid={`ed-pack-hide-${p.id}`}
+            >{isHidden ? "👁" : "🙈"}</button>
             <button
               className={`ed-pack-head${dropTarget === p.id ? " drop" : ""}`}
               onClick={() => toggle(p.id, !open)}
@@ -199,18 +213,25 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
               <span className="caret">{open ? "▾" : "▸"}</span>
               <span className="ed-pack-name">{String(p.manifest?.name ?? p.id)}</span>
               {p.builtin ? <span className="lock" title="Built-in pack: read-only. Duplicate definitions into your own pack to change them.">🔒</span> : <span className="mine">yours</span>}
+              {isHidden && <span className="mine hidden-chip">hidden</span>}
               <span className="count">{count}</span>
             </button>
             {open && renderFolder(p, "", 1)}
           </div>
         );
       })}
+      {hiddenHere.length > 0 && (
+        <button className="link small ed-hidden-toggle" onClick={() => setShowHidden(!showHidden)} data-testid="ed-show-hidden">
+          {showHidden ? `Hide the ${hiddenHere.length} hidden pack${hiddenHere.length > 1 ? "s" : ""} again` : `${hiddenHere.length} hidden pack${hiddenHere.length > 1 ? "s" : ""} (${hiddenHere.map((p) => String(p.manifest?.name ?? p.id)).join(", ")}) · show`}
+        </button>
+      )}
       {m && (
         <div className="ed-menu" role="menu" style={{ left: m.x, top: m.y }} onClick={(e) => e.stopPropagation()} data-testid="tree-menu">
           {!m.folder && m.path.endsWith(".json") && item("Open", () => onAction({ kind: "open", packId: m.packId, file: m.path }))}
           {reveal && item("Show in file explorer", () => reveal(!!mp?.builtin, `${m.packId}/${m.path}`))}
           {!reveal && item("Show in file explorer", () => undefined, { disabled: true, hint: "Available in the desktop app" })}
           <hr />
+          {!m.path && item(hidden.has(m.packId) ? "Show pack in the editor" : "Hide pack from the editor", () => setPackHidden(m.packId, !hidden.has(m.packId)), { hint: "Hidden packs are left out of the tree, search and suggestions; games still use them", testid: "menu-pack-hide" })}
           {!m.path && item("Pack settings (manifest)…", () => onAction({ kind: "pack", action: "settings", packId: m.packId }), { testid: "menu-pack-settings" })}
           {!m.path && item("Rename pack…", () => onAction({ kind: "pack", action: "rename", packId: m.packId }), { disabled: !canWrite, hint: canWrite ? "Change the pack's id and name; references follow" : "Built-in packs are read-only (see the editor guide to change them in the source files)", testid: "menu-pack-rename" })}
           {!m.path && item("Duplicate pack…", () => onAction({ kind: "pack", action: "duplicate", packId: m.packId }), { testid: "menu-pack-duplicate" })}

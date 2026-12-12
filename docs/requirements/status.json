@@ -5577,18 +5577,17 @@
   },
   "R20.19": {
     "status": "tested",
-    "hash": "57ae42371e64",
+    "hash": "53571dc069e5",
     "evidence": [
-      "tests/integration/king-capture.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/primitives-phase2.test.ts",
-      "tests/integration/rulesets.test.ts",
-      "tests/integration/standard-chess.test.ts"
+      "src/rules/compile.ts",
+      "src/rules/engine.ts",
+      "src/triggers/system.ts",
+      "tests/integration/rule-amend.test.ts"
     ]
   },
   "R20.20": {
     "status": "tested",
-    "hash": "1987f4585475",
+    "hash": "57ae42371e64",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5599,7 +5598,7 @@
   },
   "R20.21": {
     "status": "tested",
-    "hash": "7ceb73eed348",
+    "hash": "1987f4585475",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5610,7 +5609,7 @@
   },
   "R20.22": {
     "status": "tested",
-    "hash": "fce3db801695",
+    "hash": "7ceb73eed348",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5621,7 +5620,7 @@
   },
   "R20.23": {
     "status": "tested",
-    "hash": "44dce91fba7f",
+    "hash": "fce3db801695",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5632,7 +5631,7 @@
   },
   "R20.24": {
     "status": "tested",
-    "hash": "d1d76af1b646",
+    "hash": "44dce91fba7f",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5643,7 +5642,7 @@
   },
   "R20.25": {
     "status": "tested",
-    "hash": "44ef3754a359",
+    "hash": "d1d76af1b646",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5654,7 +5653,7 @@
   },
   "R20.26": {
     "status": "tested",
-    "hash": "73a02b6e292c",
+    "hash": "44ef3754a359",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5665,7 +5664,7 @@
   },
   "R20.27": {
     "status": "tested",
-    "hash": "ace1bcca07dc",
+    "hash": "73a02b6e292c",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5676,7 +5675,7 @@
   },
   "R20.28": {
     "status": "tested",
-    "hash": "479c624d55ef",
+    "hash": "ace1bcca07dc",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5687,7 +5686,7 @@
   },
   "R20.29": {
     "status": "tested",
-    "hash": "2f8d4ce72ad9",
+    "hash": "479c624d55ef",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5698,7 +5697,7 @@
   },
   "R20.30": {
     "status": "tested",
-    "hash": "ef5b5f1946a1",
+    "hash": "2f8d4ce72ad9",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5709,7 +5708,7 @@
   },
   "R20.31": {
     "status": "tested",
-    "hash": "0fd688f3d53a",
+    "hash": "ef5b5f1946a1",
     "evidence": [
       "tests/integration/king-capture.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5719,6 +5718,17 @@
     ]
   },
   "R20.32": {
+    "status": "tested",
+    "hash": "0fd688f3d53a",
+    "evidence": [
+      "tests/integration/king-capture.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/primitives-phase2.test.ts",
+      "tests/integration/rulesets.test.ts",
+      "tests/integration/standard-chess.test.ts"
+    ]
+  },
+  "R20.33": {
     "status": "tested",
     "hash": "d404745a1a3a",
     "evidence": [
@@ -8425,13 +8435,21 @@
   },
   "R28.62": {
     "status": "tested",
+    "hash": "7226fe157419",
+    "evidence": [
+      "src/ui/styles.css",
+      "src/ui/GameScreen.tsx"
+    ]
+  },
+  "R28.63": {
+    "status": "tested",
     "hash": "8bc2acfe8d6b",
     "evidence": [
       "e2e/multiplayer.spec.ts"
     ],
     "note": "src/ui/setup.tsx shared by PlaySetup and the lobby setup dialog."
   },
-  "R28.63": {
+  "R28.64": {
     "status": "tested",
     "hash": "a2dce5720a67",
     "evidence": [
@@ -8439,7 +8457,7 @@
     ],
     "note": "src/session/seats.ts used by local setup and lobby (seats, swap, shuffle, autofill)."
   },
-  "R28.64": {
+  "R28.65": {
     "status": "tested",
     "hash": "7ab66a012219",
     "evidence": [
@@ -8448,7 +8466,7 @@
     ],
     "note": "claimSeat for everyone, assign, lock, shuffle (seated/everyone/selected), autofill default/random bots, swap, rematch swap/shuffle."
   },
-  "R28.65": {
+  "R28.66": {
     "status": "tested",
     "hash": "8b8cf9a75e27",
     "evidence": [
@@ -8458,49 +8476,49 @@
     ],
     "note": "Updated after user testing: locked+approval defaults, switchable pastimes with guest prediction, clocks shown ticking on every device."
   },
-  "R28.66": {
+  "R28.67": {
     "status": "tested",
     "hash": "9b374eb92f6b",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.67": {
+  "R28.68": {
     "status": "tested",
     "hash": "e48e3ab13369",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.68": {
+  "R28.69": {
     "status": "tested",
     "hash": "a9445105eb8e",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.69": {
+  "R28.70": {
     "status": "tested",
     "hash": "c046b70eb920",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.70": {
+  "R28.71": {
     "status": "tested",
     "hash": "cabb058f9e65",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.71": {
+  "R28.72": {
     "status": "tested",
     "hash": "b728d043286a",
     "evidence": [
       "e2e/engines.spec.ts"
     ]
   },
-  "R28.72": {
+  "R28.73": {
     "status": "tested",
     "hash": "02255050b8f6",
     "evidence": [
@@ -8508,7 +8526,7 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.73": {
+  "R28.74": {
     "status": "tested",
     "hash": "3dc8f9787e80",
     "evidence": [
@@ -8516,7 +8534,7 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.74": {
+  "R28.75": {
     "status": "tested",
     "hash": "d36d549dc961",
     "evidence": [
@@ -8524,7 +8542,7 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.75": {
+  "R28.76": {
     "status": "tested",
     "hash": "dd918caccfff",
     "evidence": [
@@ -8532,12 +8550,12 @@
       "tests/integration/engines.test.ts"
     ]
   },
-  "R28.76": {
+  "R28.77": {
     "status": "partial",
     "hash": "bca8b2b45999",
     "note": "Match results export as JSON with every game's moves; individual match games are not added to Saved games (not a game file per game yet)."
   },
-  "R28.77": {
+  "R28.78": {
     "status": "implemented",
     "hash": "7708fe0da359",
     "note": "Seats are per player; any mix of humans and bots runs through the same validated session path for every player count."
@@ -9833,11 +9851,29 @@
     ]
   },
   "R31.40": {
+    "status": "tested",
+    "hash": "702ce2e21294",
+    "evidence": [
+      "src/ui/editor/workspace.ts",
+      "src/ui/editor/EditorScreen.tsx",
+      "e2e/editor-search-hide.spec.ts"
+    ]
+  },
+  "R31.41": {
+    "status": "tested",
+    "hash": "e896a058a26a",
+    "evidence": [
+      "src/ui/editor/hidden-packs.ts",
+      "src/ui/editor/ContentTree.tsx",
+      "e2e/editor-search-hide.spec.ts"
+    ]
+  },
+  "R31.42": {
     "status": "implemented",
     "hash": "6788f9f3ea7d",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R31.41": {
+  "R31.43": {
     "status": "tested",
     "hash": "b7864b300c32",
     "evidence": [
@@ -9850,7 +9886,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.42": {
+  "R31.44": {
     "status": "tested",
     "hash": "09ff513d905d",
     "evidence": [
@@ -9863,7 +9899,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.43": {
+  "R31.45": {
     "status": "tested",
     "hash": "f6a15e464cfc",
     "evidence": [
@@ -9876,7 +9912,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.44": {
+  "R31.46": {
     "status": "tested",
     "hash": "1f5ef7e0ee04",
     "evidence": [
@@ -9889,7 +9925,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.45": {
+  "R31.47": {
     "status": "tested",
     "hash": "bd6730e7d094",
     "evidence": [
@@ -9902,7 +9938,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.46": {
+  "R31.48": {
     "status": "tested",
     "hash": "b9496c6a2eea",
     "evidence": [
@@ -9915,7 +9951,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.47": {
+  "R31.49": {
     "status": "implemented",
     "hash": "45c1524aca5c",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -9926,7 +9962,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.48": {
+  "R31.50": {
     "status": "tested",
     "hash": "89ce288bae27",
     "evidence": [
@@ -9939,7 +9975,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.49": {
+  "R31.51": {
     "status": "implemented",
     "hash": "9bdb81a46c95",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -9950,7 +9986,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.50": {
+  "R31.52": {
     "status": "tested",
     "hash": "8a64eb5e4040",
     "evidence": [
@@ -9963,7 +9999,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.51": {
+  "R31.53": {
     "status": "implemented",
     "hash": "3699d64096e5",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -9974,7 +10010,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.52": {
+  "R31.54": {
     "status": "implemented",
     "hash": "9375c8d99ab6",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -9985,7 +10021,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.53": {
+  "R31.55": {
     "status": "tested",
     "hash": "4009097a5831",
     "evidence": [
@@ -9998,7 +10034,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.54": {
+  "R31.56": {
     "status": "tested",
     "hash": "338057f093be",
     "evidence": [
@@ -10011,7 +10047,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.55": {
+  "R31.57": {
     "status": "implemented",
     "hash": "29778f445c7b",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10022,7 +10058,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.56": {
+  "R31.58": {
     "status": "tested",
     "hash": "6a66bd837d74",
     "evidence": [
@@ -10035,7 +10071,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.57": {
+  "R31.59": {
     "status": "tested",
     "hash": "1663f21644a6",
     "evidence": [
@@ -10048,7 +10084,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.58": {
+  "R31.60": {
     "status": "implemented",
     "hash": "3fc3d84a6d93",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10059,7 +10095,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.59": {
+  "R31.61": {
     "status": "implemented",
     "hash": "6424c9d7f5d1",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10070,7 +10106,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.60": {
+  "R31.62": {
     "status": "implemented",
     "hash": "d136ee5c71e7",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10081,7 +10117,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.61": {
+  "R31.63": {
     "status": "implemented",
     "hash": "760201a8729f",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10092,7 +10128,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.62": {
+  "R31.64": {
     "status": "implemented",
     "hash": "2924b7f9e337",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10103,7 +10139,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.63": {
+  "R31.65": {
     "status": "implemented",
     "hash": "0ee7e00f7ce2",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10114,7 +10150,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.64": {
+  "R31.66": {
     "status": "tested",
     "hash": "84557a9caa52",
     "evidence": [
@@ -10127,7 +10163,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.65": {
+  "R31.67": {
     "status": "tested",
     "hash": "59b75736614d",
     "evidence": [
@@ -10140,7 +10176,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.66": {
+  "R31.68": {
     "status": "tested",
     "hash": "2cb5b43d7d14",
     "evidence": [
@@ -10153,7 +10189,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.67": {
+  "R31.69": {
     "status": "tested",
     "hash": "a88cf38a8848",
     "evidence": [
@@ -10166,7 +10202,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.68": {
+  "R31.70": {
     "status": "implemented",
     "hash": "baacc7cd32ed",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10177,7 +10213,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.69": {
+  "R31.71": {
     "status": "implemented",
     "hash": "95231cdd56f9",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10188,7 +10224,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.70": {
+  "R31.72": {
     "status": "implemented",
     "hash": "125067c04122",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10199,7 +10235,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.71": {
+  "R31.73": {
     "status": "implemented",
     "hash": "d68ab7c0ede4",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10210,7 +10246,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.72": {
+  "R31.74": {
     "status": "implemented",
     "hash": "842e6dd09a4e",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10221,7 +10257,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.73": {
+  "R31.75": {
     "status": "implemented",
     "hash": "2e360b590e14",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10232,7 +10268,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.74": {
+  "R31.76": {
     "status": "implemented",
     "hash": "0cbac21ec22a",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10243,7 +10279,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.75": {
+  "R31.77": {
     "status": "implemented",
     "hash": "34601b2d4e4b",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10254,7 +10290,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.76": {
+  "R31.78": {
     "status": "implemented",
     "hash": "94fe74115891",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10265,7 +10301,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.77": {
+  "R31.79": {
     "status": "tested",
     "hash": "b20fdf4422c9",
     "evidence": [
@@ -10278,7 +10314,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.78": {
+  "R31.80": {
     "status": "tested",
     "hash": "52301f074b77",
     "evidence": [
@@ -10291,7 +10327,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.79": {
+  "R31.81": {
     "status": "implemented",
     "hash": "3ffea214422c",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10302,7 +10338,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.80": {
+  "R31.82": {
     "status": "tested",
     "hash": "bd1282fd9a36",
     "evidence": [
@@ -10315,7 +10351,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.81": {
+  "R31.83": {
     "status": "implemented",
     "hash": "f17763bff20b",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10326,7 +10362,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.82": {
+  "R31.84": {
     "status": "implemented",
     "hash": "9c651d6136a4",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10337,7 +10373,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.83": {
+  "R31.85": {
     "status": "implemented",
     "hash": "0847083d6034",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10348,7 +10384,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.84": {
+  "R31.86": {
     "status": "implemented",
     "hash": "98d690522723",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10359,7 +10395,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.85": {
+  "R31.87": {
     "status": "implemented",
     "hash": "0a0b88f1f0cb",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10370,7 +10406,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.86": {
+  "R31.88": {
     "status": "implemented",
     "hash": "963040cdb555",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10381,7 +10417,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.87": {
+  "R31.89": {
     "status": "implemented",
     "hash": "e3b590391d66",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10392,7 +10428,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.88": {
+  "R31.90": {
     "status": "implemented",
     "hash": "8674bddd020b",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10403,7 +10439,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.89": {
+  "R31.91": {
     "status": "implemented",
     "hash": "2678b0f18447",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10414,7 +10450,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.90": {
+  "R31.92": {
     "status": "implemented",
     "hash": "b501af152328",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10425,7 +10461,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.91": {
+  "R31.93": {
     "status": "tested",
     "hash": "2ab2faef69a1",
     "evidence": [
@@ -10438,7 +10474,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.92": {
+  "R31.94": {
     "status": "implemented",
     "hash": "4b5d90f759a2",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10449,7 +10485,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.93": {
+  "R31.95": {
     "status": "implemented",
     "hash": "f735ed42f576",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10460,7 +10496,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.94": {
+  "R31.96": {
     "status": "implemented",
     "hash": "e0f8dc8d5020",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10471,7 +10507,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.95": {
+  "R31.97": {
     "status": "implemented",
     "hash": "eefa2e985843",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10482,7 +10518,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.96": {
+  "R31.98": {
     "status": "implemented",
     "hash": "5f2fb57d6580",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10493,7 +10529,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.97": {
+  "R31.99": {
     "status": "implemented",
     "hash": "f709ec78a835",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10504,7 +10540,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.98": {
+  "R31.100": {
     "status": "implemented",
     "hash": "4a9f1b468255",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10515,7 +10551,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.99": {
+  "R31.101": {
     "status": "implemented",
     "hash": "481a58ecaff5",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10526,7 +10562,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.100": {
+  "R31.102": {
     "status": "implemented",
     "hash": "9ce7daea6057",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10537,7 +10573,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.101": {
+  "R31.103": {
     "status": "implemented",
     "hash": "14de9b670b49",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10548,7 +10584,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.102": {
+  "R31.104": {
     "status": "implemented",
     "hash": "92aeb45132b4",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10559,7 +10595,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.103": {
+  "R31.105": {
     "status": "implemented",
     "hash": "3ecd22f0dfa9",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10570,7 +10606,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.104": {
+  "R31.106": {
     "status": "implemented",
     "hash": "a909e68547cf",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10581,7 +10617,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.105": {
+  "R31.107": {
     "status": "implemented",
     "hash": "fc1171125bad",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10592,7 +10628,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.106": {
+  "R31.108": {
     "status": "implemented",
     "hash": "31cd23edb09c",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10603,7 +10639,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.107": {
+  "R31.109": {
     "status": "implemented",
     "hash": "85d504d79271",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10614,7 +10650,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.108": {
+  "R31.110": {
     "status": "tested",
     "hash": "89c8c1b57c2b",
     "evidence": [
@@ -10628,7 +10664,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R31.109": {
+  "R31.111": {
     "status": "implemented",
     "hash": "dffbb744240d",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10639,7 +10675,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.110": {
+  "R31.112": {
     "status": "tested",
     "hash": "efa5a84f4237",
     "evidence": [
@@ -10652,7 +10688,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.111": {
+  "R31.113": {
     "status": "tested",
     "hash": "767395cd4092",
     "evidence": [
@@ -10665,7 +10701,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.112": {
+  "R31.114": {
     "status": "implemented",
     "hash": "423ec3f8b07d",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10676,7 +10712,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.113": {
+  "R31.115": {
     "status": "tested",
     "hash": "d5f0242c7cad",
     "evidence": [
@@ -10689,7 +10725,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.114": {
+  "R31.116": {
     "status": "tested",
     "hash": "724f4b7304b0",
     "evidence": [
@@ -10702,7 +10738,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.115": {
+  "R31.117": {
     "status": "tested",
     "hash": "9ccffc4b363d",
     "evidence": [
@@ -10715,7 +10751,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.116": {
+  "R31.118": {
     "status": "tested",
     "hash": "01a841734721",
     "evidence": [
@@ -10728,7 +10764,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.117": {
+  "R31.119": {
     "status": "tested",
     "hash": "791f82f7e58a",
     "evidence": [
@@ -10742,7 +10778,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R31.118": {
+  "R31.120": {
     "status": "tested",
     "hash": "640c5e2a2cf0",
     "evidence": [
@@ -10756,7 +10792,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R31.119": {
+  "R31.121": {
     "status": "tested",
     "hash": "c1f58a5e9b56",
     "evidence": [
@@ -10769,15 +10805,15 @@
       "tests/unit/events/bus.test.ts"
     ]
   },
-  "R31.120": {
+  "R31.122": {
     "status": "not_started",
     "hash": "8f24436f6096"
   },
-  "R31.121": {
+  "R31.123": {
     "status": "not_started",
     "hash": "ba3c24632792"
   },
-  "R31.122": {
+  "R31.124": {
     "status": "implemented",
     "hash": "33eea6cde86f",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10788,7 +10824,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.123": {
+  "R31.125": {
     "status": "tested",
     "hash": "c1962f1af3b6",
     "evidence": [
@@ -10802,7 +10838,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R31.124": {
+  "R31.126": {
     "status": "tested",
     "hash": "46bbed5f99c1",
     "evidence": [
@@ -10815,7 +10851,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.125": {
+  "R31.127": {
     "status": "tested",
     "hash": "791b80ef9e74",
     "evidence": [
@@ -10823,7 +10859,7 @@
       "e2e/engines.spec.ts"
     ]
   },
-  "R31.126": {
+  "R31.128": {
     "status": "implemented",
     "hash": "5446479c711b",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10834,7 +10870,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.127": {
+  "R31.129": {
     "status": "implemented",
     "hash": "a30188a3127f",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10845,7 +10881,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.128": {
+  "R31.130": {
     "status": "implemented",
     "hash": "271f2bf7e82e",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -10856,7 +10892,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.129": {
+  "R31.131": {
     "status": "tested",
     "hash": "00207af2b541",
     "evidence": [
@@ -10869,7 +10905,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R31.130": {
+  "R31.132": {
     "status": "tested",
     "hash": "e97edb014659",
     "evidence": [
@@ -12459,73 +12495,81 @@
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
   "R39.9": {
+    "status": "tested",
+    "hash": "bf22bb97d8c4",
+    "evidence": [
+      "src/ui/Board.tsx",
+      "tests/unit/ui/board-coordinates.test.tsx"
+    ]
+  },
+  "R39.10": {
     "status": "implemented",
     "hash": "f3ecb313bb5d",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.10": {
+  "R39.11": {
     "status": "implemented",
     "hash": "c80b3cc9f9a6",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.11": {
+  "R39.12": {
     "status": "implemented",
     "hash": "64fbc0fbbc2d",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.12": {
+  "R39.13": {
     "status": "implemented",
     "hash": "fac3aaa617be",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.13": {
+  "R39.14": {
     "status": "implemented",
     "hash": "c196c7142616",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.14": {
+  "R39.15": {
     "status": "implemented",
     "hash": "764a4fa3a2a5",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.15": {
+  "R39.16": {
     "status": "implemented",
     "hash": "a9f615df12b5",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.16": {
+  "R39.17": {
     "status": "implemented",
     "hash": "a34250ab3692",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.17": {
+  "R39.18": {
     "status": "implemented",
     "hash": "6788f9f3ea7d",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.18": {
+  "R39.19": {
     "status": "partial",
     "hash": "ddb9c4d17803",
     "note": "Language setting exists with English only; interface strings are not yet externalised for translation."
   },
-  "R39.19": {
+  "R39.20": {
     "status": "implemented",
     "hash": "9a3b1ed123eb",
     "note": "Settings → System: engine threads and hash for UCI engines; search limits (depth/time/nodes), table-size cap, timeouts."
   },
-  "R39.20": {
+  "R39.21": {
     "status": "tested",
     "hash": "2c7a429a4d27",
     "evidence": [
       "e2e/saves-6a.spec.ts"
     ]
   },
-  "R39.21": {
+  "R39.22": {
     "status": "implemented",
     "hash": "1e8557a95748",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.22": {
+  "R39.23": {
     "status": "tested",
     "hash": "cb9f445f70a5",
     "evidence": [
@@ -12533,12 +12577,12 @@
       "tests/unit/ui/controller.test.ts"
     ]
   },
-  "R39.23": {
+  "R39.24": {
     "status": "implemented",
     "hash": "c1771a407c74",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.24": {
+  "R39.25": {
     "status": "tested",
     "hash": "1b000a4a7c78",
     "evidence": [
@@ -12546,27 +12590,27 @@
       "tests/unit/ui/controller.test.ts"
     ]
   },
-  "R39.25": {
+  "R39.26": {
     "status": "implemented",
     "hash": "fb7dc0b31c2f",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.26": {
+  "R39.27": {
     "status": "implemented",
     "hash": "39bf70674ae6",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.27": {
+  "R39.28": {
     "status": "implemented",
     "hash": "d46638a69a6d",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.28": {
+  "R39.29": {
     "status": "implemented",
     "hash": "d6f60c571bee",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R39.29": {
+  "R39.30": {
     "status": "tested",
     "hash": "a79a68485f2b",
     "evidence": [

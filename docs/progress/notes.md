@@ -352,3 +352,10 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - `BackButton`/`ScreenHeader` (src/ui/BackButton.tsx): one back control, top-left, on every screen.
 - Dependencies: vitest 3 → 5 (fixes 2 critical tinypool + 1 moderate @vitest/mocker advisories), patch updates; `npm audit`: 0 vulnerabilities (app and worker).
 - (later, user feedback) Spectator aids are now a full aids card (same three switches) above the players' aids, stored as `GameOptions.spectatorAids` (object | null; old yes/no read as all/none); they never change the players' aids. The game-option switches now draw their toggle track (they had none, so they read as plain text).
+
+## Phase 6 fixes (2026-12-12)
+- New game screen: the page no longer scrolls; the gamemode list scrolls inside its box (categories and tags on one sideways-scrolling line each, compact starting-position cards, 2-line description).
+- Game screen: the back button has its own column left of the board (board width accounts for it), so it never covers player names (was absolutely positioned on wide screens).
+- Board coordinates: rank labels on the first existing square of each visual row, file labels on the last existing square of each column (boards with holes or non-square shapes).
+- Rule entry `amend` (src/rules/compile.ts `applyAmendments`): targets `rules` (keys), `rulesets` (all entries of those files) and `triggers`; `when` gates (RulesEngine.enabled → gateHolds, cache keys include gate results; plain movement fast path off when movement entries are gated); `set` merges properties. Ruleset-activated triggers of an amended `triggers` entry are gated through TriggerSystem extra conditions. Fairy-Stockfish reports gated rules as approximations.
+- Editor: Find in all files (bottom tab, Ctrl+Shift+F; `EditorWorkspace.findEverywhere`), clicking a hit opens the definition with its find bar on that match (SearchBar `initial`). Hidden packs (`src/ui/editor/hidden-packs.ts`, localStorage) are left out of the tree, deep search and suggestions (RefPicker, Monaco completion, piece palettes, expression variables, library, new-definition sources).

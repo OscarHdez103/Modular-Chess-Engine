@@ -1425,6 +1425,7 @@ Rulesets should control:
 - Action validation.
 - Threat generation.
 - Post-action resolution.
+- Rule entries can amend other rule entries without replacing them (an extra condition they need to apply and/or changed properties), targeting entries by key, every entry of whole ruleset files, and triggers.
 
 Clearly distinguish between:
 
@@ -2013,6 +2014,7 @@ game session, not separate infrastructure):
 - Settings that change how a game is played (premoves and their clock cost, training aids, takebacks) are game settings: chosen in the game setup (singleplayer and multiplayer), saved with the game, the same for every participant, synchronized in lobbies and fixed during a game; the host's last choices are remembered. Every participant sees running clocks tick, whichever device measures them. Premove clock cost defaults to 0.5 seconds.
 - Online games keep takebacks off, but engine help is available where it cannot give a player an advantage: spectator aids (evaluation bar, move-quality marks, best-move arrows) are chosen separately, above the players' training aids, shown live only to spectators and never enabling anything for the players (all on by default; off = same as the players); everyone can review with the engine after the game; training aids for players follow the game settings.
 - Every screen offers going back with the same control in the same place (top-left), labelled with where it leads.
+- Screens fit the window: long lists (such as the gamemode list) scroll inside their own box instead of the page scrolling; the game screen's back control never covers the board or player names.
 - The lobby's game setup reuses the singleplayer setup building blocks (searchable categorized gamemodes, starting-board cards with previews, time controls, gamemode parameters, game options) with changes synchronized to participants.
 - Player definitions decide who may play a seat: nobody-controlled, neutral and hidden players need no assignment and are excluded from seat claiming, side swapping, random assignment and bot autofill, with the same eligibility logic in singleplayer and multiplayer.
 - Seats can be claimed or left by every participant including the host; the host can also assign seats, lock seats, shuffle selected, seated or all eligible participants (extra participants become spectators), fill empty seats with a default, individual or random compatible bot with strength settings, swap sides and randomize rematches.
@@ -2262,6 +2264,8 @@ The raw editor should include:
 - Error line indicators.
 - Reference suggestions.
 - Search and replace.
+- Deep search across all content (keys and values at any depth, unsaved changes included), opening the definition at the match.
+- Packs can be hidden from the editor (tree, search and suggestions) and shown again, without disabling them for games.
 - Keyboard shortcuts.
 
 Never silently remove unknown or unsupported fields when switching between visual and raw editing.
@@ -2852,6 +2856,7 @@ Include persistent application settings for:
 - Reduced motion.
 - Show legal moves.
 - Show coordinates.
+- Coordinate labels go on the next existing square of each rank and file on boards with missing squares.
 - Show last move.
 - Show check.
 - Premove settings.
@@ -3257,3 +3262,4 @@ Do not merely produce a visual prototype. Build a complete foundation for an ind
 | 2026-12-10 | Phase 6 improvements (user request): one reusable lobby code with LAN/direct/relay routes and manual fallback, access protection, automatic reconnection, host migration, multiplayer saves, profile screen and identities, game settings separated from personal settings (premove cost default 0.5 s), shared setup UI, seat eligibility for nobody/hidden players, flexible seat assignment and bot autofill (§28); premove clock cost becomes a game setting (§29). The lobby activities "practice board, puzzles" are replaced by a shared grid-based activity at the user's request. | User request "Continue improving Phase 6". The replaced activity requirement is reworded, not removed. |
 | 2026-12-10 | Phase 6 fixes (user request): lobbies start locked with approval; switchable lobby pastimes (Territory, Knight rush on a chess board) responsive for guests; running clocks visible on every device (§28). | User feedback after testing. No requirement removed. |
 | 2026-12-11 | Phase 6 fixes (user request): lobby player options menu (make host, kick, ban, remove offline players), chat clearing inside games, engine evaluation for spectators and review in online games, one consistent back control on every screen (§28). | User feedback after testing. No requirement removed. |
+| 2026-12-12 | User requests: amend rule entries (§20), editor deep search and hidden packs (§31), coordinate labels on boards with holes, screens that fit the window. | No requirement removed. |

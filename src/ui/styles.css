@@ -654,10 +654,53 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .game-back { position: absolute; top: 12px; left: 14px; z-index: 5; }
 .lb-head { justify-content: flex-start; gap: 14px; }
 .lb-head .lb-title { flex: 1; min-width: 0; }
+/* The game's back button takes its own column left of the board so it never covers player names. */
 .game-nav { flex: none; align-self: flex-start; }
-/* Wide screens: the game's back button sits in the screen's top-left corner like everywhere else. */
-@media (min-width: 1100px) { .game { position: relative; } .game > .game-nav { position: absolute; top: 0; left: 0; z-index: 5; } }
 .game-options .opt-card.aids .aids-head { display: flex; flex-direction: column; gap: 2px; }
 .game-options .opt-card.aids.off .aid-chips .chip { opacity: .55; }
 .game-options .opt-card.aids.off .aid-chips .chip:hover { opacity: .85; }
 .switch input:disabled + .track { opacity: .4; cursor: not-allowed; }
+/* Setup screens: the page never scrolls; the game-mode list scrolls inside its box. */
+.setup > .panel { overflow: auto; }
+.setup > .panel > .mode-picker:not(.compact) { display: flex; flex-direction: column; flex: 1 1 0; }
+.setup > .panel > .mode-picker:not(.compact) .mode-grid { flex: 1 1 0; min-height: 120px; overflow: auto; }
+.setup > .panel > :not(.mode-picker):not(h3) { flex: none; }
+/* Compact headers so the list gets the room: categories and tags scroll sideways on one line each. */
+.setup > .panel > .mode-picker:not(.compact) .mode-cats,
+.setup > .panel > .mode-picker:not(.compact) .mode-tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.setup > .panel > .mode-picker:not(.compact) .mode-cats > *,
+.setup > .panel > .mode-picker:not(.compact) .mode-tags > * { flex: none; white-space: nowrap; }
+.setup > .panel > .mode-picker:not(.compact) .mode-grid { min-height: 180px; }
+.setup > .panel > .board-pick .board-cards { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 4px; }
+.setup > .panel > .board-pick .board-card { flex: none; }
+.setup > .panel > .mode-preview { margin-top: 10px; padding-top: 10px; }
+.setup > .panel > .mode-preview .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 4px 0 6px; }
+.setup > .panel > .board-pick .board-card { width: 230px; display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; row-gap: 2px; align-items: start; }
+.setup > .panel > .board-pick .board-card > :first-child { grid-row: 1 / span 3; }
+.setup > .panel > .board-pick .board-card .mini-board { width: 56px; }
+.setup > .panel > .board-pick .board-card .d { -webkit-line-clamp: 1; }
+.game:has(> .game-nav) { --nav-w: 110px; }
+.game > .game-nav { width: calc(var(--nav-w) - 14px); }
+.game:has(> .game-nav) .board-col { width: calc(max(160px, min(var(--board-max, 760px), calc((100vh - 28px - 2 * var(--bar) - 12px) * var(--aspect, 1)), calc(100vw - 28px - var(--side-w) - 14px - var(--dev-w, 0px) - var(--eval-w) - var(--nav-w)))) + var(--eval-w)); }
+
+/* Editor: hide / show packs */
+.ed-pack { position: relative; }
+.ed-pack-hide { position: absolute; right: 38px; top: 3px; z-index: 1; padding: 2px 5px; font-size: 12px; line-height: 1.2; border-radius: 6px; background: var(--panel-alt); border: 1px solid transparent; opacity: 0; transition: opacity .12s; }
+.ed-pack:hover > .ed-pack-hide, .ed-pack-hide:focus-visible, .ed-pack.hidden-pack > .ed-pack-hide { opacity: 1; }
+.ed-pack-hide:hover { border-color: rgba(255,255,255,.25); }
+.ed-pack.hidden-pack > .ed-pack-head { opacity: .55; }
+.hidden-chip { background: rgba(255,255,255,.1); }
+.ed-hidden-toggle { display: block; margin: 10px 8px; text-align: left; opacity: .8; }
+
+/* Editor deep search (bottom panel) */
+.ed-deep { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.ed-deep-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; flex-wrap: wrap; }
+.ed-deep-bar input[type="search"] { flex: 1 1 260px; min-width: 160px; }
+.ed-deep-results { list-style: none; margin: 0; padding: 0 6px 6px; overflow: auto; flex: 1; min-height: 0; }
+.ed-deep-results ul { list-style: none; margin: 0 0 4px; padding: 0 0 0 18px; }
+.ed-deep-file, .ed-deep-hit { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; padding: 3px 6px; border-radius: 6px; color: inherit; }
+.ed-deep-file:hover, .ed-deep-hit:hover { background: rgba(255,255,255,.06); }
+.ed-deep-file .count { margin-left: auto; }
+.ed-deep-hit > :first-child { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-deep-hit > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-deep-hit mark { background: rgba(255, 200, 60, .35); color: inherit; border-radius: 2px; }
