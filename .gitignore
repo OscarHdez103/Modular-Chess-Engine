@@ -18,3 +18,4 @@ cloudflare.env
 .sync/
 .wrangler/
 worker/node_modules/
+/content/custom

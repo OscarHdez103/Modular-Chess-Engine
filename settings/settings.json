@@ -47,7 +47,6 @@
   "onlineService": true,
   "disabledPacks": [
     "behind_the_mirror",
-    "custom_gr",
     "eval",
     "p4_player_chess",
     "sniper_bishops"
