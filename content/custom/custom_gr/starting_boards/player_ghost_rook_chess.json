@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "name": "White Ghost Rook Chess",
+  "description": "The standard chess starting position with Ghost Rooks for white only.",
+  "author": "LaSetaXD",
+  "tags": [
+    "custom_gr"
+  ],
+  "board": "standard:board/classic",
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "pieces": [
+    {
+      "type": "examples:piece/ghost_rook",
+      "owner": "white",
+      "cell": "a1"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "white",
+      "cell": "b1"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "white",
+      "cell": "c1"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "white",
+      "cell": "d1"
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "white",
+      "cell": "e1"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "white",
+      "cell": "f1"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "white",
+      "cell": "g1"
+    },
+    {
+      "type": "examples:piece/ghost_rook",
+      "owner": "white",
+      "cell": "h1"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "a2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "b2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "c2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "d2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "e2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "f2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "g2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "white",
+      "cell": "h2"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "a7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "b7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "c7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "d7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "e7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "f7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "g7"
+    },
+    {
+      "type": "standard:piece/pawn",
+      "owner": "black",
+      "cell": "h7"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "black",
+      "cell": "b8"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "black",
+      "cell": "c8"
+    },
+    {
+      "type": "standard:piece/queen",
+      "owner": "black",
+      "cell": "d8"
+    },
+    {
+      "type": "standard:piece/king",
+      "owner": "black",
+      "cell": "e8"
+    },
+    {
+      "type": "standard:piece/bishop",
+      "owner": "black",
+      "cell": "f8"
+    },
+    {
+      "type": "standard:piece/knight",
+      "owner": "black",
+      "cell": "g8"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "black",
+      "cell": "a8"
+    },
+    {
+      "type": "standard:piece/rook",
+      "owner": "black",
+      "cell": "h8"
+    }
+  ],
+  "fen": "gnbqkbng/pppppppp/8/8/8/8/PPPPPPPP/GNBQKBNG w KQkq - 0 1"
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "p4_player_chess",
+  "name": "4 Player Chess",
+  "version": "1.0.0",
+  "engineVersion": ">=0.1.0 <1.0.0",
+  "description": "Chess but with 4 players where the last one standing wins! Draws count as player kills, promotion is at the middle, and threats come from everywhere.",
+  "author": "LaSetaXD",
+  "dependencies": {
+    "standard": "^1.0.0",
+    "examples": "^1.0.0"
+  }
+}

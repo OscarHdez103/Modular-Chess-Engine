@@ -1,0 +1,35 @@
+{
+  "name": "Shop Overrides",
+  "rules": [
+    {
+      "key": "stalemate",
+      "type": "disable"
+    },
+    {
+      "key": "stalemate",
+      "type": "endCondition",
+      "priority": 90,
+      "condition": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "stalemate"
+          },
+          {
+            "type": "gamePhase",
+            "phases": [
+              "play"
+            ]
+          }
+        ]
+      },
+      "outcome": {
+        "result": "draw"
+      },
+      "reason": "stalemate"
+    }
+  ],
+  "schemaVersion": 1,
+  "description": "",
+  "id": "shop_variant:ruleset/shop_stalemate"
+}

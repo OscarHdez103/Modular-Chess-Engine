@@ -1,0 +1,15 @@
+{
+  "name": "None",
+  "playerId": "none",
+  "color": "#8c8c8c",
+  "orientation": "north",
+  "schemaVersion": 1,
+  "description": "No player",
+  "controller": "automation",
+  "display": {
+    "hidden": true,
+    "showName": false,
+    "piecesCountAsCaptured": false,
+    "showCapturedPieces": false
+  }
+}

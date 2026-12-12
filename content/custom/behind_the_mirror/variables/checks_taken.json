@@ -1,0 +1,11 @@
+{
+  "name": "Checks Taken",
+  "variable": {
+    "key": "checksTaken",
+    "type": "integer",
+    "scope": "player",
+    "default": 5
+  },
+  "schemaVersion": 1,
+  "description": ""
+}

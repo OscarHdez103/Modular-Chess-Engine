@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "eval",
+  "name": "Evaluated Chess",
+  "version": "1.0.0",
+  "engineVersion": ">=0.1.0 <1.0.0",
+  "description": "Chess with allowed evaluation",
+  "author": "LaSetaXD",
+  "license": "MIT",
+  "dependencies": {
+    "standard": "^1.0.0"
+  }
+}

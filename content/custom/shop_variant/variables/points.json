@@ -1,0 +1,14 @@
+{
+  "name": "Points",
+  "variable": {
+    "key": "points",
+    "type": "integer",
+    "scope": "player",
+    "min": 0,
+    "display": {
+      "location": "playerBar"
+    }
+  },
+  "schemaVersion": 1,
+  "description": ""
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Finished Shop",
+  "variable": {
+    "key": "finished_shop",
+    "type": "boolean",
+    "scope": "game"
+  },
+  "schemaVersion": 1,
+  "description": ""
+}

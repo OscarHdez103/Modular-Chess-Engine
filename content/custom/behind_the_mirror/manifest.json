@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "behind_the_mirror",
+  "name": "Behind The Mirror",
+  "version": "1.0.0",
+  "engineVersion": ">=0.1.0 <1.0.0",
+  "description": "",
+  "author": "",
+  "dependencies": {
+    "standard": "^1.0.0",
+    "examples": "^1.0.0"
+  }
+}
