@@ -157,7 +157,12 @@ export function createSeats(registry: ContentRegistry, session: GameSession, cho
  * The analysis engine for a game: the gamemode's `analysisEngine` if set, else the strongest
  * compatible bundled engine (Stockfish → Fairy-Stockfish → built-in).
  */
-export function analysisEngineFor(registry: ContentRegistry, session: GameSession, platform: EnginePlatform = {}): { id: string; engine: JsonObject; level: "full" | "partial"; approximations: string[] } | null {
+export function analysisEngineFor(registry: ContentRegistry, session: GameSession, platform: EnginePlatform = {}, override?: string): { id: string; engine: JsonObject; level: "full" | "partial"; approximations: string[] } | null {
+  // A chosen engine wins when it can run here and understands the game (fully or partly).
+  if (override) {
+    const c = analysisEngineChoices(registry, session, platform).find((x) => x.id === override);
+    if (c) return { id: c.id, engine: c.engine, level: c.level, approximations: c.approximations };
+  }
   const preferred = [String(session.world.gamemode?.analysisEngine ?? ""), "standard:engine/stockfish", "standard:engine/fairy_stockfish", "standard:engine/generic"].filter(Boolean);
   let partial: { id: string; engine: JsonObject; level: "partial"; approximations: string[] } | null = null;
   for (const id of preferred) {
@@ -174,6 +179,19 @@ export function analysisEngineFor(registry: ContentRegistry, session: GameSessio
     if (c.level === "partial" && !partial) partial = { id, engine, level: "partial", approximations: c.approximations };
   }
   return partial;
+}
+
+/** Engines that can analyse this game on this device (any level of compatibility but none). */
+export function analysisEngineChoices(registry: ContentRegistry, session: GameSession, platform: EnginePlatform = {}): { id: string; name: string; engine: JsonObject; level: "full" | "partial"; approximations: string[] }[] {
+  const out: { id: string; name: string; engine: JsonObject; level: "full" | "partial"; approximations: string[] }[] = [];
+  for (const e of registry.list("engine")) {
+    const engine = registry.get(e.id) as JsonObject | undefined;
+    if (!engine) continue;
+    if (engine.provider === "uci" && (!platform.uciTransport || platform.uciSupport?.(String((engine.uci as JsonObject).binary)))) continue;
+    const c = engineCompatibility(engine, session);
+    if (c.level === "full" || c.level === "partial") out.push({ id: e.id, name: String(engine.name ?? e.id), engine, level: c.level, approximations: c.level === "partial" ? c.approximations : [] });
+  }
+  return out;
 }
 
 /**

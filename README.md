@@ -22,8 +22,9 @@ server or account (Phase 6; `docs/guides/multiplayer.md`). See `PROGRESS.md`.
 In **New game → Players**, set any player to a bot instead of 👤 Human (both players for engine
 versus engine):
 
-* 🐟 **Stockfish** — standard chess and Chess960. Target Elo 0–3600 (steps of 50 or an exact
-  value): *native* inside 1320–3190, *estimated (≈)* outside it, or **Max**.
+* 🐟 **Stockfish** — standard chess and Chess960. Target Elo 0–3190 (steps of 50 or an exact
+  value): *native* inside 1320–3190 (Stockfish's own scale), *estimated (≈)* below it, or **Max**
+  (no limit).
 * 🧚 **Fairy-Stockfish** — custom variants whose rules translate automatically from their JSON
   (custom boards and pieces, King Capture, drops). Gamemodes it only partly understands are
   played as an approximation (warned; its moves are validated, the built-in engine is the

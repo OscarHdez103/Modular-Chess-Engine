@@ -37,6 +37,10 @@ export interface GameScreenProps {
   onExit: () => void;
   /** Where the back button goes (default "Menu"; "Editor" for test games, "Lobby" online). */
   exitLabel?: string;
+  /** The person on a seat (profile name and avatar), if known; bots are described by their profile. */
+  personOf?: (pid: string) => Person | null;
+  /** Engines that can analyse this game; "" = automatic. */
+  analysisEngines?: AnalysisEngines;
   /** Absent: no "New game" button (network guests). */
   onRematch?: (() => void) | null;
   /** Rematch button label (e.g. "Rematch" in a lobby). */
@@ -85,7 +89,7 @@ function useVisibleNotices(notices: Notice[], ply: number, seconds: number): Not
   return visible;
 }
 
-export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, onRematch, rematchLabel, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
+export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, rematchLabel, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
   const [saving, setSaving] = useState<string | null>(null);
   const shownNotices = useVisibleNotices(notices, ctl.session.state.history.actions.length, settings.noticeSeconds);
   const [commenting, setCommenting] = useState(false);
@@ -299,17 +303,37 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
     const active = current === pid && !st.result;
     return (
       <div className={`player-bar${active ? " active" : ""}`} data-testid={`player-${pid}`} key={pid}>
-        {avatarOf(pid) ? <img className="avatar" src={avatarOf(pid)!} alt="" /> : <span className="swatch" style={{ background: pl.color }} aria-hidden />}
-        {disp.showName !== false && <span className="pname">{pl.name}</span>}
-        {ctl.isBot(pid) && (() => {
-          const seat = ctl.bots!.seats.get(pid)!;
-          const label = strengthLabel(currentSettings(s, seat));
+        {/* Side (colour), then who plays it: icon, name and, for bots, (Elo). */}
+        {(() => {
+          const sideName = String((world.snapshot.definitions[pl.definition ?? ""] as { name?: string } | undefined)?.name ?? pl.name);
+          const given = pl.name !== sideName ? pl.name : null; // a name chosen for this seat
+          const bot = ctl.isBot(pid) ? ctl.bots!.seats.get(pid)! : null;
+          const who = bot ? null : personOf?.(pid);
+          const cur = bot ? currentSettings(s, bot) : null;
+          const label = cur ? strengthLabel(cur) : "";
+          const elo = !cur ? (who?.elo ?? "") : cur.maxStrength ? "Max" : cur.requestedElo !== undefined ? `${cur.eloKind === "native" ? "" : "≈"}${cur.requestedElo}` : "";
+          const name = given ?? (bot ? String(bot.profile.name ?? bot.engine.name ?? "Computer") : who?.name ?? null);
           return (
-            <span className={`bot-tag${ctl.thinking === pid ? " thinking" : ""}`} data-testid={`bot-${pid}`} title={`${String(seat.profile.name ?? "Computer player")}${label ? ` — ${label}` : ""}. ${String(seat.profile.description ?? "")}`}>
-              <DefIcon icon={seat.profile.icon ?? seat.engine.icon} lookup={asset} size={16} fallback="🤖" />
-              {label && <span className="strength-tag" data-testid={`bot-strength-${pid}`}>{label.replace(" (target)", "").replace(" (approximated)", "")}</span>}
-              {ctl.thinking === pid ? <span className="dots"> thinking</span> : null}
-            </span>
+            <>
+              <span className="pside" title={sideName} data-testid={`side-${pid}`}>
+                {avatarOf(pid) ? <img className="avatar" src={avatarOf(pid)!} alt="" /> : <span className="swatch" style={{ background: pl.color }} aria-hidden />}
+                {disp.showName !== false && <span className="pname">{sideName}</span>}
+              </span>
+              {disp.showName !== false && name !== null && (bot || who || given) && (
+                <span className={`who${bot ? " bot-tag" : ""}${bot && ctl.thinking === pid ? " thinking" : ""}`} data-testid={bot ? `bot-${pid}` : `person-${pid}`} title={bot ? `${String(bot.profile.name ?? "Computer player")}${label ? ` — ${label}` : ""}. ${String(bot.profile.description ?? "")}` : name}>
+                  {bot ? (
+                    <span className="who-icon"><DefIcon icon={bot.profile.icon ?? bot.engine.icon} lookup={asset} size={28} fallback="🤖" /></span>
+                  ) : who?.icon !== undefined ? (
+                    <span className="who-icon"><DefIcon icon={who.icon as never} lookup={asset} size={28} fallback="🤖" /></span>
+                  ) : who?.avatar ? (
+                    <span className="who-icon">{who.avatar.startsWith("data:") ? <img src={who.avatar} alt="" /> : who.avatar}</span>
+                  ) : null}
+                  <span className="who-name">{name}</span>
+                  {elo && <span className="strength-tag" data-testid={`bot-strength-${pid}`}>({elo})</span>}
+                  {bot && ctl.thinking === pid ? <span className="dots"> thinking</span> : null}
+                </span>
+              )}
+            </>
           );
         })()}
         {pl.status !== "active" && <span className="status">({pl.status})</span>}
@@ -479,7 +503,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
         ) : (
           !ctl.live && settings.debug && <div className="viewing" role="status">Viewing an earlier position — the game is unchanged.{ctl.exploring ? " Move a piece to explore a variation." : ""} <button className="btn-link" onClick={() => ctl.view(null)}>Back to {s.state.result || ctl.analysisMode ? "the end" : "live"}</button></div>
         )}
-        {(ctl.analysisMode || (ctl.assistance.suggestions && analysisOn)) && an && settings.showEvaluation && <EngineLines ctl={ctl} lines={shownLines} shownRec={showQuality ? shownRec : undefined} />}
+        {(ctl.analysisMode || (ctl.assistance.suggestions && analysisOn)) && an && settings.showEvaluation && <EngineLines ctl={ctl} lines={shownLines} shownRec={showQuality ? shownRec : undefined} engines={analysisEngines} />}
         <div className="toolbar">
           <div className="group">
             {iconBtn("First position", "⏮", () => (ctl.branch ? ctl.viewBranch(0) : ctl.view(0)))}
@@ -780,7 +804,26 @@ function BranchLine({ ctl, showQuality, two }: { ctl: GameController; showQualit
 }
 
 /** Top engine lines for the displayed position, progressively deepening, and the reason for the shown move's mark. */
-function EngineLines({ ctl, lines, shownRec }: { ctl: GameController; lines: PositionLines | null; shownRec?: { player: string | null; data: unknown; analysis?: MoveAnalysis } }) {
+/** Who plays a seat, when known: a profile (name, avatar) or a bot shown by someone else's runner. */
+export interface Person {
+  name: string;
+  avatar?: string;
+  /** Definition icon (bots). */
+  icon?: unknown;
+  /** Shown as "(elo)". */
+  elo?: string;
+}
+
+export interface AnalysisEngines {
+  choices: { id: string; name: string; partial: boolean }[];
+  /** Name of the engine chosen automatically. */
+  auto: string;
+  /** The chosen engine id, "" = automatic. */
+  current: string;
+  onPick(id: string): void;
+}
+
+function EngineLines({ ctl, lines, shownRec, engines }: { ctl: GameController; lines: PositionLines | null; shownRec?: { player: string | null; data: unknown; analysis?: MoveAnalysis }; engines?: AnalysisEngines }) {
   const a = ctl.activeAnalysis!;
   const info = ctl.analysisInfo;
   const deepening = a.deepening(ctl.activeIndex);
@@ -794,7 +837,14 @@ function EngineLines({ ctl, lines, shownRec }: { ctl: GameController; lines: Pos
   return (
     <section className="engine-lines" data-testid="engine-lines" aria-label="Engine lines">
       <header>
-        <span className="engine-name">{info?.engine ?? "Engine"}</span>
+        {engines && engines.choices.length > 1 ? (
+          <select className="engine-pick" value={engines.current} onChange={(e) => engines.onPick(e.target.value)} aria-label="Analysis engine" title="Engine used for the evaluation, lines and move marks. Automatic = the strongest engine that understands this game." data-testid="analysis-engine">
+            <option value="">Auto ({engines.auto || "none"})</option>
+            {engines.choices.map((c) => <option key={c.id} value={c.id}>{c.name}{c.partial ? " (approximate)" : ""}</option>)}
+          </select>
+        ) : (
+          <span className="engine-name">{info?.engine ?? "Engine"}</span>
+        )}
         <span className="muted small" data-testid="engine-depth">
           {lines?.terminal ? "game over" : lines?.unavailable ? "no evaluation" : lines ? `depth ${lines.depth}` : "evaluating…"}
           {deepening || (lines && !lines.final) ? <span className="spinner" aria-label="searching deeper" /> : null}

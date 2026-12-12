@@ -26,7 +26,7 @@
   "strength": {
     "offered": {
       "min": 0,
-      "max": 3600
+      "max": 2850
     },
     "below": {
       "temperature": [
@@ -35,12 +35,6 @@
       ],
       "maxMistakeRate": 0.5,
       "exponent": 1.5
-    },
-    "above": {
-      "timeMs": [
-        80,
-        2000
-      ]
     }
   },
   "capabilities": {

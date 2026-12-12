@@ -1976,6 +1976,16 @@
   },
   "R9.5": {
     "status": "tested",
+    "hash": "5b3e9f28fd03",
+    "evidence": [
+      "src/ui/GameScreen.tsx",
+      "src/ui/ProfileScreen.tsx",
+      "e2e/profile-image.spec.ts",
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R9.6": {
+    "status": "tested",
     "hash": "0033f169694d",
     "note": "Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks.",
     "evidence": [
@@ -1983,72 +1993,72 @@
       "e2e/engines.spec.ts"
     ]
   },
-  "R9.6": {
+  "R9.7": {
     "status": "implemented",
     "hash": "87d379460804",
     "note": "Themes set the interface font family (ui.font); font files are not bundled as assets."
   },
-  "R9.7": {
+  "R9.8": {
     "status": "tested",
     "hash": "cc7ec80387a8",
     "evidence": [
       "e2e/play.spec.ts"
     ]
   },
-  "R9.8": {
+  "R9.9": {
     "status": "implemented",
     "hash": "e1bff94ad8b3",
     "note": "Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume."
   },
-  "R9.9": {
+  "R9.10": {
     "status": "tested",
     "hash": "4ed251d6f60b",
     "evidence": [
       "e2e/play.spec.ts"
     ]
   },
-  "R9.10": {
+  "R9.11": {
     "status": "partial",
     "hash": "1bc4208b22a7",
     "note": "Movement and board animations are built in; asset-defined animations and particle effects are not supported (left for later polish)."
   },
-  "R9.11": {
+  "R9.12": {
     "status": "implemented",
     "hash": "bda61da9431a",
     "note": "Ability and effect icons may be emoji or asset ids (example: examples:asset/snowflake)."
   },
-  "R9.12": {
+  "R9.13": {
     "status": "implemented",
     "hash": "252650b63e44",
     "note": "Active effects are listed on player bars and in the piece inspector."
   },
-  "R9.13": {
+  "R9.14": {
     "status": "implemented",
     "hash": "8b19757fc959",
     "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
-  "R9.14": {
+  "R9.15": {
     "status": "tested",
     "hash": "3228cf6acdd9",
     "evidence": [
       "tests/integration/content-phase4.test.ts"
     ]
   },
-  "R9.15": {
+  "R9.16": {
     "status": "tested",
     "hash": "7a9dcb8a12cc",
     "evidence": [
       "tests/integration/content-phase4.test.ts"
     ]
   },
-  "R9.16": {
+  "R9.17": {
     "status": "tested",
     "hash": "b16ca0a6c65d",
     "evidence": [
       "tests/integration/content-phase4.test.ts"
     ]
   },
-  "R9.17": {
+  "R9.18": {
     "status": "tested",
     "hash": "58951cb33dde",
     "evidence": [
@@ -2056,7 +2066,7 @@
     ],
     "note": "Content packs add themes, pieces, boards, clocks, gamemodes and parameters without code changes (e2e \"new content packs appear and play\")."
   },
-  "R9.18": {
+  "R9.19": {
     "status": "tested",
     "hash": "d0649bc034d3",
     "evidence": [
@@ -2064,12 +2074,12 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.19": {
+  "R9.20": {
     "status": "implemented",
     "hash": "5eeee669e546",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.20": {
+  "R9.21": {
     "status": "tested",
     "hash": "73a74f81e1d2",
     "evidence": [
@@ -2077,7 +2087,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.21": {
+  "R9.22": {
     "status": "tested",
     "hash": "6a0d1c868d69",
     "evidence": [
@@ -2085,24 +2095,24 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.22": {
+  "R9.23": {
     "status": "implemented",
     "hash": "a9f615df12b5",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.23": {
+  "R9.24": {
     "status": "tested",
     "hash": "a681e3f6a72a",
     "evidence": [
       "e2e/play.spec.ts"
     ]
   },
-  "R9.24": {
+  "R9.25": {
     "status": "implemented",
     "hash": "764a4fa3a2a5",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.25": {
+  "R9.26": {
     "status": "tested",
     "hash": "b518a9f3b1c7",
     "evidence": [
@@ -2110,7 +2120,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.26": {
+  "R9.27": {
     "status": "tested",
     "hash": "d010d771448f",
     "evidence": [
@@ -2118,7 +2128,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.27": {
+  "R9.28": {
     "status": "tested",
     "hash": "8d1c95071609",
     "evidence": [
@@ -2126,7 +2136,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.28": {
+  "R9.29": {
     "status": "tested",
     "hash": "77686fca3e2b",
     "evidence": [
@@ -2135,7 +2145,7 @@
       "tests/unit/ui/controller.test.ts"
     ]
   },
-  "R9.29": {
+  "R9.30": {
     "status": "tested",
     "hash": "83dd1b9c98b6",
     "evidence": [
@@ -2143,17 +2153,17 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.30": {
+  "R9.31": {
     "status": "implemented",
     "hash": "b0938810497e",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.31": {
+  "R9.32": {
     "status": "implemented",
     "hash": "5f91064a9350",
     "note": "Animation speed and sound set are user settings (theme-independent)."
   },
-  "R9.32": {
+  "R9.33": {
     "status": "tested",
     "hash": "7936cd8c699c",
     "evidence": [
@@ -2161,7 +2171,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.33": {
+  "R9.34": {
     "status": "implemented",
     "hash": "1285efa5b06d",
     "note": "Built-in pieces: the \"Cburnett\" set by Colin M.L. Burnett under the BSD licence (attribution in docs/licenses/THIRD_PARTY.md), recoloured per player colour at render time. Sounds are synthesised (original)."
@@ -7915,13 +7925,40 @@
   },
   "R27.43": {
     "status": "tested",
+    "hash": "d59fcb5eed84",
+    "evidence": [
+      "content/builtin/standard/engines/stockfish.json",
+      "content/builtin/standard/engines/fairy_stockfish.json",
+      "tests/integration/engines.test.ts"
+    ]
+  },
+  "R27.44": {
+    "status": "tested",
+    "hash": "3fa6c430ffbe",
+    "evidence": [
+      "src/ui/MatchScreen.tsx",
+      "src/engines/batch.ts",
+      "e2e/engines.spec.ts"
+    ]
+  },
+  "R27.45": {
+    "status": "tested",
+    "hash": "cee4c8aa0d56",
+    "evidence": [
+      "src/ui/bots.ts",
+      "src/ui/App.tsx",
+      "src/ui/GameScreen.tsx"
+    ]
+  },
+  "R27.46": {
+    "status": "tested",
     "hash": "d434a85c4f58",
     "evidence": [
       "tests/integration/engines-patch.test.ts",
       "src/ui/bots.ts"
     ]
   },
-  "R27.44": {
+  "R27.47": {
     "status": "tested",
     "hash": "2150db619fa8",
     "evidence": [
@@ -7929,7 +7966,7 @@
       "e2e/engines.spec.ts"
     ]
   },
-  "R27.45": {
+  "R27.48": {
     "status": "tested",
     "hash": "91934009eede",
     "evidence": [

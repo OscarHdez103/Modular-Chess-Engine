@@ -37,8 +37,10 @@ own legal actions, and a move that is not legal is rejected, never played.
 **New game → Players:** choose 👤 Human or a bot for each side. Engines (Stockfish,
 Fairy-Stockfish, Built-in engine), challenge bots and casual bots are grouped in the list.
 
-* **Stockfish / Fairy-Stockfish:** a **target Elo** from 0 to 3600 (slider in steps of 50, or type
-  an exact value) and a **Max** switch. Ratings are labelled by how they are realised:
+* **Stockfish / Fairy-Stockfish:** a **target Elo** from 0 up to the engine's own top rating
+  (Stockfish 3190, Fairy-Stockfish 2850; slider in steps of 50, or type an exact value) and a
+  **Max** switch: the engine with no strength limit at all (its full strength, which has no number
+  of its own — far above the top rating). Ratings are labelled by how they are realised:
   * **native** — inside the engine's own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850)
     the engine limits itself (`UCI_LimitStrength` / `UCI_Elo`) and the bot plays the engine's own
     `bestmove` (the weakened choice), never simply the top line of its analysis;
@@ -46,8 +48,8 @@ Fairy-Stockfish, Built-in engine), challenge bots and casual bots are grouped in
     the benchmark below;
   * **estimated (≈)** — below that range the engine plays at its minimum while weaker play is
     simulated by move selection: an evaluation-weighted choice among its ranked moves (temperature
-    growing towards 0 Elo) plus deliberate random moves (up to 50 % / 35 % at 0 Elo); above it the
-    engine plays at full strength with a move time scaled over the range (Stockfish 50–1500 ms);
+    growing towards 0 Elo) plus deliberate random moves (up to 50 % / 35 % at 0 Elo). There are no
+    levels above the engine's own range: ratings there would be made up, so the next step is Max;
   * **Maximum** — full strength with the profile's limits.
   The policy is engine data (`strength.offered`, `strength.below`, `strength.above`,
   `strength.calibrated`). Estimated values are not measured ratings.
@@ -75,7 +77,7 @@ the 95 % intervals are wide, so treat these as sanity checks, not ratings.
 | Built-in ≈600 vs random mover | 6 | 100 % | — | random mover ≲ 200 |
 
 Every pairing went the expected way except that 700 vs 1000 was nearly even in 12 games (inside
-the interval). Ratings below 1000 and above 3190 are therefore labelled *estimated*; Stockfish
+the interval). Ratings below 1000 are therefore labelled *estimated*; Stockfish
 1000–1319 and the built-in engine's 1250–1500 are *calibrated* (the built-in measurements were
 repeated on 2026-12-10 after its search improvements; the anchors outside that range are
 extrapolated). Reproduce or extend:
@@ -177,12 +179,24 @@ and the original classical book second; both are unchanged files. In *Play → A
 "Gamemode default", any listed book or "No opening book" for the game's bots. Books apply to the
 "best move" strategy and to profiles that name books.
 
-Analysis always uses the strongest compatible engine at full strength (Stockfish → Fairy-Stockfish
-→ built-in), independently of any bot's level. Rules that read evaluations (§5) still get them.
+Analysis uses the strongest compatible engine at full strength (Stockfish → Fairy-Stockfish →
+built-in) by default, independently of any bot's level. The engine name above the engine lines is a
+menu: pick any engine that can analyse the game ("approximate" when it only partly understands the
+rules) or *Auto* again; the choice is remembered. Games whose rules ask the engine for evaluations
+(§5) keep the automatic engine, and those rules still get them.
+
+**Player bars** show the side (colour), then who plays it: a square picture (your profile picture,
+or the bot's icon — give a bot profile an image by setting its icon to an image asset in the
+editor), the name and, for bots, the Elo in brackets: `(1500)` native, `(≈800)` estimated, `(Max)`
+full strength.
 
 **Engine matches** (main menu): pick a gamemode, two bots with strengths, the number of games and
 a move limit; sides alternate; results, scores, wins as first player, endings and average length
-are shown and can be exported as JSON. From the command line:
+are shown and can be exported as JSON. **👁 Watch the games** opens the running game in the full
+game view and follows the match from game to game; *Pace* adds a pause between moves (0.3 s, 1 s
+or 2.5 s, changeable while the match runs; "as fast as possible" is the default). *Results* goes
+back. Every finished game has a **review** link: step through it, export it, and analyse it with
+the engine (evaluation, lines, move marks, trying other moves). From the command line:
 
 ```bash
 npm run match -- --gamemode standard:gamemode/classic --games 10 \

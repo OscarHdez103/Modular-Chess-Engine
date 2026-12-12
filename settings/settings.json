@@ -16,7 +16,11 @@
     "premoves": true,
     "premoveCostMs": 1000,
     "takebacks": true,
-    "assistance": null,
+    "assistance": {
+      "evaluation": true,
+      "moveQuality": true,
+      "suggestions": false
+    },
     "spectatorAids": {
       "evaluation": true,
       "moveQuality": true,
@@ -44,11 +48,14 @@
   "noticeSeconds": 6,
   "iceServers": "",
   "relayUrl": "",
+  "analysisEngine": "standard:engine/generic",
   "onlineService": true,
   "disabledPacks": [
-    "behind_the_mirror",
     "eval",
     "p4_player_chess",
-    "sniper_bishops"
+    "sniper_bishops",
+    "behind_the_mirror",
+    "custom_gr",
+    "shop_variant"
   ]
 }

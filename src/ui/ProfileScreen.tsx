@@ -20,22 +20,36 @@ export function ProfileAvatar({ avatar, color, size = 56 }: { avatar: string; co
   );
 }
 
-/** Downscales a picked image to a small square PNG data URL (keeps profiles light to share). */
-async function imageToAvatar(data: Uint8Array, type: string): Promise<string> {
-  let bin = "";
-  for (const b of data) bin += String.fromCharCode(b);
-  const src = `data:${type};base64,${btoa(bin)}`;
-  if (typeof document === "undefined") return src;
-  const img = new Image();
-  await new Promise<void>((resolve, reject) => {
-    img.onload = () => resolve();
-    img.onerror = () => reject(new Error("Not an image"));
-    img.src = src;
-  });
+/**
+ * Turns any picked picture (phone photos too: large, rotated, HEIC where the browser decodes it)
+ * into a small square PNG data URL, cropped to the centre (keeps profiles light to share).
+ */
+export async function imageToAvatar(data: Uint8Array, type: string, size = 128): Promise<string> {
+  const blob = new Blob([data as Uint8Array<ArrayBuffer>], type ? { type } : {});
   const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const s = Math.min(img.width, img.height);
-  c.getContext("2d")!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  const draw = (img: CanvasImageSource, w: number, h: number) => {
+    const s = Math.min(w, h);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+  };
+  try {
+    // Decodes without a data URL (fast for big photos) and applies the photo's orientation.
+    const bmp = await createImageBitmap(blob);
+    draw(bmp, bmp.width, bmp.height);
+    bmp.close();
+  } catch {
+    let bin = "";
+    for (let i = 0; i < data.length; i += 0x8000) bin += String.fromCharCode(...data.subarray(i, i + 0x8000));
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("This file is not a picture this browser can read (try a JPEG or PNG)."));
+      img.src = `data:${type || "image/jpeg"};base64,${btoa(bin)}`;
+    });
+    draw(img, img.naturalWidth, img.naturalHeight);
+  }
   return c.toDataURL("image/png");
 }
 
@@ -92,9 +106,9 @@ export function ProfileScreen({ profiles, library, onBack, backLabel, onOpenGame
           <div className="avatars">
             {AVATARS.map((a) => <button key={a} className={a === profile.avatar ? "sel" : ""} onClick={() => void act(() => profiles.update(profile.id, { avatar: a }))} aria-label={`Avatar ${a}`}>{a}</button>)}
             <button className="btn-ghost btn-sm" title="Any image; it is cropped and reduced to 128×128" data-testid="pf-image" onClick={() => void act(async () => {
-              const f = await pickFile("image/png,image/jpeg,image/gif,image/webp");
+              const f = await pickFile("image/*");
               if (!f) return;
-              const type = /\.png$/i.test(f.name) ? "image/png" : /\.gif$/i.test(f.name) ? "image/gif" : /\.webp$/i.test(f.name) ? "image/webp" : "image/jpeg";
+              const type = f.type || (/\.png$/i.test(f.name) ? "image/png" : /\.gif$/i.test(f.name) ? "image/gif" : /\.webp$/i.test(f.name) ? "image/webp" : "image/jpeg");
               await profiles.update(profile.id, { avatar: await imageToAvatar(f.data, type) });
             })}>🖼 Image…</button>
           </div>

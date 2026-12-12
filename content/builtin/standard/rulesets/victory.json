@@ -31,6 +31,13 @@
         "result": "draw"
       },
       "reason": "stalemate"
+    },
+    {
+      "key": "king_captured",
+      "type": "triggers",
+      "triggers": [
+        "standard:trigger/king_captured"
+      ]
     }
   ]
 }

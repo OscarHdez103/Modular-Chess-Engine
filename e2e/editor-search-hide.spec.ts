@@ -17,7 +17,7 @@ test("editor: deep search finds text inside definitions and opens the match; pac
 
   // Hide the examples pack: gone from the tree and from deep search; show it again.
   await expect(page.locator('[data-pack="examples"]')).toBeVisible();
-  await page.locator('[data-pack="examples"]').hover();
+  await page.locator(".ed-pack-row", { has: page.locator('[data-pack="examples"]') }).hover();
   await page.getByTestId("ed-pack-hide-examples").click();
   await expect(page.locator('[data-pack="examples"]')).toHaveCount(0);
   await page.getByTestId("ed-deep-input").fill("teleport");

@@ -96,19 +96,18 @@ test("bot strength: target Elo or maximum; generated names follow the controller
   const name = page.getByTestId("name-black");
   await expect(name).toHaveValue("Black");
   await page.getByTestId("controller-black").selectOption("standard:bot_profile/stockfish");
-  await expect(name).toHaveValue("Stockfish · Maximum strength");
+  await expect(name).toHaveValue("Stockfish");
   await page.getByTestId("max-black").uncheck();
   await page.getByTestId("elo-black").fill("900");
   await expect(page.getByTestId("elo-kind-black")).toHaveText("estimated");
-  await expect(name).toHaveValue("Stockfish · ≈ 900 Elo (estimated)");
+  await expect(name).toHaveValue("Stockfish"); // the Elo is shown next to the name in the game
   await page.getByTestId("elo-exact-black").fill("1837"); // exact values, beyond the 50-step slider
   await expect(page.getByTestId("elo-kind-black")).toHaveText("native");
-  await expect(name).toHaveValue("Stockfish · 1837 Elo (native)");
+
   await page.getByTestId("elo-exact-black").fill("0");
-  await expect(name).toHaveValue("Stockfish · ≈ 0 Elo (estimated)");
   await expect(page.getByTestId("elo-black")).toHaveAttribute("step", "50");
   await page.getByTestId("controller-black").selectOption("standard:bot_profile/builtin");
-  await expect(name).toHaveValue(/Built-in engine · (Maximum strength|Level 10|≈ \d+ Elo)/); // built-in engine: target Elo via its level table
+  await expect(name).toHaveValue("Built-in engine");
   await page.getByTestId("controller-black").selectOption("human");
   await expect(name).toHaveValue("Black");
   await name.fill("Magnus");
@@ -120,7 +119,8 @@ test("bot strength: target Elo or maximum; generated names follow the controller
   await expect(page.getByTestId("elo-kind-white")).toHaveText("estimated");
   await page.getByTestId("setup-start").click();
   await expect(page.getByTestId("player-black")).toContainText("Magnus");
-  await expect(page.getByTestId("bot-strength-white")).toHaveText("≈ 500 Elo (estimated)");
+  await expect(page.getByTestId("bot-strength-white")).toHaveText("(≈500)");
+  await expect(page.getByTestId("bot-white")).toHaveAttribute("title", /≈ 500 Elo \(estimated\)/);
 });
 
 test("Fairy-Stockfish plays a custom-piece variant translated from JSON (Cannons & Horses)", async ({ page }) => {
@@ -190,4 +190,37 @@ test("engine matches: a short batch with statistics", async ({ page }) => {
   await page.getByTestId("match-start").click();
   await expect(page.getByTestId("match-stats")).toContainText("Random mover", { timeout: 60_000 });
   await expect(page.locator(".match-log li")).toHaveCount(2, { timeout: 120_000 });
+});
+
+test("engine matches: watch the game being played, then review finished games", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("menu-matches").click();
+  await page.getByTestId("match-bot-0").selectOption("standard:bot_profile/random");
+  await page.getByTestId("match-bot-1").selectOption("standard:bot_profile/random");
+  await page.getByTestId("match-games").fill("2");
+  await page.getByTestId("match-pace").selectOption("300"); // slow enough to follow
+  await page.getByTestId("match-start").click();
+  await page.getByTestId("match-watch").click();
+  await expect(page.getByTestId("match-nav")).toContainText("live");
+  await expect(page.getByTestId("board")).toBeVisible();
+  const moves = page.getByTestId("move-list");
+  await expect(moves).toContainText("1.", { timeout: 10_000 }); // moves appear while watching
+  await page.getByTestId("match-pace").selectOption("0"); // speed up the rest
+  await page.getByTestId("game-exit").click(); // back to the results view
+  await expect(page.locator(".match-log li")).toHaveCount(2, { timeout: 120_000 });
+  await page.getByTestId("match-review-0").click();
+  await expect(page.getByTestId("match-nav")).toContainText("Game 1");
+  await expect(page.getByTestId("match-nav")).not.toContainText("live");
+  // Review uses the analysis engine; it can be switched from the automatic choice.
+  const pick = page.getByTestId("analysis-engine");
+  await expect(pick).toBeVisible({ timeout: 20_000 });
+  await expect(pick.locator("option").first()).toContainText("Auto (");
+  await pick.selectOption("standard:engine/generic");
+  await expect(pick).toHaveValue("standard:engine/generic");
+  await expect(page.getByTestId("engine-depth")).toBeVisible();
+  await pick.selectOption("");
+  await page.getByTestId("match-next").click();
+  await expect(page.getByTestId("match-nav")).toContainText("Game 2");
+  await page.getByTestId("game-exit").click();
+  await expect(page.getByTestId("match-stats")).toBeVisible();
 });

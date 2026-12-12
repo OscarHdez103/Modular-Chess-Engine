@@ -2,6 +2,7 @@
  * Saved games and game history (spec §25, Phase 6A): continue, replay, rename, export, delete and
  * import games; the local profile with its avatar and statistics.
  */
+import { imageToAvatar } from "./ProfileScreen.js";
 import { BackButton, ScreenHeader } from "./BackButton.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Runtime } from "../runtime/bootstrap.js";
@@ -157,13 +158,10 @@ export function LibraryScreen({ runtime, library, profiles, onOpen, onBack }: { 
               <label>Name <input defaultValue={profile.name} maxLength={40} data-testid="profile-name-input" onBlur={(e) => void act(() => profiles.update(profile.id, { name: e.target.value }))} /></label>
               <div className="avatars">
                 {AVATARS.map((a) => <button key={a} className={a === profile.avatar ? "sel" : ""} onClick={() => void act(() => profiles.update(profile.id, { avatar: a }))}>{a}</button>)}
-                <button className="btn-ghost btn-sm" title="PNG, JPEG, GIF or WebP up to 200 KB" onClick={() => void act(async () => {
-                  const f = await pickFile("image/png,image/jpeg,image/gif,image/webp");
+                <button className="btn-ghost btn-sm" title="Any picture or photo; it is cropped to a square and reduced to 128×128" onClick={() => void act(async () => {
+                  const f = await pickFile("image/*");
                   if (!f) return;
-                  const type = /\.png$/i.test(f.name) ? "image/png" : /\.gif$/i.test(f.name) ? "image/gif" : /\.webp$/i.test(f.name) ? "image/webp" : "image/jpeg";
-                  let bin = "";
-                  for (const b of f.data) bin += String.fromCharCode(b);
-                  await profiles.update(profile.id, { avatar: `data:${type};base64,${btoa(bin)}` });
+                  await profiles.update(profile.id, { avatar: await imageToAvatar(f.data, f.type) });
                 })}>Image…</button>
               </div>
               {allProfiles.length > 1 && <button className="btn-danger btn-sm" onClick={() => void act(() => profiles.remove(profile.id))}>Delete profile</button>}

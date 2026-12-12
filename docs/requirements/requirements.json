@@ -2836,11 +2836,21 @@
     "subsection": null,
     "leadIn": "Create an Assets system for:",
     "kind": "bullet",
+    "text": "Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets (\"Max\" for full strength) whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon.",
+    "hash": "5b3e9f28fd03"
+  },
+  {
+    "id": "R9.6",
+    "section": 9,
+    "sectionTitle": "Assets and themes",
+    "subsection": null,
+    "leadIn": "Create an Assets system for:",
+    "kind": "bullet",
     "text": "UI icons.",
     "hash": "0033f169694d"
   },
   {
-    "id": "R9.6",
+    "id": "R9.7",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2850,7 +2860,7 @@
     "hash": "87d379460804"
   },
   {
-    "id": "R9.7",
+    "id": "R9.8",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2860,7 +2870,7 @@
     "hash": "cc7ec80387a8"
   },
   {
-    "id": "R9.8",
+    "id": "R9.9",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2870,7 +2880,7 @@
     "hash": "e1bff94ad8b3"
   },
   {
-    "id": "R9.9",
+    "id": "R9.10",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2880,7 +2890,7 @@
     "hash": "4ed251d6f60b"
   },
   {
-    "id": "R9.10",
+    "id": "R9.11",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2890,7 +2900,7 @@
     "hash": "1bc4208b22a7"
   },
   {
-    "id": "R9.11",
+    "id": "R9.12",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2900,7 +2910,7 @@
     "hash": "bda61da9431a"
   },
   {
-    "id": "R9.12",
+    "id": "R9.13",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2910,7 +2920,7 @@
     "hash": "252650b63e44"
   },
   {
-    "id": "R9.13",
+    "id": "R9.14",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2920,7 +2930,7 @@
     "hash": "8b19757fc959"
   },
   {
-    "id": "R9.14",
+    "id": "R9.15",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2930,7 +2940,7 @@
     "hash": "3228cf6acdd9"
   },
   {
-    "id": "R9.15",
+    "id": "R9.16",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2940,7 +2950,7 @@
     "hash": "7a9dcb8a12cc"
   },
   {
-    "id": "R9.16",
+    "id": "R9.17",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2950,7 +2960,7 @@
     "hash": "b16ca0a6c65d"
   },
   {
-    "id": "R9.17",
+    "id": "R9.18",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2960,7 +2970,7 @@
     "hash": "58951cb33dde"
   },
   {
-    "id": "R9.18",
+    "id": "R9.19",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2970,7 +2980,7 @@
     "hash": "d0649bc034d3"
   },
   {
-    "id": "R9.19",
+    "id": "R9.20",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2980,7 +2990,7 @@
     "hash": "5eeee669e546"
   },
   {
-    "id": "R9.20",
+    "id": "R9.21",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2990,7 +3000,7 @@
     "hash": "73a74f81e1d2"
   },
   {
-    "id": "R9.21",
+    "id": "R9.22",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3000,7 +3010,7 @@
     "hash": "6a0d1c868d69"
   },
   {
-    "id": "R9.22",
+    "id": "R9.23",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3010,7 +3020,7 @@
     "hash": "a9f615df12b5"
   },
   {
-    "id": "R9.23",
+    "id": "R9.24",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3020,7 +3030,7 @@
     "hash": "a681e3f6a72a"
   },
   {
-    "id": "R9.24",
+    "id": "R9.25",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3030,7 +3040,7 @@
     "hash": "764a4fa3a2a5"
   },
   {
-    "id": "R9.25",
+    "id": "R9.26",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3040,7 +3050,7 @@
     "hash": "b518a9f3b1c7"
   },
   {
-    "id": "R9.26",
+    "id": "R9.27",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3050,7 +3060,7 @@
     "hash": "d010d771448f"
   },
   {
-    "id": "R9.27",
+    "id": "R9.28",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3060,7 +3070,7 @@
     "hash": "8d1c95071609"
   },
   {
-    "id": "R9.28",
+    "id": "R9.29",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3070,7 +3080,7 @@
     "hash": "77686fca3e2b"
   },
   {
-    "id": "R9.29",
+    "id": "R9.30",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3080,7 +3090,7 @@
     "hash": "83dd1b9c98b6"
   },
   {
-    "id": "R9.30",
+    "id": "R9.31",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3090,7 +3100,7 @@
     "hash": "b0938810497e"
   },
   {
-    "id": "R9.31",
+    "id": "R9.32",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3100,7 +3110,7 @@
     "hash": "5f91064a9350"
   },
   {
-    "id": "R9.32",
+    "id": "R9.33",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3110,7 +3120,7 @@
     "hash": "7936cd8c699c"
   },
   {
-    "id": "R9.33",
+    "id": "R9.34",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -9825,12 +9835,42 @@
     "sectionTitle": "Bot profiles",
     "subsection": null,
     "leadIn": null,
+    "kind": "bullet",
+    "text": "Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength (\"Max\", no limit) is offered, never ratings made up on top of the engine.",
+    "hash": "d59fcb5eed84"
+  },
+  {
+    "id": "R27.44",
+    "section": 27,
+    "sectionTitle": "Bot profiles",
+    "subsection": null,
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "Engine matches can be watched while they are played (a full game view following the live game, with an adjustable pace between moves) and every finished game can be reviewed with the analysis engine; the results view stays available.",
+    "hash": "3fa6c430ffbe"
+  },
+  {
+    "id": "R27.45",
+    "section": 27,
+    "sectionTitle": "Bot profiles",
+    "subsection": null,
+    "leadIn": null,
+    "kind": "bullet",
+    "text": "The analysis engine is chosen automatically (the strongest compatible) and can be overridden with any engine that can analyse the game.",
+    "hash": "cee4c8aa0d56"
+  },
+  {
+    "id": "R27.46",
+    "section": 27,
+    "sectionTitle": "Bot profiles",
+    "subsection": null,
+    "leadIn": null,
     "kind": "paragraph",
     "text": "Opening books are selectable per game (\"none\" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged.",
     "hash": "d434a85c4f58"
   },
   {
-    "id": "R27.44",
+    "id": "R27.47",
     "section": 27,
     "sectionTitle": "Bot profiles",
     "subsection": null,
@@ -9840,7 +9880,7 @@
     "hash": "2150db619fa8"
   },
   {
-    "id": "R27.45",
+    "id": "R27.48",
     "section": 27,
     "sectionTitle": "Bot profiles",
     "subsection": null,

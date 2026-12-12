@@ -294,9 +294,13 @@ describe("bot profiles", () => {
     expect(botSettings(e, p, { elo: 1300 }).randomness).toBeLessThan(b.randomness); // monotonic
     const zero = botSettings(e, p, { elo: 0 });
     expect([zero.requestedElo, zero.randomness]).toEqual([0, 0.5]);
+    // Above Stockfish's own UCI_Elo range there are no made-up levels: the top is its native 3190,
+    // then "max" (no limit at all).
     const top = botSettings(e, p, { elo: 3600 });
-    expect([top.targetElo, top.approximated, top.limits.timeMs]).toEqual([undefined, true, 1500]); // full strength, time-limited
-    expect(botSettings(e, p, { elo: 99_999 }).requestedElo).toBe(3600);
+    expect([top.requestedElo, top.targetElo, top.approximated, top.eloKind]).toEqual([3190, 3190, false, "native"]);
+    expect(botSettings(e, p, { elo: 99_999 }).requestedElo).toBe(3190);
+    const max = botSettings(e, p, { elo: "max" });
+    expect([max.targetElo, max.maxStrength, max.randomness]).toEqual([undefined, true, 0]);
     expect(strengthLabel(a)).toBe("1800 Elo (native)");
     expect(strengthLabel(b)).toBe("≈ 800 Elo (estimated)");
     expect(strengthLabel(botSettings(e, p, { elo: "max" }))).toBe("Maximum strength");

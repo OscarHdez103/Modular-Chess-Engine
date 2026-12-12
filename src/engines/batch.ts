@@ -46,6 +46,12 @@ export interface MatchOptions {
   adjudicate?: { cp: number; plies: number };
   signal?: AbortSignal;
   onGame?(g: MatchGame, stats: MatchStats): void;
+  /** A game starts (to show it while it is played). */
+  onStart?(index: number, session: GameSession, labels: Record<string, string>): void;
+  /** A move was played in game `index`. */
+  onMove?(index: number, session: GameSession): void;
+  /** Pause between moves in ms, read before every move (0 = as fast as the bots play). */
+  pace?(): number;
 }
 
 export function emptyStats(labels: string[]): MatchStats {
@@ -81,7 +87,7 @@ export function addGame(stats: MatchStats, g: MatchGame, firstPlayer: string): v
 }
 
 /** Plays one game to the end; resolves with its record. */
-export function playGame(index: number, session: GameSession, seats: Map<string, BotSeat>, labels: Record<string, string>, maxPlies: number, signal?: AbortSignal, adjudicate?: { cp: number; plies: number }): Promise<MatchGame> {
+export function playGame(index: number, session: GameSession, seats: Map<string, BotSeat>, labels: Record<string, string>, maxPlies: number, signal?: AbortSignal, adjudicate?: { cp: number; plies: number }, watch?: { onMove?(index: number, session: GameSession): void; pace?(): number }): Promise<MatchGame> {
   // Automated games skip the bots' cosmetic thinking delay.
   for (const seat of seats.values()) {
     seat.profile = { ...seat.profile, personality: { thinkDelayMs: 0 } };
@@ -94,11 +100,15 @@ export function playGame(index: number, session: GameSession, seats: Map<string,
     const runner = new BotRunner(session, seats, {
       play: (key, player) => {
         const ok = session.submit(key, { player }).ok;
-        queueMicrotask(step);
+        if (ok) watch?.onMove?.(index, session);
+        const wait = watch?.pace?.() ?? 0;
+        if (wait > 0) setTimeout(step, wait);
+        else queueMicrotask(step);
         return ok;
       },
       choose: (v) => {
         session.resolveChoice(v);
+        watch?.onMove?.(index, session);
         queueMicrotask(step);
       },
       onError: (_p, m) => errors.push(m),
@@ -168,7 +178,8 @@ export async function runMatch(opts: MatchOptions): Promise<{ games: MatchGame[]
       labels[p] = opts.labels[bot]!;
     });
     const seats = opts.createSeats(i, session, assignment);
-    const g = await playGame(i, session, seats, labels, opts.maxPlies ?? 300, opts.signal, opts.adjudicate);
+    opts.onStart?.(i, session, labels);
+    const g = await playGame(i, session, seats, labels, opts.maxPlies ?? 300, opts.signal, opts.adjudicate, { ...(opts.onMove ? { onMove: opts.onMove } : {}), ...(opts.pace ? { pace: opts.pace } : {}) });
     for (const s of new Set([...seats.values()].map((x) => x.provider))) s.dispose();
     games.push(g);
     addGame(stats, g, order[0]!);

@@ -642,6 +642,7 @@ Create an Assets system for:
 - Board textures.
 - Backgrounds.
 - Player avatars.
+- Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets ("Max" for full strength) whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon.
 - UI icons.
 - Fonts.
 - Sounds.
@@ -1925,6 +1926,10 @@ If a requested Elo is unsupported, approximate it through documented move-select
 Do not advertise estimated or requested Elo as a guaranteed measured playing strength.
 
 Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification "difficulty" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly.
+
+- Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength ("Max", no limit) is offered, never ratings made up on top of the engine.
+- Engine matches can be watched while they are played (a full game view following the live game, with an adjustable pace between moves) and every finished game can be reviewed with the analysis engine; the results view stays available.
+- The analysis engine is chosen automatically (the strongest compatible) and can be overridden with any engine that can analyse the game.
 
 Opening books are selectable per game ("none" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged.
 
@@ -3263,3 +3268,4 @@ Do not merely produce a visual prototype. Build a complete foundation for an ind
 | 2026-12-10 | Phase 6 fixes (user request): lobbies start locked with approval; switchable lobby pastimes (Territory, Knight rush on a chess board) responsive for guests; running clocks visible on every device (§28). | User feedback after testing. No requirement removed. |
 | 2026-12-11 | Phase 6 fixes (user request): lobby player options menu (make host, kick, ban, remove offline players), chat clearing inside games, engine evaluation for spectators and review in online games, one consistent back control on every screen (§28). | User feedback after testing. No requirement removed. |
 | 2026-12-12 | User requests: amend rule entries (§20), editor deep search and hidden packs (§31), coordinate labels on boards with holes, screens that fit the window. | No requirement removed. |
+| 2026-12-12 | User requests: watch and review engine-match games, choose the analysis engine, player bars with picture/name/(Elo), no Elo levels above an engine's native range, working profile pictures from phones, bot images. | No requirement removed (offered Elo above native range withdrawn at the user's request). |

@@ -194,13 +194,7 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
         const open = filtering || (collapsed[p.id] ?? !p.builtin);
         return (
           <div key={p.id} className={`ed-pack${isHidden ? " hidden-pack" : ""}`} role="treeitem" aria-expanded={open}>
-            <button
-              className="ed-pack-hide"
-              onClick={(e) => { e.stopPropagation(); setPackHidden(p.id, !isHidden); note(isHidden ? `Showing "${String(p.manifest?.name ?? p.id)}" again.` : `Hid "${String(p.manifest?.name ?? p.id)}": it is left out of the tree, search and suggestions (games still use it).`); }}
-              title={isHidden ? "Show this pack in the editor again" : "Hide this pack from the editor (tree, search and suggestions). Games still use it."}
-              aria-label={isHidden ? `Show pack ${p.id}` : `Hide pack ${p.id}`}
-              data-testid={`ed-pack-hide-${p.id}`}
-            >{isHidden ? "👁" : "🙈"}</button>
+            <div className="ed-pack-row">
             <button
               className={`ed-pack-head${dropTarget === p.id ? " drop" : ""}`}
               onClick={() => toggle(p.id, !open)}
@@ -216,6 +210,14 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
               {isHidden && <span className="mine hidden-chip">hidden</span>}
               <span className="count">{count}</span>
             </button>
+            <button
+                className="ed-pack-hide"
+                onClick={(e) => { e.stopPropagation(); setPackHidden(p.id, !isHidden); note(isHidden ? `Showing "${String(p.manifest?.name ?? p.id)}" again.` : `Hid "${String(p.manifest?.name ?? p.id)}": it is left out of the tree, search and suggestions (games still use it).`); }}
+                title={isHidden ? "Show this pack in the editor again" : "Hide this pack from the editor (tree, search and suggestions). Games still use it."}
+                aria-label={isHidden ? `Show pack ${p.id}` : `Hide pack ${p.id}`}
+                data-testid={`ed-pack-hide-${p.id}`}
+              ><EyeIcon off={!isHidden} /></button>
+            </div>
             {open && renderFolder(p, "", 1)}
           </div>
         );
@@ -252,5 +254,16 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
         </div>
       )}
     </div>
+  );
+}
+
+/** Eye (show) / crossed-out eye (hide) icon. */
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+      {off && <path d="M4 4l16 16" />}
+    </svg>
   );
 }

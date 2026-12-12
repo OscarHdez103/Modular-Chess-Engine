@@ -684,11 +684,13 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .game:has(> .game-nav) .board-col { width: calc(max(160px, min(var(--board-max, 760px), calc((100vh - 28px - 2 * var(--bar) - 12px) * var(--aspect, 1)), calc(100vw - 28px - var(--side-w) - 14px - var(--dev-w, 0px) - var(--eval-w) - var(--nav-w)))) + var(--eval-w)); }
 
 /* Editor: hide / show packs */
-.ed-pack { position: relative; }
-.ed-pack-hide { position: absolute; right: 38px; top: 3px; z-index: 1; padding: 2px 5px; font-size: 12px; line-height: 1.2; border-radius: 6px; background: var(--panel-alt); border: 1px solid transparent; opacity: 0; transition: opacity .12s; }
-.ed-pack:hover > .ed-pack-hide, .ed-pack-hide:focus-visible, .ed-pack.hidden-pack > .ed-pack-hide { opacity: 1; }
-.ed-pack-hide:hover { border-color: rgba(255,255,255,.25); }
-.ed-pack.hidden-pack > .ed-pack-head { opacity: .55; }
+.ed-pack-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.ed-pack-row > .ed-pack-head { flex: 1; min-width: 0; }
+.ed-pack-row .ed-pack-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-pack-hide { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; background: transparent; border: 0; color: var(--muted); opacity: 0; transition: opacity .12s, background .12s; }
+.ed-pack-row:hover > .ed-pack-hide, .ed-pack-hide:focus-visible, .ed-pack.hidden-pack .ed-pack-hide { opacity: 1; }
+.ed-pack-hide:hover { background: rgba(255,255,255,.08); color: var(--text); }
+.ed-pack.hidden-pack .ed-pack-head { opacity: .55; }
 .hidden-chip { background: rgba(255,255,255,.1); }
 .ed-hidden-toggle { display: block; margin: 10px 8px; text-align: left; opacity: .8; }
 
@@ -704,3 +706,27 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .ed-deep-hit > :first-child { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-deep-hit > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-deep-hit mark { background: rgba(255, 200, 60, .35); color: inherit; border-radius: 2px; }
+
+/* Player bar: side (colour) | who plays it: icon, name, (Elo) */
+.player-bar .pside { display: inline-flex; align-items: center; gap: 6px; flex: none; min-width: 0; }
+.player-bar .pside .pname { color: var(--muted); font-weight: 600; font-size: .9em; }
+.player-bar .who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 1em; color: var(--text); padding-left: 8px; border-left: 1px solid rgba(255,255,255,.14); }
+.player-bar .who-icon { width: 26px; height: 26px; border-radius: 6px; background: var(--panel-alt); display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; font-size: 16px; }
+.player-bar .who-icon img { width: 100%; height: 100%; object-fit: cover; }
+.player-bar .who-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 12em; }
+.player-bar .who .strength-tag { margin-left: 0; background: none; padding: 0; font-size: .95em; color: var(--muted); font-weight: 600; }
+.player-bar.active .pside .pname::after { content: none; }
+.player-bar.active .who::after, .player-bar.active:not(:has(.who)) .pside .pname::after { content: "●"; color: var(--accent); margin-left: 2px; }
+.engine-lines .engine-pick { max-width: 60%; font-weight: 700; padding: 2px 6px; }
+
+/* Engine matches: watching and reviewing games */
+.match-nav { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 8px; background: var(--panel-alt); }
+.match-nav header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.match-nav .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.match-watch { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.match-pace { display: inline-flex; gap: 6px; align-items: center; }
+.match-log li .link { margin-left: 8px; }
+/* Player picture: a square tile next to the name, like a profile picture. */
+.player-bar .who-icon { width: 34px; height: 34px; border-radius: 6px; font-size: 22px; }
+.player-bar .who-icon img, .player-bar .who-icon svg { width: 100%; height: 100%; object-fit: cover; }
+.player-bar .who .strength-tag { font-weight: 500; }

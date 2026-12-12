@@ -39,7 +39,7 @@ test("editing a switched-off pack: identifier shown, banner with Enable pack; St
   await page.getByRole("button", { name: /back/i }).first().click();
   await page.getByTestId("menu-editor").click();
   const file = page.locator('[data-testid="ed-file-examples/actions/explode.json"] .ed-entry-main');
-  await page.locator(".ed-pack > button", { hasText: "Examples" }).first().click();
+  await page.locator(".ed-pack .ed-pack-head", { hasText: "Examples" }).first().click();
   await page.locator('[data-folder="examples/actions"]').click();
   await file.click();
   await expect(page.getByTestId("ed-pack-disabled")).toBeVisible();

@@ -56,7 +56,7 @@
       "key": "king_captured",
       "type": "triggers",
       "triggers": [
-        "examples:trigger/king_captured"
+        "standard:trigger/king_captured"
       ]
     }
   ]

@@ -36,6 +36,8 @@ export interface ControllerOptions {
   lowTimeMs: number;
   onSound?: (cue: SoundCue) => void;
   onNotice?: (text: string) => void;
+  /** Watching a game played elsewhere (engine matches): no moves or takebacks, only browsing and analysis lines. */
+  spectator?: boolean;
 }
 
 export interface MoveRecord {
@@ -118,7 +120,7 @@ export class GameController {
   /** Last analysis failure (shown discreetly in the analysis panel; details in the debug log). */
   analysisError: string | null = null;
   /** Analysis engine compatibility: partial engines ignore some rules (evaluations approximate). */
-  analysisInfo: { engine: string; level: "full" | "partial"; approximations: string[] } | null = null;
+  analysisInfo: { engine: string; id?: string; level: "full" | "partial"; approximations: string[] } | null = null;
   /** The player wants background analysis (settings) / explicitly asked for it. */
   private analysisWanted = false;
   private reviewing = false;
@@ -128,8 +130,12 @@ export class GameController {
     return !!this.session.state.result || this.reviewing;
   }
 
-  attachAnalysis(provider: EngineProvider, opts: { limits?: SearchLimits; deepLimits?: SearchLimits; books?: JsonObject[]; replay?: () => GameSession; wanted: boolean; info: { engine: string; level: "full" | "partial"; approximations: string[] } }): AnalysisService {
+  private analysisUnsub: (() => void) | null = null;
+
+  attachAnalysis(provider: EngineProvider, opts: { limits?: SearchLimits; deepLimits?: SearchLimits; books?: JsonObject[]; replay?: () => GameSession; wanted: boolean; info: { engine: string; id?: string; level: "full" | "partial"; approximations: string[] } }): AnalysisService {
     this.analysis?.dispose();
+    this.analysisUnsub?.();
+    this.analysisError = null;
     this.analysisOpts = { provider, limits: opts.limits, deepLimits: opts.deepLimits ?? null, books: opts.books ?? [] };
     this.replayFn = opts.replay ?? null;
     const a = new AnalysisService(this.session, provider, {
@@ -147,11 +153,12 @@ export class GameController {
     this.analysisWanted = opts.wanted;
     this.analysisInfo = opts.info;
     this.syncAnalysis();
-    this.subscribe(() => queueMicrotask(() => {
+    this.analysisUnsub = this.subscribe(() => queueMicrotask(() => {
       this.syncAnalysis();
       a.poke();
     }));
     queueMicrotask(() => a.poke());
+    this.changed();
     return a;
   }
 
@@ -588,6 +595,7 @@ export class GameController {
   /** Plays an action (or from/to input). Returns the session result; plays sounds. */
   play(input: MoveInput, opts: { player?: string; choice?: string } = {}): SubmitResult {
     if (this.exploring) return this.explore(input, opts);
+    if (this.options.spectator) return { ok: false, error: "You are watching this game." };
     const s = this.session;
     const before = s.state.history.actions.length;
     const r = s.submit(input, opts.player ? { player: opts.player } : {});
@@ -669,6 +677,7 @@ export class GameController {
    * choices are those of the earlier position). Bots' replies are taken back with the human move.
    */
   undo(): boolean {
+    if (this.options.spectator) return false;
     const t = this.undoTarget();
     if (t === null || this.branch) return false;
     this.redoStack.push(this.snapshots.slice(t + 1));

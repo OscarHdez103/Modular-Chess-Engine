@@ -56,6 +56,8 @@ export interface Settings {
   iceServers: string;
   /** Optional signalling relay (ws:// or wss://) for joining lobbies across the internet by code. Empty = none. */
   relayUrl: string;
+  /** Engine for analysis and review; "" = the strongest compatible one, chosen automatically. */
+  analysisEngine: string;
   /** Use the project's online service (joining by code over the internet). */
   onlineService: boolean;
   /** Content packs switched off on the Content Packs screen (ids). */
@@ -98,6 +100,7 @@ export const DEFAULT_SETTINGS: Settings = {
   noticeSeconds: 6,
   iceServers: "",
   relayUrl: "",
+  analysisEngine: "",
   onlineService: true,
   disabledPacks: [],
 };

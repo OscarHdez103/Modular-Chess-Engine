@@ -14,7 +14,7 @@ import { DEFAULT_SETTINGS, normaliseSettings, type PlatformServices, type Settin
 import { SoundPlayer } from "./sound.js";
 import { boardTheme, cssVariables, resolveTheme, themeSounds } from "./theme.js";
 import { assetUrlById } from "./assets.js";
-import { analysisEngineFor, applicableBooks, botProfiles, createSeats, providerFor } from "./bots.js";
+import { analysisEngineChoices, analysisEngineFor, applicableBooks, botProfiles, createSeats, providerFor } from "./bots.js";
 import type { GameSession } from "../session/session.js";
 import { EditorScreen } from "./editor/EditorScreen.js";
 import { EditorWorkspace } from "./editor/workspace.js";
@@ -26,7 +26,7 @@ import type { SaveMeta } from "../persistence/save.js";
 import { newSaveId, restoreGame, serializeGame, type SaveKind, type SavedGame } from "../persistence/save.js";
 import { GameLibrary, MemoryStore, ProfileStore } from "../persistence/store.js";
 import type { GameState } from "../state/types.js";
-import type { JsonValue } from "../core/json.js";
+import type { JsonObject, JsonValue } from "../core/json.js";
 import type { BotChoice } from "./bots.js";
 import { JoinPanel, LobbyScreen, useChatLines } from "./LobbyScreen.js";
 import { ProfileScreen } from "./ProfileScreen.js";
@@ -54,6 +54,9 @@ function randomSeed(): string {
   globalThis.crypto.getRandomValues(a);
   return `${a[0]!.toString(36)}${a[1]!.toString(36)}`;
 }
+
+/** What each game's analysis was attached with, so the engine can be switched later. */
+const analysisArgs = new WeakMap<GameController, { reg: ContentRegistry; session: GameSession; books: JsonObject[]; replay?: () => GameSession; wanted: boolean; engineRules?: boolean }>();
 
 export function App({ platform }: { platform: PlatformServices }) {
   const [runtime, setRuntime] = useState<Runtime | null>(null);
@@ -130,6 +133,11 @@ export function App({ platform }: { platform: PlatformServices }) {
   const netCtl = useRef<GameController | null>(null);
   const [netGame, setNetGame] = useState(0);
   const [profileBack, setProfileBack] = useState<Screen>("menu");
+  /** The local profile, shown on the seats this device's people play. */
+  const [me, setMe] = useState<{ name: string; avatar: string; color?: string } | null>(null);
+  useEffect(() => {
+    void profiles.active().then((p) => setMe({ name: p.name, avatar: p.avatar, color: p.color }));
+  }, [screen]); // eslint-disable-line react-hooks/exhaustive-deps
   const myCard = async (): Promise<ProfileCard> => {
     const p = await profiles.active();
     return { id: p.identity, name: p.name, avatar: p.avatar, color: p.color, ...(p.motto ? { motto: p.motto } : {}), stats: { games: p.stats.games, wins: p.stats.wins, losses: p.stats.losses, draws: p.stats.draws } };
@@ -165,6 +173,28 @@ export function App({ platform }: { platform: PlatformServices }) {
     },
   });
   /** Opens (or re-opens after a host change) the game screen for a network game. */
+  /**
+   * Analysis uses the strongest compatible engine at full strength (independent of any bot's level),
+   * or the engine the player chose for analysis when it can analyse this game.
+   */
+  const attachAnalysisTo = (controller: GameController, choice: string) => {
+    const a = analysisArgs.get(controller);
+    if (!a) return;
+    // Games whose rules ask the engine for moves keep the automatic engine (it plays for the rules).
+    const an = analysisEngineFor(a.reg, a.session, platform, a.engineRules ? undefined : choice || undefined);
+    if (!an) return;
+    controller.attachAnalysis(providerFor(a.reg, a.session, an.id, an.engine, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }), {
+      // Classification: the same depth for every position (comparable evaluations); the displayed
+      // position in review is searched deeper, progressively.
+      limits: an.engine.provider === "uci" ? { depth: 14, timeMs: 3000 } : { depth: 4, timeMs: 2000 },
+      deepLimits: an.engine.provider === "uci" ? { depth: 24, timeMs: 8000 } : { depth: 7, timeMs: 4000 },
+      books: a.books,
+      ...(a.replay ? { replay: a.replay } : {}),
+      wanted: a.wanted,
+      info: { engine: String(an.engine.name ?? an.id), id: an.id, level: an.level, approximations: an.approximations },
+    });
+  };
+
   const openNetGame = (session: GameSession, mine: string[], bots: Record<string, BotChoice>, reg: ContentRegistry | null, lobbyId: string, gameId: string, view: boolean) => {
     // The same game again (a host change, a reconnection): refresh it without pulling the player
     // away from the lobby screen if they went there.
@@ -185,16 +215,9 @@ export function App({ platform }: { platform: PlatformServices }) {
     if (!mine.length) controller.assistance = gameOptionsOf(session.state).spectatorAids ?? controller.assistance;
     // Analysis runs on this device only. Not on views with hidden information (the engine would
     // search a partial position) until the game is over, nor where engine rules play moves (the host does).
-    const an = registry && !hasEngineRules(session) ? analysisEngineFor(registry, session, platform) : null;
-    if (an && registry && (!view || session.state.result)) {
-      const limits = an.engine.provider === "uci" ? { depth: 14, timeMs: 3000 } : { depth: 4, timeMs: 2000 };
-      controller.attachAnalysis(providerFor(registry, session, an.id, an.engine, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }), {
-        limits,
-        deepLimits: an.engine.provider === "uci" ? { depth: 24, timeMs: 8000 } : { depth: 7, timeMs: 4000 },
-        books: applicableBooks(registry, session),
-        wanted: settings.engineAnalysis,
-        info: { engine: String(an.engine.name ?? an.id), level: an.level, approximations: an.approximations },
-      });
+    if (registry && !hasEngineRules(session) && (!view || session.state.result)) {
+      analysisArgs.set(controller, { reg: registry, session, books: applicableBooks(registry, session), wanted: settings.engineAnalysis });
+      attachAnalysisTo(controller, settings.analysisEngine);
     }
     if (reg && Object.keys(bots).length) controller.attachBots(createSeats(reg, session, bots, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }));
     // Saved like any game (one save per lobby game, kept through reconnections and host changes).
@@ -308,19 +331,8 @@ export function App({ platform }: { platform: PlatformServices }) {
     // Analysis uses the strongest compatible engine at full strength, independent of any bot's level.
     controller.assistance = effectiveAssistance(session.state, session.world.gamemode);
     controller.undoEnabled = gameOptionsOf(session.state).takebacks;
-    const an = analysisEngineFor(reg, session, platform);
-    if (an) {
-      controller.attachAnalysis(providerFor(reg, session, an.id, an.engine, platform, resources), {
-        // Classification: the same depth for every position (comparable evaluations); the displayed
-        // position in review is searched deeper, progressively.
-        limits: an.engine.provider === "uci" ? { depth: 14, timeMs: 3000 } : { depth: 4, timeMs: 2000 },
-        deepLimits: an.engine.provider === "uci" ? { depth: 24, timeMs: 8000 } : { depth: 7, timeMs: 4000 },
-        books: applicableBooks(reg, session, o.config?.openingBook),
-        replay: o.replay,
-        wanted: settings.engineAnalysis || hasEngineRules(session),
-        info: { engine: String(an.engine.name ?? an.id), level: an.level, approximations: an.approximations },
-      });
-    }
+    analysisArgs.set(controller, { reg, session, books: applicableBooks(reg, session, o.config?.openingBook), ...(o.replay ? { replay: o.replay } : {}), wanted: settings.engineAnalysis || hasEngineRules(session), engineRules: hasEngineRules(session) });
+    attachAnalysisTo(controller, settings.analysisEngine);
     replayRef.current = o.replay;
     gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly, counted: !!session.state.result, ...(o.tags ? { tags: o.tags } : {}) };
     setNotices(o.notice ? [o.notice] : []);
@@ -547,7 +559,64 @@ export function App({ platform }: { platform: PlatformServices }) {
       {screen === "profile" && <ProfileScreen profiles={profiles} library={library} backLabel={profileBack === "lobby" ? "Lobby" : "Menu"} onBack={() => { shareProfile(); setScreen(profileBack); }} onChanged={() => shareProfile()} onOpenGame={(id) => void library.load(id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message))} />}
       {screen === "library" && <LibraryScreen runtime={runtime} library={library} profiles={profiles} onOpen={(g, copy) => openSaved(g, copy)} onBack={() => setScreen("menu")} />}
       {screen === "menu" && <MainMenu onFriends={() => (peer ? setScreen("lobby") : setScreen("friends"))} onProfile={() => { setProfileBack("menu"); setScreen("profile"); }} onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} />}
-      {screen === "matches" && <MatchScreen runtime={runtime} registry={registry} platform={platform} resources={{ threads: settings.engineThreads, hashMb: settings.engineMemoryMb }} onBack={() => setScreen("menu")} />}
+      {screen === "matches" && (
+        <MatchScreen
+          runtime={runtime}
+          registry={registry}
+          platform={platform}
+          resources={{ threads: settings.engineThreads, hashMb: settings.engineMemoryMb }}
+          onBack={() => setScreen("menu")}
+          prepareReview={(c, replay) => {
+            if (c.analysis) return;
+            analysisArgs.set(c, { reg: registry, session: c.session, books: applicableBooks(registry, c.session), replay, wanted: settings.engineAnalysis });
+            attachAnalysisTo(c, settings.analysisEngine);
+            // Games the match stopped (move limit, adjudication) have no rules result: review them anyway.
+            if (!c.session.state.result) c.startAnalysis();
+          }}
+          renderGame={(c, o) => (
+            <GameScreen
+              key={o.key}
+              ctl={c}
+              settings={settings}
+              theme={bTheme}
+              onSettings={updateSettings}
+              onOpenSettings={() => setSettingsOverlay(true)}
+              asset={(id) => registry.get(id)}
+              onExit={o.onExit}
+              exitLabel={o.exitLabel}
+              personOf={o.personOf}
+              sidePanel={o.sidePanel}
+              notices={[]}
+              onRematch={null}
+              onSave={null}
+              onExport={(kind) => {
+                const g = serializeGame(c.session, c.snapshots[0]!, { id: newSaveId(), kind: "finished", createdAt: Date.now(), controllers: {}, seed: "", clock: null, fen: null, annotations: c.annotations });
+                const stem = fileStem(`${g.meta.gamemodeName}-match-${new Date().toISOString().slice(0, 10)}`);
+                if (kind === "game") downloadText(`${stem}.mcgame.json`, JSON.stringify(g));
+                else downloadText(`${stem}.pgn`, exportPgn(c.session, {}, c.annotations), "application/x-chess-pgn");
+              }}
+              onAnalyseGame={c.analysis ? () => c.startAnalysis() : null}
+              dev={null}
+              devOpen={false}
+              analysisEngines={(() => {
+                const a = analysisArgs.get(c);
+                if (!a) return undefined;
+                const choices = analysisEngineChoices(a.reg, a.session, platform);
+                const auto = analysisEngineFor(a.reg, a.session, platform);
+                return {
+                  choices: choices.map((x) => ({ id: x.id, name: x.name, partial: x.level === "partial" })),
+                  auto: auto ? String(auto.engine.name ?? auto.id) : "",
+                  current: settings.analysisEngine && choices.some((x) => x.id === settings.analysisEngine) ? settings.analysisEngine : "",
+                  onPick: (id: string) => {
+                    updateSettings({ analysisEngine: id });
+                    attachAnalysisTo(c, id);
+                  },
+                };
+              })()}
+            />
+          )}
+        />
+      )}
       {screen === "setup" && <PlaySetup runtime={runtime} registry={registry} initial={config} defaultOptions={settings.lastGameOptions} onStart={(c) => { if (c.options) updateSettings({ lastGameOptions: c.options }); start(c); }} onBack={() => setScreen("menu")} theme={bTheme} platform={platform} />}
       {screen === "settings" && <SettingsPanel registry={registry} settings={settings} onChange={updateSettings} onBack={() => setScreen("menu")} />}
       {screen === "packs" && (
@@ -571,6 +640,31 @@ export function App({ platform }: { platform: PlatformServices }) {
           asset={(id) => (testing?.registry ?? registry).get(id)}
           onExit={isNetGame ? () => setScreen("lobby") : () => { ctl.dispose(); setCtl(null); setScreen(testing ? "editor" : "menu"); setTesting(null); }}
           exitLabel={isNetGame ? "Lobby" : testing ? "Editor" : undefined}
+          analysisEngines={(() => {
+            const a = analysisArgs.get(ctl);
+            if (!a || a.engineRules) return undefined;
+            const choices = analysisEngineChoices(a.reg, a.session, platform);
+            const auto = analysisEngineFor(a.reg, a.session, platform);
+            return {
+              choices: choices.map((c) => ({ id: c.id, name: c.name, partial: c.level === "partial" })),
+              auto: auto ? String(auto.engine.name ?? auto.id) : "",
+              current: settings.analysisEngine && choices.some((c) => c.id === settings.analysisEngine) ? settings.analysisEngine : "",
+              onPick: (id: string) => {
+                updateSettings({ analysisEngine: id });
+                attachAnalysisTo(ctl, id);
+              },
+            };
+          })()}
+          personOf={(pid) => {
+            if (isNetGame) {
+              const lobby = peer?.host ? peer.host.view() : peer?.guest?.lobby;
+              const p = lobby?.participants.find((x) => x.seats.includes(pid));
+              return p ? { name: p.profile.name, avatar: p.profile.avatar } : null;
+            }
+            // Local games: the profile plays the human seat (with several human seats it is pass-and-play).
+            const humans = ctl.session.state.playerOrder.filter((x) => !ctl.isBot(x));
+            return me && humans.length === 1 && humans[0] === pid ? { name: me.name, avatar: me.avatar } : null;
+          }}
           onRematch={isNetGame ? (peer!.host ? () => { try { peer!.host!.rematch("swap"); } catch (e) { setError((e as Error).message); } } : null) : () => { ctl.setBotsPaused(true); if (testing && config) start(config, testing); else setScreen("setup"); }}
           rematchLabel={isNetGame ? "Rematch (swap seats)" : undefined}
           sidePanel={isNetGame ? <NetChat peer={peer!} key={netGame} /> : undefined}
@@ -611,7 +705,7 @@ export function App({ platform }: { platform: PlatformServices }) {
         />
       )}
       </ErrorBoundary>
-      {screen === "game" && settingsOverlay && (
+      {(screen === "game" || screen === "matches") && settingsOverlay && (
         <div className="modal" role="dialog" aria-label="Settings" onPointerDown={(e) => e.target === e.currentTarget && setSettingsOverlay(false)}>
           <SettingsPanel registry={registry} settings={settings} onChange={updateSettings} onBack={() => setSettingsOverlay(false)} inGame />
         </div>

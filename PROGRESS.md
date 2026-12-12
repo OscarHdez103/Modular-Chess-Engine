@@ -365,13 +365,21 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - Rule entry `amend` (src/rules/compile.ts `applyAmendments`): targets `rules` (keys), `rulesets` (all entries of those files) and `triggers`; `when` gates (RulesEngine.enabled → gateHolds, cache keys include gate results; plain movement fast path off when movement entries are gated); `set` merges properties. Ruleset-activated triggers of an amended `triggers` entry are gated through TriggerSystem extra conditions. Fairy-Stockfish reports gated rules as approximations.
 - Editor: Find in all files (bottom tab, Ctrl+Shift+F; `EditorWorkspace.findEverywhere`), clicking a hit opens the definition with its find bar on that match (SearchBar `initial`). Hidden packs (`src/ui/editor/hidden-packs.ts`, localStorage) are left out of the tree, deep search and suggestions (RefPicker, Monaco completion, piece palettes, expression variables, library, new-definition sources).
 
+## Phase 6 fixes (2026-12-12, afternoon)
+- Engine matches: `runMatch` gained `onStart`/`onMove`/`pace`; MatchScreen keeps a spectator GameController per game (`ControllerOptions.spectator`: no moves, no takebacks) and shows it in the full GameScreen (built by App via `renderGame`), following the live game or reviewing finished ones (analysis attached on review, with a replay so lines can be explored; games stopped by the move limit are reviewed via `startAnalysis`).
+- Analysis engine override: `settings.analysisEngine`, `analysisEngineChoices`, picker in the engine-lines header; `attachAnalysisTo` re-attaches (controller unsubscribes the previous service).
+- Player bars: side (colour) | square picture, name, (Elo) for bots (`Max`, `≈` estimated); seat names for bots default to the profile name.
+- Stockfish/Fairy-Stockfish: no offered Elo above the native UCI_Elo range (3190 / 2850); the next step is Max (no limit).
+- Profile pictures: `pickFile` keeps its input in the page (mobile browsers dropped detached inputs), accepts `image/*`; `imageToAvatar` decodes with createImageBitmap (orientation, large photos) and always reduces to 128×128 PNG; the Library's profile editor used the raw file (failed over 150 KB) and now uses it too.
+- Editor pack hiding: eye icon in its own column (no overlap).
+
 ## Requirement status summary
 
-All **1764** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
+All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
 
 | Status | Count |
 |---|---:|
-| ✅ tested | 1212 |
+| ✅ tested | 1216 |
 | 🟢 implemented | 292 |
 | 🟡 partial | 102 |
 | ⬜ not started | 151 |
@@ -387,7 +395,7 @@ All **1764** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | 6 | Expressions and dynamic values | 37 | 34 | 1 | 2 | 0 |
 | 7 | Randomness | 33 | 16 | 4 | 5 | 8 |
 | 8 | Pieces | 107 | 71 | 3 | 15 | 17 |
-| 9 | Assets and themes | 33 | 17 | 15 | 1 | 0 |
+| 9 | Assets and themes | 34 | 18 | 15 | 1 | 0 |
 | 10 | Players, colors and teams | 24 | 20 | 0 | 4 | 0 |
 | 11 | Boards | 43 | 36 | 1 | 3 | 3 |
 | 12 | Starting boards | 25 | 22 | 0 | 3 | 0 |
@@ -405,7 +413,7 @@ All **1764** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | 24 | Standard Chess gamemode | 38 | 36 | 1 | 1 | 0 |
 | 25 | King Capture gamemode | 25 | 25 | 0 | 0 | 0 |
 | 26 | Engine integration | 46 | 43 | 3 | 0 | 0 |
-| 27 | Bot profiles | 45 | 40 | 5 | 0 | 0 |
+| 27 | Bot profiles | 48 | 43 | 5 | 0 | 0 |
 | 28 | Play modes | 78 | 62 | 10 | 1 | 1 |
 | 29 | Visual design and playing experience | 86 | 69 | 16 | 1 | 0 |
 | 30 | Main menu | 18 | 8 | 6 | 2 | 2 |
@@ -753,35 +761,36 @@ All **1764** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R9.2 | *Create an Assets system for:* Board textures. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
 | R9.3 | *Create an Assets system for:* Backgrounds. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
 | R9.4 | *Create an Assets system for:* Player avatars. | 🟢 implemented | Player definitions may reference an avatar asset, shown on the player bar. |
-| R9.5 | *Create an Assets system for:* UI icons. | ✅ tested | `integration/content-phase4.test.ts`, `e2e/engines.spec.ts` — Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks. |
-| R9.6 | *Create an Assets system for:* Fonts. | 🟢 implemented | Themes set the interface font family (ui.font); font files are not bundled as assets. |
-| R9.7 | *Create an Assets system for:* Sounds. | ✅ tested | `e2e/play.spec.ts` |
-| R9.8 | *Create an Assets system for:* Music. | 🟢 implemented | Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume. |
-| R9.9 | *Create an Assets system for:* Animations. | ✅ tested | `e2e/play.spec.ts` |
-| R9.10 | *Create an Assets system for:* Particle effects. | 🟡 partial | Movement and board animations are built in; asset-defined animations and particle effects are not supported (left for later polish). |
-| R9.11 | *Create an Assets system for:* Custom ability icons. | 🟢 implemented | Ability and effect icons may be emoji or asset ids (example: examples:asset/snowflake). |
-| R9.12 | *Create an Assets system for:* Status effect indicators. | 🟢 implemented | Active effects are listed on player bars and in the piece inspector. |
-| R9.13 | *Create an Assets system for:* Tile and terrain images. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
-| R9.14 | Support common appropriate asset formats such as PNG, SVG, WebP, WAV, OGG, and MP3. | ✅ tested | `integration/content-phase4.test.ts` |
-| R9.15 | Allow asset references to be reused across multiple definitions. | ✅ tested | `integration/content-phase4.test.ts` |
-| R9.16 | Provide fallbacks when an asset is missing. | ✅ tested | `integration/content-phase4.test.ts` |
-| R9.17 | *Support theme definitions that control:* Board light-square color. | ✅ tested | `e2e/play.spec.ts` — Content packs add themes, pieces, boards, clocks, gamemodes and parameters without code changes (e2e "new content packs appear and play"). |
-| R9.18 | *Support theme definitions that control:* Board dark-square color. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.19 | *Support theme definitions that control:* Piece set. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.20 | *Support theme definitions that control:* Background. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.21 | *Support theme definitions that control:* Coordinate colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.22 | *Support theme definitions that control:* Highlight colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.23 | *Support theme definitions that control:* Legal-move indicators. | ✅ tested | `e2e/play.spec.ts` |
-| R9.24 | *Support theme definitions that control:* Arrow colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.25 | *Support theme definitions that control:* Selection colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.26 | *Support theme definitions that control:* Last-move colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.27 | *Support theme definitions that control:* Premove colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.28 | *Support theme definitions that control:* Check indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
-| R9.29 | *Support theme definitions that control:* Interface colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.30 | *Support theme definitions that control:* Animation speed. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.31 | *Support theme definitions that control:* Sound sets. | 🟢 implemented | Animation speed and sound set are user settings (theme-independent). |
-| R9.32 | Include a default green-and-cream board and dark neutral interface inspired by the familiar Chess.com playing experience. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.33 | All visual assets should be legally reusable or supplied by the user with appropriate rights. | 🟢 implemented | Built-in pieces: the "Cburnett" set by Colin M.L. Burnett under the BSD licence (attribution in docs/licenses/THIRD_PARTY.md), recoloured per player colour at render time. Sounds are synthesised (original). |
+| R9.5 | *Create an Assets system for:* Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets ("Max" for full strength) whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon. | ✅ tested | `src/ui/GameScreen.tsx`, `src/ui/ProfileScreen.tsx`, `e2e/profile-image.spec.ts`, `e2e/engines.spec.ts` |
+| R9.6 | *Create an Assets system for:* UI icons. | ✅ tested | `integration/content-phase4.test.ts`, `e2e/engines.spec.ts` — Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks. |
+| R9.7 | *Create an Assets system for:* Fonts. | 🟢 implemented | Themes set the interface font family (ui.font); font files are not bundled as assets. |
+| R9.8 | *Create an Assets system for:* Sounds. | ✅ tested | `e2e/play.spec.ts` |
+| R9.9 | *Create an Assets system for:* Music. | 🟢 implemented | Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume. |
+| R9.10 | *Create an Assets system for:* Animations. | ✅ tested | `e2e/play.spec.ts` |
+| R9.11 | *Create an Assets system for:* Particle effects. | 🟡 partial | Movement and board animations are built in; asset-defined animations and particle effects are not supported (left for later polish). |
+| R9.12 | *Create an Assets system for:* Custom ability icons. | 🟢 implemented | Ability and effect icons may be emoji or asset ids (example: examples:asset/snowflake). |
+| R9.13 | *Create an Assets system for:* Status effect indicators. | 🟢 implemented | Active effects are listed on player bars and in the piece inspector. |
+| R9.14 | *Create an Assets system for:* Tile and terrain images. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
+| R9.15 | Support common appropriate asset formats such as PNG, SVG, WebP, WAV, OGG, and MP3. | ✅ tested | `integration/content-phase4.test.ts` |
+| R9.16 | Allow asset references to be reused across multiple definitions. | ✅ tested | `integration/content-phase4.test.ts` |
+| R9.17 | Provide fallbacks when an asset is missing. | ✅ tested | `integration/content-phase4.test.ts` |
+| R9.18 | *Support theme definitions that control:* Board light-square color. | ✅ tested | `e2e/play.spec.ts` — Content packs add themes, pieces, boards, clocks, gamemodes and parameters without code changes (e2e "new content packs appear and play"). |
+| R9.19 | *Support theme definitions that control:* Board dark-square color. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.20 | *Support theme definitions that control:* Piece set. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.21 | *Support theme definitions that control:* Background. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.22 | *Support theme definitions that control:* Coordinate colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.23 | *Support theme definitions that control:* Highlight colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.24 | *Support theme definitions that control:* Legal-move indicators. | ✅ tested | `e2e/play.spec.ts` |
+| R9.25 | *Support theme definitions that control:* Arrow colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.26 | *Support theme definitions that control:* Selection colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.27 | *Support theme definitions that control:* Last-move colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.28 | *Support theme definitions that control:* Premove colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.29 | *Support theme definitions that control:* Check indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
+| R9.30 | *Support theme definitions that control:* Interface colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.31 | *Support theme definitions that control:* Animation speed. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.32 | *Support theme definitions that control:* Sound sets. | 🟢 implemented | Animation speed and sound set are user settings (theme-independent). |
+| R9.33 | Include a default green-and-cream board and dark neutral interface inspired by the familiar Chess.com playing experience. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.34 | All visual assets should be legally reusable or supplied by the user with appropriate rights. | 🟢 implemented | Built-in pieces: the "Cburnett" set by Colin M.L. Burnett under the BSD licence (attribution in docs/licenses/THIRD_PARTY.md), recoloured per player colour at render time. Sounds are synthesised (original). |
 
 ### §10. Players, colors and teams
 
@@ -1542,9 +1551,12 @@ All **1764** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R27.40 | If a requested Elo is unsupported, approximate it through documented move-selection policies or other difficulty controls. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` — Below native: evaluation-weighted selection + deliberate mistakes; above native: full strength with scaled move time (engine strength policy data). |
 | R27.41 | Do not advertise estimated or requested Elo as a guaranteed measured playing strength. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` — Labels: native / ≈ estimated / Maximum; never shown as measured ratings. |
 | R27.42 | Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification "difficulty" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly. | ✅ tested | `integration/engines.test.ts`, `integration/engine-tactics.test.ts`, `integration/engines-patch.test.ts` — Elo-only strength; built-in engine Elo model (interpolated anchors), weakest settings measured to blunder free material most of the time. |
-| R27.43 | Opening books are selectable per game ("none" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged. | ✅ tested | `integration/engines-patch.test.ts`, `src/ui/bots.ts` |
-| R27.44 | Bots must not block the graphical interface while computing moves. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R27.45 | Support engine cancellation, timeouts, worker termination, error recovery, and prevention of outdated engine results being applied to changed positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R27.43 | Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength ("Max", no limit) is offered, never ratings made up on top of the engine. | ✅ tested | `content/builtin/standard/engines/stockfish.json`, `content/builtin/standard/engines/fairy_stockfish.json`, `integration/engines.test.ts` |
+| R27.44 | Engine matches can be watched while they are played (a full game view following the live game, with an adjustable pace between moves) and every finished game can be reviewed with the analysis engine; the results view stays available. | ✅ tested | `src/ui/MatchScreen.tsx`, `src/engines/batch.ts`, `e2e/engines.spec.ts` |
+| R27.45 | The analysis engine is chosen automatically (the strongest compatible) and can be overridden with any engine that can analyse the game. | ✅ tested | `src/ui/bots.ts`, `src/ui/App.tsx`, `src/ui/GameScreen.tsx` |
+| R27.46 | Opening books are selectable per game ("none" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged. | ✅ tested | `integration/engines-patch.test.ts`, `src/ui/bots.ts` |
+| R27.47 | Bots must not block the graphical interface while computing moves. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R27.48 | Support engine cancellation, timeouts, worker termination, error recovery, and prevention of outdated engine results being applied to changed positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 
 ### §28. Play modes
 

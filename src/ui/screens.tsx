@@ -177,7 +177,8 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
     const bots = randomSides && playable.length >= 2 ? rotated(activeBots, randomSeed() % playable.length) : activeBots;
     launch(bots);
   };
-  const autoName = (pid: string, bots: Record<string, BotChoice>) => (bots[pid] ? botLabel(registry, bots[pid]!) : (players.find((p) => p.player === pid)?.name ?? pid));
+  // Bots are named after their profile; their Elo is shown next to the name in the game.
+  const autoName = (pid: string, bots: Record<string, BotChoice>) => (bots[pid] ? String(registry.get(bots[pid]!.profile)?.name ?? bots[pid]!.profile) : (players.find((p) => p.player === pid)?.name ?? pid));
   const nameOf = (pid: string) => manualNames[pid] ?? autoName(pid, controllers);
   const launch = (activeBots: Record<string, BotChoice>) => onStart({ gamemode: gm, startingBoard: board || boards[0]!, clock: effClock, params: { ...Object.fromEntries(params.map((p) => [p.key, p.default])), ...values }, seed: seed.trim(), names: Object.fromEntries(players.map((p) => [p.player, manualNames[p.player] ?? autoName(p.player, activeBots)])), manualNames, controllers: activeBots, options, ...(fen.trim() ? { fen: fen.trim() } : {}), ...(book ? { openingBook: book } : {}) });
 
