@@ -2,7 +2,7 @@
 import { BackButton } from "./BackButton.js";
 import { buildPieceLook } from "./indicators.js";
 import { DefIcon } from "./DefIcon.js";
-import { strengthLabel } from "../engines/bots.js";
+import { eloBadge, strengthLabel } from "../engines/bots.js";
 import { explainQuality, qualityInfo } from "../engines/quality.js";
 import type { PositionLines } from "../engines/analysis.js";
 import type { MoveAnalysis } from "../state/types.js";
@@ -43,6 +43,10 @@ export interface GameScreenProps {
   analysisEngines?: AnalysisEngines;
   /** Absent: no "New game" button (network guests). */
   onRematch?: (() => void) | null;
+  /** Back to the game setup (keeps its choices). */
+  onNewGame?: (() => void) | null;
+  /** Offer the rematch during the game too (online hosts restart the game). */
+  rematchAnytime?: boolean;
   /** Rematch button label (e.g. "Rematch" in a lobby). */
   rematchLabel?: string;
   /** Extra panel in the side bar (lobby chat in network games). */
@@ -89,7 +93,7 @@ function useVisibleNotices(notices: Notice[], ply: number, seconds: number): Not
   return visible;
 }
 
-export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, rematchLabel, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
+export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, onNewGame, rematchAnytime, rematchLabel, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
   const [saving, setSaving] = useState<string | null>(null);
   const shownNotices = useVisibleNotices(notices, ctl.session.state.history.actions.length, settings.noticeSeconds);
   const [commenting, setCommenting] = useState(false);
@@ -311,7 +315,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
           const who = bot ? null : personOf?.(pid);
           const cur = bot ? currentSettings(s, bot) : null;
           const label = cur ? strengthLabel(cur) : "";
-          const elo = !cur ? (who?.elo ?? "") : cur.maxStrength ? "Max" : cur.requestedElo !== undefined ? `${cur.eloKind === "native" ? "" : "≈"}${cur.requestedElo}` : "";
+          const elo = !cur ? (who?.elo ?? "") : eloBadge(bot!.engine, cur);
           const name = given ?? (bot ? String(bot.profile.name ?? bot.engine.name ?? "Computer") : who?.name ?? null);
           return (
             <>
@@ -636,7 +640,8 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
         )}
         {sidePanel}
         <footer className="side-foot">
-          {onRematch && <button className="btn-primary btn-sm" onClick={onRematch} data-testid="rematch">{rematchLabel ?? "New game"}</button>}
+          {onRematch && (st.result || ctl.analysisMode || rematchAnytime) && <button className="btn-primary btn-sm" onClick={onRematch} data-testid="rematch">{rematchLabel ?? "Rematch"}</button>}
+          {onNewGame && <button className="btn-secondary btn-sm" onClick={onNewGame} data-testid="new-game">New game…</button>}
         </footer>
         {settings.debug && <DebugPanel ctl={ctl} />}
       </aside>
@@ -675,7 +680,8 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             <h2>{st.result.status === "drawn" ? "Draw" : st.result.status === "won" ? winnersText(ctl, st.result.winners) : "Game aborted"}</h2>
             <p>by {st.result.reason}</p>
             <div className="choices">
-              {onRematch && <button className="btn-primary" onClick={onRematch}>{rematchLabel ?? "New game"}</button>}
+              {onRematch && <button className="btn-primary" onClick={onRematch} data-testid="result-rematch">{rematchLabel ?? "Rematch"}</button>}
+              {onNewGame && <button className="btn-secondary" onClick={onNewGame} data-testid="result-new-game">New game…</button>}
               <button className="btn-secondary" onClick={() => setResultSeen(true)}>Review game</button>
               <button className="btn-ghost" onClick={onExit}>{exitLabel ? `Back to ${exitLabel.toLowerCase()}` : "Main menu"}</button>
             </div>

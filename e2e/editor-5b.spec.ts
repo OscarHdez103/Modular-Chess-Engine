@@ -150,3 +150,20 @@ test("asset browser: import an image into the pack and use it as an icon", async
   await page.getByTestId("ed-search").fill("kind:asset star");
   await expect(page.getByTestId("ed-entry-my_content:asset/star")).toBeVisible();
 });
+
+test("piece look: two pictures, one per player, imported from files", async ({ page }) => {
+  await openEditor(page);
+  await newDefinition(page, "Piece", "Moon", "standard:piece/knight");
+  const look = page.getByTestId("piece-look");
+  await look.getByTestId("look-each").check();
+  const svg = (fill: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="${fill}"/></svg>`);
+  for (const [who, fill] of [["white", "#fff"], ["black", "#000"]] as const) {
+    await look.getByTestId(`look-player-${who}`).getByTestId("asset-pick").click();
+    await page.getByTestId("asset-import").setInputFiles({ name: `moon_${who}.svg`, mimeType: "image/svg+xml", buffer: svg(fill) });
+    await expect(page.getByTestId("asset-browser")).toHaveCount(0);
+    await expect(look.getByTestId(`look-player-${who}`).locator(".ed-assetpick-info code")).toHaveText(`my_content:asset/moon_${who}`);
+  }
+  // The overview draws the piece with each player's picture.
+  await expect(page.getByTestId("appearance-preview").locator("circle[fill='#000']").first()).toBeVisible();
+  await expect(page.getByTestId("appearance-preview").locator("circle[fill='#fff']").first()).toBeVisible();
+});

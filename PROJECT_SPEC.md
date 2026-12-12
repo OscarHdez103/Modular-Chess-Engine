@@ -642,7 +642,8 @@ Create an Assets system for:
 - Board textures.
 - Backgrounds.
 - Player avatars.
-- Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets ("Max" for full strength) whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon.
+- Piece images can be set in the editor without JSON: a built-in shape, one image for every player, or an image per player (e.g. a white and a black picture), imported from files.
+- Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets (full strength as the engine's top rating followed by "+") whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon.
 - UI icons.
 - Fonts.
 - Sounds.
@@ -911,6 +912,8 @@ Do not require users to recreate standard information, such as the number of mov
 ---
 
 ## 14. Conditions
+
+- Movement conditions can examine squares relative to the direction of the move being generated, following the rule's symmetry and the player's orientation (e.g. a xiangqi horse's blocking square), documented with an example.
 
 Conditions are reusable definitions that return a boolean result.
 
@@ -1456,6 +1459,8 @@ Special rules should use reusable primitives wherever possible.
 
 ## 21. Control and game flow
 
+- A finished local game offers a rematch with the same settings (random sides drawn again when chosen) and a way back to the setup that keeps its choices, random sides included; online hosts get rematches that follow the lobby's seat settings.
+
 Control definitions describe how a game progresses.
 
 Standard chess control should be defined as:
@@ -1758,6 +1763,7 @@ An engine provider may be used to:
 - Evaluate a hypothetical position.
 - Determine move quality.
 - Assist a gamemode's trigger or action.
+- Engines that implement fixed rules (Stockfish, Fairy-Stockfish) play gamemodes that differ only in who moves next (several moves per turn, other turn orders) as a documented approximation, move by move, and never receive positions they cannot accept.
 - Make decisions during an automated game phase.
 
 Support standard Stockfish integration for compatible chess positions.
@@ -1927,7 +1933,7 @@ Do not advertise estimated or requested Elo as a guaranteed measured playing str
 
 Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification "difficulty" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly.
 
-- Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength ("Max", no limit) is offered, never ratings made up on top of the engine.
+- Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength (no limit, shown as the native top followed by "+", e.g. 3190+) is offered, never ratings made up on top of the engine; the strength slider reaches both ends of its range.
 - Engine matches can be watched while they are played (a full game view following the live game, with an adjustable pace between moves) and every finished game can be reviewed with the analysis engine; the results view stays available.
 - The analysis engine is chosen automatically (the strongest compatible) and can be overridden with any engine that can analyse the game.
 
@@ -3140,6 +3146,8 @@ Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted mult
 
 ### Phase 7: Modularity verification and polish
 
+Phase 7A — modularity verification and polish:
+
 - Challenge-inspired example definitions.
 - Complex variant tests.
 - Performance testing.
@@ -3147,6 +3155,17 @@ Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted mult
 - Error recovery.
 - Documentation.
 - Interface polishing.
+
+Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):
+
+- AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time.
+- Option 1 (chosen): the app offers two downloadable files to give to any AI provider: a complete pack-authoring reference ("wiki") and a validator script the AI runs itself on a pack.
+- The reference describes 100% of what packs can do and how they are defined — every definition kind, field, primitive, condition, action, expression operator, binding per context, event, naming and style conventions, and worked examples — with nothing missing, optimised for an AI reading it.
+- The reference and the validator are generated from the application's own schemas, catalogues and validation code, so they cannot drift: the build (or the app at start-up) regenerates them, and a test fails if the shipped copies are out of date.
+- The validator runs standalone (no installation beyond a common runtime), checks a pack exactly as the app does (schemas, references, expressions, conditions and loading), and reports actionable errors; an AI given only the two files and a prompt such as "make a pack with a piece X that moves like Y" can write, validate and fix a pack.
+- Option 2 (not chosen, recorded for completeness): a local AI inside the app with the same reference and validator, retrying until the pack validates; it must be smart enough to write whole packs yet run on ordinary devices in reasonable time.
+- The main screen's board plays a slow, self-running engine game (Stockfish or the built-in engine) for visual interest, starting from interesting middlegame positions (never the standard initial position).
+- When that game becomes decided (large advantage or few pieces left) it fades out and a new middlegame position fades in, endlessly; it looks exactly like the current main-screen board apart from the moves, is not interactive and must not cause lag.
 
 Keep the application runnable at every major milestone.
 
@@ -3269,3 +3288,4 @@ Do not merely produce a visual prototype. Build a complete foundation for an ind
 | 2026-12-11 | Phase 6 fixes (user request): lobby player options menu (make host, kick, ban, remove offline players), chat clearing inside games, engine evaluation for spectators and review in online games, one consistent back control on every screen (§28). | User feedback after testing. No requirement removed. |
 | 2026-12-12 | User requests: amend rule entries (§20), editor deep search and hidden packs (§31), coordinate labels on boards with holes, screens that fit the window. | No requirement removed. |
 | 2026-12-12 | User requests: watch and review engine-match games, choose the analysis engine, player bars with picture/name/(Elo), no Elo levels above an engine's native range, working profile pictures from phones, bot images. | No requirement removed (offered Elo above native range withdrawn at the user's request). |
+| 2026-12-12 | Phase 7 split into 7A (started) and 7B (AI pack authoring by generated reference + validator — option chosen —, animated main-screen games; planned only). Added: turn-order approximations for UCI engines, symmetry-aware movement conditions, piece-look editor, rematch with random sides; full-strength label as "top+". | User requests. No requirement removed. |

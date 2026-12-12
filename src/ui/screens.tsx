@@ -101,6 +101,27 @@ export interface PlayConfig {
   openingBook?: string;
   /** Game options (premoves, takebacks, training aids); absent = the last used. */
   options?: GameOptions;
+  /**
+   * "Random sides": who controls which side is drawn again for every game (rematches too). `base`
+   * holds the controllers as set up, `seats` the sides that take part, `sideNames` their own names.
+   */
+  randomSides?: { seats: string[]; base: Record<string, BotChoice>; sideNames: Record<string, string> };
+}
+
+/** The same game again; with random sides, controllers (and their names) are drawn again. */
+export function rematchConfig(c: PlayConfig, registry: ContentRegistry, roll = randomSeed()): PlayConfig {
+  const r = c.randomSides;
+  if (!r || r.seats.length < 2) return c;
+  const by = roll % r.seats.length;
+  const controllers: Record<string, BotChoice> = { ...r.base };
+  for (const id of r.seats) delete controllers[id];
+  r.seats.forEach((id, i) => {
+    const from = r.seats[(i - by + r.seats.length * 4) % r.seats.length]!;
+    if (r.base[from]) controllers[id] = r.base[from]!;
+  });
+  const names = { ...c.names };
+  for (const id of r.seats) names[id] = c.manualNames?.[id] ?? (controllers[id] ? String(registry.get(controllers[id]!.profile)?.name ?? controllers[id]!.profile) : r.sideNames[id] ?? id);
+  return { ...c, controllers, names };
 }
 
 export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, platform, defaultOptions }: { runtime: Runtime; registry: ContentRegistry; initial?: PlayConfig; onStart: (c: PlayConfig) => void; onBack: () => void; theme: BoardTheme; platform: EnginePlatform; defaultOptions?: GameOptions }) {
@@ -119,7 +140,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   const [manualNames, setManualNames] = useState<Record<string, string>>(initial?.manualNames ?? {});
   const [fen, setFen] = useState(initial?.fen ?? "");
   const [book, setBook] = useState<string>(initial?.openingBook ?? "");
-  const [controllers, setControllers] = useState<Record<string, BotChoice>>(initial?.controllers ?? {});
+  const [controllers, setControllers] = useState<Record<string, BotChoice>>(initial?.randomSides?.base ?? initial?.controllers ?? {});
   const profiles = useMemo(() => botProfiles(registry), [registry]);
   const preview = useMemo(() => {
     try {
@@ -160,7 +181,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   };
   const activeBots = Object.fromEntries(Object.entries(controllers).filter(([pid, c]) => playable.some((p) => p.player === pid && p.bot) && availability.get(c.profile)?.ok));
   const botIssues = Object.entries(controllers).filter(([pid, c]) => playable.some((p) => p.player === pid) && !availability.get(c.profile)?.ok);
-  const [randomSides, setRandomSides] = useState(false);
+  const [randomSides, setRandomSides] = useState(!!initial?.randomSides);
   /** Rotates who controls the playable seats (two seats: a swap); other players are never touched. */
   const rotated = (src: Record<string, BotChoice>, by = 1) => {
     const ids = playable.map((p) => p.player);
@@ -174,13 +195,13 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   };
   const swap = () => playable.length >= 2 && setControllers(rotated(controllers));
   const start = () => {
-    const bots = randomSides && playable.length >= 2 ? rotated(activeBots, randomSeed() % playable.length) : activeBots;
-    launch(bots);
+    const c = config(activeBots);
+    onStart(randomSides && playable.length >= 2 ? rematchConfig({ ...c, randomSides: { seats: playable.map((p) => p.player), base: activeBots, sideNames: Object.fromEntries(players.map((p) => [p.player, p.name])) } }, registry) : c);
   };
   // Bots are named after their profile; their Elo is shown next to the name in the game.
   const autoName = (pid: string, bots: Record<string, BotChoice>) => (bots[pid] ? String(registry.get(bots[pid]!.profile)?.name ?? bots[pid]!.profile) : (players.find((p) => p.player === pid)?.name ?? pid));
   const nameOf = (pid: string) => manualNames[pid] ?? autoName(pid, controllers);
-  const launch = (activeBots: Record<string, BotChoice>) => onStart({ gamemode: gm, startingBoard: board || boards[0]!, clock: effClock, params: { ...Object.fromEntries(params.map((p) => [p.key, p.default])), ...values }, seed: seed.trim(), names: Object.fromEntries(players.map((p) => [p.player, manualNames[p.player] ?? autoName(p.player, activeBots)])), manualNames, controllers: activeBots, options, ...(fen.trim() ? { fen: fen.trim() } : {}), ...(book ? { openingBook: book } : {}) });
+  const config = (activeBots: Record<string, BotChoice>): PlayConfig => ({ gamemode: gm, startingBoard: board || boards[0]!, clock: effClock, params: { ...Object.fromEntries(params.map((p) => [p.key, p.default])), ...values }, seed: seed.trim(), names: Object.fromEntries(players.map((p) => [p.player, manualNames[p.player] ?? autoName(p.player, activeBots)])), manualNames, controllers: activeBots, options, ...(fen.trim() ? { fen: fen.trim() } : {}), ...(book ? { openingBook: book } : {}) });
 
   return (
     <div className="setup" data-testid="play-setup">
@@ -253,7 +274,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
                       <label className="check small" title="Play at the engine's full strength">
                         <input type="checkbox" data-testid={`max-${p.id}`} checked={elo === "max"} onChange={(e) => setChoice({ ...c, elo: e.target.checked ? "max" : 1500 })} /> Max
                       </label>
-                      <input type="range" aria-label={`${p.name} target Elo`} data-testid={`elo-${p.id}`} disabled={elo === "max"} min={ctlInfo.min} max={ctlInfo.max} step={50} value={elo === "max" ? ctlInfo.max : Number(elo)} onChange={(e) => setChoice({ ...c, elo: Number(e.target.value) })} />
+                      <input type="range" aria-label={`${p.name} target Elo`} data-testid={`elo-${p.id}`} disabled={elo === "max"} min={ctlInfo.min} max={ctlInfo.max} step={10} value={elo === "max" ? ctlInfo.max : Number(elo)} onChange={(e) => setChoice({ ...c, elo: Number(e.target.value) })} />
                       <input type="number" className="elo-input" aria-label={`${p.name} exact target Elo`} data-testid={`elo-exact-${p.id}`} disabled={elo === "max"} min={ctlInfo.min} max={ctlInfo.max} step={1} value={elo === "max" ? "" : Number(elo)} onChange={(e) => e.target.value !== "" && setChoice({ ...c, elo: Math.max(ctlInfo.min, Math.min(ctlInfo.max, Math.round(Number(e.target.value)))) })} />
                       <span className="elo-label" data-testid={`elo-kind-${p.id}`} title={eloKindHelp(eloKindOf(prof, elo), ctlInfo)}>
                         {eloKindOf(prof, elo)}

@@ -5,6 +5,17 @@
 
 ## Current phase
 
+**Phase 7A — started 2026-12-12 (Phase 7B planned, not started).** Phase 7 is split: 7A
+(modularity verification and polish, in progress) and 7B (AI-assisted pack authoring through a
+generated reference + validator — the option chosen — and animated main-screen games; planned
+only, requirements R42.77–R42.84 not started). Delivered in 7A so far: UCI engines play
+turn-order variants (Marseillais, random order) move by move with safe FENs; `turnLike` for
+symmetry-aware movement conditions (guide §3); the piece-look editor (built-in shape / one image /
+an image per player, with import); rematches that keep random sides; full strength shown as
+`3190+`/`2850+` and an Elo slider that reaches its ends; engine matches watchable and reviewable;
+analysis-engine choice; profile pictures from phones; editor deep search and hidden packs; `amend`
+rule entries; player bars with picture, name and (Elo).
+
 **Connection service (2026-12-11):** `worker/` on Cloudflare Workers free plan — connection
 only, no game hosting (the static web-app hosting that was briefly published was removed at the
 user's request): Durable Object signalling per code hash and a TURN pass endpoint that only issues
@@ -373,16 +384,24 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - Profile pictures: `pickFile` keeps its input in the page (mobile browsers dropped detached inputs), accepts `image/*`; `imageToAvatar` decodes with createImageBitmap (orientation, large photos) and always reduces to 128×128 PNG; the Library's profile editor used the raw file (failed over 150 KB) and now uses it too.
 - Editor pack hiding: eye icon in its own column (no overlap).
 
+## Phase 7A start (2026-12-12)
+- Bot strength: full strength badge = offered top + "+" (`eloBadge`); Elo slider step 10 so it reaches the top (3190 was unreachable with step 50).
+- Rematch: `PlayConfig.randomSides` (base controllers, seats, side names) + `rematchConfig` (draws sides again); Rematch / New game… in the result dialog and side panel (Rematch only once a game is over); setup restores random sides. Online hosts: rematch follows "random seats every game" ("same" mode lets the start shuffle).
+- Engines and turn order: `turnOrderFit` (fairy.ts) — controls that only change who moves next are partial approximations for Stockfish and Fairy-Stockfish; `uciSafeFen` drops an en-passant square the mover cannot use; positions with the waiting player in check are refused (the fallback engine plays them). Fairy translation ignores a king-capture trigger when kings are royal (standard victory now includes it).
+- `turnLike` expression operator + movement `when` description; guide section with a xiangqi-horse example; test compares a leap+condition horse with the path Horse.
+- `PieceLookEditor` card in the piece editor (writes appearance.glyph / asset / assetsByColor).
+- Phase 7B recorded in PROJECT_SPEC §42 and ROADMAP (not started).
+
 ## Requirement status summary
 
-All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
+All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
 
 | Status | Count |
 |---|---:|
-| ✅ tested | 1216 |
+| ✅ tested | 1220 |
 | 🟢 implemented | 292 |
 | 🟡 partial | 102 |
-| ⬜ not started | 151 |
+| ⬜ not started | 159 |
 | ℹ️ info | 7 |
 
 | § | Section | Total | ✅ | 🟢 | 🟡 | ⬜ |
@@ -395,24 +414,24 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | 6 | Expressions and dynamic values | 37 | 34 | 1 | 2 | 0 |
 | 7 | Randomness | 33 | 16 | 4 | 5 | 8 |
 | 8 | Pieces | 107 | 71 | 3 | 15 | 17 |
-| 9 | Assets and themes | 34 | 18 | 15 | 1 | 0 |
+| 9 | Assets and themes | 35 | 19 | 15 | 1 | 0 |
 | 10 | Players, colors and teams | 24 | 20 | 0 | 4 | 0 |
 | 11 | Boards | 43 | 36 | 1 | 3 | 3 |
 | 12 | Starting boards | 25 | 22 | 0 | 3 | 0 |
 | 13 | Variables and state | 24 | 19 | 3 | 2 | 0 |
-| 14 | Conditions | 71 | 67 | 1 | 0 | 3 |
+| 14 | Conditions | 72 | 68 | 1 | 0 | 3 |
 | 15 | Events | 20 | 18 | 1 | 1 | 0 |
 | 16 | Triggers | 35 | 29 | 6 | 0 | 0 |
 | 17 | Actions | 84 | 80 | 2 | 2 | 0 |
 | 18 | Effects and status modifiers | 32 | 27 | 4 | 1 | 0 |
 | 19 | Abilities and special player actions | 27 | 24 | 3 | 0 | 0 |
 | 20 | Rulesets and legal-action validation | 33 | 32 | 1 | 0 | 0 |
-| 21 | Control and game flow | 32 | 31 | 1 | 0 | 0 |
+| 21 | Control and game flow | 33 | 32 | 1 | 0 | 0 |
 | 22 | Clocks | 27 | 23 | 2 | 2 | 0 |
 | 23 | Gamemodes | 42 | 18 | 24 | 0 | 0 |
 | 24 | Standard Chess gamemode | 38 | 36 | 1 | 1 | 0 |
 | 25 | King Capture gamemode | 25 | 25 | 0 | 0 | 0 |
-| 26 | Engine integration | 46 | 43 | 3 | 0 | 0 |
+| 26 | Engine integration | 47 | 44 | 3 | 0 | 0 |
 | 27 | Bot profiles | 48 | 43 | 5 | 0 | 0 |
 | 28 | Play modes | 78 | 62 | 10 | 1 | 1 |
 | 29 | Visual design and playing experience | 86 | 69 | 16 | 1 | 0 |
@@ -428,7 +447,7 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | 39 | Settings and accessibility | 30 | 6 | 23 | 1 | 0 |
 | 40 | Automated testing | 74 | 65 | 1 | 2 | 6 |
 | 41 | Documentation | 27 | 0 | 9 | 9 | 9 |
-| 42 | Implementation approach | 78 | 51 | 6 | 0 | 21 |
+| 42 | Implementation approach | 86 | 51 | 6 | 0 | 29 |
 | 43 | Final acceptance criteria | 30 | 24 | 2 | 3 | 1 |
 | 44 | Final development instructions | 17 | 1 | 10 | 5 | 1 |
 
@@ -761,36 +780,37 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R9.2 | *Create an Assets system for:* Board textures. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
 | R9.3 | *Create an Assets system for:* Backgrounds. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
 | R9.4 | *Create an Assets system for:* Player avatars. | 🟢 implemented | Player definitions may reference an avatar asset, shown on the player bar. |
-| R9.5 | *Create an Assets system for:* Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets ("Max" for full strength) whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon. | ✅ tested | `src/ui/GameScreen.tsx`, `src/ui/ProfileScreen.tsx`, `e2e/profile-image.spec.ts`, `e2e/engines.spec.ts` |
-| R9.6 | *Create an Assets system for:* UI icons. | ✅ tested | `integration/content-phase4.test.ts`, `e2e/engines.spec.ts` — Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks. |
-| R9.7 | *Create an Assets system for:* Fonts. | 🟢 implemented | Themes set the interface font family (ui.font); font files are not bundled as assets. |
-| R9.8 | *Create an Assets system for:* Sounds. | ✅ tested | `e2e/play.spec.ts` |
-| R9.9 | *Create an Assets system for:* Music. | 🟢 implemented | Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume. |
-| R9.10 | *Create an Assets system for:* Animations. | ✅ tested | `e2e/play.spec.ts` |
-| R9.11 | *Create an Assets system for:* Particle effects. | 🟡 partial | Movement and board animations are built in; asset-defined animations and particle effects are not supported (left for later polish). |
-| R9.12 | *Create an Assets system for:* Custom ability icons. | 🟢 implemented | Ability and effect icons may be emoji or asset ids (example: examples:asset/snowflake). |
-| R9.13 | *Create an Assets system for:* Status effect indicators. | 🟢 implemented | Active effects are listed on player bars and in the piece inspector. |
-| R9.14 | *Create an Assets system for:* Tile and terrain images. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
-| R9.15 | Support common appropriate asset formats such as PNG, SVG, WebP, WAV, OGG, and MP3. | ✅ tested | `integration/content-phase4.test.ts` |
-| R9.16 | Allow asset references to be reused across multiple definitions. | ✅ tested | `integration/content-phase4.test.ts` |
-| R9.17 | Provide fallbacks when an asset is missing. | ✅ tested | `integration/content-phase4.test.ts` |
-| R9.18 | *Support theme definitions that control:* Board light-square color. | ✅ tested | `e2e/play.spec.ts` — Content packs add themes, pieces, boards, clocks, gamemodes and parameters without code changes (e2e "new content packs appear and play"). |
-| R9.19 | *Support theme definitions that control:* Board dark-square color. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.20 | *Support theme definitions that control:* Piece set. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.21 | *Support theme definitions that control:* Background. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.22 | *Support theme definitions that control:* Coordinate colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.23 | *Support theme definitions that control:* Highlight colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.24 | *Support theme definitions that control:* Legal-move indicators. | ✅ tested | `e2e/play.spec.ts` |
-| R9.25 | *Support theme definitions that control:* Arrow colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.26 | *Support theme definitions that control:* Selection colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.27 | *Support theme definitions that control:* Last-move colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.28 | *Support theme definitions that control:* Premove colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.29 | *Support theme definitions that control:* Check indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
-| R9.30 | *Support theme definitions that control:* Interface colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.31 | *Support theme definitions that control:* Animation speed. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
-| R9.32 | *Support theme definitions that control:* Sound sets. | 🟢 implemented | Animation speed and sound set are user settings (theme-independent). |
-| R9.33 | Include a default green-and-cream board and dark neutral interface inspired by the familiar Chess.com playing experience. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
-| R9.34 | All visual assets should be legally reusable or supplied by the user with appropriate rights. | 🟢 implemented | Built-in pieces: the "Cburnett" set by Colin M.L. Burnett under the BSD licence (attribution in docs/licenses/THIRD_PARTY.md), recoloured per player colour at render time. Sounds are synthesised (original). |
+| R9.5 | *Create an Assets system for:* Piece images can be set in the editor without JSON: a built-in shape, one image for every player, or an image per player (e.g. a white and a black picture), imported from files. | ✅ tested | `src/ui/editor/PieceLookEditor.tsx`, `e2e/editor-5b.spec.ts` |
+| R9.6 | *Create an Assets system for:* Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets (full strength as the engine's top rating followed by "+") whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon. | ✅ tested | `src/ui/GameScreen.tsx`, `src/ui/ProfileScreen.tsx`, `e2e/profile-image.spec.ts`, `e2e/engines.spec.ts` |
+| R9.7 | *Create an Assets system for:* UI icons. | ✅ tested | `integration/content-phase4.test.ts`, `e2e/engines.spec.ts` — Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks. |
+| R9.8 | *Create an Assets system for:* Fonts. | 🟢 implemented | Themes set the interface font family (ui.font); font files are not bundled as assets. |
+| R9.9 | *Create an Assets system for:* Sounds. | ✅ tested | `e2e/play.spec.ts` |
+| R9.10 | *Create an Assets system for:* Music. | 🟢 implemented | Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume. |
+| R9.11 | *Create an Assets system for:* Animations. | ✅ tested | `e2e/play.spec.ts` |
+| R9.12 | *Create an Assets system for:* Particle effects. | 🟡 partial | Movement and board animations are built in; asset-defined animations and particle effects are not supported (left for later polish). |
+| R9.13 | *Create an Assets system for:* Custom ability icons. | 🟢 implemented | Ability and effect icons may be emoji or asset ids (example: examples:asset/snowflake). |
+| R9.14 | *Create an Assets system for:* Status effect indicators. | 🟢 implemented | Active effects are listed on player bars and in the piece inspector. |
+| R9.15 | *Create an Assets system for:* Tile and terrain images. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
+| R9.16 | Support common appropriate asset formats such as PNG, SVG, WebP, WAV, OGG, and MP3. | ✅ tested | `integration/content-phase4.test.ts` |
+| R9.17 | Allow asset references to be reused across multiple definitions. | ✅ tested | `integration/content-phase4.test.ts` |
+| R9.18 | Provide fallbacks when an asset is missing. | ✅ tested | `integration/content-phase4.test.ts` |
+| R9.19 | *Support theme definitions that control:* Board light-square color. | ✅ tested | `e2e/play.spec.ts` — Content packs add themes, pieces, boards, clocks, gamemodes and parameters without code changes (e2e "new content packs appear and play"). |
+| R9.20 | *Support theme definitions that control:* Board dark-square color. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.21 | *Support theme definitions that control:* Piece set. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.22 | *Support theme definitions that control:* Background. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.23 | *Support theme definitions that control:* Coordinate colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.24 | *Support theme definitions that control:* Highlight colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.25 | *Support theme definitions that control:* Legal-move indicators. | ✅ tested | `e2e/play.spec.ts` |
+| R9.26 | *Support theme definitions that control:* Arrow colors. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.27 | *Support theme definitions that control:* Selection colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.28 | *Support theme definitions that control:* Last-move colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.29 | *Support theme definitions that control:* Premove colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.30 | *Support theme definitions that control:* Check indicators. | ✅ tested | `e2e/electron.spec.ts`, `e2e/play.spec.ts`, `unit/ui/controller.test.ts` |
+| R9.31 | *Support theme definitions that control:* Interface colors. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.32 | *Support theme definitions that control:* Animation speed. | 🟢 implemented | Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen. |
+| R9.33 | *Support theme definitions that control:* Sound sets. | 🟢 implemented | Animation speed and sound set are user settings (theme-independent). |
+| R9.34 | Include a default green-and-cream board and dark neutral interface inspired by the familiar Chess.com playing experience. | ✅ tested | `e2e/play.spec.ts` — Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast). |
+| R9.35 | All visual assets should be legally reusable or supplied by the user with appropriate rights. | 🟢 implemented | Built-in pieces: the "Cburnett" set by Colin M.L. Burnett under the BSD licence (attribution in docs/licenses/THIRD_PARTY.md), recoloured per player colour at render time. Sounds are synthesised (original). |
 
 ### §10. Players, colors and teams
 
@@ -932,77 +952,78 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
-| R14.1 | Conditions are reusable definitions that return a boolean result. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.2 | *Conditions must be usable by:* Pieces. | ⬜ not started |  |
-| R14.3 | *Conditions must be usable by:* Movement rules. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.4 | *Conditions must be usable by:* Capture rules. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.5 | *Conditions must be usable by:* Triggers. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R14.6 | *Conditions must be usable by:* Actions. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R14.7 | *Conditions must be usable by:* Gamemodes. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.8 | *Conditions must be usable by:* Clocks. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R14.9 | *Conditions must be usable by:* Controls. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
-| R14.10 | *Conditions must be usable by:* Engines. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R14.11 | *Conditions must be usable by:* Bot profiles. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R14.12 | *Conditions must be usable by:* Abilities. | ⬜ not started |  |
-| R14.13 | *Conditions must be usable by:* Effects. | ⬜ not started |  |
-| R14.14 | *Conditions must be usable by:* Starting-position generators. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
-| R14.15 | A condition may use generic source-code primitives but must allow their parameters to be configured through JSON. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.16 | *Piece conditions* Piece exists. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.17 | *Piece conditions* Piece type. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.18 | *Piece conditions* Piece owner. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.19 | *Piece conditions* Piece color. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.20 | *Piece conditions* Piece tags. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.21 | *Piece conditions* Piece location. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.22 | *Piece conditions* Piece is in a particular region. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.23 | *Piece conditions* Piece is threatened. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.24 | *Piece conditions* Piece is protected. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.25 | *Piece conditions* Piece has moved. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.26 | *Piece conditions* Piece has captured. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.27 | *Piece conditions* Piece has a particular effect. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.28 | *Piece conditions* Piece has a legal move. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.29 | *Piece conditions* Piece has a particular variable value. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.30 | *Board conditions* Cell exists. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.31 | *Board conditions* Cell is empty. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.32 | *Board conditions* Cell is occupied. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.33 | *Board conditions* Cell contains a particular piece. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.34 | *Board conditions* Cell is in a region. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.35 | *Board conditions* Cell is threatened. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.36 | *Board conditions* Path is clear. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.37 | *Board conditions* Path contains certain pieces. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.38 | *Board conditions* Distance between cells. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.39 | *Board conditions* Line of sight. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.40 | *Board conditions* Cells are adjacent. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.41 | *Board conditions* Board contains a certain number of pieces. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.42 | *Game conditions* Current player. | ✅ tested | `e2e/editor-5b.spec.ts`, `integration/review.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R14.43 | *Game conditions* Current team. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.44 | *Game conditions* Turn number. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
-| R14.45 | *Game conditions* Move number. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.46 | *Game conditions* Game phase. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.47 | *Game conditions* Previous move. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.48 | *Game conditions* Last capture. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.49 | *Game conditions* Number of available legal actions. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.50 | *Game conditions* Position repetition. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
-| R14.51 | *Game conditions* Number of moves since a capture. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.52 | *Game conditions* Number of moves since a pawn move or configurable reset event. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.53 | *Game conditions* Check. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
-| R14.54 | *Game conditions* Checkmate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
-| R14.55 | *Game conditions* Stalemate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
-| R14.56 | *Game conditions* Dead position or insufficient mating potential, where supported. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.57 | *Game conditions* Player elimination. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.58 | *Game conditions* Clock expiration. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
-| R14.59 | *Game conditions* Score threshold. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.60 | *Logical and collection conditions* All conditions are true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.61 | *Logical and collection conditions* At least one condition is true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.62 | *Logical and collection conditions* No conditions are true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.63 | *Logical and collection conditions* Negation. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.64 | *Logical and collection conditions* Exactly N conditions are true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.65 | *Logical and collection conditions* Count matching pieces. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.66 | *Logical and collection conditions* Any selected piece satisfies a condition. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.67 | *Logical and collection conditions* Every selected piece satisfies a condition. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.68 | *Logical and collection conditions* Compare arbitrary compatible expressions. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.69 | *Logical and collection conditions* Conditions must be side-effect-free. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.70 | *Logical and collection conditions* Evaluating a condition must not directly change game state. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
-| R14.71 | *Logical and collection conditions* Provide parameterized condition definitions so that a single condition can be reused for different pieces, players, variables, and regions. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.1 | Movement conditions can examine squares relative to the direction of the move being generated, following the rule's symmetry and the player's orientation (e.g. a xiangqi horse's blocking square), documented with an example. | ✅ tested | `src/expressions/operators.ts`, `docs/guides/content-basics.md`, `integration/turn-like.test.ts` |
+| R14.2 | Conditions are reusable definitions that return a boolean result. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.3 | *Conditions must be usable by:* Pieces. | ⬜ not started |  |
+| R14.4 | *Conditions must be usable by:* Movement rules. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
+| R14.5 | *Conditions must be usable by:* Capture rules. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
+| R14.6 | *Conditions must be usable by:* Triggers. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R14.7 | *Conditions must be usable by:* Actions. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R14.8 | *Conditions must be usable by:* Gamemodes. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
+| R14.9 | *Conditions must be usable by:* Clocks. | ✅ tested | `integration/actions-catalogue.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/control-clocks.test.ts`, `integration/king-capture.test.ts`, `integration/modularity.test.ts`, `integration/rulesets.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R14.10 | *Conditions must be usable by:* Controls. | 🟢 implemented | `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Editor Phase 5 (src/ui/editor). |
+| R14.11 | *Conditions must be usable by:* Engines. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R14.12 | *Conditions must be usable by:* Bot profiles. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
+| R14.13 | *Conditions must be usable by:* Abilities. | ⬜ not started |  |
+| R14.14 | *Conditions must be usable by:* Effects. | ⬜ not started |  |
+| R14.15 | *Conditions must be usable by:* Starting-position generators. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
+| R14.16 | A condition may use generic source-code primitives but must allow their parameters to be configured through JSON. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.17 | *Piece conditions* Piece exists. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.18 | *Piece conditions* Piece type. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.19 | *Piece conditions* Piece owner. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.20 | *Piece conditions* Piece color. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.21 | *Piece conditions* Piece tags. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.22 | *Piece conditions* Piece location. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.23 | *Piece conditions* Piece is in a particular region. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.24 | *Piece conditions* Piece is threatened. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.25 | *Piece conditions* Piece is protected. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.26 | *Piece conditions* Piece has moved. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.27 | *Piece conditions* Piece has captured. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.28 | *Piece conditions* Piece has a particular effect. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.29 | *Piece conditions* Piece has a legal move. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.30 | *Piece conditions* Piece has a particular variable value. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.31 | *Board conditions* Cell exists. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.32 | *Board conditions* Cell is empty. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.33 | *Board conditions* Cell is occupied. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.34 | *Board conditions* Cell contains a particular piece. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.35 | *Board conditions* Cell is in a region. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.36 | *Board conditions* Cell is threatened. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.37 | *Board conditions* Path is clear. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.38 | *Board conditions* Path contains certain pieces. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.39 | *Board conditions* Distance between cells. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.40 | *Board conditions* Line of sight. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.41 | *Board conditions* Cells are adjacent. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.42 | *Board conditions* Board contains a certain number of pieces. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.43 | *Game conditions* Current player. | ✅ tested | `e2e/editor-5b.spec.ts`, `integration/review.test.ts`, `e2e/editor-5c.spec.ts`, `integration/editor-logic.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R14.44 | *Game conditions* Current team. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.45 | *Game conditions* Turn number. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts`, `unit/events/bus.test.ts` |
+| R14.46 | *Game conditions* Move number. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.47 | *Game conditions* Game phase. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.48 | *Game conditions* Previous move. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.49 | *Game conditions* Last capture. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.50 | *Game conditions* Number of available legal actions. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.51 | *Game conditions* Position repetition. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R14.52 | *Game conditions* Number of moves since a capture. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.53 | *Game conditions* Number of moves since a pawn move or configurable reset event. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.54 | *Game conditions* Check. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R14.55 | *Game conditions* Checkmate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R14.56 | *Game conditions* Stalemate. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R14.57 | *Game conditions* Dead position or insufficient mating potential, where supported. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.58 | *Game conditions* Player elimination. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.59 | *Game conditions* Clock expiration. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` |
+| R14.60 | *Game conditions* Score threshold. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.61 | *Logical and collection conditions* All conditions are true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.62 | *Logical and collection conditions* At least one condition is true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.63 | *Logical and collection conditions* No conditions are true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.64 | *Logical and collection conditions* Negation. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.65 | *Logical and collection conditions* Exactly N conditions are true. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.66 | *Logical and collection conditions* Count matching pieces. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.67 | *Logical and collection conditions* Any selected piece satisfies a condition. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.68 | *Logical and collection conditions* Every selected piece satisfies a condition. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.69 | *Logical and collection conditions* Compare arbitrary compatible expressions. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.70 | *Logical and collection conditions* Conditions must be side-effect-free. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.71 | *Logical and collection conditions* Evaluating a condition must not directly change game state. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
+| R14.72 | *Logical and collection conditions* Provide parameterized condition definitions so that a single condition can be reused for different pieces, players, variables, and regions. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 
 ### §15. Events
 
@@ -1269,38 +1290,39 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
-| R21.1 | Control definitions describe how a game progresses. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.2 | *Standard chess control should be defined as:* White begins. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.3 | *Standard chess control should be defined as:* White performs one legal move. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.4 | *Standard chess control should be defined as:* White's turn ends. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.5 | *Standard chess control should be defined as:* Black's turn begins. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.6 | *Standard chess control should be defined as:* Black performs one legal move. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.7 | *Standard chess control should be defined as:* Black's turn ends. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.8 | *Standard chess control should be defined as:* Repeat until a game-ending condition is reached. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.9 | *The Control system must also support:* Random starting players. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.10 | *The Control system must also support:* Arbitrary player counts. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.11 | *The Control system must also support:* Custom turn orders. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.12 | *The Control system must also support:* Multiple moves per turn. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.13 | *The Control system must also support:* Skipped turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.14 | *The Control system must also support:* Additional turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.15 | *The Control system must also support:* Reverse turn order. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.16 | *The Control system must also support:* Random turn order. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.17 | *The Control system must also support:* Conditional turn advancement. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.18 | *The Control system must also support:* Shared team turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.19 | *The Control system must also support:* Eliminated players being skipped. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.20 | *The Control system must also support:* Different actions for different players. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.21 | *The Control system must also support:* Automatic turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.22 | *The Control system must also support:* Engine-controlled phases. | 🟢 implemented | Engine requests from rules (requestBotMove) decide actions in automated phases. |
-| R21.23 | *The Control system must also support:* Pre-game setup phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.24 | *The Control system must also support:* Ability phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.25 | *The Control system must also support:* Movement phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.26 | *The Control system must also support:* Promotion and choice phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.27 | *The Control system must also support:* End-of-round phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.28 | *The Control system must also support:* Simultaneous action phases where supported. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.29 | *The Control system must also support:* Configurable conflict resolution for simultaneous actions. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.30 | Use a generic state machine or an equivalent declarative flow system. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.31 | A Control definition may describe states, transitions, conditions, permitted actions, entry actions, exit actions, and automatic transitions. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
-| R21.32 | The engine must not advance the turn prematurely while a required choice, such as promotion, remains unresolved. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.1 | A finished local game offers a rematch with the same settings (random sides drawn again when chosen) and a way back to the setup that keeps its choices, random sides included; online hosts get rematches that follow the lobby's seat settings. | ✅ tested | `src/ui/screens.tsx`, `src/ui/App.tsx`, `src/ui/GameScreen.tsx`, `e2e/rematch.spec.ts` |
+| R21.2 | Control definitions describe how a game progresses. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.3 | *Standard chess control should be defined as:* White begins. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.4 | *Standard chess control should be defined as:* White performs one legal move. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.5 | *Standard chess control should be defined as:* White's turn ends. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.6 | *Standard chess control should be defined as:* Black's turn begins. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.7 | *Standard chess control should be defined as:* Black performs one legal move. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.8 | *Standard chess control should be defined as:* Black's turn ends. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.9 | *Standard chess control should be defined as:* Repeat until a game-ending condition is reached. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.10 | *The Control system must also support:* Random starting players. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.11 | *The Control system must also support:* Arbitrary player counts. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.12 | *The Control system must also support:* Custom turn orders. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.13 | *The Control system must also support:* Multiple moves per turn. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.14 | *The Control system must also support:* Skipped turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.15 | *The Control system must also support:* Additional turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.16 | *The Control system must also support:* Reverse turn order. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.17 | *The Control system must also support:* Random turn order. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.18 | *The Control system must also support:* Conditional turn advancement. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.19 | *The Control system must also support:* Shared team turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.20 | *The Control system must also support:* Eliminated players being skipped. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.21 | *The Control system must also support:* Different actions for different players. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.22 | *The Control system must also support:* Automatic turns. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.23 | *The Control system must also support:* Engine-controlled phases. | 🟢 implemented | Engine requests from rules (requestBotMove) decide actions in automated phases. |
+| R21.24 | *The Control system must also support:* Pre-game setup phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.25 | *The Control system must also support:* Ability phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.26 | *The Control system must also support:* Movement phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.27 | *The Control system must also support:* Promotion and choice phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.28 | *The Control system must also support:* End-of-round phases. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.29 | *The Control system must also support:* Simultaneous action phases where supported. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.30 | *The Control system must also support:* Configurable conflict resolution for simultaneous actions. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.31 | Use a generic state machine or an equivalent declarative flow system. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.32 | A Control definition may describe states, transitions, conditions, permitted actions, entry actions, exit actions, and automatic transitions. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
+| R21.33 | The engine must not advance the turn prematurely while a required choice, such as promotion, remains unresolved. | ✅ tested | `integration/control-clocks.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts`, `integration/systems.test.ts` |
 
 ### §22. Clocks
 
@@ -1468,42 +1490,43 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R26.8 | *An engine provider may be used to:* Evaluate a hypothetical position. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Analysis service (evaluations, move quality, rule engine requests) and analyseGame (replays a finished game). |
 | R26.9 | *An engine provider may be used to:* Determine move quality. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/engines-patch.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Move quality on winning chances (brilliant, great, best, excellent, good, forced, inaccuracy, mistake, blunder; reliability guards); icons on the moved piece and in the move list; live only where the gamemode permits, always in analysis mode; best-move arrows likewise. |
 | R26.10 | *An engine provider may be used to:* Assist a gamemode's trigger or action. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Analysis service (evaluations, move quality, rule engine requests) and analyseGame (replays a finished game). |
-| R26.11 | *An engine provider may be used to:* Make decisions during an automated game phase. | 🟢 implemented | `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — requestBotMove lets rules hand a decision to the analysis engine (engine-controlled phases); exercised through the same request path as the tested requestEvaluation. |
-| R26.12 | Support standard Stockfish integration for compatible chess positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Stockfish 19 lite and Fairy-Stockfish (WebAssembly) over UCI: Web Workers in browser/Electron, worker threads / in-process in Node. |
-| R26.13 | Use an appropriate supported communication mechanism, such as UCI for native engines or a suitable worker interface for WebAssembly engines. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Stockfish 19 lite and Fairy-Stockfish (WebAssembly) over UCI: Web Workers in browser/Electron, worker threads / in-process in Node. |
-| R26.14 | *Engine providers must expose capabilities, including:* Supported board types. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.15 | *Engine providers must expose capabilities, including:* Supported piece types. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.16 | *Engine providers must expose capabilities, including:* Supported rulesets. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.17 | *Engine providers must expose capabilities, including:* Supported variants. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Compatibility is declared per engine (gamemodes/rulesets/boards/pieces/FEN) and checked against the live session. |
-| R26.18 | *Engine providers must expose capabilities, including:* Ability to evaluate positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.19 | *Engine providers must expose capabilities, including:* Ability to return multiple ranked moves. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.20 | *Engine providers must expose capabilities, including:* Supported search limits. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.21 | *Engine providers must expose capabilities, including:* Supported difficulty settings. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.22 | *Engine providers must expose capabilities, including:* Support for non-movement actions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.23 | Do not assume standard Stockfish understands arbitrary custom pieces, board shapes, royal rules, abilities, turn systems, or triggers. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.24 | A standard Stockfish adapter must only be treated as authoritative for compatible chess rules and positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.25 | Optional variant-capable engines, such as Fairy-Stockfish, may be integrated for variants they actually support. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Fairy-Stockfish: full, partial (approximations listed; suggestions validated; built-in fallback) or unsupported per gamemode. |
-| R26.26 | *Generic modular engine* Provide a separate generic fallback engine that uses the application's own legal-action generator. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.27 | *Generic modular engine › At minimum, support:* Random legal-action selection. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.28 | *Generic modular engine › At minimum, support:* Configurable heuristic evaluation. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
-| R26.29 | *Generic modular engine › At minimum, support:* Material evaluation. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.30 | *Generic modular engine › At minimum, support:* Mobility evaluation. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.31 | *Generic modular engine › At minimum, support:* Threat evaluation. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
-| R26.32 | *Generic modular engine › At minimum, support:* Piece safety. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.33 | *Generic modular engine › At minimum, support:* Objective-based scoring. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
-| R26.34 | *Generic modular engine › At minimum, support:* Configurable search depth. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.35 | *Generic modular engine › At minimum, support:* Time-limited search. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.36 | *Generic modular engine › At minimum, support:* Basic minimax or negamax for compatible two-player zero-sum games. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.37 | *Generic modular engine › At minimum, support:* Alpha-beta pruning where appropriate. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.38 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Expectiminimax or stochastic search. | 🟢 implemented | `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — MCTS mode re-seeds the game RNG per iteration, sampling random rule outcomes (stochastic search). Full expectiminimax over explicit chance nodes is not implemented (rules do not expose chance nodes to the search). |
-| R26.39 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Multiplayer search. | 🟢 implemented | `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Paranoid multiplayer search: every other player is treated as an opponent (alpha-beta and MCTS). |
-| R26.40 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Monte Carlo Tree Search. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Built-in engine heuristics.algorithm = "mcts" (UCT with playouts); example profile examples:bot_profile/monte_carlo. |
-| R26.41 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Custom objective evaluation. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
-| R26.42 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Ability selection. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.43 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Nonstandard terminal conditions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.44 | *Generic modular engine* The fallback engine must support the full authoritative legal-action interface, even if its playing strength is lower than Stockfish. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.45 | *Generic modular engine* Unsupported engine combinations should be clearly identified and disabled or replaced with a compatible fallback. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
-| R26.46 | *Generic modular engine* Never pass unsupported custom positions into Stockfish and silently pretend its decisions are valid. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.11 | *An engine provider may be used to:* Engines that implement fixed rules (Stockfish, Fairy-Stockfish) play gamemodes that differ only in who moves next (several moves per turn, other turn orders) as a documented approximation, move by move, and never receive positions they cannot accept. | ✅ tested | `src/engines/compat.ts`, `src/engines/fairy.ts`, `src/engines/uci.ts`, `integration/engines.test.ts` |
+| R26.12 | *An engine provider may be used to:* Make decisions during an automated game phase. | 🟢 implemented | `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — requestBotMove lets rules hand a decision to the analysis engine (engine-controlled phases); exercised through the same request path as the tested requestEvaluation. |
+| R26.13 | Support standard Stockfish integration for compatible chess positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Stockfish 19 lite and Fairy-Stockfish (WebAssembly) over UCI: Web Workers in browser/Electron, worker threads / in-process in Node. |
+| R26.14 | Use an appropriate supported communication mechanism, such as UCI for native engines or a suitable worker interface for WebAssembly engines. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Stockfish 19 lite and Fairy-Stockfish (WebAssembly) over UCI: Web Workers in browser/Electron, worker threads / in-process in Node. |
+| R26.15 | *Engine providers must expose capabilities, including:* Supported board types. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.16 | *Engine providers must expose capabilities, including:* Supported piece types. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.17 | *Engine providers must expose capabilities, including:* Supported rulesets. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.18 | *Engine providers must expose capabilities, including:* Supported variants. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Compatibility is declared per engine (gamemodes/rulesets/boards/pieces/FEN) and checked against the live session. |
+| R26.19 | *Engine providers must expose capabilities, including:* Ability to evaluate positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.20 | *Engine providers must expose capabilities, including:* Ability to return multiple ranked moves. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.21 | *Engine providers must expose capabilities, including:* Supported search limits. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.22 | *Engine providers must expose capabilities, including:* Supported difficulty settings. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.23 | *Engine providers must expose capabilities, including:* Support for non-movement actions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.24 | Do not assume standard Stockfish understands arbitrary custom pieces, board shapes, royal rules, abilities, turn systems, or triggers. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.25 | A standard Stockfish adapter must only be treated as authoritative for compatible chess rules and positions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.26 | Optional variant-capable engines, such as Fairy-Stockfish, may be integrated for variants they actually support. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `e2e/electron.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Fairy-Stockfish: full, partial (approximations listed; suggestions validated; built-in fallback) or unsupported per gamemode. |
+| R26.27 | *Generic modular engine* Provide a separate generic fallback engine that uses the application's own legal-action generator. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.28 | *Generic modular engine › At minimum, support:* Random legal-action selection. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.29 | *Generic modular engine › At minimum, support:* Configurable heuristic evaluation. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
+| R26.30 | *Generic modular engine › At minimum, support:* Material evaluation. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.31 | *Generic modular engine › At minimum, support:* Mobility evaluation. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.32 | *Generic modular engine › At minimum, support:* Threat evaluation. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
+| R26.33 | *Generic modular engine › At minimum, support:* Piece safety. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.34 | *Generic modular engine › At minimum, support:* Objective-based scoring. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
+| R26.35 | *Generic modular engine › At minimum, support:* Configurable search depth. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.36 | *Generic modular engine › At minimum, support:* Time-limited search. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.37 | *Generic modular engine › At minimum, support:* Basic minimax or negamax for compatible two-player zero-sum games. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.38 | *Generic modular engine › At minimum, support:* Alpha-beta pruning where appropriate. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.39 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Expectiminimax or stochastic search. | 🟢 implemented | `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — MCTS mode re-seeds the game RNG per iteration, sampling random rule outcomes (stochastic search). Full expectiminimax over explicit chance nodes is not implemented (rules do not expose chance nodes to the search). |
+| R26.40 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Multiplayer search. | 🟢 implemented | `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Paranoid multiplayer search: every other player is treated as an opponent (alpha-beta and MCTS). |
+| R26.41 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Monte Carlo Tree Search. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Built-in engine heuristics.algorithm = "mcts" (UCT with playouts); example profile examples:bot_profile/monte_carlo. |
+| R26.42 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Custom objective evaluation. | ✅ tested | `integration/engines.test.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` — Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective). |
+| R26.43 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Ability selection. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.44 | *Generic modular engine › For more complex gamemodes, support or prepare interfaces for:* Nonstandard terminal conditions. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.45 | *Generic modular engine* The fallback engine must support the full authoritative legal-action interface, even if its playing strength is lower than Stockfish. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.46 | *Generic modular engine* Unsupported engine combinations should be clearly identified and disabled or replaced with a compatible fallback. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
+| R26.47 | *Generic modular engine* Never pass unsupported custom positions into Stockfish and silently pretend its decisions are valid. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts`, `integration/patch-5d.test.ts`, `e2e/patch-5d.spec.ts` |
 
 ### §27. Bot profiles
 
@@ -1551,7 +1574,7 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R27.40 | If a requested Elo is unsupported, approximate it through documented move-selection policies or other difficulty controls. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` — Below native: evaluation-weighted selection + deliberate mistakes; above native: full strength with scaled move time (engine strength policy data). |
 | R27.41 | Do not advertise estimated or requested Elo as a guaranteed measured playing strength. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` — Labels: native / ≈ estimated / Maximum; never shown as measured ratings. |
 | R27.42 | Bot strength is always expressed to players as an approximate Elo (or full strength); there is no separate difficulty or level scale. In this specification "difficulty" means this strength. Engines without native Elo limiting map an approximate Elo onto search settings and deliberate mistakes with a documented, interpolated model; the weakest settings must play clearly badly. | ✅ tested | `integration/engines.test.ts`, `integration/engine-tactics.test.ts`, `integration/engines-patch.test.ts` — Elo-only strength; built-in engine Elo model (interpolated anchors), weakest settings measured to blunder free material most of the time. |
-| R27.43 | Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength ("Max", no limit) is offered, never ratings made up on top of the engine. | ✅ tested | `content/builtin/standard/engines/stockfish.json`, `content/builtin/standard/engines/fairy_stockfish.json`, `integration/engines.test.ts` |
+| R27.43 | Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength (no limit, shown as the native top followed by "+", e.g. 3190+) is offered, never ratings made up on top of the engine; the strength slider reaches both ends of its range. | ✅ tested | `content/builtin/standard/engines/stockfish.json`, `src/engines/bots.ts`, `src/ui/screens.tsx`, `integration/engines.test.ts` |
 | R27.44 | Engine matches can be watched while they are played (a full game view following the live game, with an adjustable pace between moves) and every finished game can be reviewed with the analysis engine; the results view stays available. | ✅ tested | `src/ui/MatchScreen.tsx`, `src/engines/batch.ts`, `e2e/engines.spec.ts` |
 | R27.45 | The analysis engine is chosen automatically (the strongest compatible) and can be overridden with any engine that can analyse the game. | ✅ tested | `src/ui/bots.ts`, `src/ui/App.tsx`, `src/ui/GameScreen.tsx` |
 | R27.46 | Opening books are selectable per game ("none" or any book the gamemode lists). The built-in gamemodes default to the extended classical book while the original classical book remains available and unchanged. | ✅ tested | `integration/engines-patch.test.ts`, `src/ui/bots.ts` |
@@ -2355,15 +2378,23 @@ All **1768** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R42.67 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Session content transfer to guests. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Session content transfer with progress, hash check and validation; tested with a custom gamemode only the host has. |
 | R42.68 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Host-validated actions, clock synchronization and per-player views. | ✅ tested | `integration/multiplayer.test.ts` — Locally timed clocks: guest reports measured think time, host charges it (exact in tests with latency/jitter), fallback timeouts. |
 | R42.69 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Reconnection. | ✅ tested | `integration/multiplayer.test.ts` — Reconnection with token keeps seats; elapsed turn time preserved; clock pause per clock rules. |
-| R42.70 | *Phase 7: Modularity verification and polish* Challenge-inspired example definitions. | ⬜ not started |  |
-| R42.71 | *Phase 7: Modularity verification and polish* Complex variant tests. | ⬜ not started |  |
-| R42.72 | *Phase 7: Modularity verification and polish* Performance testing. | ⬜ not started |  |
-| R42.73 | *Phase 7: Modularity verification and polish* Accessibility. | ⬜ not started |  |
-| R42.74 | *Phase 7: Modularity verification and polish* Error recovery. | ⬜ not started |  |
-| R42.75 | *Phase 7: Modularity verification and polish* Documentation. | ⬜ not started |  |
-| R42.76 | *Phase 7: Modularity verification and polish* Interface polishing. | ⬜ not started |  |
-| R42.77 | *Phase 7: Modularity verification and polish* Keep the application runnable at every major milestone. | 🟢 implemented | `npm run check`, `npm run demo`. |
-| R42.78 | *Phase 7: Modularity verification and polish* Do not treat unimplemented buttons, placeholder interfaces, simulated functionality, or TODO comments as completed features. | 🟢 implemented | Statuses in PROGRESS.md count only verified functionality. |
+| R42.70 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Challenge-inspired example definitions. | ⬜ not started |  |
+| R42.71 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Complex variant tests. | ⬜ not started |  |
+| R42.72 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Performance testing. | ⬜ not started |  |
+| R42.73 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Accessibility. | ⬜ not started |  |
+| R42.74 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Error recovery. | ⬜ not started |  |
+| R42.75 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Documentation. | ⬜ not started |  |
+| R42.76 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Interface polishing. | ⬜ not started |  |
+| R42.77 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.78 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* Option 1 (chosen): the app offers two downloadable files to give to any AI provider: a complete pack-authoring reference ("wiki") and a validator script the AI runs itself on a pack. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.79 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The reference describes 100% of what packs can do and how they are defined — every definition kind, field, primitive, condition, action, expression operator, binding per context, event, naming and style conventions, and worked examples — with nothing missing, optimised for an AI reading it. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.80 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The reference and the validator are generated from the application's own schemas, catalogues and validation code, so they cannot drift: the build (or the app at start-up) regenerates them, and a test fails if the shipped copies are out of date. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.81 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The validator runs standalone (no installation beyond a common runtime), checks a pack exactly as the app does (schemas, references, expressions, conditions and loading), and reports actionable errors; an AI given only the two files and a prompt such as "make a pack with a piece X that moves like Y" can write, validate and fix a pack. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.82 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* Option 2 (not chosen, recorded for completeness): a local AI inside the app with the same reference and validator, retrying until the pack validates; it must be smart enough to write whole packs yet run on ordinary devices in reasonable time. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.83 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The main screen's board plays a slow, self-running engine game (Stockfish or the built-in engine) for visual interest, starting from interesting middlegame positions (never the standard initial position). | ⬜ not started | Phase 7B (planned, not started). |
+| R42.84 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* When that game becomes decided (large advantage or few pieces left) it fades out and a new middlegame position fades in, endlessly; it looks exactly like the current main-screen board apart from the moves, is not interactive and must not cause lag. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.85 | *Phase 7: Modularity verification and polish* Keep the application runnable at every major milestone. | 🟢 implemented | `npm run check`, `npm run demo`. |
+| R42.86 | *Phase 7: Modularity verification and polish* Do not treat unimplemented buttons, placeholder interfaces, simulated functionality, or TODO comments as completed features. | 🟢 implemented | Statuses in PROGRESS.md count only verified functionality. |
 
 ### §43. Final acceptance criteria
 

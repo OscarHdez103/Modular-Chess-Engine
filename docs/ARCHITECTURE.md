@@ -357,6 +357,17 @@ live game evaluates its conditions. In the app the built-in engine runs in a wor
 in workers (Fairy-Stockfish needs cross-origin isolation: COOP/COEP headers in the web build,
 the SharedArrayBuffer feature switch in Electron).
 
+**Turn-order approximations.** `turnOrderFit` (fairy.ts) classifies a control definition: plain
+alternation, "only who moves next differs" (several moves per turn, other orders — a partial
+approximation, since every position is still one of the engine's rules and is sent as FEN with the
+player to move) or anything else (refused). `uciSafeFen` removes an en-passant square the player
+to move cannot use; positions where the waiting player is in check are refused and the
+`FallbackEngine` (built-in engine) answers them.
+
+**Watching engine matches.** `runMatch` reports `onStart`/`onMove` and reads a `pace` before each
+move; the match screen keeps a spectator `GameController` (no moves or takebacks) per game and
+shows it in the normal game screen, attaching the analysis engine for review.
+
 The UI, editor, bots and network server all talk to a `GameSession`; none of them mutate state.
 
 ## 8.3 Playing interface (Phase 3)
@@ -499,3 +510,5 @@ layer: no Node, Electron or React imports, so other clients can reuse it), the d
 | D14 | 2026-12-09 | Multiplayer is private and player-hosted: host GameSession is authoritative; WebRTC with manual signalling, optional user ICE servers; no project-run servers (§12b). |
 | D15 | 2026-12-10 | Multiplayer clocks are timed on each player's device (monotonic, stopped at local submit) and charged by the host (§12b). |
 | D16 | 2026-12-10 | One lobby code found through rendezvous routes (LAN discovery + dependency-free WebSocket listener on desktop, direct address, optional self-hostable signalling relay, manual WebRTC fallback); host migration by a deputy with a backup (sealed for hidden information); game options in the game state (§12b). Supersedes D15's "no direct WebSocket listener". |
+| D17 | 2026-12-12 | Symmetry-aware movement conditions use an expression operator (`turnLike`) on the existing `$vector` binding instead of new per-primitive bindings; full engine strength is labelled with the engine's native top rating plus "+" (no invented ratings). |
+| D18 | 2026-12-12 | Phase 7B AI pack authoring: generated, never-stale reference + standalone validator for any AI provider (chosen over an in-app local model). |

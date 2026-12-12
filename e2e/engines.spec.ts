@@ -105,7 +105,7 @@ test("bot strength: target Elo or maximum; generated names follow the controller
   await expect(page.getByTestId("elo-kind-black")).toHaveText("native");
 
   await page.getByTestId("elo-exact-black").fill("0");
-  await expect(page.getByTestId("elo-black")).toHaveAttribute("step", "50");
+  await expect(page.getByTestId("elo-black")).toHaveAttribute("step", "10");
   await page.getByTestId("controller-black").selectOption("standard:bot_profile/builtin");
   await expect(name).toHaveValue("Built-in engine");
   await page.getByTestId("controller-black").selectOption("human");

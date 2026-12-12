@@ -43,6 +43,20 @@ export function actionForUci(session: GameSession, legal: GameAction[], uci: str
   return candidates.find((a) => Object.values(a.choices ?? {}).some((c) => letterOf(String(c)) === promo)) ?? null;
 }
 
+/**
+ * A FEN every UCI engine accepts: an en-passant square is kept only where the player to move could
+ * capture (rank 6 for White, rank 3 for Black). Turn orders with several moves per turn otherwise
+ * leave the mover's own double step there.
+ */
+export function uciSafeFen(fen: string, height = 8): string {
+  const f = fen.split(" ");
+  if (f.length < 4 || f[3] === "-") return fen;
+  const rank = f[3]!.replace(/^[a-z]+/, "");
+  const ok = (f[1] === "w" && rank === String(height - 2)) || (f[1] === "b" && rank === "3");
+  if (!ok) f[3] = "-";
+  return f.join(" ");
+}
+
 export class UciEngine implements EngineProvider {
   private transport: UciTransport | null = null;
   private listeners = new Set<(line: string) => void>();
@@ -156,6 +170,10 @@ export class UciEngine implements EngineProvider {
       fen = fairyFen(s, tr);
     } else fen = s.currentFen();
     if (!fen) throw new Error("UCI engines need a FEN-expressible position");
+    fen = uciSafeFen(fen, tr?.height ?? 8);
+    // Turn orders where a player moves twice: the opponent may be left in check with this player to
+    // move, which no UCI engine accepts as a position.
+    for (const p of s.state.playerOrder) if (p !== req.player && s.state.players[p]?.status === "active" && s.rules.royalsOf(p).length && s.inCheck(p)) throw new Error("This position (the opponent is in check and it is not their move) cannot be sent to a UCI engine");
     const legalNow = s.rules.legal(req.player);
     const restrict = req.restrictTo ? legalNow.filter((a) => req.restrictTo!.includes(a.key)).map((a) => uciOfAction(s, a, tr)).filter(Boolean) : [];
     const multi = Math.max(1, Math.min(req.multiPV, req.restrictTo ? restrict.length || 1 : legalNow.length || 1));

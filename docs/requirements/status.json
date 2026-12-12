@@ -1976,7 +1976,15 @@
   },
   "R9.5": {
     "status": "tested",
-    "hash": "5b3e9f28fd03",
+    "hash": "223e8b18b87a",
+    "evidence": [
+      "src/ui/editor/PieceLookEditor.tsx",
+      "e2e/editor-5b.spec.ts"
+    ]
+  },
+  "R9.6": {
+    "status": "tested",
+    "hash": "91d48f457407",
     "evidence": [
       "src/ui/GameScreen.tsx",
       "src/ui/ProfileScreen.tsx",
@@ -1984,7 +1992,7 @@
       "e2e/engines.spec.ts"
     ]
   },
-  "R9.6": {
+  "R9.7": {
     "status": "tested",
     "hash": "0033f169694d",
     "note": "Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks.",
@@ -1993,72 +2001,72 @@
       "e2e/engines.spec.ts"
     ]
   },
-  "R9.7": {
+  "R9.8": {
     "status": "implemented",
     "hash": "87d379460804",
     "note": "Themes set the interface font family (ui.font); font files are not bundled as assets."
   },
-  "R9.8": {
+  "R9.9": {
     "status": "tested",
     "hash": "cc7ec80387a8",
     "evidence": [
       "e2e/play.spec.ts"
     ]
   },
-  "R9.9": {
+  "R9.10": {
     "status": "implemented",
     "hash": "e1bff94ad8b3",
     "note": "Theme sounds map cues to sound assets (override the synthesised sets); theme music loops at the music volume."
   },
-  "R9.10": {
+  "R9.11": {
     "status": "tested",
     "hash": "4ed251d6f60b",
     "evidence": [
       "e2e/play.spec.ts"
     ]
   },
-  "R9.11": {
+  "R9.12": {
     "status": "partial",
     "hash": "1bc4208b22a7",
     "note": "Movement and board animations are built in; asset-defined animations and particle effects are not supported (left for later polish)."
   },
-  "R9.12": {
+  "R9.13": {
     "status": "implemented",
     "hash": "bda61da9431a",
     "note": "Ability and effect icons may be emoji or asset ids (example: examples:asset/snowflake)."
   },
-  "R9.13": {
+  "R9.14": {
     "status": "implemented",
     "hash": "252650b63e44",
     "note": "Active effects are listed on player bars and in the piece inspector."
   },
-  "R9.14": {
+  "R9.15": {
     "status": "implemented",
     "hash": "8b19757fc959",
     "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
-  "R9.15": {
+  "R9.16": {
     "status": "tested",
     "hash": "3228cf6acdd9",
     "evidence": [
       "tests/integration/content-phase4.test.ts"
     ]
   },
-  "R9.16": {
+  "R9.17": {
     "status": "tested",
     "hash": "7a9dcb8a12cc",
     "evidence": [
       "tests/integration/content-phase4.test.ts"
     ]
   },
-  "R9.17": {
+  "R9.18": {
     "status": "tested",
     "hash": "b16ca0a6c65d",
     "evidence": [
       "tests/integration/content-phase4.test.ts"
     ]
   },
-  "R9.18": {
+  "R9.19": {
     "status": "tested",
     "hash": "58951cb33dde",
     "evidence": [
@@ -2066,7 +2074,7 @@
     ],
     "note": "Content packs add themes, pieces, boards, clocks, gamemodes and parameters without code changes (e2e \"new content packs appear and play\")."
   },
-  "R9.19": {
+  "R9.20": {
     "status": "tested",
     "hash": "d0649bc034d3",
     "evidence": [
@@ -2074,12 +2082,12 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.20": {
+  "R9.21": {
     "status": "implemented",
     "hash": "5eeee669e546",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.21": {
+  "R9.22": {
     "status": "tested",
     "hash": "73a74f81e1d2",
     "evidence": [
@@ -2087,7 +2095,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.22": {
+  "R9.23": {
     "status": "tested",
     "hash": "6a0d1c868d69",
     "evidence": [
@@ -2095,24 +2103,24 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.23": {
+  "R9.24": {
     "status": "implemented",
     "hash": "a9f615df12b5",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.24": {
+  "R9.25": {
     "status": "tested",
     "hash": "a681e3f6a72a",
     "evidence": [
       "e2e/play.spec.ts"
     ]
   },
-  "R9.25": {
+  "R9.26": {
     "status": "implemented",
     "hash": "764a4fa3a2a5",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.26": {
+  "R9.27": {
     "status": "tested",
     "hash": "b518a9f3b1c7",
     "evidence": [
@@ -2120,7 +2128,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.27": {
+  "R9.28": {
     "status": "tested",
     "hash": "d010d771448f",
     "evidence": [
@@ -2128,7 +2136,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.28": {
+  "R9.29": {
     "status": "tested",
     "hash": "8d1c95071609",
     "evidence": [
@@ -2136,7 +2144,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.29": {
+  "R9.30": {
     "status": "tested",
     "hash": "77686fca3e2b",
     "evidence": [
@@ -2145,7 +2153,7 @@
       "tests/unit/ui/controller.test.ts"
     ]
   },
-  "R9.30": {
+  "R9.31": {
     "status": "tested",
     "hash": "83dd1b9c98b6",
     "evidence": [
@@ -2153,17 +2161,17 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.31": {
+  "R9.32": {
     "status": "implemented",
     "hash": "b0938810497e",
     "note": "Persistent settings (localStorage on the web, settings/settings.json on the desktop) and accessibility options in the Settings screen."
   },
-  "R9.32": {
+  "R9.33": {
     "status": "implemented",
     "hash": "5f91064a9350",
     "note": "Animation speed and sound set are user settings (theme-independent)."
   },
-  "R9.33": {
+  "R9.34": {
     "status": "tested",
     "hash": "7936cd8c699c",
     "evidence": [
@@ -2171,7 +2179,7 @@
     ],
     "note": "Theme kind with board, interface and piece-style colours; three built-in themes (green default, brown, high contrast)."
   },
-  "R9.34": {
+  "R9.35": {
     "status": "implemented",
     "hash": "1285efa5b06d",
     "note": "Built-in pieces: the \"Cburnett\" set by Colin M.L. Burnett under the BSD licence (attribution in docs/licenses/THIRD_PARTY.md), recoloured per player colour at render time. Sounds are synthesised (original)."
@@ -3041,6 +3049,15 @@
   },
   "R14.1": {
     "status": "tested",
+    "hash": "93d1e0ccc315",
+    "evidence": [
+      "src/expressions/operators.ts",
+      "docs/guides/content-basics.md",
+      "tests/integration/turn-like.test.ts"
+    ]
+  },
+  "R14.2": {
+    "status": "tested",
     "hash": "aba1afc7157e",
     "evidence": [
       "tests/integration/conditions-catalogue.test.ts",
@@ -3048,11 +3065,11 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.2": {
+  "R14.3": {
     "status": "not_started",
     "hash": "165b5757fc79"
   },
-  "R14.3": {
+  "R14.4": {
     "status": "tested",
     "hash": "8f818e35ca4b",
     "evidence": [
@@ -3064,7 +3081,7 @@
       "tests/unit/movement/primitives.test.ts"
     ]
   },
-  "R14.4": {
+  "R14.5": {
     "status": "tested",
     "hash": "7fb9fe0723ed",
     "evidence": [
@@ -3076,7 +3093,7 @@
       "tests/unit/movement/primitives.test.ts"
     ]
   },
-  "R14.5": {
+  "R14.6": {
     "status": "tested",
     "hash": "640c5e2a2cf0",
     "evidence": [
@@ -3090,7 +3107,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R14.6": {
+  "R14.7": {
     "status": "tested",
     "hash": "86d8dc128931",
     "evidence": [
@@ -3104,7 +3121,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R14.7": {
+  "R14.8": {
     "status": "tested",
     "hash": "cb3a6306955b",
     "evidence": [
@@ -3116,7 +3133,7 @@
       "tests/unit/movement/primitives.test.ts"
     ]
   },
-  "R14.8": {
+  "R14.9": {
     "status": "tested",
     "hash": "c1962f1af3b6",
     "evidence": [
@@ -3130,7 +3147,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R14.9": {
+  "R14.10": {
     "status": "implemented",
     "hash": "33eea6cde86f",
     "note": "Editor Phase 5 (src/ui/editor).",
@@ -3141,7 +3158,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R14.10": {
+  "R14.11": {
     "status": "tested",
     "hash": "46bbed5f99c1",
     "evidence": [
@@ -3154,7 +3171,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R14.11": {
+  "R14.12": {
     "status": "tested",
     "hash": "791b80ef9e74",
     "evidence": [
@@ -3162,15 +3179,15 @@
       "e2e/engines.spec.ts"
     ]
   },
-  "R14.12": {
+  "R14.13": {
     "status": "not_started",
     "hash": "8f24436f6096"
   },
-  "R14.13": {
+  "R14.14": {
     "status": "not_started",
     "hash": "ba3c24632792"
   },
-  "R14.14": {
+  "R14.15": {
     "status": "tested",
     "hash": "368a3af672ed",
     "evidence": [
@@ -3182,7 +3199,7 @@
       "tests/unit/movement/primitives.test.ts"
     ]
   },
-  "R14.15": {
+  "R14.16": {
     "status": "tested",
     "hash": "c38838b56ac8",
     "evidence": [
@@ -3191,7 +3208,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.16": {
+  "R14.17": {
     "status": "tested",
     "hash": "b6785ae2b8d6",
     "evidence": [
@@ -3200,7 +3217,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.17": {
+  "R14.18": {
     "status": "tested",
     "hash": "c5848e4ae2a2",
     "evidence": [
@@ -3209,7 +3226,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.18": {
+  "R14.19": {
     "status": "tested",
     "hash": "4f1ac6331ed3",
     "evidence": [
@@ -3218,7 +3235,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.19": {
+  "R14.20": {
     "status": "tested",
     "hash": "e8d2f1c8ec6b",
     "evidence": [
@@ -3227,7 +3244,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.20": {
+  "R14.21": {
     "status": "tested",
     "hash": "e005644ddfbd",
     "evidence": [
@@ -3236,7 +3253,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.21": {
+  "R14.22": {
     "status": "tested",
     "hash": "ee2b8a24d312",
     "evidence": [
@@ -3245,7 +3262,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.22": {
+  "R14.23": {
     "status": "tested",
     "hash": "09f72bd15260",
     "evidence": [
@@ -3254,7 +3271,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.23": {
+  "R14.24": {
     "status": "tested",
     "hash": "ab4e4abfeaaa",
     "evidence": [
@@ -3263,7 +3280,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.24": {
+  "R14.25": {
     "status": "tested",
     "hash": "cab90e8b5124",
     "evidence": [
@@ -3272,7 +3289,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.25": {
+  "R14.26": {
     "status": "tested",
     "hash": "a3c6e2c2d159",
     "evidence": [
@@ -3281,7 +3298,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.26": {
+  "R14.27": {
     "status": "tested",
     "hash": "9cd4f22f0f2a",
     "evidence": [
@@ -3290,7 +3307,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.27": {
+  "R14.28": {
     "status": "tested",
     "hash": "42c1d71b6468",
     "evidence": [
@@ -3299,7 +3316,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.28": {
+  "R14.29": {
     "status": "tested",
     "hash": "376b2ca4a711",
     "evidence": [
@@ -3308,7 +3325,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.29": {
+  "R14.30": {
     "status": "tested",
     "hash": "e58925af707f",
     "evidence": [
@@ -3317,7 +3334,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.30": {
+  "R14.31": {
     "status": "tested",
     "hash": "72e1df6c89d4",
     "evidence": [
@@ -3326,7 +3343,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.31": {
+  "R14.32": {
     "status": "tested",
     "hash": "16fdbc327727",
     "evidence": [
@@ -3335,7 +3352,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.32": {
+  "R14.33": {
     "status": "tested",
     "hash": "d24a503e074f",
     "evidence": [
@@ -3344,7 +3361,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.33": {
+  "R14.34": {
     "status": "tested",
     "hash": "373eb019b26c",
     "evidence": [
@@ -3353,7 +3370,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.34": {
+  "R14.35": {
     "status": "tested",
     "hash": "b11c7e75333f",
     "evidence": [
@@ -3362,7 +3379,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.35": {
+  "R14.36": {
     "status": "tested",
     "hash": "15d87b0d8ded",
     "evidence": [
@@ -3371,7 +3388,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.36": {
+  "R14.37": {
     "status": "tested",
     "hash": "3951bf476dfc",
     "evidence": [
@@ -3380,7 +3397,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.37": {
+  "R14.38": {
     "status": "tested",
     "hash": "60c8ba3931b5",
     "evidence": [
@@ -3389,7 +3406,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.38": {
+  "R14.39": {
     "status": "tested",
     "hash": "59e4e606f6b0",
     "evidence": [
@@ -3398,7 +3415,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.39": {
+  "R14.40": {
     "status": "tested",
     "hash": "4f138b9cbfa2",
     "evidence": [
@@ -3407,7 +3424,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.40": {
+  "R14.41": {
     "status": "tested",
     "hash": "cca515bdc188",
     "evidence": [
@@ -3416,7 +3433,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.41": {
+  "R14.42": {
     "status": "tested",
     "hash": "89c9ea3c993f",
     "evidence": [
@@ -3425,7 +3442,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.42": {
+  "R14.43": {
     "status": "tested",
     "hash": "8ea8c8d248a7",
     "evidence": [
@@ -3437,7 +3454,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R14.43": {
+  "R14.44": {
     "status": "tested",
     "hash": "8116be17bb81",
     "evidence": [
@@ -3446,7 +3463,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.44": {
+  "R14.45": {
     "status": "tested",
     "hash": "92e9502665a6",
     "evidence": [
@@ -3455,7 +3472,7 @@
       "tests/unit/events/bus.test.ts"
     ]
   },
-  "R14.45": {
+  "R14.46": {
     "status": "tested",
     "hash": "e14cfab47d54",
     "evidence": [
@@ -3464,7 +3481,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.46": {
+  "R14.47": {
     "status": "tested",
     "hash": "3d1c1a39e19f",
     "evidence": [
@@ -3473,7 +3490,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.47": {
+  "R14.48": {
     "status": "tested",
     "hash": "ed6601c176a9",
     "evidence": [
@@ -3482,7 +3499,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.48": {
+  "R14.49": {
     "status": "tested",
     "hash": "45c50c400fdf",
     "evidence": [
@@ -3491,7 +3508,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.49": {
+  "R14.50": {
     "status": "tested",
     "hash": "b7a8c95269bc",
     "evidence": [
@@ -3500,7 +3517,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.50": {
+  "R14.51": {
     "status": "tested",
     "hash": "a9f6fa487c12",
     "evidence": [
@@ -3508,7 +3525,7 @@
       "tools/perft-suite.ts"
     ]
   },
-  "R14.51": {
+  "R14.52": {
     "status": "tested",
     "hash": "9b2f62a24ead",
     "evidence": [
@@ -3517,7 +3534,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.52": {
+  "R14.53": {
     "status": "tested",
     "hash": "6626623349d1",
     "evidence": [
@@ -3526,7 +3543,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.53": {
+  "R14.54": {
     "status": "tested",
     "hash": "977140663c32",
     "evidence": [
@@ -3534,7 +3551,7 @@
       "tools/perft-suite.ts"
     ]
   },
-  "R14.54": {
+  "R14.55": {
     "status": "tested",
     "hash": "212ff7f397c3",
     "evidence": [
@@ -3542,7 +3559,7 @@
       "tools/perft-suite.ts"
     ]
   },
-  "R14.55": {
+  "R14.56": {
     "status": "tested",
     "hash": "0b9979e1d8b2",
     "evidence": [
@@ -3550,7 +3567,7 @@
       "tools/perft-suite.ts"
     ]
   },
-  "R14.56": {
+  "R14.57": {
     "status": "tested",
     "hash": "bd27cafeeda9",
     "evidence": [
@@ -3559,7 +3576,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.57": {
+  "R14.58": {
     "status": "tested",
     "hash": "0201b7a08dd6",
     "evidence": [
@@ -3568,7 +3585,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.58": {
+  "R14.59": {
     "status": "tested",
     "hash": "d94f8d778514",
     "evidence": [
@@ -3576,7 +3593,7 @@
       "tools/perft-suite.ts"
     ]
   },
-  "R14.59": {
+  "R14.60": {
     "status": "tested",
     "hash": "56543dcb86ab",
     "evidence": [
@@ -3585,7 +3602,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.60": {
+  "R14.61": {
     "status": "tested",
     "hash": "83892f82e2b1",
     "evidence": [
@@ -3594,7 +3611,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.61": {
+  "R14.62": {
     "status": "tested",
     "hash": "517fa243ba5b",
     "evidence": [
@@ -3603,7 +3620,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.62": {
+  "R14.63": {
     "status": "tested",
     "hash": "36e4e238cc35",
     "evidence": [
@@ -3612,7 +3629,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.63": {
+  "R14.64": {
     "status": "tested",
     "hash": "a2ae2eee7169",
     "evidence": [
@@ -3621,7 +3638,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.64": {
+  "R14.65": {
     "status": "tested",
     "hash": "b4d75b16dc29",
     "evidence": [
@@ -3630,7 +3647,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.65": {
+  "R14.66": {
     "status": "tested",
     "hash": "79567d32f00e",
     "evidence": [
@@ -3639,7 +3656,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.66": {
+  "R14.67": {
     "status": "tested",
     "hash": "ec08640cf1db",
     "evidence": [
@@ -3648,7 +3665,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.67": {
+  "R14.68": {
     "status": "tested",
     "hash": "11dffcd9ee2a",
     "evidence": [
@@ -3657,7 +3674,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.68": {
+  "R14.69": {
     "status": "tested",
     "hash": "786be04b455e",
     "evidence": [
@@ -3666,7 +3683,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.69": {
+  "R14.70": {
     "status": "tested",
     "hash": "232d36c7a9c3",
     "evidence": [
@@ -3675,7 +3692,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.70": {
+  "R14.71": {
     "status": "tested",
     "hash": "c00ce6413782",
     "evidence": [
@@ -3684,7 +3701,7 @@
       "tests/integration/standard-chess.test.ts"
     ]
   },
-  "R14.71": {
+  "R14.72": {
     "status": "tested",
     "hash": "bd54de89ccb1",
     "evidence": [
@@ -5751,17 +5768,17 @@
   },
   "R21.1": {
     "status": "tested",
-    "hash": "8cddd9e4ae02",
+    "hash": "4106e318f2f2",
     "evidence": [
-      "tests/integration/control-clocks.test.ts",
-      "tests/integration/modularity.test.ts",
-      "tests/integration/standard-chess.test.ts",
-      "tests/integration/systems.test.ts"
+      "src/ui/screens.tsx",
+      "src/ui/App.tsx",
+      "src/ui/GameScreen.tsx",
+      "e2e/rematch.spec.ts"
     ]
   },
   "R21.2": {
     "status": "tested",
-    "hash": "2b1a3fdb8ede",
+    "hash": "8cddd9e4ae02",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5771,7 +5788,7 @@
   },
   "R21.3": {
     "status": "tested",
-    "hash": "1adc0f54b019",
+    "hash": "2b1a3fdb8ede",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5781,7 +5798,7 @@
   },
   "R21.4": {
     "status": "tested",
-    "hash": "c3fa021daf4e",
+    "hash": "1adc0f54b019",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5791,7 +5808,7 @@
   },
   "R21.5": {
     "status": "tested",
-    "hash": "407725c0c982",
+    "hash": "c3fa021daf4e",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5801,7 +5818,7 @@
   },
   "R21.6": {
     "status": "tested",
-    "hash": "9fefdfe8e25a",
+    "hash": "407725c0c982",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5811,7 +5828,7 @@
   },
   "R21.7": {
     "status": "tested",
-    "hash": "d3145ba02df5",
+    "hash": "9fefdfe8e25a",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5821,7 +5838,7 @@
   },
   "R21.8": {
     "status": "tested",
-    "hash": "bbc96ec44a6f",
+    "hash": "d3145ba02df5",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5831,7 +5848,7 @@
   },
   "R21.9": {
     "status": "tested",
-    "hash": "29c36b5a4250",
+    "hash": "bbc96ec44a6f",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5841,7 +5858,7 @@
   },
   "R21.10": {
     "status": "tested",
-    "hash": "5a57602d7a24",
+    "hash": "29c36b5a4250",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5851,7 +5868,7 @@
   },
   "R21.11": {
     "status": "tested",
-    "hash": "a3a6ae19bd22",
+    "hash": "5a57602d7a24",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5861,7 +5878,7 @@
   },
   "R21.12": {
     "status": "tested",
-    "hash": "12aec7717868",
+    "hash": "a3a6ae19bd22",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5871,7 +5888,7 @@
   },
   "R21.13": {
     "status": "tested",
-    "hash": "e9cf6eedce9e",
+    "hash": "12aec7717868",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5881,7 +5898,7 @@
   },
   "R21.14": {
     "status": "tested",
-    "hash": "ba10dc1c9419",
+    "hash": "e9cf6eedce9e",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5891,7 +5908,7 @@
   },
   "R21.15": {
     "status": "tested",
-    "hash": "5fe2c0880cc9",
+    "hash": "ba10dc1c9419",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5901,7 +5918,7 @@
   },
   "R21.16": {
     "status": "tested",
-    "hash": "6e6bd9cb4803",
+    "hash": "5fe2c0880cc9",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5911,7 +5928,7 @@
   },
   "R21.17": {
     "status": "tested",
-    "hash": "96f65d9a1fd2",
+    "hash": "6e6bd9cb4803",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5921,7 +5938,7 @@
   },
   "R21.18": {
     "status": "tested",
-    "hash": "5d125ed9a8c1",
+    "hash": "96f65d9a1fd2",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5931,7 +5948,7 @@
   },
   "R21.19": {
     "status": "tested",
-    "hash": "b2477cdc6558",
+    "hash": "5d125ed9a8c1",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5941,7 +5958,7 @@
   },
   "R21.20": {
     "status": "tested",
-    "hash": "8e9a1550410b",
+    "hash": "b2477cdc6558",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5951,7 +5968,7 @@
   },
   "R21.21": {
     "status": "tested",
-    "hash": "f1f1e61a6d6c",
+    "hash": "8e9a1550410b",
     "evidence": [
       "tests/integration/control-clocks.test.ts",
       "tests/integration/modularity.test.ts",
@@ -5960,11 +5977,21 @@
     ]
   },
   "R21.22": {
+    "status": "tested",
+    "hash": "f1f1e61a6d6c",
+    "evidence": [
+      "tests/integration/control-clocks.test.ts",
+      "tests/integration/modularity.test.ts",
+      "tests/integration/standard-chess.test.ts",
+      "tests/integration/systems.test.ts"
+    ]
+  },
+  "R21.23": {
     "status": "implemented",
     "hash": "1a8f2e838014",
     "note": "Engine requests from rules (requestBotMove) decide actions in automated phases."
   },
-  "R21.23": {
+  "R21.24": {
     "status": "tested",
     "hash": "c5dd5b349b5b",
     "evidence": [
@@ -5974,7 +6001,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.24": {
+  "R21.25": {
     "status": "tested",
     "hash": "213b6772bdbf",
     "evidence": [
@@ -5984,7 +6011,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.25": {
+  "R21.26": {
     "status": "tested",
     "hash": "bd5c5e2ee504",
     "evidence": [
@@ -5994,7 +6021,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.26": {
+  "R21.27": {
     "status": "tested",
     "hash": "65922651ddd4",
     "evidence": [
@@ -6004,7 +6031,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.27": {
+  "R21.28": {
     "status": "tested",
     "hash": "30ac359ad854",
     "evidence": [
@@ -6014,7 +6041,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.28": {
+  "R21.29": {
     "status": "tested",
     "hash": "e7afb199c7d9",
     "evidence": [
@@ -6024,7 +6051,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.29": {
+  "R21.30": {
     "status": "tested",
     "hash": "fc4ec9a258ed",
     "evidence": [
@@ -6034,7 +6061,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.30": {
+  "R21.31": {
     "status": "tested",
     "hash": "6aaaa3710e78",
     "evidence": [
@@ -6044,7 +6071,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.31": {
+  "R21.32": {
     "status": "tested",
     "hash": "51fd5f7dd48b",
     "evidence": [
@@ -6054,7 +6081,7 @@
       "tests/integration/systems.test.ts"
     ]
   },
-  "R21.32": {
+  "R21.33": {
     "status": "tested",
     "hash": "ab3ed8e1dca6",
     "evidence": [
@@ -7231,6 +7258,16 @@
     ]
   },
   "R26.11": {
+    "status": "tested",
+    "hash": "02e92cd19912",
+    "evidence": [
+      "src/engines/compat.ts",
+      "src/engines/fairy.ts",
+      "src/engines/uci.ts",
+      "tests/integration/engines.test.ts"
+    ]
+  },
+  "R26.12": {
     "status": "implemented",
     "hash": "722ccb2073af",
     "note": "requestBotMove lets rules hand a decision to the analysis engine (engine-controlled phases); exercised through the same request path as the tested requestEvaluation.",
@@ -7239,7 +7276,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.12": {
+  "R26.13": {
     "status": "tested",
     "hash": "1b51b0a56101",
     "evidence": [
@@ -7251,7 +7288,7 @@
     ],
     "note": "Stockfish 19 lite and Fairy-Stockfish (WebAssembly) over UCI: Web Workers in browser/Electron, worker threads / in-process in Node."
   },
-  "R26.13": {
+  "R26.14": {
     "status": "tested",
     "hash": "a6491ad49b6d",
     "evidence": [
@@ -7263,7 +7300,7 @@
     ],
     "note": "Stockfish 19 lite and Fairy-Stockfish (WebAssembly) over UCI: Web Workers in browser/Electron, worker threads / in-process in Node."
   },
-  "R26.14": {
+  "R26.15": {
     "status": "tested",
     "hash": "4b27c5fcd4fe",
     "evidence": [
@@ -7273,7 +7310,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.15": {
+  "R26.16": {
     "status": "tested",
     "hash": "e33ec7ce150c",
     "evidence": [
@@ -7283,7 +7320,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.16": {
+  "R26.17": {
     "status": "tested",
     "hash": "8f737382f292",
     "evidence": [
@@ -7293,7 +7330,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.17": {
+  "R26.18": {
     "status": "tested",
     "hash": "2097f9f5fa4a",
     "evidence": [
@@ -7304,7 +7341,7 @@
     ],
     "note": "Compatibility is declared per engine (gamemodes/rulesets/boards/pieces/FEN) and checked against the live session."
   },
-  "R26.18": {
+  "R26.19": {
     "status": "tested",
     "hash": "a7a3b52a2250",
     "evidence": [
@@ -7314,7 +7351,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.19": {
+  "R26.20": {
     "status": "tested",
     "hash": "8f04a4679422",
     "evidence": [
@@ -7324,7 +7361,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.20": {
+  "R26.21": {
     "status": "tested",
     "hash": "ec475fc5b3ad",
     "evidence": [
@@ -7334,7 +7371,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.21": {
+  "R26.22": {
     "status": "tested",
     "hash": "3bd29e31b1c8",
     "evidence": [
@@ -7344,7 +7381,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.22": {
+  "R26.23": {
     "status": "tested",
     "hash": "457a4bd95d7b",
     "evidence": [
@@ -7354,7 +7391,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.23": {
+  "R26.24": {
     "status": "tested",
     "hash": "aeb42e98c387",
     "evidence": [
@@ -7364,7 +7401,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.24": {
+  "R26.25": {
     "status": "tested",
     "hash": "5fcae58f5d55",
     "evidence": [
@@ -7374,7 +7411,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.25": {
+  "R26.26": {
     "status": "tested",
     "hash": "5b4dbdd310f5",
     "note": "Fairy-Stockfish: full, partial (approximations listed; suggestions validated; built-in fallback) or unsupported per gamemode.",
@@ -7386,7 +7423,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.26": {
+  "R26.27": {
     "status": "tested",
     "hash": "5630af4cad11",
     "evidence": [
@@ -7396,7 +7433,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.27": {
+  "R26.28": {
     "status": "tested",
     "hash": "d30f36a5dcff",
     "evidence": [
@@ -7406,7 +7443,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.28": {
+  "R26.29": {
     "status": "tested",
     "hash": "fa75eccf9531",
     "note": "Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective).",
@@ -7416,7 +7453,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.29": {
+  "R26.30": {
     "status": "tested",
     "hash": "4ce4755fdcc3",
     "evidence": [
@@ -7426,7 +7463,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.30": {
+  "R26.31": {
     "status": "tested",
     "hash": "64e2d90ea969",
     "evidence": [
@@ -7436,7 +7473,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.31": {
+  "R26.32": {
     "status": "tested",
     "hash": "0da946c0976e",
     "note": "Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective).",
@@ -7446,7 +7483,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.32": {
+  "R26.33": {
     "status": "tested",
     "hash": "609530b05d88",
     "evidence": [
@@ -7456,7 +7493,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.33": {
+  "R26.34": {
     "status": "tested",
     "hash": "700961f3f618",
     "note": "Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective).",
@@ -7466,7 +7503,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.34": {
+  "R26.35": {
     "status": "tested",
     "hash": "ecbbe4b6a19c",
     "evidence": [
@@ -7476,7 +7513,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.35": {
+  "R26.36": {
     "status": "tested",
     "hash": "e318a0707250",
     "evidence": [
@@ -7486,7 +7523,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.36": {
+  "R26.37": {
     "status": "tested",
     "hash": "825af8bf8d5f",
     "evidence": [
@@ -7496,7 +7533,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.37": {
+  "R26.38": {
     "status": "tested",
     "hash": "23507ed38cb2",
     "evidence": [
@@ -7506,7 +7543,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.38": {
+  "R26.39": {
     "status": "implemented",
     "hash": "0b865b272063",
     "note": "MCTS mode re-seeds the game RNG per iteration, sampling random rule outcomes (stochastic search). Full expectiminimax over explicit chance nodes is not implemented (rules do not expose chance nodes to the search).",
@@ -7515,7 +7552,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.39": {
+  "R26.40": {
     "status": "implemented",
     "hash": "359aeff99649",
     "note": "Paranoid multiplayer search: every other player is treated as an opponent (alpha-beta and MCTS).",
@@ -7524,7 +7561,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.40": {
+  "R26.41": {
     "status": "tested",
     "hash": "1ee265f01d43",
     "note": "Built-in engine heuristics.algorithm = \"mcts\" (UCT with playouts); example profile examples:bot_profile/monte_carlo.",
@@ -7534,7 +7571,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.41": {
+  "R26.42": {
     "status": "tested",
     "hash": "fd6def9c0d3d",
     "note": "Heuristics are engine data (material, centrality, mobility, threats, safety, quiescence, tagWeights, objective).",
@@ -7544,7 +7581,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.42": {
+  "R26.43": {
     "status": "tested",
     "hash": "cc0e64249830",
     "evidence": [
@@ -7554,7 +7591,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.43": {
+  "R26.44": {
     "status": "tested",
     "hash": "8199d7d03535",
     "evidence": [
@@ -7564,7 +7601,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.44": {
+  "R26.45": {
     "status": "tested",
     "hash": "895401aa047c",
     "evidence": [
@@ -7574,7 +7611,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.45": {
+  "R26.46": {
     "status": "tested",
     "hash": "94b4e202dffa",
     "evidence": [
@@ -7584,7 +7621,7 @@
       "e2e/patch-5d.spec.ts"
     ]
   },
-  "R26.46": {
+  "R26.47": {
     "status": "tested",
     "hash": "a36a92bf9234",
     "evidence": [
@@ -7925,10 +7962,11 @@
   },
   "R27.43": {
     "status": "tested",
-    "hash": "d59fcb5eed84",
+    "hash": "ebf8112b8705",
     "evidence": [
       "content/builtin/standard/engines/stockfish.json",
-      "content/builtin/standard/engines/fairy_stockfish.json",
+      "src/engines/bots.ts",
+      "src/ui/screens.tsx",
       "tests/integration/engines.test.ts"
     ]
   },
@@ -13963,11 +14001,59 @@
     "hash": "6d19d613c3f0"
   },
   "R42.77": {
+    "status": "not_started",
+    "hash": "410268a432bc",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.78": {
+    "status": "not_started",
+    "hash": "42def7b4a92c",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.79": {
+    "status": "not_started",
+    "hash": "a63809023f54",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.80": {
+    "status": "not_started",
+    "hash": "061630905c22",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.81": {
+    "status": "not_started",
+    "hash": "9202181190d8",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.82": {
+    "status": "not_started",
+    "hash": "4d825306799e",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.83": {
+    "status": "not_started",
+    "hash": "8bd789facce4",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.84": {
+    "status": "not_started",
+    "hash": "675d181c36ad",
+    "evidence": [],
+    "note": "Phase 7B (planned, not started)."
+  },
+  "R42.85": {
     "status": "implemented",
     "hash": "cec8d23c2e97",
     "note": "`npm run check`, `npm run demo`."
   },
-  "R42.78": {
+  "R42.86": {
     "status": "implemented",
     "hash": "3358addf811c",
     "note": "Statuses in PROGRESS.md count only verified functionality."

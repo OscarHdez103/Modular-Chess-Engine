@@ -5,7 +5,7 @@
  */
 import type { JsonObject } from "../core/json.js";
 import type { GameSession } from "../session/session.js";
-import { translateFairy } from "./fairy.js";
+import { translateFairy, turnOrderFit } from "./fairy.js";
 
 export interface Compatibility {
   ok: boolean;
@@ -32,7 +32,13 @@ export function engineCompatibility(engine: JsonObject, session: GameSession): C
   if (((gm.triggers ?? []) as unknown[]).length) reasons.push("the gamemode adds its own triggers");
   if (((gm.abilityGrants ?? []) as unknown[]).length) reasons.push("the gamemode has abilities");
   if (((world.startingBoard.initialEffects ?? []) as unknown[]).length) reasons.push("the starting position has effects");
-  if (String(gm.control) !== "standard:control/alternating_turns") reasons.push("the turn order is not simple alternation");
+  const approximations: string[] = [];
+  if (String(gm.control) !== "standard:control/alternating_turns") {
+    // Only who moves next differs (e.g. Marseillais): every position is still a position of these rules.
+    const t = session.state.playerOrder.length === 2 ? turnOrderFit(world.snapshot.definitions[String(gm.control)] as JsonObject) : "other";
+    if (t === "other") reasons.push("the turn order is not simple alternation");
+    else if (t) approximations.push(t);
+  }
   if (c.gamemodes && !c.gamemodes.includes(String(gm.id))) reasons.push(`not made for gamemode "${String(gm.name ?? gm.id)}"`);
   if (c.rulesets) {
     const used = [...((gm.rulesets ?? []) as string[])].sort();
@@ -46,5 +52,6 @@ export function engineCompatibility(engine: JsonObject, session: GameSession): C
   }
   if (c.requiresFen && session.currentFen() === null) reasons.push("the position cannot be written as FEN");
   if (!c.gamemodes && !c.rulesets && !c.boards && !c.pieceTypes && !c.requiresFen) reasons.push("the engine declares no compatible rules");
-  return { ok: reasons.length === 0, level: reasons.length ? "none" : "full", reasons, approximations: [] };
+  if (approximations.length && (gm.engineCompatibility as { allowPartial?: boolean } | undefined)?.allowPartial === false) reasons.push(...approximations.map((a) => `${a} (partial compatibility is disabled for this gamemode)`));
+  return { ok: reasons.length === 0, level: reasons.length ? "none" : approximations.length ? "partial" : "full", reasons, approximations: reasons.length ? [] : approximations };
 }

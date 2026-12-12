@@ -730,3 +730,11 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .player-bar .who-icon { width: 34px; height: 34px; border-radius: 6px; font-size: 22px; }
 .player-bar .who-icon img, .player-bar .who-icon svg { width: 100%; height: 100%; object-fit: cover; }
 .player-bar .who .strength-tag { font-weight: 500; }
+
+/* Editor: how a piece looks */
+.ed-look { display: flex; flex-direction: column; gap: 10px; }
+.ed-look-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.ed-look-mode { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
+.ed-look-mode.on { border-color: var(--accent); background: rgba(129,182,76,.08); }
+.ed-look-mode > span { display: flex; flex-direction: column; gap: 2px; }
+.ed-look-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }

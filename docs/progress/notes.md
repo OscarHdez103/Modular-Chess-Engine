@@ -1,5 +1,16 @@
 ## Current phase
 
+**Phase 7A — started 2026-12-12 (Phase 7B planned, not started).** Phase 7 is split: 7A
+(modularity verification and polish, in progress) and 7B (AI-assisted pack authoring through a
+generated reference + validator — the option chosen — and animated main-screen games; planned
+only, requirements R42.77–R42.84 not started). Delivered in 7A so far: UCI engines play
+turn-order variants (Marseillais, random order) move by move with safe FENs; `turnLike` for
+symmetry-aware movement conditions (guide §3); the piece-look editor (built-in shape / one image /
+an image per player, with import); rematches that keep random sides; full strength shown as
+`3190+`/`2850+` and an Elo slider that reaches its ends; engine matches watchable and reviewable;
+analysis-engine choice; profile pictures from phones; editor deep search and hidden packs; `amend`
+rule entries; player bars with picture, name and (Elo).
+
 **Connection service (2026-12-11):** `worker/` on Cloudflare Workers free plan — connection
 only, no game hosting (the static web-app hosting that was briefly published was removed at the
 user's request): Durable Object signalling per code hash and a TURN pass endpoint that only issues
@@ -367,3 +378,11 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - Stockfish/Fairy-Stockfish: no offered Elo above the native UCI_Elo range (3190 / 2850); the next step is Max (no limit).
 - Profile pictures: `pickFile` keeps its input in the page (mobile browsers dropped detached inputs), accepts `image/*`; `imageToAvatar` decodes with createImageBitmap (orientation, large photos) and always reduces to 128×128 PNG; the Library's profile editor used the raw file (failed over 150 KB) and now uses it too.
 - Editor pack hiding: eye icon in its own column (no overlap).
+
+## Phase 7A start (2026-12-12)
+- Bot strength: full strength badge = offered top + "+" (`eloBadge`); Elo slider step 10 so it reaches the top (3190 was unreachable with step 50).
+- Rematch: `PlayConfig.randomSides` (base controllers, seats, side names) + `rematchConfig` (draws sides again); Rematch / New game… in the result dialog and side panel (Rematch only once a game is over); setup restores random sides. Online hosts: rematch follows "random seats every game" ("same" mode lets the start shuffle).
+- Engines and turn order: `turnOrderFit` (fairy.ts) — controls that only change who moves next are partial approximations for Stockfish and Fairy-Stockfish; `uciSafeFen` drops an en-passant square the mover cannot use; positions with the waiting player in check are refused (the fallback engine plays them). Fairy translation ignores a king-capture trigger when kings are royal (standard victory now includes it).
+- `turnLike` expression operator + movement `when` description; guide section with a xiangqi-horse example; test compares a leap+condition horse with the path Horse.
+- `PieceLookEditor` card in the piece editor (writes appearance.glyph / asset / assetsByColor).
+- Phase 7B recorded in PROJECT_SPEC §42 and ROADMAP (not started).

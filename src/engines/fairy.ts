@@ -51,6 +51,25 @@ const STANDARD: Record<string, string> = {
 };
 
 /** Rule entries with an exact Fairy-Stockfish meaning (by key and type). */
+/**
+ * How an engine that plays one move of a position at a time fits a control definition:
+ * null = plain alternation; a text = only who moves next differs (several moves per turn, an order
+ * of turns, a random order), which an engine can follow move by move — each position is sent with
+ * the player to move, so it plans each move as if the turn ended after it; "other" = phases or
+ * mechanics it cannot follow.
+ */
+export function turnOrderFit(c: JsonObject): string | null | "other" {
+  const meta = ["schemaVersion", "id", "name", "description", "author", "tags", "license", "version", "comment", "icon", "extends"];
+  const order = ["initialPlayer", "actionsPerTurn", "phases", "skipEliminated", "turnOrder", "orderMode"];
+  const phases = (c.phases ?? []) as JsonObject[];
+  if (Object.keys(c).some((k) => !meta.includes(k) && !order.includes(k))) return "other";
+  if (phases.length > 1 || phases.some((ph) => Object.keys(ph).some((k) => k !== "id" && k !== "permits"))) return "other";
+  const several = c.actionsPerTurn !== undefined && c.actionsPerTurn !== 1;
+  const reordered = c.orderMode !== undefined && c.orderMode !== "sequential";
+  if (!several && !reordered) return null;
+  return several ? "several moves per turn: the engine plans each move as if the turn ended after it" : "the turn order is not plain alternation: the engine plans each move as if the opponent moved next";
+}
+
 const KNOWN_RULES: Record<string, string> = {
   position_key: "positionKey",
   resignation: "triggers",
@@ -243,11 +262,9 @@ function translate(session: GameSession): FairyResult {
   const state = session.state;
   if (state.playerOrder.length !== 2) reasons.push("Fairy-Stockfish plays two-player games only");
   {
-    // One action per turn, players alternating (any control definition with that shape).
-    const c = w.def(String(gm.control));
-    const plain = ["schemaVersion", "id", "name", "description", "author", "tags", "license", "version", "initialPlayer", "actionsPerTurn", "phases", "skipEliminated", "comment"];
-    const phases = (c.phases ?? []) as JsonObject[];
-    if (Object.keys(c).some((k) => !plain.includes(k)) || Number(c.actionsPerTurn ?? 1) !== 1 || phases.length > 1 || phases.some((ph) => Object.keys(ph).some((k) => k !== "id" && k !== "permits"))) reasons.push("the turn order is not simple alternation");
+    const t = turnOrderFit(w.def(String(gm.control)));
+    if (t === "other") reasons.push("the turn order is not simple alternation");
+    else if (t) approx.push(t);
   }
   if (((gm.triggers ?? []) as unknown[]).length) approx.push("the gamemode's own triggers are ignored");
   if (((gm.abilityGrants ?? []) as unknown[]).length) approx.push("abilities are not considered");
@@ -324,6 +341,8 @@ function translate(session: GameSession): FairyResult {
     }
   }
   if (!kingRoyal && !extinction) reasons.push("without royal safety the game needs a king-capture rule");
+  // With royal safety a king can never be captured, so a king-capture rule changes nothing.
+  if (kingRoyal) extinction = false;
   if (Object.keys(w.snapshot.definitions).some((id) => id.includes(":effect/"))) approx.push("effects are ignored");
 
   // Pieces.

@@ -8,7 +8,7 @@ import { Runtime } from "../runtime/bootstrap.js";
 import { GameController } from "./controller.js";
 import { GameScreen } from "./GameScreen.js";
 import { MatchScreen } from "./MatchScreen.js";
-import { DocsScreen, MainMenu, PacksScreen, PlaySetup, SettingsPanel, type PlayConfig } from "./screens.js";
+import { DocsScreen, MainMenu, PacksScreen, PlaySetup, rematchConfig, SettingsPanel, type PlayConfig } from "./screens.js";
 import { effectiveAssistance, gameOptionsOf, normalizeGameOptions } from "../session/options.js";
 import { DEFAULT_SETTINGS, normaliseSettings, type PlatformServices, type Settings } from "./settings.js";
 import { SoundPlayer } from "./sound.js";
@@ -665,8 +665,21 @@ export function App({ platform }: { platform: PlatformServices }) {
             const humans = ctl.session.state.playerOrder.filter((x) => !ctl.isBot(x));
             return me && humans.length === 1 && humans[0] === pid ? { name: me.name, avatar: me.avatar } : null;
           }}
-          onRematch={isNetGame ? (peer!.host ? () => { try { peer!.host!.rematch("swap"); } catch (e) { setError((e as Error).message); } } : null) : () => { ctl.setBotsPaused(true); if (testing && config) start(config, testing); else setScreen("setup"); }}
-          rematchLabel={isNetGame ? "Rematch (swap seats)" : undefined}
+          onRematch={
+            isNetGame
+              ? peer!.host
+                ? () => {
+                    // Random seats every game: rematches draw seats again (the host shuffles on start).
+                    try { peer!.host!.rematch(peer!.host!.view().settings.shuffleEachGame ? "same" : "swap"); } catch (e) { setError((e as Error).message); }
+                  }
+                : null
+              : config
+                ? () => { ctl.setBotsPaused(true); start(testing ? config : rematchConfig(config, registry), testing ?? undefined); }
+                : null
+          }
+          rematchLabel={isNetGame ? (peer?.host?.view().settings.shuffleEachGame ? "Rematch (random seats)" : "Rematch (swap seats)") : config?.randomSides ? "Rematch (random sides)" : "Rematch"}
+          rematchAnytime={isNetGame && !!peer?.host}
+          onNewGame={isNetGame || testing ? null : () => { ctl.setBotsPaused(true); setScreen("setup"); }}
           sidePanel={isNetGame ? <NetChat peer={peer!} key={netGame} /> : undefined}
           notices={noticeList}
           onSave={testing || isNetGame ? null : async (name) => {

@@ -36,9 +36,12 @@ own legal actions, and a move that is not legal is rejected, never played.
 
 **New game → Players:** choose 👤 Human or a bot for each side. Engines (Stockfish,
 Fairy-Stockfish, Built-in engine), challenge bots and casual bots are grouped in the list.
+🎲 **Random sides** draws who plays which side when the game starts. When a game is over,
+**Rematch** starts the same game again (with random sides, drawn again) and **New game…** returns
+to the setup with every choice kept, random sides included.
 
 * **Stockfish / Fairy-Stockfish:** a **target Elo** from 0 up to the engine's own top rating
-  (Stockfish 3190, Fairy-Stockfish 2850; slider in steps of 50, or type an exact value) and a
+  (Stockfish 3190, Fairy-Stockfish 2850; slider in steps of 10, or type an exact value) and a
   **Max** switch: the engine with no strength limit at all (its full strength, which has no number
   of its own — far above the top rating). Ratings are labelled by how they are realised:
   * **native** — inside the engine's own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850)
@@ -179,6 +182,12 @@ and the original classical book second; both are unchanged files. In *Play → A
 "Gamemode default", any listed book or "No opening book" for the game's bots. Books apply to the
 "best move" strategy and to profiles that name books.
 
+**Turn-order variants.** Gamemodes whose rules are an engine's own but where a player may move
+twice (Marseillais) or the order changes (random order) are played by Stockfish and Fairy-Stockfish
+as an *approximation*, move by move: each position is sent with the player to move, so the engine
+plans each move as if the turn ended after it. A position no engine accepts (the waiting player in
+check) is answered by the built-in engine.
+
 Analysis uses the strongest compatible engine at full strength (Stockfish → Fairy-Stockfish →
 built-in) by default, independently of any bot's level. The engine name above the engine lines is a
 menu: pick any engine that can analyse the game ("approximate" when it only partly understands the
@@ -187,8 +196,8 @@ rules) or *Auto* again; the choice is remembered. Games whose rules ask the engi
 
 **Player bars** show the side (colour), then who plays it: a square picture (your profile picture,
 or the bot's icon — give a bot profile an image by setting its icon to an image asset in the
-editor), the name and, for bots, the Elo in brackets: `(1500)` native, `(≈800)` estimated, `(Max)`
-full strength.
+editor), the name and, for bots, the Elo in brackets: `(1500)` native, `(≈800)` estimated,
+`(3190+)` full strength (the engine's top rating, "+": full strength has no measured rating).
 
 **Engine matches** (main menu): pick a gamemode, two bots with strengths, the number of games and
 a move limit; sides alternate; results, scores, wins as first player, endings and average length

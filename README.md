@@ -15,7 +15,9 @@ saved automatically and by name, resumed with **Continue**, replayed, commented,
 imported/exported (game files, PGN, FEN) and content packs are shared as `.mcpack` archives, with
 local profiles and statistics (Phase 6A; `docs/guides/saves-and-sharing.md`). **Play with
 friends** hosts a private lobby on your computer that friends join with the lobby code — no
-server or account (Phase 6; `docs/guides/multiplayer.md`). See `PROGRESS.md`.
+server or account (Phase 6; `docs/guides/multiplayer.md`). **Phase 7A** (verification and polish)
+is in progress; Phase 7B (AI pack authoring with a generated reference and validator, animated
+main-screen games) is planned. See `PROGRESS.md` and `ROADMAP.md`.
 
 ## Playing against the computer
 

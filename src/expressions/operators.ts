@@ -827,6 +827,32 @@ export const CORE_OPERATORS: OperatorSpec[] = [
     },
   },
   {
+    op: "turnLike", category: "board", purity: "pure",
+    description:
+      "Turns `vector` the same way `like` was turned into `into` (one of the 8 board rotations/reflections). With a symmetric movement rule, $vector is the move actually being made, so this finds squares relative to the direction of movement — e.g. the square a xiangqi horse needs empty: offset($origin, turnLike([0, 1], like: [1, 2], into: $vector)) for a leap written as [1, 2]. Null if `into` is not a rotation/reflection of `like`.",
+    params: {
+      vector: { kind: "expr", type: T.coordinate, required: true, description: "The vector to turn, written in the same frame as `like` (e.g. [0, 1])." },
+      like: { kind: "expr", type: T.coordinate, required: true, description: "The vector as written in the rule (e.g. [1, 2])." },
+      into: { kind: "expr", type: T.coordinate, required: true, description: "What it became for this move (usually $vector)." },
+    },
+    result: () => T.nullable(T.coordinate),
+    evaluate: (api) => {
+      const [vx, vy] = toCoord(api, api.arg("vector"), "vector");
+      const [lx, ly] = toCoord(api, api.arg("like"), "like");
+      const [ix, iy] = toCoord(api, api.arg("into"), "into");
+      // The 8 symmetries of the square grid, rotations first.
+      const turns: ((x: number, y: number) => [number, number])[] = [
+        (x, y) => [x, y], (x, y) => [-y, x], (x, y) => [-x, -y], (x, y) => [y, -x],
+        (x, y) => [-x, y], (x, y) => [x, -y], (x, y) => [y, x], (x, y) => [-y, -x],
+      ];
+      for (const t of turns) {
+        const [a, b] = t(lx, ly);
+        if (a === ix && b === iy) return t(vx, vy);
+      }
+      return null;
+    },
+  },
+  {
     op: "distance", category: "board", purity: "pure", description: "Distance between two cells/coordinates (geometric, ignoring wrapping).",
     params: {
       from: { kind: "expr", type: T.union(T.cell, T.coordinate), required: true, description: "First cell or coordinate." },

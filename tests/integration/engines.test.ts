@@ -67,6 +67,25 @@ describe("compatibility (data-driven)", () => {
     for (const g of ["standard:gamemode/classic", KING_CAPTURE, "examples:gamemode/reserve_freeze", "examples:gamemode/cannons_horses"]) expect(engineCompatibility(gen, await game(g)).ok).toBe(true);
   });
 
+  it("variants that only change who moves next (Marseillais, random order): Stockfish and Fairy-Stockfish play them move by move", async () => {
+    for (const e of ["standard:engine/stockfish", "standard:engine/fairy_stockfish"]) {
+      for (const g of ["examples:gamemode/marseillais", "examples:gamemode/random_order"]) {
+        const c = engineCompatibility(await def(e), await game(g));
+        expect([c.ok, c.level], `${e} ${g}`).toEqual([true, "partial"]);
+        expect(c.approximations.join()).toMatch(/as if/);
+      }
+    }
+    // A real double-move turn: both moves of Black's turn come from Stockfish and are legal.
+    const s = await game("examples:gamemode/marseillais");
+    play(s, "e4");
+    for (let i = 0; i < 4; i++) {
+      const r = await (await sf()).analyse(req(s, { limits: { depth: 6 } }));
+      expect(s.legalActions().some((a) => a.key === r.ranked[0]!.key)).toBe(true);
+      expect(s.submit(r.ranked[0]!.key).ok).toBe(true);
+    }
+    expect(s.state.history.actions.length).toBe(5);
+  });
+
   it("custom pieces: ghost rooks (pass-through) are refused by both Stockfish builds, played by the built-in engine", async () => {
     const r = await withCustom();
     const s = r.createSession("custom_gr:gamemode/ghost_rooks", { seed: "g" });

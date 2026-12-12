@@ -4,6 +4,7 @@
  * Reload, Undo, Redo, Validate, Test and Play. Built-in content is read-only and can be duplicated
  * into the user's packs.
  */
+import { PieceLookEditor } from "./PieceLookEditor.js";
 import { hiddenPacks, hiddenPacksVersion, onHiddenPacks, suggestable } from "./hidden-packs.js";
 import { BackButton } from "../BackButton.js";
 import { closeAllPopovers } from "./Popover.js";
@@ -693,6 +694,11 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
   );
   /** Kind-specific visual editors: they replace the generic card of the fields they handle. */
   const special: Record<string, ReactNode> = {};
+  if (v && kind === "piece") {
+    const players = ws.registry.list("player").map((e) => ws.registry.get(e.id) as JsonObject | undefined).filter((p): p is JsonObject => !!p);
+    const keys = [...new Map(players.slice(0, 8).map((p) => [String(p.playerId ?? String(p.id).split("/").pop()), String(p.name ?? p.id)])).entries()].map(([key, name]) => ({ key, name }));
+    special.pieceLook = card("pieceLook", "How the piece looks", "🎨", <PieceLookEditor value={v} onChange={set} ctx={ctx} players={keys.length ? keys : [{ key: "white", name: "White" }, { key: "black", name: "Black" }]} />, "A built-in shape, one image, or an image per player.");
+  }
   if (v && kind === "piece") special.movementRules = card("movementRules", "Movement", "♞", <MovementEditor value={(v.movementRules ?? []) as JsonValue[]} onChange={(n) => set({ ...v, movementRules: n })} ctx={ctx} schema={schema!} />, "How the piece moves and captures.");
   if (v && kind === "board") special.dimensions = card("board", "Board", "▦", <BoardEditor value={v} onChange={set} ctx={ctx} />, "Paint cells, regions, terrain and portals.");
   if (v && kind === "starting_board") special.pieces = card("pieces", "Position", "⊞", <PositionEditor value={v} onChange={set} ctx={ctx} saved={saved} />, "Drag pieces from the palette; right-click removes.");

@@ -7,7 +7,7 @@ import { runMatch, type MatchGame, type MatchStats } from "../engines/batch.js";
 import type { Runtime } from "../runtime/bootstrap.js";
 import type { GameSession } from "../session/session.js";
 import { botAvailability, botLabel, botProfiles, createSeats, strengthControl, strengthOf, type BotChoice, type EnginePlatform, type EngineResources } from "./bots.js";
-import { botSettings } from "../engines/bots.js";
+import { botSettings, eloBadge } from "../engines/bots.js";
 import type { JsonObject } from "../core/json.js";
 import type { Person } from "./GameScreen.js";
 
@@ -54,7 +54,7 @@ export function MatchScreen({ runtime, registry, platform, resources, onBack, re
     const profile = registry.get(c.profile) as JsonObject | undefined;
     const engine = registry.get(String(profile?.engine ?? "")) as JsonObject | undefined;
     const st = profile && engine && profile.adjustable !== false ? botSettings(engine, profile, strengthOf(c)) : null;
-    const elo = !st ? "" : st.maxStrength ? "Max" : st.requestedElo !== undefined ? `${st.eloKind === "native" ? "" : "≈"}${st.requestedElo}` : "";
+    const elo = st ? eloBadge(engine, st) : "";
     return { name: String(profile?.name ?? c.profile), icon: profile?.icon ?? engine?.icon ?? "🤖", ...(elo ? { elo } : {}) };
   };
   const [live, setLive] = useState<number | null>(null);
@@ -214,7 +214,7 @@ export function MatchScreen({ runtime, registry, platform, resources, onBack, re
               {sc && (
                 <label className="strength small">
                   Elo
-                  <input type="number" min={sc.min} max={sc.max} step={50} disabled={running} value={b.elo === "max" || b.elo === undefined ? "" : b.elo} placeholder="max" onChange={(e) => set({ ...b, elo: e.target.value ? Number(e.target.value) : "max" })} />
+                  <input type="number" min={sc.min} max={sc.max} step={1} disabled={running} value={b.elo === "max" || b.elo === undefined ? "" : b.elo} placeholder="max" onChange={(e) => set({ ...b, elo: e.target.value ? Number(e.target.value) : "max" })} />
                 </label>
               )}
             </div>

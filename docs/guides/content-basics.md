@@ -168,6 +168,27 @@ bishop that must pass at least one non-royal piece worth less than 5, at most as
 More examples: `examples/pieces/cannon.json` (screens), `ghost_rook.json` (pass-through),
 `horse.json` (blockable path), `skipper.json` (crosses holes), `teleporter.json` (teleport).
 
+**Conditions that follow a rule's symmetry.** A rule written once with `symmetry` produces moves
+in several directions; inside its `when`, `$vector` is the direction of the move being checked
+(absolute `[dx, dy]`, after the symmetry and the player's orientation). To look at a square
+*relative to that direction*, write the vector in the same frame as the rule's own and turn it the
+same way with `turnLike` (`vector`, `like` = the rule's written vector, `into` = `$vector`).
+A xiangqi-style horse as a leap whose first orthogonal square must be empty:
+
+```json
+{ "id": "leap", "type": "leap", "vectors": [[1, 2]], "symmetry": "rotate8",
+  "when": { "type": "cellEmpty",
+            "cell": { "op": "offset", "cell": "$origin",
+                      "vector": { "op": "turnLike", "vector": [0, 1], "like": [1, 2], "into": "$vector" } } } }
+```
+
+For [1, 2] the blocking square is [0, 1] (one step along the long side); for each of the 8 moves
+`turnLike` turns it the way [1, 2] was turned, so the move to the upper right checks the square
+above, the move to the right and up checks the square to the right, and so on. The same pattern
+works for anything checked relative to the move (the square behind the destination, both sides of
+the path…). A `path` rule (`horse.json`) does the plain "these squares must be empty" case without
+a condition. `turnLike` gives null when `into` is not a turned `like`.
+
 ## 4. Boards
 
 ```json
@@ -328,6 +349,14 @@ More examples:
 ```
 
 ## 9. Assets, icons and custom piece art
+
+**In the editor** (no JSON needed): open the piece → **How the piece looks** → choose *Built-in
+shape* (a glyph of the built-in set, recoloured per player), *One image* (the same picture for
+every player; an SVG drawing with `currentColor` is recoloured per player) or *An image per player*
+(e.g. a white and a black picture, like the built-in pieces). **Browse…** opens the image library;
+**Import file…** there copies PNG, JPEG, WebP, GIF or SVG files into your pack and creates the asset
+definitions. The piece overview shows the result for every player. The rest of this section is
+what that writes.
 
 Images are **asset** definitions (kind `asset`, folder `assets/`); other definitions refer to
 them by id. Three steps:

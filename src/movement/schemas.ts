@@ -58,7 +58,7 @@ const common: Record<string, unknown> = {
       easing: { enum: ["ease", "linear", "ease-in", "ease-out", "ease-in-out", "bounce"] },
     },
   },
-  when: { "x-condition": true, "x-context": "movement", description: "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector, $occupant, $rule, $state." },
+  when: { "x-condition": true, "x-context": "movement", description: "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector (this move's direction as an absolute [dx, dy], after symmetry and the player's orientation), $occupant, $rule, $state. To look at squares relative to the direction of movement, turn a vector written like the rule's own with turnLike, e.g. a xiangqi-style block for a leap written [1, 2]: cellEmpty(offset($origin, turnLike([0, 1], like: [1, 2], into: $vector)))." },
   enabledWhen: { "x-condition": true, "x-context": "pieceStatic", description: "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)." },
   tags: { type: "array", items: { type: "string" }, description: 'Labels on generated moves, e.g. "pawn_move", "double_step" (read by rules such as the fifty-move rule).' },
   consumesTurn: { type: "boolean", default: true },

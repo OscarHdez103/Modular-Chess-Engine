@@ -202,6 +202,19 @@ export function approximationFor(engine: JsonObject, elo: number): { targetElo: 
   return { targetElo: plan.targetElo ?? eloRange(engine)!.min, randomness: plan.randomness };
 }
 
+/**
+ * Elo shown for a bot, as on a player card: "1800", "≈900", or for full strength "3190+" (above
+ * the highest rating the engine can be set to; full strength itself has no measured rating).
+ */
+export function eloBadge(engine: JsonObject | undefined, s: BotSettings): string {
+  if (s.maxStrength) {
+    const top = engine ? eloOffered(engine)?.max : undefined;
+    return top !== undefined ? `${top}+` : "";
+  }
+  if (s.requestedElo === undefined) return "";
+  return `${(s.eloKind ?? (s.approximated ? "estimated" : "native")) === "native" ? "" : "≈"}${s.requestedElo}`;
+}
+
 /** Human-readable strength label: "1800 Elo (native)", "≈ 900 Elo (estimated)", "Maximum strength", "Level 6". */
 export function strengthLabel(s: BotSettings): string {
   if (s.maxStrength) return "Maximum strength";

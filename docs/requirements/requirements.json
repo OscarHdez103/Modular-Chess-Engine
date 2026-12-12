@@ -2836,11 +2836,21 @@
     "subsection": null,
     "leadIn": "Create an Assets system for:",
     "kind": "bullet",
-    "text": "Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets (\"Max\" for full strength) whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon.",
-    "hash": "5b3e9f28fd03"
+    "text": "Piece images can be set in the editor without JSON: a built-in shape, one image for every player, or an image per player (e.g. a white and a black picture), imported from files.",
+    "hash": "223e8b18b87a"
   },
   {
     "id": "R9.6",
+    "section": 9,
+    "sectionTitle": "Assets and themes",
+    "subsection": null,
+    "leadIn": "Create an Assets system for:",
+    "kind": "bullet",
+    "text": "Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets (full strength as the engine's top rating followed by \"+\") whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon.",
+    "hash": "91d48f457407"
+  },
+  {
+    "id": "R9.7",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2850,7 +2860,7 @@
     "hash": "0033f169694d"
   },
   {
-    "id": "R9.7",
+    "id": "R9.8",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2860,7 +2870,7 @@
     "hash": "87d379460804"
   },
   {
-    "id": "R9.8",
+    "id": "R9.9",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2870,7 +2880,7 @@
     "hash": "cc7ec80387a8"
   },
   {
-    "id": "R9.9",
+    "id": "R9.10",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2880,7 +2890,7 @@
     "hash": "e1bff94ad8b3"
   },
   {
-    "id": "R9.10",
+    "id": "R9.11",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2890,7 +2900,7 @@
     "hash": "4ed251d6f60b"
   },
   {
-    "id": "R9.11",
+    "id": "R9.12",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2900,7 +2910,7 @@
     "hash": "1bc4208b22a7"
   },
   {
-    "id": "R9.12",
+    "id": "R9.13",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2910,7 +2920,7 @@
     "hash": "bda61da9431a"
   },
   {
-    "id": "R9.13",
+    "id": "R9.14",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2920,7 +2930,7 @@
     "hash": "252650b63e44"
   },
   {
-    "id": "R9.14",
+    "id": "R9.15",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2930,7 +2940,7 @@
     "hash": "8b19757fc959"
   },
   {
-    "id": "R9.15",
+    "id": "R9.16",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2940,7 +2950,7 @@
     "hash": "3228cf6acdd9"
   },
   {
-    "id": "R9.16",
+    "id": "R9.17",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2950,7 +2960,7 @@
     "hash": "7a9dcb8a12cc"
   },
   {
-    "id": "R9.17",
+    "id": "R9.18",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2960,7 +2970,7 @@
     "hash": "b16ca0a6c65d"
   },
   {
-    "id": "R9.18",
+    "id": "R9.19",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2970,7 +2980,7 @@
     "hash": "58951cb33dde"
   },
   {
-    "id": "R9.19",
+    "id": "R9.20",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2980,7 +2990,7 @@
     "hash": "d0649bc034d3"
   },
   {
-    "id": "R9.20",
+    "id": "R9.21",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -2990,7 +3000,7 @@
     "hash": "5eeee669e546"
   },
   {
-    "id": "R9.21",
+    "id": "R9.22",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3000,7 +3010,7 @@
     "hash": "73a74f81e1d2"
   },
   {
-    "id": "R9.22",
+    "id": "R9.23",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3010,7 +3020,7 @@
     "hash": "6a0d1c868d69"
   },
   {
-    "id": "R9.23",
+    "id": "R9.24",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3020,7 +3030,7 @@
     "hash": "a9f615df12b5"
   },
   {
-    "id": "R9.24",
+    "id": "R9.25",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3030,7 +3040,7 @@
     "hash": "a681e3f6a72a"
   },
   {
-    "id": "R9.25",
+    "id": "R9.26",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3040,7 +3050,7 @@
     "hash": "764a4fa3a2a5"
   },
   {
-    "id": "R9.26",
+    "id": "R9.27",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3050,7 +3060,7 @@
     "hash": "b518a9f3b1c7"
   },
   {
-    "id": "R9.27",
+    "id": "R9.28",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3060,7 +3070,7 @@
     "hash": "d010d771448f"
   },
   {
-    "id": "R9.28",
+    "id": "R9.29",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3070,7 +3080,7 @@
     "hash": "8d1c95071609"
   },
   {
-    "id": "R9.29",
+    "id": "R9.30",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3080,7 +3090,7 @@
     "hash": "77686fca3e2b"
   },
   {
-    "id": "R9.30",
+    "id": "R9.31",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3090,7 +3100,7 @@
     "hash": "83dd1b9c98b6"
   },
   {
-    "id": "R9.31",
+    "id": "R9.32",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3100,7 +3110,7 @@
     "hash": "b0938810497e"
   },
   {
-    "id": "R9.32",
+    "id": "R9.33",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3110,7 +3120,7 @@
     "hash": "5f91064a9350"
   },
   {
-    "id": "R9.33",
+    "id": "R9.34",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -3120,7 +3130,7 @@
     "hash": "7936cd8c699c"
   },
   {
-    "id": "R9.34",
+    "id": "R9.35",
     "section": 9,
     "sectionTitle": "Assets and themes",
     "subsection": null,
@@ -4295,12 +4305,22 @@
     "sectionTitle": "Conditions",
     "subsection": null,
     "leadIn": null,
+    "kind": "bullet",
+    "text": "Movement conditions can examine squares relative to the direction of the move being generated, following the rule's symmetry and the player's orientation (e.g. a xiangqi horse's blocking square), documented with an example.",
+    "hash": "93d1e0ccc315"
+  },
+  {
+    "id": "R14.2",
+    "section": 14,
+    "sectionTitle": "Conditions",
+    "subsection": null,
+    "leadIn": null,
     "kind": "paragraph",
     "text": "Conditions are reusable definitions that return a boolean result.",
     "hash": "aba1afc7157e"
   },
   {
-    "id": "R14.2",
+    "id": "R14.3",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4310,7 +4330,7 @@
     "hash": "165b5757fc79"
   },
   {
-    "id": "R14.3",
+    "id": "R14.4",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4320,7 +4340,7 @@
     "hash": "8f818e35ca4b"
   },
   {
-    "id": "R14.4",
+    "id": "R14.5",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4330,7 +4350,7 @@
     "hash": "7fb9fe0723ed"
   },
   {
-    "id": "R14.5",
+    "id": "R14.6",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4340,7 +4360,7 @@
     "hash": "640c5e2a2cf0"
   },
   {
-    "id": "R14.6",
+    "id": "R14.7",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4350,7 +4370,7 @@
     "hash": "86d8dc128931"
   },
   {
-    "id": "R14.7",
+    "id": "R14.8",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4360,7 +4380,7 @@
     "hash": "cb3a6306955b"
   },
   {
-    "id": "R14.8",
+    "id": "R14.9",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4370,7 +4390,7 @@
     "hash": "c1962f1af3b6"
   },
   {
-    "id": "R14.9",
+    "id": "R14.10",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4380,7 +4400,7 @@
     "hash": "33eea6cde86f"
   },
   {
-    "id": "R14.10",
+    "id": "R14.11",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4390,7 +4410,7 @@
     "hash": "46bbed5f99c1"
   },
   {
-    "id": "R14.11",
+    "id": "R14.12",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4400,7 +4420,7 @@
     "hash": "791b80ef9e74"
   },
   {
-    "id": "R14.12",
+    "id": "R14.13",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4410,7 +4430,7 @@
     "hash": "8f24436f6096"
   },
   {
-    "id": "R14.13",
+    "id": "R14.14",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4420,7 +4440,7 @@
     "hash": "ba3c24632792"
   },
   {
-    "id": "R14.14",
+    "id": "R14.15",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4430,7 +4450,7 @@
     "hash": "368a3af672ed"
   },
   {
-    "id": "R14.15",
+    "id": "R14.16",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": null,
@@ -4440,7 +4460,7 @@
     "hash": "c38838b56ac8"
   },
   {
-    "id": "R14.16",
+    "id": "R14.17",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4450,7 +4470,7 @@
     "hash": "b6785ae2b8d6"
   },
   {
-    "id": "R14.17",
+    "id": "R14.18",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4460,7 +4480,7 @@
     "hash": "c5848e4ae2a2"
   },
   {
-    "id": "R14.18",
+    "id": "R14.19",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4470,7 +4490,7 @@
     "hash": "4f1ac6331ed3"
   },
   {
-    "id": "R14.19",
+    "id": "R14.20",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4480,7 +4500,7 @@
     "hash": "e8d2f1c8ec6b"
   },
   {
-    "id": "R14.20",
+    "id": "R14.21",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4490,7 +4510,7 @@
     "hash": "e005644ddfbd"
   },
   {
-    "id": "R14.21",
+    "id": "R14.22",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4500,7 +4520,7 @@
     "hash": "ee2b8a24d312"
   },
   {
-    "id": "R14.22",
+    "id": "R14.23",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4510,7 +4530,7 @@
     "hash": "09f72bd15260"
   },
   {
-    "id": "R14.23",
+    "id": "R14.24",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4520,7 +4540,7 @@
     "hash": "ab4e4abfeaaa"
   },
   {
-    "id": "R14.24",
+    "id": "R14.25",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4530,7 +4550,7 @@
     "hash": "cab90e8b5124"
   },
   {
-    "id": "R14.25",
+    "id": "R14.26",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4540,7 +4560,7 @@
     "hash": "a3c6e2c2d159"
   },
   {
-    "id": "R14.26",
+    "id": "R14.27",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4550,7 +4570,7 @@
     "hash": "9cd4f22f0f2a"
   },
   {
-    "id": "R14.27",
+    "id": "R14.28",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4560,7 +4580,7 @@
     "hash": "42c1d71b6468"
   },
   {
-    "id": "R14.28",
+    "id": "R14.29",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4570,7 +4590,7 @@
     "hash": "376b2ca4a711"
   },
   {
-    "id": "R14.29",
+    "id": "R14.30",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Piece conditions",
@@ -4580,7 +4600,7 @@
     "hash": "e58925af707f"
   },
   {
-    "id": "R14.30",
+    "id": "R14.31",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4590,7 +4610,7 @@
     "hash": "72e1df6c89d4"
   },
   {
-    "id": "R14.31",
+    "id": "R14.32",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4600,7 +4620,7 @@
     "hash": "16fdbc327727"
   },
   {
-    "id": "R14.32",
+    "id": "R14.33",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4610,7 +4630,7 @@
     "hash": "d24a503e074f"
   },
   {
-    "id": "R14.33",
+    "id": "R14.34",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4620,7 +4640,7 @@
     "hash": "373eb019b26c"
   },
   {
-    "id": "R14.34",
+    "id": "R14.35",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4630,7 +4650,7 @@
     "hash": "b11c7e75333f"
   },
   {
-    "id": "R14.35",
+    "id": "R14.36",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4640,7 +4660,7 @@
     "hash": "15d87b0d8ded"
   },
   {
-    "id": "R14.36",
+    "id": "R14.37",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4650,7 +4670,7 @@
     "hash": "3951bf476dfc"
   },
   {
-    "id": "R14.37",
+    "id": "R14.38",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4660,7 +4680,7 @@
     "hash": "60c8ba3931b5"
   },
   {
-    "id": "R14.38",
+    "id": "R14.39",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4670,7 +4690,7 @@
     "hash": "59e4e606f6b0"
   },
   {
-    "id": "R14.39",
+    "id": "R14.40",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4680,7 +4700,7 @@
     "hash": "4f138b9cbfa2"
   },
   {
-    "id": "R14.40",
+    "id": "R14.41",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4690,7 +4710,7 @@
     "hash": "cca515bdc188"
   },
   {
-    "id": "R14.41",
+    "id": "R14.42",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Board conditions",
@@ -4700,7 +4720,7 @@
     "hash": "89c9ea3c993f"
   },
   {
-    "id": "R14.42",
+    "id": "R14.43",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4710,7 +4730,7 @@
     "hash": "8ea8c8d248a7"
   },
   {
-    "id": "R14.43",
+    "id": "R14.44",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4720,7 +4740,7 @@
     "hash": "8116be17bb81"
   },
   {
-    "id": "R14.44",
+    "id": "R14.45",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4730,7 +4750,7 @@
     "hash": "92e9502665a6"
   },
   {
-    "id": "R14.45",
+    "id": "R14.46",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4740,7 +4760,7 @@
     "hash": "e14cfab47d54"
   },
   {
-    "id": "R14.46",
+    "id": "R14.47",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4750,7 +4770,7 @@
     "hash": "3d1c1a39e19f"
   },
   {
-    "id": "R14.47",
+    "id": "R14.48",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4760,7 +4780,7 @@
     "hash": "ed6601c176a9"
   },
   {
-    "id": "R14.48",
+    "id": "R14.49",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4770,7 +4790,7 @@
     "hash": "45c50c400fdf"
   },
   {
-    "id": "R14.49",
+    "id": "R14.50",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4780,7 +4800,7 @@
     "hash": "b7a8c95269bc"
   },
   {
-    "id": "R14.50",
+    "id": "R14.51",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4790,7 +4810,7 @@
     "hash": "a9f6fa487c12"
   },
   {
-    "id": "R14.51",
+    "id": "R14.52",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4800,7 +4820,7 @@
     "hash": "9b2f62a24ead"
   },
   {
-    "id": "R14.52",
+    "id": "R14.53",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4810,7 +4830,7 @@
     "hash": "6626623349d1"
   },
   {
-    "id": "R14.53",
+    "id": "R14.54",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4820,7 +4840,7 @@
     "hash": "977140663c32"
   },
   {
-    "id": "R14.54",
+    "id": "R14.55",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4830,7 +4850,7 @@
     "hash": "212ff7f397c3"
   },
   {
-    "id": "R14.55",
+    "id": "R14.56",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4840,7 +4860,7 @@
     "hash": "0b9979e1d8b2"
   },
   {
-    "id": "R14.56",
+    "id": "R14.57",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4850,7 +4870,7 @@
     "hash": "bd27cafeeda9"
   },
   {
-    "id": "R14.57",
+    "id": "R14.58",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4860,7 +4880,7 @@
     "hash": "0201b7a08dd6"
   },
   {
-    "id": "R14.58",
+    "id": "R14.59",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4870,7 +4890,7 @@
     "hash": "d94f8d778514"
   },
   {
-    "id": "R14.59",
+    "id": "R14.60",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Game conditions",
@@ -4880,7 +4900,7 @@
     "hash": "56543dcb86ab"
   },
   {
-    "id": "R14.60",
+    "id": "R14.61",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4890,7 +4910,7 @@
     "hash": "83892f82e2b1"
   },
   {
-    "id": "R14.61",
+    "id": "R14.62",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4900,7 +4920,7 @@
     "hash": "517fa243ba5b"
   },
   {
-    "id": "R14.62",
+    "id": "R14.63",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4910,7 +4930,7 @@
     "hash": "36e4e238cc35"
   },
   {
-    "id": "R14.63",
+    "id": "R14.64",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4920,7 +4940,7 @@
     "hash": "a2ae2eee7169"
   },
   {
-    "id": "R14.64",
+    "id": "R14.65",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4930,7 +4950,7 @@
     "hash": "b4d75b16dc29"
   },
   {
-    "id": "R14.65",
+    "id": "R14.66",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4940,7 +4960,7 @@
     "hash": "79567d32f00e"
   },
   {
-    "id": "R14.66",
+    "id": "R14.67",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4950,7 +4970,7 @@
     "hash": "ec08640cf1db"
   },
   {
-    "id": "R14.67",
+    "id": "R14.68",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4960,7 +4980,7 @@
     "hash": "11dffcd9ee2a"
   },
   {
-    "id": "R14.68",
+    "id": "R14.69",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4970,7 +4990,7 @@
     "hash": "786be04b455e"
   },
   {
-    "id": "R14.69",
+    "id": "R14.70",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4980,7 +5000,7 @@
     "hash": "232d36c7a9c3"
   },
   {
-    "id": "R14.70",
+    "id": "R14.71",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -4990,7 +5010,7 @@
     "hash": "c00ce6413782"
   },
   {
-    "id": "R14.71",
+    "id": "R14.72",
     "section": 14,
     "sectionTitle": "Conditions",
     "subsection": "Logical and collection conditions",
@@ -7315,12 +7335,22 @@
     "sectionTitle": "Control and game flow",
     "subsection": null,
     "leadIn": null,
+    "kind": "bullet",
+    "text": "A finished local game offers a rematch with the same settings (random sides drawn again when chosen) and a way back to the setup that keeps its choices, random sides included; online hosts get rematches that follow the lobby's seat settings.",
+    "hash": "4106e318f2f2"
+  },
+  {
+    "id": "R21.2",
+    "section": 21,
+    "sectionTitle": "Control and game flow",
+    "subsection": null,
+    "leadIn": null,
     "kind": "paragraph",
     "text": "Control definitions describe how a game progresses.",
     "hash": "8cddd9e4ae02"
   },
   {
-    "id": "R21.2",
+    "id": "R21.3",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7330,7 +7360,7 @@
     "hash": "2b1a3fdb8ede"
   },
   {
-    "id": "R21.3",
+    "id": "R21.4",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7340,7 +7370,7 @@
     "hash": "1adc0f54b019"
   },
   {
-    "id": "R21.4",
+    "id": "R21.5",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7350,7 +7380,7 @@
     "hash": "c3fa021daf4e"
   },
   {
-    "id": "R21.5",
+    "id": "R21.6",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7360,7 +7390,7 @@
     "hash": "407725c0c982"
   },
   {
-    "id": "R21.6",
+    "id": "R21.7",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7370,7 +7400,7 @@
     "hash": "9fefdfe8e25a"
   },
   {
-    "id": "R21.7",
+    "id": "R21.8",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7380,7 +7410,7 @@
     "hash": "d3145ba02df5"
   },
   {
-    "id": "R21.8",
+    "id": "R21.9",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7390,7 +7420,7 @@
     "hash": "bbc96ec44a6f"
   },
   {
-    "id": "R21.9",
+    "id": "R21.10",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7400,7 +7430,7 @@
     "hash": "29c36b5a4250"
   },
   {
-    "id": "R21.10",
+    "id": "R21.11",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7410,7 +7440,7 @@
     "hash": "5a57602d7a24"
   },
   {
-    "id": "R21.11",
+    "id": "R21.12",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7420,7 +7450,7 @@
     "hash": "a3a6ae19bd22"
   },
   {
-    "id": "R21.12",
+    "id": "R21.13",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7430,7 +7460,7 @@
     "hash": "12aec7717868"
   },
   {
-    "id": "R21.13",
+    "id": "R21.14",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7440,7 +7470,7 @@
     "hash": "e9cf6eedce9e"
   },
   {
-    "id": "R21.14",
+    "id": "R21.15",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7450,7 +7480,7 @@
     "hash": "ba10dc1c9419"
   },
   {
-    "id": "R21.15",
+    "id": "R21.16",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7460,7 +7490,7 @@
     "hash": "5fe2c0880cc9"
   },
   {
-    "id": "R21.16",
+    "id": "R21.17",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7470,7 +7500,7 @@
     "hash": "6e6bd9cb4803"
   },
   {
-    "id": "R21.17",
+    "id": "R21.18",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7480,7 +7510,7 @@
     "hash": "96f65d9a1fd2"
   },
   {
-    "id": "R21.18",
+    "id": "R21.19",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7490,7 +7520,7 @@
     "hash": "5d125ed9a8c1"
   },
   {
-    "id": "R21.19",
+    "id": "R21.20",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7500,7 +7530,7 @@
     "hash": "b2477cdc6558"
   },
   {
-    "id": "R21.20",
+    "id": "R21.21",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7510,7 +7540,7 @@
     "hash": "8e9a1550410b"
   },
   {
-    "id": "R21.21",
+    "id": "R21.22",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7520,7 +7550,7 @@
     "hash": "f1f1e61a6d6c"
   },
   {
-    "id": "R21.22",
+    "id": "R21.23",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7530,7 +7560,7 @@
     "hash": "1a8f2e838014"
   },
   {
-    "id": "R21.23",
+    "id": "R21.24",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7540,7 +7570,7 @@
     "hash": "c5dd5b349b5b"
   },
   {
-    "id": "R21.24",
+    "id": "R21.25",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7550,7 +7580,7 @@
     "hash": "213b6772bdbf"
   },
   {
-    "id": "R21.25",
+    "id": "R21.26",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7560,7 +7590,7 @@
     "hash": "bd5c5e2ee504"
   },
   {
-    "id": "R21.26",
+    "id": "R21.27",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7570,7 +7600,7 @@
     "hash": "65922651ddd4"
   },
   {
-    "id": "R21.27",
+    "id": "R21.28",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7580,7 +7610,7 @@
     "hash": "30ac359ad854"
   },
   {
-    "id": "R21.28",
+    "id": "R21.29",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7590,7 +7620,7 @@
     "hash": "e7afb199c7d9"
   },
   {
-    "id": "R21.29",
+    "id": "R21.30",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7600,7 +7630,7 @@
     "hash": "fc4ec9a258ed"
   },
   {
-    "id": "R21.30",
+    "id": "R21.31",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7610,7 +7640,7 @@
     "hash": "6aaaa3710e78"
   },
   {
-    "id": "R21.31",
+    "id": "R21.32",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -7620,7 +7650,7 @@
     "hash": "51fd5f7dd48b"
   },
   {
-    "id": "R21.32",
+    "id": "R21.33",
     "section": 21,
     "sectionTitle": "Control and game flow",
     "subsection": null,
@@ -9056,11 +9086,21 @@
     "subsection": null,
     "leadIn": "An engine provider may be used to:",
     "kind": "bullet",
+    "text": "Engines that implement fixed rules (Stockfish, Fairy-Stockfish) play gamemodes that differ only in who moves next (several moves per turn, other turn orders) as a documented approximation, move by move, and never receive positions they cannot accept.",
+    "hash": "02e92cd19912"
+  },
+  {
+    "id": "R26.12",
+    "section": 26,
+    "sectionTitle": "Engine integration",
+    "subsection": null,
+    "leadIn": "An engine provider may be used to:",
+    "kind": "bullet",
     "text": "Make decisions during an automated game phase.",
     "hash": "722ccb2073af"
   },
   {
-    "id": "R26.12",
+    "id": "R26.13",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9070,7 +9110,7 @@
     "hash": "1b51b0a56101"
   },
   {
-    "id": "R26.13",
+    "id": "R26.14",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9080,7 +9120,7 @@
     "hash": "a6491ad49b6d"
   },
   {
-    "id": "R26.14",
+    "id": "R26.15",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9090,7 +9130,7 @@
     "hash": "4b27c5fcd4fe"
   },
   {
-    "id": "R26.15",
+    "id": "R26.16",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9100,7 +9140,7 @@
     "hash": "e33ec7ce150c"
   },
   {
-    "id": "R26.16",
+    "id": "R26.17",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9110,7 +9150,7 @@
     "hash": "8f737382f292"
   },
   {
-    "id": "R26.17",
+    "id": "R26.18",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9120,7 +9160,7 @@
     "hash": "2097f9f5fa4a"
   },
   {
-    "id": "R26.18",
+    "id": "R26.19",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9130,7 +9170,7 @@
     "hash": "a7a3b52a2250"
   },
   {
-    "id": "R26.19",
+    "id": "R26.20",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9140,7 +9180,7 @@
     "hash": "8f04a4679422"
   },
   {
-    "id": "R26.20",
+    "id": "R26.21",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9150,7 +9190,7 @@
     "hash": "ec475fc5b3ad"
   },
   {
-    "id": "R26.21",
+    "id": "R26.22",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9160,7 +9200,7 @@
     "hash": "3bd29e31b1c8"
   },
   {
-    "id": "R26.22",
+    "id": "R26.23",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9170,7 +9210,7 @@
     "hash": "457a4bd95d7b"
   },
   {
-    "id": "R26.23",
+    "id": "R26.24",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9180,7 +9220,7 @@
     "hash": "aeb42e98c387"
   },
   {
-    "id": "R26.24",
+    "id": "R26.25",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9190,7 +9230,7 @@
     "hash": "5fcae58f5d55"
   },
   {
-    "id": "R26.25",
+    "id": "R26.26",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": null,
@@ -9200,7 +9240,7 @@
     "hash": "5b4dbdd310f5"
   },
   {
-    "id": "R26.26",
+    "id": "R26.27",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9210,7 +9250,7 @@
     "hash": "5630af4cad11"
   },
   {
-    "id": "R26.27",
+    "id": "R26.28",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9220,7 +9260,7 @@
     "hash": "d30f36a5dcff"
   },
   {
-    "id": "R26.28",
+    "id": "R26.29",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9230,7 +9270,7 @@
     "hash": "fa75eccf9531"
   },
   {
-    "id": "R26.29",
+    "id": "R26.30",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9240,7 +9280,7 @@
     "hash": "4ce4755fdcc3"
   },
   {
-    "id": "R26.30",
+    "id": "R26.31",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9250,7 +9290,7 @@
     "hash": "64e2d90ea969"
   },
   {
-    "id": "R26.31",
+    "id": "R26.32",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9260,7 +9300,7 @@
     "hash": "0da946c0976e"
   },
   {
-    "id": "R26.32",
+    "id": "R26.33",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9270,7 +9310,7 @@
     "hash": "609530b05d88"
   },
   {
-    "id": "R26.33",
+    "id": "R26.34",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9280,7 +9320,7 @@
     "hash": "700961f3f618"
   },
   {
-    "id": "R26.34",
+    "id": "R26.35",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9290,7 +9330,7 @@
     "hash": "ecbbe4b6a19c"
   },
   {
-    "id": "R26.35",
+    "id": "R26.36",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9300,7 +9340,7 @@
     "hash": "e318a0707250"
   },
   {
-    "id": "R26.36",
+    "id": "R26.37",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9310,7 +9350,7 @@
     "hash": "825af8bf8d5f"
   },
   {
-    "id": "R26.37",
+    "id": "R26.38",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9320,7 +9360,7 @@
     "hash": "23507ed38cb2"
   },
   {
-    "id": "R26.38",
+    "id": "R26.39",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9330,7 +9370,7 @@
     "hash": "0b865b272063"
   },
   {
-    "id": "R26.39",
+    "id": "R26.40",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9340,7 +9380,7 @@
     "hash": "359aeff99649"
   },
   {
-    "id": "R26.40",
+    "id": "R26.41",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9350,7 +9390,7 @@
     "hash": "1ee265f01d43"
   },
   {
-    "id": "R26.41",
+    "id": "R26.42",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9360,7 +9400,7 @@
     "hash": "fd6def9c0d3d"
   },
   {
-    "id": "R26.42",
+    "id": "R26.43",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9370,7 +9410,7 @@
     "hash": "cc0e64249830"
   },
   {
-    "id": "R26.43",
+    "id": "R26.44",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9380,7 +9420,7 @@
     "hash": "8199d7d03535"
   },
   {
-    "id": "R26.44",
+    "id": "R26.45",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9390,7 +9430,7 @@
     "hash": "895401aa047c"
   },
   {
-    "id": "R26.45",
+    "id": "R26.46",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9400,7 +9440,7 @@
     "hash": "94b4e202dffa"
   },
   {
-    "id": "R26.46",
+    "id": "R26.47",
     "section": 26,
     "sectionTitle": "Engine integration",
     "subsection": "Generic modular engine",
@@ -9836,8 +9876,8 @@
     "subsection": null,
     "leadIn": null,
     "kind": "bullet",
-    "text": "Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength (\"Max\", no limit) is offered, never ratings made up on top of the engine.",
-    "hash": "d59fcb5eed84"
+    "text": "Engines with native Elo limiting offer ratings only within their own range (Stockfish 1320–3190, Fairy-Stockfish 500–2850, plus documented approximations below it); above it only full strength (no limit, shown as the native top followed by \"+\", e.g. 3190+) is offered, never ratings made up on top of the engine; the strength slider reaches both ends of its range.",
+    "hash": "ebf8112b8705"
   },
   {
     "id": "R27.44",
@@ -17124,7 +17164,7 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": null,
+    "leadIn": "Phase 7A — modularity verification and polish:",
     "kind": "bullet",
     "text": "Challenge-inspired example definitions.",
     "hash": "f39226ba5f47"
@@ -17134,7 +17174,7 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": null,
+    "leadIn": "Phase 7A — modularity verification and polish:",
     "kind": "bullet",
     "text": "Complex variant tests.",
     "hash": "32e1927da6db"
@@ -17144,7 +17184,7 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": null,
+    "leadIn": "Phase 7A — modularity verification and polish:",
     "kind": "bullet",
     "text": "Performance testing.",
     "hash": "78e1310d584a"
@@ -17154,7 +17194,7 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": null,
+    "leadIn": "Phase 7A — modularity verification and polish:",
     "kind": "bullet",
     "text": "Accessibility.",
     "hash": "0b90654ae749"
@@ -17164,7 +17204,7 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": null,
+    "leadIn": "Phase 7A — modularity verification and polish:",
     "kind": "bullet",
     "text": "Error recovery.",
     "hash": "21e5a66261b7"
@@ -17174,7 +17214,7 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": null,
+    "leadIn": "Phase 7A — modularity verification and polish:",
     "kind": "bullet",
     "text": "Documentation.",
     "hash": "7da070f7523a"
@@ -17184,7 +17224,7 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": null,
+    "leadIn": "Phase 7A — modularity verification and polish:",
     "kind": "bullet",
     "text": "Interface polishing.",
     "hash": "6d19d613c3f0"
@@ -17194,13 +17234,93 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time.",
+    "hash": "410268a432bc"
+  },
+  {
+    "id": "R42.78",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "Option 1 (chosen): the app offers two downloadable files to give to any AI provider: a complete pack-authoring reference (\"wiki\") and a validator script the AI runs itself on a pack.",
+    "hash": "42def7b4a92c"
+  },
+  {
+    "id": "R42.79",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "The reference describes 100% of what packs can do and how they are defined — every definition kind, field, primitive, condition, action, expression operator, binding per context, event, naming and style conventions, and worked examples — with nothing missing, optimised for an AI reading it.",
+    "hash": "a63809023f54"
+  },
+  {
+    "id": "R42.80",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "The reference and the validator are generated from the application's own schemas, catalogues and validation code, so they cannot drift: the build (or the app at start-up) regenerates them, and a test fails if the shipped copies are out of date.",
+    "hash": "061630905c22"
+  },
+  {
+    "id": "R42.81",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "The validator runs standalone (no installation beyond a common runtime), checks a pack exactly as the app does (schemas, references, expressions, conditions and loading), and reports actionable errors; an AI given only the two files and a prompt such as \"make a pack with a piece X that moves like Y\" can write, validate and fix a pack.",
+    "hash": "9202181190d8"
+  },
+  {
+    "id": "R42.82",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "Option 2 (not chosen, recorded for completeness): a local AI inside the app with the same reference and validator, retrying until the pack validates; it must be smart enough to write whole packs yet run on ordinary devices in reasonable time.",
+    "hash": "4d825306799e"
+  },
+  {
+    "id": "R42.83",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "The main screen's board plays a slow, self-running engine game (Stockfish or the built-in engine) for visual interest, starting from interesting middlegame positions (never the standard initial position).",
+    "hash": "8bd789facce4"
+  },
+  {
+    "id": "R42.84",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "kind": "bullet",
+    "text": "When that game becomes decided (large advantage or few pieces left) it fades out and a new middlegame position fades in, endlessly; it looks exactly like the current main-screen board apart from the moves, is not interactive and must not cause lag.",
+    "hash": "675d181c36ad"
+  },
+  {
+    "id": "R42.85",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
     "leadIn": null,
     "kind": "paragraph",
     "text": "Keep the application runnable at every major milestone.",
     "hash": "cec8d23c2e97"
   },
   {
-    "id": "R42.78",
+    "id": "R42.86",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",

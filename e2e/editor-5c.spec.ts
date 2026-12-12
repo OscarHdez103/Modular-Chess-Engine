@@ -50,7 +50,7 @@ test("tabs: context menu, close others, drag to reorder, reveal in tree, scroll 
 
 test("logic: summaries, searchable type picker, expression builder with binding autocomplete, argument editor", async ({ page }) => {
   await openEditor(page);
-  await newDefinition(page, "Trigger", "Victim watch", "examples:trigger/king_captured");
+  await newDefinition(page, "Trigger", "Victim watch", "standard:trigger/king_captured");
   await expect(page.getByTestId("section-summary")).toContainText("piece.captured");
   // The event payload is offered as bindings.
   await expect(page.getByTestId("trigger-flow")).toContainText("$capturedPiece");
