@@ -731,10 +731,23 @@ table.packs tr.pack-off td { opacity: .6; } table.packs tr.pack-off td:first-chi
 .player-bar .who-icon img, .player-bar .who-icon svg { width: 100%; height: 100%; object-fit: cover; }
 .player-bar .who .strength-tag { font-weight: 500; }
 
-/* Editor: how a piece looks */
-.ed-look { display: flex; flex-direction: column; gap: 10px; }
-.ed-look-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-.ed-look-mode { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
-.ed-look-mode.on { border-color: var(--accent); background: rgba(129,182,76,.08); }
-.ed-look-mode > span { display: flex; flex-direction: column; gap: 2px; }
-.ed-look-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
+
+/* Editor: piece shapes (picker and maker) */
+.ed-glyphpick { position: relative; }
+.ed-glyph-current { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; }
+.ed-glyph-pair { display: inline-flex; gap: 2px; background: #b58863; border-radius: 4px; padding: 2px; }
+.ed-glyph-grid { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; width: min(520px, 80vw); max-height: 340px; overflow: auto; padding: 8px; background: var(--panel); border: 1px solid rgba(255,255,255,.15); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.ed-glyph-grid > button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; }
+.ed-glyph-grid > button[aria-selected="true"] { outline: 2px solid var(--accent); }
+.ed-glyph-hint { grid-column: 1 / -1; margin: 4px 0 0; }
+.ed-glyphmaker { display: flex; flex-direction: column; gap: 10px; }
+.ed-glyph-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.ed-glyph-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 1px dashed rgba(255,255,255,.2); border-radius: 8px; }
+.ed-glyph-settings { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.ed-glyph-samples { display: flex; flex-wrap: wrap; gap: 10px; }
+.ed-glyph-samples figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ed-glyph-square { display: inline-flex; padding: 3px; }
+.ed-glyph-square.light { background: #f0d9b5; border-radius: 4px 4px 0 0; }
+.ed-glyph-square.dark { background: #b58863; border-radius: 0 0 4px 4px; }
+.ed-upload { cursor: pointer; }
+textarea.ed-markup { width: 100%; font-size: 11px; }

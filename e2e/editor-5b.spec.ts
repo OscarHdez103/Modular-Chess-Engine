@@ -151,19 +151,61 @@ test("asset browser: import an image into the pack and use it as an icon", async
   await expect(page.getByTestId("ed-entry-my_content:asset/star")).toBeVisible();
 });
 
-test("piece look: two pictures, one per player, imported from files", async ({ page }) => {
+test("piece shapes: made from a white and a black picture, used by a piece like the built-in shapes", async ({ page }) => {
   await openEditor(page);
-  await newDefinition(page, "Piece", "Moon", "standard:piece/knight");
-  const look = page.getByTestId("piece-look");
-  await look.getByTestId("look-each").check();
-  const svg = (fill: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="${fill}"/></svg>`);
-  for (const [who, fill] of [["white", "#fff"], ["black", "#000"]] as const) {
-    await look.getByTestId(`look-player-${who}`).getByTestId("asset-pick").click();
-    await page.getByTestId("asset-import").setInputFiles({ name: `moon_${who}.svg`, mimeType: "image/svg+xml", buffer: svg(fill) });
-    await expect(page.getByTestId("asset-browser")).toHaveCount(0);
-    await expect(look.getByTestId(`look-player-${who}`).locator(".ed-assetpick-info code")).toHaveText(`my_content:asset/moon_${who}`);
-  }
-  // The overview draws the piece with each player's picture.
-  await expect(page.getByTestId("appearance-preview").locator("circle[fill='#000']").first()).toBeVisible();
-  await expect(page.getByTestId("appearance-preview").locator("circle[fill='#fff']").first()).toBeVisible();
+  await newDefinition(page, "Piece shape", "Moon", "");
+  // Pictures drawn in the page: a white disc with a black outline and dot, and its black version.
+  const pic = async (dark: boolean) =>
+    Buffer.from(
+      await page.evaluate(async (dark) => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 160;
+        const g = c.getContext("2d")!;
+        g.fillStyle = dark ? "#151515" : "#fafafa";
+        g.strokeStyle = "#000";
+        g.lineWidth = 8;
+        g.beginPath();
+        g.arc(80, 80, 64, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = dark ? "#f0f0f0" : "#000";
+        g.beginPath();
+        g.arc(80, 80, 12, 0, Math.PI * 2);
+        g.fill();
+        const b = await new Promise<Blob>((r) => c.toBlob((x) => r(x!), "image/png"));
+        return [...new Uint8Array(await b.arrayBuffer())];
+      }, dark),
+    );
+  await page.getByTestId("glyph-light-file").setInputFiles({ name: "moon_white.png", mimeType: "image/png", buffer: await pic(false) });
+  await page.getByTestId("glyph-dark-file").setInputFiles({ name: "moon_black.png", mimeType: "image/png", buffer: await pic(true) });
+  const samples = page.getByTestId("glyph-samples");
+  await expect(samples.locator("figure")).toHaveCount(6);
+  await expect(samples.locator("path[fill='#d63b2f']").first()).toBeAttached(); // red player's body
+  await page.keyboard.press("Control+s");
+  // A piece uses it from the shape picker, next to the built-in shapes.
+  await newDefinition(page, "Piece", "Moon piece", "standard:piece/knight");
+  await page.getByTestId("glyph-picker").locator(".ed-glyph-current").click();
+  await expect(page.getByTestId("glyph-knight")).toBeVisible();
+  await page.getByTestId("glyph-my_content:glyph/moon").click();
+  await expect(page.getByTestId("appearance-preview").locator("path[d*='Q']").first()).toBeAttached(); // the traced drawing
+});
+
+test("piece appearance: one uploaded image is used for every player", async ({ page }) => {
+  await openEditor(page);
+  await newDefinition(page, "Piece", "Lamp", "standard:piece/bishop");
+  const png = Buffer.from(
+    await page.evaluate(async () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 64;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#e0a000";
+      g.fillRect(16, 8, 32, 48);
+      const b = await new Promise<Blob>((r) => c.toBlob((x) => r(x!), "image/png"));
+      return [...new Uint8Array(await b.arrayBuffer())];
+    }),
+  );
+  const upload = page.getByTestId("asset-upload").first();
+  await upload.setInputFiles({ name: "lamp.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByTestId("appearance-preview").locator("image").first()).toBeAttached();
+  expect(await page.getByTestId("appearance-preview").locator("image").count()).toBeGreaterThanOrEqual(2); // every player
 });

@@ -37,7 +37,7 @@ test("editor: new piece with the movement tester and problems for broken referen
   await page.goto("/");
   await page.getByTestId("menu-editor").click();
   await page.getByTestId("ed-new").click();
-  await page.locator('.ed-kind-grid button', { hasText: "Piece" }).click();
+  await page.locator('.ed-kind-grid button', { hasText: /(^|[^a-z])Piece$/ }).click();
   await page.getByTestId("ed-new-name").fill("Dragon");
   await page.getByTestId("ed-new-from").selectOption("standard:piece/knight");
   await page.getByTestId("ed-new-create").click();

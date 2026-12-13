@@ -350,13 +350,28 @@ More examples:
 
 ## 9. Assets, icons and custom piece art
 
-**In the editor** (no JSON needed): open the piece → **How the piece looks** → choose *Built-in
-shape* (a glyph of the built-in set, recoloured per player), *One image* (the same picture for
-every player; an SVG drawing with `currentColor` is recoloured per player) or *An image per player*
-(e.g. a white and a black picture, like the built-in pieces). **Browse…** opens the image library;
-**Import file…** there copies PNG, JPEG, WebP, GIF or SVG files into your pack and creates the asset
-definitions. The piece overview shows the result for every player. The rest of this section is
-what that writes.
+**Piece shapes — your own pieces drawn like the built-in ones.** A *piece shape* (definition
+kind `glyph`, folder `glyphs/`) is a recolourable drawing exactly like the built-in king or pawn: a
+drawing for light colours and one for dark colours, with colour slots `{B}` (body: the player's
+fill), `{L}` (outline) and `{D}` (inner lines on dark pieces). Every player's piece colours and
+light/dark choice (Players → *Pieces and colours*) apply to it just as to the built-in pieces.
+
+1. **＋ New → Piece shape**, name it.
+2. **Make from pictures:** choose the picture of your white piece and, if you have it, of your black
+   piece (one picture is enough — the dark drawing is then made from it). Pictures with a
+   transparent background work best; a plain background is removed automatically. The preview
+   shows the shape in white, black and other colours, with the light and the dark drawing.
+   *Detail* trades smoothness for precision; the body/lines split is automatic or set by hand;
+   *Enlarge to fill the square* centres and enlarges the piece (off: the picture's framing is
+   kept, so pieces drawn at the same scale keep their relative sizes).
+3. In a piece's **Appearance**, pick it under **Glyph** (next to the built-in shapes).
+
+The built-in shapes are also available as definitions (`standard:glyph/king` …) to copy and edit;
+the drawings can be written by hand as SVG with the three colour slots.
+
+**One picture for every player:** Appearance → **Asset** → **Upload…** (or Browse…). The picture is
+drawn as it is for every player (an SVG drawn with `currentColor` takes each player's colour).
+**Assets By Color** sets a different picture per player.
 
 Images are **asset** definitions (kind `asset`, folder `assets/`); other definitions refer to
 them by id. Three steps:
@@ -480,6 +495,7 @@ Everything below lives in `content/builtin/examples/` (pack id `examples`):
 | Fairy-Stockfish declarations | `pieces/cannon.json` (`"engine": { "betza": "mRcpR", "exact": true }`) |
 | Partial engine compatibility | `gamemodes/ghost_rooks.json` (`engineCompatibility.pieceApproximations`) |
 | Opening books | `opening_books/cannons_horses.json`; standard: `standard/opening_books/classical.json` |
+| Piece shapes (recolourable, like the built-in pieces) | standard: `standard/glyphs/king.json` … (the built-in drawings); make your own from pictures in the editor |
 | Dynamic strength and strategies | `bot_profiles/warming_up.json`, `weakening.json`, `jekyll_hyde.json`, `mercy.json`, `second_best.json`, … |
 | Opening settings on bots | `bot_profiles/opening_explorer.json`, `bot_profiles/repeatable.json` |
 | Analysis permissions, best-move arrows | `gamemodes/cannons_horses.json`, `gamemodes/ghost_rooks.json` (`assistance`) |

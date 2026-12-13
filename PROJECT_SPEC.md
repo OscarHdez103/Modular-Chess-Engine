@@ -642,7 +642,7 @@ Create an Assets system for:
 - Board textures.
 - Backgrounds.
 - Player avatars.
-- Piece images can be set in the editor without JSON: a built-in shape, one image for every player, or an image per player (e.g. a white and a black picture), imported from files.
+- Packs can define their own recolourable piece shapes that work exactly like the built-in ones (a light and a dark drawing with body, outline and detail colour slots, recoloured by each player's piece colours and light/dark choice), made in the editor from a white and a black picture or from one picture; image fields offer direct upload; the built-in pieces' look never changes.
 - Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets (full strength as the engine's top rating followed by "+") whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon.
 - UI icons.
 - Fonts.
@@ -3289,3 +3289,4 @@ Do not merely produce a visual prototype. Build a complete foundation for an ind
 | 2026-12-12 | User requests: amend rule entries (§20), editor deep search and hidden packs (§31), coordinate labels on boards with holes, screens that fit the window. | No requirement removed. |
 | 2026-12-12 | User requests: watch and review engine-match games, choose the analysis engine, player bars with picture/name/(Elo), no Elo levels above an engine's native range, working profile pictures from phones, bot images. | No requirement removed (offered Elo above native range withdrawn at the user's request). |
 | 2026-12-12 | Phase 7 split into 7A (started) and 7B (AI pack authoring by generated reference + validator — option chosen —, animated main-screen games; planned only). Added: turn-order approximations for UCI engines, symmetry-aware movement conditions, piece-look editor, rematch with random sides; full-strength label as "top+". | User requests. No requirement removed. |
+| 2026-12-13 | Custom piece shapes (definition kind glyph) traced from one or two pictures, replacing the short-lived "How the piece looks" card; direct upload on image fields. | User request. Built-in look pinned by a test. |

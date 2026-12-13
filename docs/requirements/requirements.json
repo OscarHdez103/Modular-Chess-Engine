@@ -2836,8 +2836,8 @@
     "subsection": null,
     "leadIn": "Create an Assets system for:",
     "kind": "bullet",
-    "text": "Piece images can be set in the editor without JSON: a built-in shape, one image for every player, or an image per player (e.g. a white and a black picture), imported from files.",
-    "hash": "223e8b18b87a"
+    "text": "Packs can define their own recolourable piece shapes that work exactly like the built-in ones (a light and a dark drawing with body, outline and detail colour slots, recoloured by each player's piece colours and light/dark choice), made in the editor from a white and a black picture or from one picture; image fields offer direct upload; the built-in pieces' look never changes.",
+    "hash": "6001449b46ae"
   },
   {
     "id": "R9.6",

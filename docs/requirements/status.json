@@ -1976,9 +1976,13 @@
   },
   "R9.5": {
     "status": "tested",
-    "hash": "223e8b18b87a",
+    "hash": "6001449b46ae",
     "evidence": [
-      "src/ui/editor/PieceLookEditor.tsx",
+      "src/ui/glyph-trace.ts",
+      "src/ui/pieces.tsx",
+      "src/ui/editor/GlyphEditor.tsx",
+      "tests/unit/ui/glyph-trace.test.ts",
+      "tests/unit/ui/standard-pieces-look.test.tsx",
       "e2e/editor-5b.spec.ts"
     ]
   },

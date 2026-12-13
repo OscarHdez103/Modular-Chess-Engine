@@ -392,6 +392,12 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - `PieceLookEditor` card in the piece editor (writes appearance.glyph / asset / assetsByColor).
 - Phase 7B recorded in PROJECT_SPEC §42 and ROADMAP (not started).
 
+## Custom piece shapes (2026-12-13, Phase 7A)
+- New definition kind `glyph` ("Piece shape", folder `glyphs/`): `light`/`dark` SVG drawings with `{B}` `{L}` `{D}` slots; `appearance.glyph` accepts the six built-in names or a glyph id. `standard:glyph/*` hold the Cburnett drawings for copying; built-in pieces keep their own untouched code path (rendered markup pinned by `tests/unit/ui/standard-pieces-look.test.tsx`).
+- `src/ui/glyph-trace.ts` traces one or two pictures (transparency or automatic background removal, automatic body/line split, framing kept or enlarged, corner-preserving curves); checked visually by tracing rasterised built-in pieces back (near-identical) and by unit/e2e tests.
+- Editor: "Make from pictures" card on piece shapes with a colour/drawing preview; a shape picker (built-in + pack shapes) for appearance.glyph; image fields have **Upload…**; Appearance always shows Glyph and Asset. The "How the piece looks" card (one image was broken: choosing it reverted the choice) was removed.
+- Pack SVG (assets, shapes) is drawn through `safeSvg` (scripts, handlers, external links removed).
+
 ## Requirement status summary
 
 All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
@@ -780,7 +786,7 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R9.2 | *Create an Assets system for:* Board textures. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
 | R9.3 | *Create an Assets system for:* Backgrounds. | 🟢 implemented | Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight). |
 | R9.4 | *Create an Assets system for:* Player avatars. | 🟢 implemented | Player definitions may reference an avatar asset, shown on the player bar. |
-| R9.5 | *Create an Assets system for:* Piece images can be set in the editor without JSON: a built-in shape, one image for every player, or an image per player (e.g. a white and a black picture), imported from files. | ✅ tested | `src/ui/editor/PieceLookEditor.tsx`, `e2e/editor-5b.spec.ts` |
+| R9.5 | *Create an Assets system for:* Packs can define their own recolourable piece shapes that work exactly like the built-in ones (a light and a dark drawing with body, outline and detail colour slots, recoloured by each player's piece colours and light/dark choice), made in the editor from a white and a black picture or from one picture; image fields offer direct upload; the built-in pieces' look never changes. | ✅ tested | `src/ui/glyph-trace.ts`, `src/ui/pieces.tsx`, `src/ui/editor/GlyphEditor.tsx`, `unit/ui/glyph-trace.test.ts`, `unit/ui/standard-pieces-look.test.tsx`, `e2e/editor-5b.spec.ts` |
 | R9.6 | *Create an Assets system for:* Player bars show the side (colour) and who plays it: a square picture (profile image, or the bot's icon or image), the name and, for bots, the Elo in brackets (full strength as the engine's top rating followed by "+") whatever name the seat was given. Profile pictures can be uploaded from any device, phone photos included (cropped and reduced automatically); bots can be given an image as their icon. | ✅ tested | `src/ui/GameScreen.tsx`, `src/ui/ProfileScreen.tsx`, `e2e/profile-image.spec.ts`, `e2e/engines.spec.ts` |
 | R9.7 | *Create an Assets system for:* UI icons. | ✅ tested | `integration/content-phase4.test.ts`, `e2e/engines.spec.ts` — Shared `icon` property (emoji or asset id) for gamemodes, engines, bot profiles, abilities, effects, display variables; generated fallbacks. |
 | R9.8 | *Create an Assets system for:* Fonts. | 🟢 implemented | Themes set the interface font family (ui.font); font files are not bundled as assets. |

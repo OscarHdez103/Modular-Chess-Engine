@@ -357,6 +357,13 @@ live game evaluates its conditions. In the app the built-in engine runs in a wor
 in workers (Fairy-Stockfish needs cross-origin isolation: COOP/COEP headers in the web build,
 the SharedArrayBuffer feature switch in Electron).
 
+**Piece shapes.** Definition kind `glyph`: light/dark SVG drawings with `{B}`/`{L}`/`{D}` slots,
+drawn by `shapeMarkup` with the same colour resolution as the built-in Cburnett set (whose own code
+path is untouched; a test pins its rendered markup). `src/ui/glyph-trace.ts` traces pictures into
+such drawings (background removal, Otsu split of body/lines, pixel-edge contours, simplified and
+corner-preserving smoothing); content SVG is drawn through `safeSvg` (no scripts, handlers or
+external links).
+
 **Turn-order approximations.** `turnOrderFit` (fairy.ts) classifies a control definition: plain
 alternation, "only who moves next differs" (several moves per turn, other orders — a partial
 approximation, since every position is still one of the engine's rules and is sent as FEN with the
@@ -512,3 +519,4 @@ layer: no Node, Electron or React imports, so other clients can reuse it), the d
 | D16 | 2026-12-10 | One lobby code found through rendezvous routes (LAN discovery + dependency-free WebSocket listener on desktop, direct address, optional self-hostable signalling relay, manual WebRTC fallback); host migration by a deputy with a backup (sealed for hidden information); game options in the game state (§12b). Supersedes D15's "no direct WebSocket listener". |
 | D17 | 2026-12-12 | Symmetry-aware movement conditions use an expression operator (`turnLike`) on the existing `$vector` binding instead of new per-primitive bindings; full engine strength is labelled with the engine's native top rating plus "+" (no invented ratings). |
 | D18 | 2026-12-12 | Phase 7B AI pack authoring: generated, never-stale reference + standalone validator for any AI provider (chosen over an in-app local model). |
+| D19 | 2026-12-13 | Custom piece shapes are a definition kind (`glyph`) traced in the editor from pictures; pieces reference them through `appearance.glyph`, which still accepts the six built-in names. |

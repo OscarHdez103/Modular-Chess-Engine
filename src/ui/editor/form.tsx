@@ -6,6 +6,7 @@
  * Optional fields are added explicitly ("+ Add"), defaults are never written, and fields the schema
  * does not know are shown and kept as they are.
  */
+import { GlyphPicker } from "./GlyphEditor.js";
 import { suggestable } from "./hidden-packs.js";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Popover, usePopover } from "./Popover.js";
@@ -137,7 +138,9 @@ export function ObjectFields({ schema, value, onChange, ctx, skip = [], depth = 
   const props = schema.properties ?? {};
   const required = new Set(schema.required ?? []);
   const keys = Object.keys(props).filter((k) => !skip.includes(k) && !(props[k]!["x-editor"] as { hidden?: boolean } | undefined)?.hidden);
-  const shown = keys.filter((k) => required.has(k) || value[k] !== undefined);
+  // Pinned fields are always offered (common choices, e.g. a piece's shape or image), set or not.
+  const pinned = (k: string) => !!(props[k]!["x-editor"] as { pinned?: boolean } | undefined)?.pinned;
+  const shown = keys.filter((k) => required.has(k) || value[k] !== undefined || pinned(k));
   const addable = keys.filter((k) => !shown.includes(k));
   const unknown = Object.keys(value).filter((k) => !props[k] && !skip.includes(k));
   const set = (k: string, v: JsonValue | undefined) => {
@@ -149,7 +152,7 @@ export function ObjectFields({ schema, value, onChange, ctx, skip = [], depth = 
   return (
     <div className="ed-fields">
       {shown.map((k) => (
-        <FieldRow key={k} name={k} schema={props[k]!} required={required.has(k)} ctx={ctx} pointer={childPointer(ctx, k)} onRemove={required.has(k) || ctx.readOnly ? undefined : () => set(k, undefined)} onExample={ctx.readOnly ? undefined : (v) => set(k, v)}>
+        <FieldRow key={k} name={k} schema={props[k]!} required={required.has(k)} ctx={ctx} pointer={childPointer(ctx, k)} onRemove={required.has(k) || ctx.readOnly || value[k] === undefined ? undefined : () => set(k, undefined)} onExample={ctx.readOnly ? undefined : (v) => set(k, v)}>
           <Field schema={props[k]!} name={k} value={value[k]} onChange={(v) => set(k, v)} ctx={{ ...withNames(ctx, childScope(value, k), `by this ${String(value.type ?? "block")}`), pointer: childPointer(ctx, k) }} depth={depth + 1} />
         </FieldRow>
       ))}
@@ -227,6 +230,8 @@ export function Field({ schema, name, value, onChange, ctx: outer, depth = 0 }: 
   const ctx = xc && xc !== outer.context ? { ...outer, context: xc, bindings: undefined } : outer;
   const ro = ctx.readOnly;
   const ref = schema["x-ref"] as { kind: string } | undefined;
+  if (schema["x-glyph"]) return <GlyphPicker value={value} onChange={(v) => onChange(v)} ctx={ctx} />;
+  if (schema["x-glyph-markup"]) return <textarea className="mono ed-markup" rows={4} readOnly={ro} value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value || undefined)} spellCheck={false} />;
   if (ref?.kind === "asset" && ctx.ws) return <AssetPicker value={typeof value === "string" ? value : ""} onChange={onChange} ctx={ctx} />;
   if (ref) return <RefPicker kind={ref.kind} value={typeof value === "string" ? value : ""} onChange={onChange} ctx={ctx} />;
   if (schema["x-condition"]) return <ConditionBuilder value={value} onChange={onChange} ctx={ctx} />;
@@ -842,6 +847,20 @@ function PieceGallery({ value, onChange, ctx }: { value: string; onChange(v: str
 /** An asset reference: preview, browse (gallery with search and import), open. */
 export function AssetPicker({ value, onChange, ctx }: { value: string; onChange(v: string): void; ctx: FormContext }) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const writable = !!ctx.ws && !!ctx.packId && !ctx.ws.registry.packs.get(ctx.packId)?.builtin;
+  // Upload straight from here: the picture becomes an asset of this pack and is picked.
+  const upload = async (f: File | undefined) => {
+    if (!f || !ctx.ws || !ctx.packId) return;
+    setBusy(`Importing ${f.name}…`);
+    try {
+      const id = await ctx.ws.importAsset(ctx.packId, f.name, /\.svg$/i.test(f.name) ? { text: await f.text() } : { base64: await toBase64(f) });
+      onChange(id);
+      setBusy(null);
+    } catch (e) {
+      setBusy(`⚠ ${(e as Error).message}`);
+    }
+  };
   const name = value ? String((ctx.lookup(value) as { name?: string } | undefined)?.name ?? value) : "";
   return (
     <div className="ed-assetpick">
@@ -852,10 +871,17 @@ export function AssetPicker({ value, onChange, ctx }: { value: string; onChange(
         <span>{name || <span className="muted">No image</span>}</span>
         {value && <code className="muted tiny">{value}</code>}
         <span className="ed-row-btns">
+          {!ctx.readOnly && writable && (
+            <label className="btn-primary btn-sm ed-upload" title="Add a picture from your device (PNG, JPEG, WebP, GIF or SVG) to this pack and use it">
+              Upload…
+              <input type="file" hidden accept=".svg,.png,.jpg,.jpeg,.gif,.webp,image/*" data-testid="asset-upload" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
+            </label>
+          )}
           {!ctx.readOnly && <button className="btn-secondary btn-sm" onClick={() => setOpen(true)}>Browse…</button>}
           {value && <button className="btn-ghost btn-sm" onClick={() => ctx.openDefinition(value)}>Open ↗</button>}
           {value && !ctx.readOnly && <button className="btn-ghost btn-sm" onClick={() => onChange("")}>Remove</button>}
         </span>
+        {busy && <span className="small">{busy}</span>}
       </div>
       {open && ctx.ws && <AssetBrowser ws={ctx.ws} value={value} packId={ctx.packId ?? null} onClose={() => setOpen(false)} onPick={(id) => { onChange(id); setOpen(false); }} />}
     </div>

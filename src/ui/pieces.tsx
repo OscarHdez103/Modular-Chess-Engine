@@ -14,11 +14,12 @@ import { CBURNETT } from "./art/cburnett.js";
 export type PieceSet = "vector" | "letters";
 export type Glyph = "king" | "queen" | "rook" | "bishop" | "knight" | "pawn";
 
-function glyphFor(world: GameWorld, type: string): Glyph | null {
+/** A built-in shape name, or the id of a piece shape definition (kind glyph). */
+function glyphFor(world: GameWorld, type: string): Glyph | string | null {
   const t = world.pieceType(type);
   // Explicit: appearance.glyph. Automatic fallback (content without an appearance): the standard
   // types and pieces tagged glyph:<name>.
-  const explicit = (t.def.appearance as { glyph?: Glyph } | undefined)?.glyph;
+  const explicit = (t.def.appearance as { glyph?: Glyph | string } | undefined)?.glyph;
   if (explicit) return explicit;
   const tail = type.split("/").pop() ?? "";
   if ((["king", "queen", "rook", "bishop", "knight", "pawn"] as string[]).includes(tail) && type.startsWith("standard:")) return tail as Glyph;
@@ -33,7 +34,7 @@ function assetElement(world: GameWorld, assetId: string | undefined, color: stri
   if (!a?.data) return null;
   if (a.type === "image" || a.data.startsWith("data:")) return <image href={a.data} x={0} y={0} width={100} height={100} preserveAspectRatio="xMidYMid meet" />;
   if (a.type === "svg") {
-    const markup = a.recolor === false ? a.data : a.data.replace(/currentColor/g, color).replace(/var\(--outline\)/g, outline).replace(/var\(--detail\)/g, detail);
+    const markup = a.recolor === false ? safeSvg(a.data) : safeSvg(a.data).replace(/currentColor/g, color).replace(/var\(--outline\)/g, outline).replace(/var\(--detail\)/g, detail);
     return <svg viewBox={a.viewBox ?? "0 0 100 100"} width={100} height={100} dangerouslySetInnerHTML={{ __html: markup }} />;
   }
   return null;
@@ -83,8 +84,12 @@ export function PieceShape({ world, look, set }: { world: GameWorld; look: Piece
     const asset = assetElement(world, (look.owner && (app.assetsByColor?.[look.owner] ?? app.assetsByColor?.[colorName])) || app.asset, fill, outline, detail);
     if (asset) return wrap(asset);
     const g = glyphFor(world, look.type);
-    if (g) {
-      return wrap(<svg viewBox="0 0 45 45" width={100} height={100} dangerouslySetInnerHTML={{ __html: glyphMarkup(g, fill, outline, detail, style) }} />);
+    if (g && BUILTIN_GLYPHS.includes(g)) {
+      return wrap(<svg viewBox="0 0 45 45" width={100} height={100} dangerouslySetInnerHTML={{ __html: glyphMarkup(g as Glyph, fill, outline, detail, style) }} />);
+    }
+    const shape = g ? (world.snapshot.definitions[g] as unknown as GlyphDef | undefined) : undefined;
+    if (shape?.light) {
+      return wrap(<svg viewBox={shape.viewBox ?? "0 0 45 45"} width={100} height={100} dangerouslySetInnerHTML={{ __html: shapeMarkup(shape, fill, outline, detail, style) }} />);
     }
   }
   // Token: circle + symbol letters (shape + text, not colour alone).
@@ -162,6 +167,42 @@ export function resolvePieceColors(own: Colors, player: Colors, tint: string | u
   const style = resolveStyle(own.style ?? player.style, fill);
   const detail = own.detail ?? player.detail ?? look.detail ?? (style === "dark" ? "#ececec" : outline);
   return { fill, outline, detail, style };
+}
+
+/**
+ * SVG markup from content packs is drawn inline, and packs are shared between people: drop
+ * anything that could run code or load from elsewhere (scripts, event handlers, foreign objects,
+ * external or javascript: links). Plain drawing markup is unchanged.
+ */
+export function safeSvg(markup: string): string {
+  return markup
+    .replace(/<\s*(script|foreignObject|iframe|object|embed)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|foreignObject|iframe|object|embed)\b[^>]*\/?>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s(?:xlink:)?href\s*=\s*("|')\s*(?!#|data:image\/)[^"']*\1/gi, "");
+}
+
+const BUILTIN_GLYPHS: string[] = ["king", "queen", "rook", "bishop", "knight", "pawn"];
+
+/** A piece shape definition (kind glyph): drawings for light and dark colours with {B}/{L}/{D} slots. */
+export interface GlyphDef {
+  viewBox?: string;
+  light: string;
+  dark?: string;
+}
+
+/**
+ * Recoloured piece-shape markup, by the same rules as the built-in shapes: the light drawing for
+ * light colours, the dark one for dark colours (absent: the light drawing with its outline lines in
+ * the detail colour, so they stay visible on a dark body).
+ */
+export function shapeMarkup(shape: GlyphDef, fill: string, outline: string, detail?: string, style?: PieceStyle): string {
+  const light = resolveStyle(style, fill) === "light";
+  const src = light ? shape.light : (shape.dark ?? shape.light.replace(/\{L\}/g, "{D}"));
+  return safeSvg(src)
+    .replace(/\{B\}/g, fill)
+    .replace(/\{L\}/g, outline)
+    .replace(/\{D\}/g, detail ?? (light ? outline : "#ececec"));
 }
 
 /** Recoloured built-in glyph markup (viewBox 0 0 45 45). */

@@ -347,6 +347,28 @@ export const assetSchema = definitionSchema("asset", "Asset", "An image or sound
   recolor: Type.Optional(Type.Boolean({ default: true, description: "Replace currentColor with the owner's colour." })),
 });
 
+export const glyphSchema = definitionSchema(
+  "glyph",
+  "Piece shape",
+  "A recolourable piece drawing, like the built-in king or pawn: one drawing for light colours and one for dark colours, with colour slots {B} (body, the player's fill), {L} (outline) and {D} (inner detail lines). Pieces use it through appearance.glyph and take each player's piece colours and light/dark choice. Create one from a white and a black picture (or one picture) in the editor.",
+  {
+    viewBox: Type.Optional(Type.String({ default: "0 0 45 45", description: "Coordinate box of the drawings (the built-in shapes use \"0 0 45 45\")." })),
+    light: Type.String({ minLength: 1, "x-glyph-markup": true, description: "SVG markup used for light piece colours (e.g. White), with {B}, {L} and {D} where the colours go." }),
+    dark: Type.Optional(Type.String({ minLength: 1, "x-glyph-markup": true, description: "SVG markup for dark piece colours (e.g. Black); absent: the light drawing with its outline lines drawn in the detail colour." })),
+    source: Type.Optional(
+      Type.Object(
+        {
+          light: Type.Optional(Type.String({ "x-ref": { kind: "asset" }, description: "Picture the light drawing was made from." })),
+          dark: Type.Optional(Type.String({ "x-ref": { kind: "asset" }, description: "Picture the dark drawing was made from." })),
+          detail: Type.Optional(Type.Number({ minimum: 0, maximum: 1, description: "Detail level used when tracing (0 = smoothest, 1 = most detail)." })),
+          threshold: Type.Optional(Type.Number({ minimum: 0, maximum: 1, description: "Brightness splitting body from lines (0–1; absent = automatic)." })),
+        },
+        { additionalProperties: false, description: "The pictures the drawings were traced from, to trace them again." },
+      ),
+    ),
+  },
+);
+
 const Limits = Type.Object(
   {
     depth: Type.Optional(Type.Integer({ minimum: 1, maximum: 64, description: "Search depth in plies." })),

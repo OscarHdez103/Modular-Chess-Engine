@@ -114,9 +114,15 @@ export const pieceSchema = definitionSchema(
     appearance: Type.Optional(
       Type.Object(
         {
-          asset: Type.Optional(DefinitionRef("asset", { description: "Default sprite." })),
+          asset: Type.Optional(DefinitionRef("asset", { description: "One picture drawn for every player (shown as it is; an SVG drawn with currentColor takes each player's colour). For a recolourable shape like the built-in pieces, use a piece shape (glyph) instead.", "x-editor": { pinned: true } })),
           assetsByColor: Type.Optional(Type.Record(Type.String(), DefinitionRef("asset"), { description: "Sprite per player (key: player id such as \"white\", or player colour), overriding asset." })),
-          glyph: Type.Optional(Type.Union(["king", "queen", "rook", "bishop", "knight", "pawn"].map((g) => Type.Literal(g)), { description: "Use a glyph of the built-in vector piece set (recoloured per player)." })),
+          glyph: Type.Optional(
+            Type.Union([...["king", "queen", "rook", "bishop", "knight", "pawn"].map((g) => Type.Literal(g)), Type.String({ "x-ref": { kind: "glyph" } })], {
+              "x-glyph": true,
+              "x-editor": { pinned: true },
+              description: "Draw the piece with a recolourable shape: a built-in one (king, queen, rook, bishop, knight, pawn) or a piece shape definition (pack:glyph/…), in each player's piece colours.",
+            }),
+          ),
           colors: Type.Optional(Type.Record(Type.String(), PieceColors("Colours for one player (key: player id, or \"default\")."), { description: "Fill, outline and detail colours per player, overriding the player's and the theme's." })),
           tint: Type.Optional(Type.String({ description: "CSS colour used to tint/recolour the sprite." })),
           overlays: Type.Optional(Type.Array(DefinitionRef("asset"))),
@@ -446,6 +452,7 @@ export const DEFINITION_SCHEMAS: Record<DefinitionKind, TObject> = {
   notation: RK.notationSchema,
   theme: RK.themeSchema,
   asset: RK.assetSchema,
+  glyph: RK.glyphSchema,
   tag_group: RK.tagGroupSchema,
   opening_book: RK.openingBookSchema,
 };
@@ -453,7 +460,7 @@ export const DEFINITION_SCHEMAS: Record<DefinitionKind, TObject> = {
 /** Kinds whose content the engine already interprets. */
 export const IMPLEMENTED_KINDS: readonly DefinitionKind[] = [
   "piece", "board", "starting_board", "player", "variable", "expression",
-  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "engine", "bot_profile", "tag_group", "opening_book",
+  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "glyph", "engine", "bot_profile", "tag_group", "opening_book",
 ];
 
 export { Coordinate };

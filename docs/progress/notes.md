@@ -386,3 +386,9 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - `turnLike` expression operator + movement `when` description; guide section with a xiangqi-horse example; test compares a leap+condition horse with the path Horse.
 - `PieceLookEditor` card in the piece editor (writes appearance.glyph / asset / assetsByColor).
 - Phase 7B recorded in PROJECT_SPEC §42 and ROADMAP (not started).
+
+## Custom piece shapes (2026-12-13, Phase 7A)
+- New definition kind `glyph` ("Piece shape", folder `glyphs/`): `light`/`dark` SVG drawings with `{B}` `{L}` `{D}` slots; `appearance.glyph` accepts the six built-in names or a glyph id. `standard:glyph/*` hold the Cburnett drawings for copying; built-in pieces keep their own untouched code path (rendered markup pinned by `tests/unit/ui/standard-pieces-look.test.tsx`).
+- `src/ui/glyph-trace.ts` traces one or two pictures (transparency or automatic background removal, automatic body/line split, framing kept or enlarged, corner-preserving curves); checked visually by tracing rasterised built-in pieces back (near-identical) and by unit/e2e tests.
+- Editor: "Make from pictures" card on piece shapes with a colour/drawing preview; a shape picker (built-in + pack shapes) for appearance.glyph; image fields have **Upload…**; Appearance always shows Glyph and Asset. The "How the piece looks" card (one image was broken: choosing it reverted the choice) was removed.
+- Pack SVG (assets, shapes) is drawn through `safeSvg` (scripts, handlers, external links removed).
