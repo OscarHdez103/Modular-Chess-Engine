@@ -392,3 +392,26 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - `src/ui/glyph-trace.ts` traces one or two pictures (transparency or automatic background removal, automatic body/line split, framing kept or enlarged, corner-preserving curves); checked visually by tracing rasterised built-in pieces back (near-identical) and by unit/e2e tests.
 - Editor: "Make from pictures" card on piece shapes with a colour/drawing preview; a shape picker (built-in + pack shapes) for appearance.glyph; image fields have **Upload…**; Appearance always shows Glyph and Asset. The "How the piece looks" card (one image was broken: choosing it reverted the choice) was removed.
 - Pack SVG (assets, shapes) is drawn through `safeSvg` (scripts, handlers, external links removed).
+
+## Phase 7A completion (2026-12-13)
+- **Reserve type of captured pieces:** `capture.reserveAs` (movement capture objects, and the `capturePiece` / `toReserve` actions): `"current"` (default, unchanged), `"original"` (type before the first transformation) or an expression (`$capturedPiece` as it stood, `$capturingPiece`, `$player`; null = unchanged). Worked out before the capture, applied in `piece-ops.ts` (`applyReserveType`, recorded in `transformations` with `cause: "reserve"`). Piece fields `originalType`, `previousType`, `transformed`, `transformations`. Built-in Crazyhouse uses `"original"`; new example *Loop Crazyhouse* (`loop_drops`) uses `"current"`. Fairy-Stockfish: `~` after promoted pieces in the FEN for Crazyhouse, `dropLoop = true` for Loop Crazyhouse, computed types approximated. The editor shows `reserveAs` as a choice of the named values or *computed…* (an expression).
+- **`modifyMovement` `set` merges objects one level deep** (`patchRule` in `rules/engine.ts`): Crazyhouse's capture patch had replaced en passant's capture target (en passant was not legal in Crazyhouse). The built-in rule sets now leave `target` out.
+- **Repetition key:** transformed pieces (`~`) and piece effects count (an ability-heavy game had been auto-drawn by "repetition" after freezes).
+- **`rotateAs`** replaces `turnLike` (alias kept, hidden from the palette). `CheckApi.fact` + `ExpressionContext.facts`: the movement context gives the enclosing rule's vectors after symmetry, so `rotateAs(…, to: $vector)` is a coordinate (no warning) when every vector is a turn of `from`; literal pairs are folded; genuinely nullable uses still warn (safe form: `coalesce`).
+- **Challenges pack** (`content/builtin/challenges`, generated once from a script, data only) and `tests/integration/challenges.test.ts`.
+- **Effect visibility** (`visibility: owner | none`) filtered in `viewFor` and the in-game inspector (`effectVisibleTo`).
+- **Performance:** `tools/bench-variants.ts` (`npm run bench:variants`, writes `docs/audit/performance.md`); stepping attack test for wrapped boards (`steppableTopology`), compared with full generation in a test.
+- **Editor drafts:** saving a definition with errors asks *Save anyway* / *Keep as draft* (`.drafts/<file>` in the pack; `saveDraft`, `restoreDraft`, `discardDraft`, `errorsIn`); a bar offers the draft when the file is opened.
+- **Accessibility:** board cells announce owner and piece name; `e2e/accessibility.spec.ts` checks accessible names and phone-width layouts.
+- Editor examples reference standard content first (`preferredRef`).
+
+### §43 acceptance criteria (Phase 7A verification)
+All 30 criteria verified: R43.1–R43.27, R43.29 and R43.30 tested (evidence in the requirement table), R43.28 (documentation) implemented. New this phase: R43.21 (error-recovery test), R43.29 (challenges pack), R43.30 (architecture test), R43.9/R43.10 (variables and randomness exercised by the challenges).
+
+### Known limitations (after Phase 7A)
+- Per-cell visibility (`cells[].visibility`) and ability visibility are not interpreted (R34.3, R34.6); fog of war uses piece visibility effects.
+- A single definition cannot be shared on its own — packs (with their custom dependencies) are the unit of sharing (R36.23).
+- Bots read the full game state even in hidden-information games (R34.13).
+- Interface language is English only (R39.19).
+- Phase 7B (AI pack-authoring files, animated main screen) not started.
+

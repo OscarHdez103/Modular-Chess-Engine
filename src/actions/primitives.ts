@@ -7,7 +7,7 @@ import { setCellBlocked, setCellExists } from "../state/mutations.js";
 import { modifyVariable, MODIFY_OPERATIONS, type ModifyOperation } from "../variables/operations.js";
 import type { VariableScope } from "../variables/catalog.js";
 import type { Relationship } from "../state/types.js";
-import { capturePiece, changeOwner, createPieceAt, dropFromReserve, movePieceTo, moveTogether, removePiece, resolvePlacement, transformPiece, type OccupiedPolicy } from "./piece-ops.js";
+import { capturePiece, changeOwner, reserveTypeResolver, createPieceAt, dropFromReserve, movePieceTo, moveTogether, removePiece, resolvePlacement, transformPiece, type OccupiedPolicy } from "./piece-ops.js";
 import { ActionError, type ActionPrimitive, type ActionRunContext, type EffectTarget } from "./types.js";
 import type { ActionRegistry } from "./executor.js";
 import { takeOffBoard } from "../state/mutations.js";
@@ -15,6 +15,15 @@ import { takeOffBoard } from "../state/mutations.js";
 // ───────────────────────────── schema helpers ─────────────────────────────
 
 const E = (type: string, description: string) => ({ "x-expression": type, description });
+/** A capture's reserve type: "current", "original" or a computed piece type (see movement capture.reserveAs). */
+const RESERVE_AS = {
+  "x-expression": "pieceType|string|null",
+  "x-literals": ["current", "original"],
+  "x-literal-choice": true,
+  default: "current",
+  description: 'Type the piece takes in the reserve: "current" (unchanged), "original" (its type before any promotion/transformation) or a computed piece type ($capturedPiece, $capturingPiece, $player; null = unchanged).',
+};
+const reserveSpec = (v: unknown): "current" | "original" | { expression: unknown } | undefined => (v === undefined || v === "current" ? undefined : v === "original" ? "original" : { expression: v });
 const C = (description: string) => ({ "x-condition": true, description });
 const A = (description: string) => ({ type: "array", items: { type: "object", required: ["type"], "x-primitive": "action" }, description });
 const POLICY = { enum: ["fail", "replace", "skip", "nearestEmpty", "randomEmpty"], default: "fail", description: "What to do if the target cell is occupied or missing." };
@@ -113,12 +122,13 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
   },
   {
     type: "capturePiece", category: "piece", description: "Captures a piece: removed, put into the capturer's reserve, or converted.",
-    schema: S("capturePiece", { piece: E("piece", "Victim."), by: E("piece|null", "Capturing piece."), player: E("player|null", "Capturing player (default: owner of `by`, else $player)."), outcome: { enum: ["remove", "reserve", "convert"], default: "remove" } }, ["piece"]),
+    schema: S("capturePiece", { piece: E("piece", "Victim."), by: E("piece|null", "Capturing piece."), player: E("player|null", "Capturing player (default: owner of `by`, else $player)."), outcome: { enum: ["remove", "reserve", "convert"], default: "remove" }, reserveAs: RESERVE_AS }, ["piece"]),
     execute(n, ctx) {
       const victim = pieceId(ctx, n.piece);
       const by = n.by === undefined ? null : refId(ctx.eval(n.by));
       const player = n.player !== undefined ? playerId(ctx, n.player) : by ? ctx.host.state.pieces[by]?.owner ?? null : refId(ctx.eval("$player"));
-      capturePiece(ctx.host, victim, by, (n.outcome as "remove") ?? "remove", { capturingPlayer: player });
+      const reserveType = reserveTypeResolver(reserveSpec(n.reserveAs), ctx.host, (e, b) => ctx.eval(e, b), by, player);
+      capturePiece(ctx.host, victim, by, (n.outcome as "remove") ?? "remove", { capturingPlayer: player, reserveType });
     },
   },
   {
@@ -204,13 +214,15 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
   },
   {
     type: "toReserve", category: "piece", description: "Puts a piece into a player's reserve (taking it off the board).",
-    schema: S("toReserve", { piece: E("piece", "Piece."), player: E("player", "Reserve owner (default the piece's owner)."), changeOwner: { type: "boolean", default: true } }),
+    schema: S("toReserve", { piece: E("piece", "Piece."), player: E("player", "Reserve owner (default the piece's owner)."), changeOwner: { type: "boolean", default: true }, reserveAs: RESERVE_AS }),
     execute(n, ctx) {
       const id = pieceId(ctx, n.piece);
       const p = ctx.host.state.pieces[id]!;
       const player = n.player !== undefined ? playerId(ctx, n.player) : p.owner;
+      const t = reserveTypeResolver(reserveSpec(n.reserveAs), ctx.host, (e, b) => ctx.eval(e, b), null, player)?.(id);
       takeOffBoard(ctx.host.writer, id, "reserve", player);
       if (n.changeOwner !== false && player !== p.owner) changeOwner(ctx.host, id, player);
+      if (t && t !== ctx.host.state.pieces[id]!.type) transformPiece(ctx.host, id, t, false, "reserve");
     },
   },
   {

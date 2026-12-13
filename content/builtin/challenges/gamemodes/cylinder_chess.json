@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/cylinder_chess",
+  "name": "Cylinder chess",
+  "description": "The a- and h-files are joined: pieces may move off one side and continue on the other.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🛢️",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws"
+  ],
+  "category": "Challenges",
+  "startingBoards": [
+    "challenges:starting_board/cylinder"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

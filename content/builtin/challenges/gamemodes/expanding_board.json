@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/expanding_board",
+  "name": "Expanding board",
+  "description": "The board starts as the usual 8 files but new cells appear on both sides as the game goes on.",
+  "extends": "standard:gamemode/classic",
+  "icon": "📈",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/expanding_board"
+  ],
+  "category": "Challenges",
+  "startingBoards": [
+    "challenges:starting_board/expanding"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

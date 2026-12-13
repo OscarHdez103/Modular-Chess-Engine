@@ -28,9 +28,23 @@ export function hiddenPieces(session: GameSession, viewer: string | null): Set<s
   return out;
 }
 
+/**
+ * Whether an effect instance may be shown to `viewer` (the effect definition's `visibility`):
+ * "all" (default) — everyone; "owner" — only the owner of what it is on (a piece's owner, the
+ * player itself); "none" — nobody (it still works). null viewer = spectator.
+ */
+export function effectVisibleTo(def: { visibility?: unknown } | undefined, holder: string | null, viewer: string | null): boolean {
+  const v = def?.visibility ?? "all";
+  if (v === "none") return false;
+  if (v === "owner") return viewer !== null && holder === viewer;
+  return true;
+}
+
 /** Whether the gamemode can hide anything (a visibility effect exists in its rules). */
 export function hasHiddenInformation(session: GameSession): boolean {
-  return Object.values(session.world.snapshot.definitions).some((d) => JSON.stringify((d as { modifiers?: unknown }).modifiers ?? []).includes('"visibility"'));
+  return Object.values(session.world.snapshot.definitions).some(
+    (d) => JSON.stringify((d as { modifiers?: unknown }).modifiers ?? []).includes('"visibility"') || ((d as { visibility?: unknown }).visibility !== undefined && (d as { visibility?: unknown }).visibility !== "all" && Array.isArray((d as { modifiers?: unknown }).modifiers)),
+  );
 }
 
 /**
@@ -47,6 +61,12 @@ export function viewFor(session: GameSession, viewers: string[]): GameState {
     const h = hiddenPieces(session, v);
     hidden = i === 0 ? h : new Set([...hidden].filter((x) => h.has(x)));
   });
+  // Effects whose definition hides them from this participant are left out of their view.
+  const defs = session.world.snapshot.definitions as Record<string, { visibility?: unknown } | undefined>;
+  const who = viewers.length ? viewers : [null];
+  const visible = (effect: string, holder: string | null) => who.some((v) => effectVisibleTo(defs[effect], holder, v));
+  for (const p of Object.values(st.pieces)) if (p.effects.length) p.effects = p.effects.filter((e) => visible(e.effect, p.owner));
+  for (const pl of Object.values(st.players)) if (pl.effects.length) pl.effects = pl.effects.filter((e) => visible(e.effect, pl.id));
   for (const id of hidden) {
     const p = st.pieces[id];
     if (p?.cell && st.occupancy[p.cell] === id) delete st.occupancy[p.cell];

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/golden_pieces",
+  "name": "Golden pieces",
+  "description": "One random piece of each side starts golden (marked with a star): it is worth double and can also step like a king.",
+  "extends": "standard:gamemode/classic",
+  "icon": "⭐",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/golden_pieces"
+  ],
+  "category": "Challenges",
+  "effects": [
+    "challenges:effect/golden"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

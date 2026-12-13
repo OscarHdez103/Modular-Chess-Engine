@@ -3155,6 +3155,9 @@ Phase 7A — modularity verification and polish:
 - Error recovery.
 - Documentation.
 - Interface polishing.
+- Captures into a reserve can keep or undo transformations (`capture.reserveAs`: the current type, the original type, or a computed type); pieces keep their transformation history (original type, previous type, every change) through drops, repeated promotions, saves, replays and online games; Crazyhouse returns captured promoted pieces as pawns and Loop Crazyhouse keeps them; Fairy-Stockfish plays both.
+- Symmetry-aware movement conditions use `rotateAs` (first named `turnLike`, still accepted); the validator knows its result is not null inside a movement rule whose vectors are all rotations or mirror images of `from`, and still reports genuinely nullable uses, with a documented safe form.
+- A definition with errors can be saved anyway or kept as a draft next to the saved version, which stays in use.
 
 Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):
 
@@ -3290,3 +3293,4 @@ Do not merely produce a visual prototype. Build a complete foundation for an ind
 | 2026-12-12 | User requests: watch and review engine-match games, choose the analysis engine, player bars with picture/name/(Elo), no Elo levels above an engine's native range, working profile pictures from phones, bot images. | No requirement removed (offered Elo above native range withdrawn at the user's request). |
 | 2026-12-12 | Phase 7 split into 7A (started) and 7B (AI pack authoring by generated reference + validator — option chosen —, animated main-screen games; planned only). Added: turn-order approximations for UCI engines, symmetry-aware movement conditions, piece-look editor, rematch with random sides; full-strength label as "top+". | User requests. No requirement removed. |
 | 2026-12-13 | Custom piece shapes (definition kind glyph) traced from one or two pictures, replacing the short-lived "How the piece looks" card; direct upload on image fields. | User request. Built-in look pinned by a test. |
+| 2026-12-13 | Phase 7A completion (user request): reserve type of captured pieces (`reserveAs`) with piece provenance, `turnLike` renamed `rotateAs` with non-null inference in movement rules, drafts for invalid definitions; challenge-inspired variants pack, complex-variant/performance/accessibility/error-recovery tests, tutorials. | No requirement removed. |

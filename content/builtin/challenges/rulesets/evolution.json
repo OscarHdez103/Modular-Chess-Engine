@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/evolution",
+  "name": "Evolution",
+  "description": "A promotion-like transformation that depends on captures, not on a region.",
+  "rules": [
+    {
+      "key": "evolution",
+      "type": "transformation",
+      "pieces": {
+        "types": [
+          "standard:piece/knight",
+          "standard:piece/bishop"
+        ]
+      },
+      "when": {
+        "type": "expression",
+        "value": {
+          "op": "gte",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                "$piece.captureCount",
+                {
+                  "op": "count",
+                  "list": "$captured"
+                }
+              ]
+            },
+            2
+          ]
+        }
+      },
+      "options": [
+        "standard:piece/queen"
+      ],
+      "mode": "automatic",
+      "preserveState": true,
+      "tag": "evolution"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

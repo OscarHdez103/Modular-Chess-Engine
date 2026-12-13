@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/turncoats",
+  "name": "Captured pieces switch sides",
+  "description": "A captured piece joins the capturer and reappears on the cell the capturer came from.",
+  "event": "move.executed",
+  "actions": [
+    {
+      "type": "forEach",
+      "list": "$move.captures",
+      "as": "c",
+      "actions": [
+        {
+          "type": "dropFromReserve",
+          "piece": "$c",
+          "player": "$actingPlayer",
+          "cell": "$from",
+          "onFailure": "skip"
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

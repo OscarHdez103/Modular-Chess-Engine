@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/random_transformations",
+  "name": "Random transformations",
+  "description": "Pieces change type at random after moving.",
+  "rules": [
+    {
+      "key": "random_transformation",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/random_transformation"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

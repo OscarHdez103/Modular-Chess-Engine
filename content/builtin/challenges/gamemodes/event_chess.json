@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/event_chess",
+  "name": "Event chess",
+  "description": "Every ten moves a random event changes the game: a piece transforms, a cell is blocked, or the player whose turn just ended gets an extra move.",
+  "extends": "standard:gamemode/classic",
+  "icon": "📣",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/event_chess"
+  ],
+  "category": "Challenges",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

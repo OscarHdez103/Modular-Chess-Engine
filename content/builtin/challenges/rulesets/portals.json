@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/portals",
+  "name": "Portals",
+  "description": "Board portals (cell.portal) used by a trigger: the board only says where each portal leads.",
+  "rules": [
+    {
+      "key": "portals",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/portal"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

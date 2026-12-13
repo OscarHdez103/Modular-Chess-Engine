@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/trojan_knights",
+  "name": "Trojan knights",
+  "description": "Captured knights release pawns.",
+  "rules": [
+    {
+      "key": "trojan",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/trojan_knight"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

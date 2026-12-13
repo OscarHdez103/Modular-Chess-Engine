@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/horde",
+  "name": "Horde",
+  "description": "Only Black's king is royal; White loses when it has no pieces left.",
+  "rules": [
+    {
+      "key": "royal_pieces",
+      "type": "royalPieces",
+      "pieces": {
+        "types": [
+          "standard:piece/king"
+        ],
+        "players": [
+          "black"
+        ]
+      }
+    },
+    {
+      "key": "horde_destroyed",
+      "type": "endCondition",
+      "priority": 110,
+      "condition": {
+        "type": "expression",
+        "value": {
+          "op": "eq",
+          "args": [
+            {
+              "op": "count",
+              "list": {
+                "op": "pieces",
+                "owner": "white"
+              }
+            },
+            0
+          ]
+        }
+      },
+      "outcome": {
+        "result": "win",
+        "players": "black"
+      },
+      "reason": "horde destroyed"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

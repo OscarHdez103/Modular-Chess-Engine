@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:starting_board/shrinking",
+  "name": "Shrinking board, standard setup",
+  "extends": "standard:starting_board/classic",
+  "board": "challenges:board/shrinking",
+  "gameVariables": [
+    {
+      "key": "shrinks",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "label": "Rings removed"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

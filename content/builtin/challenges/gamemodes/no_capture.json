@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/no_capture",
+  "name": "Peaceful race",
+  "description": "No piece can capture. Block, outmanoeuvre and be the first to promote a pawn to win; checks still must be answered.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🕊️",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/no_capture"
+  ],
+  "category": "Challenges",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

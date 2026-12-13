@@ -41,6 +41,10 @@ let refResolver: ((kind: string) => string | undefined) | null = null;
 export function setExampleRefs(f: ((kind: string) => string | undefined) | null): void {
   refResolver = f;
 }
+/** The id an example should reference: from the standard pack if possible, then the examples pack. */
+export function preferredRef(entries: { id: string; packId: string }[]): string | undefined {
+  return (entries.find((e) => e.packId === "standard") ?? entries.find((e) => e.packId === "examples") ?? entries[0])?.id;
+}
 let contextNames: ((context: string) => string[]) | null = null;
 /** Lets examples of fields evaluated in another context (x-context) use that context's bindings. */
 export function setExampleContexts(f: ((context: string) => string[]) | null): void {

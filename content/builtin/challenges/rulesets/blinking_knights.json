@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/blinking_knights",
+  "name": "Blinking knights",
+  "description": "A one-use teleport move for knights.",
+  "rules": [
+    {
+      "key": "blinks",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "blinks",
+          "scope": "piece",
+          "type": "integer",
+          "default": 1,
+          "min": 0,
+          "description": "Teleports left."
+        }
+      ]
+    },
+    {
+      "key": "blink",
+      "type": "addMovement",
+      "pieces": {
+        "types": [
+          "standard:piece/knight"
+        ]
+      },
+      "movementRules": [
+        {
+          "id": "blink",
+          "type": "teleport",
+          "targets": {
+            "op": "filter",
+            "list": {
+              "op": "cellsWithin",
+              "cell": "$origin",
+              "distance": 7
+            },
+            "as": "c",
+            "where": {
+              "op": "and",
+              "args": [
+                "$c.empty",
+                {
+                  "op": "if",
+                  "condition": {
+                    "op": "eq",
+                    "args": [
+                      "$owner.forward",
+                      [
+                        0,
+                        1
+                      ]
+                    ]
+                  },
+                  "then": {
+                    "op": "lt",
+                    "args": [
+                      "$c.y",
+                      4
+                    ]
+                  },
+                  "else": {
+                    "op": "gte",
+                    "args": [
+                      "$c.y",
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "destination": {
+            "empty": true,
+            "enemy": false
+          },
+          "threatens": false,
+          "enabledWhen": {
+            "op": "gt",
+            "args": [
+              "$piece.vars.blinks",
+              0
+            ]
+          },
+          "tags": [
+            "blink"
+          ],
+          "animation": {
+            "style": "fade",
+            "durationMs": 300
+          },
+          "onExecute": [
+            {
+              "type": "modifyVariable",
+              "scope": "piece",
+              "target": "$piece",
+              "key": "blinks",
+              "operation": "subtract",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

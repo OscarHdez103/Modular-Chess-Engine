@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:starting_board/swamps",
+  "name": "Swamp board, standard setup",
+  "extends": "standard:starting_board/classic",
+  "board": "challenges:board/swamps",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

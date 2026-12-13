@@ -288,6 +288,16 @@ describe("Fairy-Stockfish (variants translated from JSON)", () => {
       }
     }
   }, 60_000);
+  it("captured promoted pieces: Crazyhouse demotes them (FEN ~), Loop Crazyhouse keeps them (dropLoop)", async () => {
+    for (const [gm, type] of [["examples:gamemode/crazyhouse", "standard:piece/pawn"], ["examples:gamemode/loop_crazyhouse", "standard:piece/queen"]] as const) {
+      const s = await fen("4k3/1P1n3p/8/8/8/8/7P/4K3 w - - 0 1", { gamemode: gm });
+      play(s, "b8=Q+", "Nxb8", "Kd1");
+      const r = await (await fsf()).analyse(req(s, { limits: { depth: 6 }, multiPV: 30 }));
+      const drops = r.ranked.map((x) => s.legalActions().find((a) => a.key === x.key)).filter((a) => a?.kind === "drop");
+      expect(drops.length, gm).toBeGreaterThan(0);
+      expect(new Set(drops.map((a) => s.state.pieces[a!.piece!]!.type)), gm).toEqual(new Set([type]));
+    }
+  }, 60_000);
   it("maps drops (P@e4) onto legal drop actions", async () => {
     const s = await game("examples:gamemode/crazyhouse");
     play(s, "e4", "d5", "exd5", "Qxd5", "Nc3", "Qd8");

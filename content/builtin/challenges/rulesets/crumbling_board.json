@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/crumbling_board",
+  "name": "Crumbling board",
+  "description": "Temporarily unavailable cells.",
+  "rules": [
+    {
+      "key": "crumble",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/crumbling_cell"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

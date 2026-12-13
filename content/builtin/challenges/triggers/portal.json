@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/portal",
+  "name": "Portal",
+  "description": "A piece that ends its move on a portal cell is carried to the portal's destination if that cell is empty.",
+  "event": "move.executed",
+  "includeSimulated": true,
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            "$to.portal",
+            null
+          ]
+        },
+        {
+          "op": "coalesce",
+          "args": [
+            "$to.portal.empty",
+            false
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            "$movingPiece.cell",
+            "$to"
+          ]
+        }
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "teleportPiece",
+      "piece": "$movingPiece",
+      "to": {
+        "op": "coalesce",
+        "args": [
+          "$to.portal",
+          "$to"
+        ]
+      },
+      "ifOccupied": "skip",
+      "countsAsMove": false
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

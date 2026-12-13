@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/random_event",
+  "name": "Random event",
+  "description": "Every 10 actions something unexpected happens: a random non-royal piece changes type, a random empty cell is blocked for 6 actions, or a random pawn of each player is moved back to its reserve.",
+  "event": "turn.ended",
+  "every": 10,
+  "actions": [
+    {
+      "type": "randomBranch",
+      "branches": [
+        {
+          "weight": 1,
+          "actions": [
+            {
+              "type": "transformPiece",
+              "onFailure": "skip",
+              "preserveState": true,
+              "piece": {
+                "op": "choice",
+                "values": {
+                  "op": "filter",
+                  "list": "$state.pieces",
+                  "as": "p",
+                  "where": {
+                    "op": "and",
+                    "args": [
+                      {
+                        "op": "not",
+                        "value": "$p.royal"
+                      },
+                      {
+                        "op": "neq",
+                        "args": [
+                          "$p.type",
+                          "standard:piece/pawn"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "to": {
+                "op": "choice",
+                "values": [
+                  "standard:piece/knight",
+                  "standard:piece/bishop",
+                  "standard:piece/rook"
+                ]
+              }
+            },
+            {
+              "type": "showMessage",
+              "text": "Event: a piece changed!"
+            }
+          ]
+        },
+        {
+          "weight": 1,
+          "actions": [
+            {
+              "type": "setCellInaccessible",
+              "onFailure": "skip",
+              "plies": 6,
+              "cell": {
+                "op": "choice",
+                "values": {
+                  "op": "filter",
+                  "list": {
+                    "op": "regionCells",
+                    "region": "all"
+                  },
+                  "as": "c",
+                  "where": "$c.empty"
+                }
+              }
+            },
+            {
+              "type": "showMessage",
+              "text": "Event: a cell is blocked!"
+            }
+          ]
+        },
+        {
+          "weight": 1,
+          "actions": [
+            {
+              "type": "grantExtraTurn",
+              "player": "$player",
+              "turns": 1
+            },
+            {
+              "type": "showMessage",
+              "text": "Event: an extra move!"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

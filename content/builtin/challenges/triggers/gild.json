@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/gild",
+  "name": "Gild a piece of each player",
+  "description": "When the game starts, one random non-royal, non-pawn piece of every player turns golden.",
+  "event": "game.started",
+  "actions": [
+    {
+      "type": "forEach",
+      "list": "$state.players",
+      "as": "pl",
+      "actions": [
+        {
+          "type": "applyEffect",
+          "effect": "challenges:effect/golden",
+          "target": {
+            "op": "choice",
+            "values": {
+              "op": "filter",
+              "list": {
+                "op": "pieces",
+                "owner": "$pl"
+              },
+              "as": "p",
+              "where": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "not",
+                    "value": "$p.royal"
+                  },
+                  {
+                    "op": "neq",
+                    "args": [
+                      "$p.type",
+                      "standard:piece/pawn"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/shrink",
+  "name": "The board shrinks",
+  "description": "Every 20 actions (from action 30) the empty cells of the outermost remaining ring disappear for good.",
+  "event": "turn.ended",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "and",
+      "args": [
+        {
+          "op": "gte",
+          "args": [
+            "$state.ply",
+            30
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "op": "mod",
+              "args": [
+                "$state.ply",
+                20
+              ]
+            },
+            10
+          ]
+        },
+        {
+          "op": "lt",
+          "args": [
+            "$state.vars.shrinks",
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "forEach",
+      "as": "c",
+      "list": {
+        "op": "filter",
+        "list": {
+          "op": "regionCells",
+          "region": {
+            "op": "if",
+            "condition": {
+              "op": "eq",
+              "args": [
+                "$state.vars.shrinks",
+                0
+              ]
+            },
+            "then": "ring0",
+            "else": "ring1"
+          }
+        },
+        "as": "c",
+        "where": "$c.empty"
+      },
+      "actions": [
+        {
+          "type": "removeCell",
+          "cell": "$c",
+          "ifOccupied": "skip"
+        }
+      ]
+    },
+    {
+      "type": "modifyVariable",
+      "scope": "game",
+      "key": "shrinks",
+      "operation": "add",
+      "value": 1
+    },
+    {
+      "type": "showMessage",
+      "text": "The board shrinks!"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/crumbling_board",
+  "name": "Crumbling board",
+  "description": "Every few moves a random empty cell crumbles and cannot be entered or crossed for a while.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🕳️",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/crumbling_board"
+  ],
+  "category": "Challenges",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

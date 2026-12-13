@@ -17234,13 +17234,43 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "Captures into a reserve can keep or undo transformations (`capture.reserveAs`: the current type, the original type, or a computed type); pieces keep their transformation history (original type, previous type, every change) through drops, repeated promotions, saves, replays and online games; Crazyhouse returns captured promoted pieces as pawns and Loop Crazyhouse keeps them; Fairy-Stockfish plays both.",
+    "hash": "8dd6c874e4f7"
+  },
+  {
+    "id": "R42.78",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "Symmetry-aware movement conditions use `rotateAs` (first named `turnLike`, still accepted); the validator knows its result is not null inside a movement rule whose vectors are all rotations or mirror images of `from`, and still reports genuinely nullable uses, with a documented safe form.",
+    "hash": "3b8c88999e20"
+  },
+  {
+    "id": "R42.79",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "A definition with errors can be saved anyway or kept as a draft next to the saved version, which stays in use.",
+    "hash": "1c0acc6ead87"
+  },
+  {
+    "id": "R42.80",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
     "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
     "kind": "bullet",
     "text": "AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time.",
     "hash": "410268a432bc"
   },
   {
-    "id": "R42.78",
+    "id": "R42.81",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17250,7 +17280,7 @@
     "hash": "42def7b4a92c"
   },
   {
-    "id": "R42.79",
+    "id": "R42.82",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17260,7 +17290,7 @@
     "hash": "a63809023f54"
   },
   {
-    "id": "R42.80",
+    "id": "R42.83",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17270,7 +17300,7 @@
     "hash": "061630905c22"
   },
   {
-    "id": "R42.81",
+    "id": "R42.84",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17280,7 +17310,7 @@
     "hash": "9202181190d8"
   },
   {
-    "id": "R42.82",
+    "id": "R42.85",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17290,7 +17320,7 @@
     "hash": "4d825306799e"
   },
   {
-    "id": "R42.83",
+    "id": "R42.86",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17300,7 +17330,7 @@
     "hash": "8bd789facce4"
   },
   {
-    "id": "R42.84",
+    "id": "R42.87",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17310,7 +17340,7 @@
     "hash": "675d181c36ad"
   },
   {
-    "id": "R42.85",
+    "id": "R42.88",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17320,7 +17350,7 @@
     "hash": "cec8d23c2e97"
   },
   {
-    "id": "R42.86",
+    "id": "R42.89",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",

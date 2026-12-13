@@ -5,6 +5,7 @@
 import { TAG_MATCH_SCHEMA } from "../core/tags.js";
 import type { ContentExtensions, PrimitiveSchema } from "../content/extensions.js";
 import { T } from "../expressions/types.js";
+import { expandSymmetry, type Symmetry } from "../board/orientation.js";
 
 const vec = { type: "array", items: { type: "integer" }, minItems: 2, maxItems: 2 };
 const relation = { enum: ["friendly", "enemy", "neutral"] };
@@ -39,6 +40,14 @@ const common: Record<string, unknown> = {
           frame: { enum: ["absolute", "relative"] },
           relations: { type: "array", items: relation, default: ["enemy"] },
           outcome: { enum: ["remove", "reserve", "convert"], default: "remove", description: "What happens to captured pieces: removed, put into the capturer's reserve, or converted to the capturer's side (staying on their cell unless the mover lands there)." },
+          reserveAs: {
+            description: 'Which type a piece put into a reserve by this capture takes. "current" (default): unchanged — a promoted queen stays a queen. "original": the type it had before its first transformation — a promoted pawn returns as a pawn (Crazyhouse). Or a computed piece type ($capturedPiece, $capturingPiece and $player are bound; null keeps the current type), e.g. "$capturedPiece.previousType" undoes only the last transformation, and "standard:piece/pawn" turns every captured piece into a pawn.',
+            "x-expression": "pieceType|string|null",
+            "x-literals": ["current", "original"],
+            "x-literal-choice": true,
+            "x-context": "capture",
+            default: "current",
+          },
           required: { type: "boolean", default: false, description: "Only generate the move if something is captured." },
         },
       },
@@ -58,7 +67,7 @@ const common: Record<string, unknown> = {
       easing: { enum: ["ease", "linear", "ease-in", "ease-out", "ease-in-out", "bounce"] },
     },
   },
-  when: { "x-condition": true, "x-context": "movement", description: "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector (this move's direction as an absolute [dx, dy], after symmetry and the player's orientation), $occupant, $rule, $state. To look at squares relative to the direction of movement, turn a vector written like the rule's own with turnLike, e.g. a xiangqi-style block for a leap written [1, 2]: cellEmpty(offset($origin, turnLike([0, 1], like: [1, 2], into: $vector)))." },
+  when: { "x-condition": true, "x-context": "movement", description: "Per-candidate condition. Bindings: $piece, $owner, $origin, $destination, $path, $steps, $vector (this move's direction as an absolute [dx, dy], after symmetry and the player's orientation), $occupant, $rule, $state. To look at squares relative to the direction of movement, rotate a vector written like the rule's own with rotateAs, e.g. a xiangqi-style block for a leap written [1, 2]: cellEmpty(offset($origin, rotateAs([0, 1], from: [1, 2], to: $vector))) — never null when every vector of the rule is a rotation/mirror of `from`." },
   enabledWhen: { "x-condition": true, "x-context": "pieceStatic", description: "Condition evaluated once per piece before generating (bindings: $piece, $owner, $origin, $state)." },
   tags: { type: "array", items: { type: "string" }, description: 'Labels on generated moves, e.g. "pawn_move", "double_step" (read by rules such as the fifty-move rule).' },
   consumesTurn: { type: "boolean", default: true },
@@ -219,6 +228,7 @@ export function registerMovement(ext: ContentExtensions): void {
       captured: T.list(T.piece),
       params: T.object,
     },
+    facts: movementFacts,
   });
   ext.registerContext({
     name: "move",
@@ -239,9 +249,31 @@ export function registerMovement(ext: ContentExtensions): void {
     bindings: { piece: T.piece, owner: T.nullable(T.player), player: T.nullable(T.player), origin: T.cell, destination: T.cell, captured: T.list(T.piece), state: T.state, params: T.object },
   });
   ext.registerContext({
+    name: "capture",
+    description: "a piece being put into a reserve by a capture (reserveAs)",
+    purity: "pure",
+    bindings: { capturedPiece: T.piece, capturingPiece: T.nullable(T.piece), player: T.nullable(T.player), state: T.state, params: T.object },
+  });
+  ext.registerContext({
     name: "pieceStatic",
     description: "a per-piece movement parameter",
     purity: "pure",
     bindings: { piece: T.piece, owner: T.nullable(T.player), origin: T.cell, state: T.state, params: T.object },
   });
+}
+
+/** The movement rule enclosing a JSON pointer (the nearest object on the path with `vectors`). */
+function movementFacts(definition: unknown, pointer: string): Record<string, unknown> | undefined {
+  let node: unknown = definition;
+  let rule: Record<string, unknown> | null = null;
+  for (const raw of pointer.split("/").slice(1)) {
+    const key = raw.replace(/~1/g, "/").replace(/~0/g, "~");
+    if (!node || typeof node !== "object") break;
+    node = (node as Record<string, unknown>)[key];
+    if (node && typeof node === "object" && !Array.isArray(node) && Array.isArray((node as { vectors?: unknown }).vectors)) rule = node as Record<string, unknown>;
+  }
+  if (!rule) return undefined;
+  const vs = (rule.vectors as unknown[]).filter((v): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x)));
+  if (vs.length !== (rule.vectors as unknown[]).length) return undefined;
+  return { movementVectors: expandSymmetry(vs, (rule.symmetry as Symmetry) ?? "none") };
 }

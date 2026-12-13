@@ -162,6 +162,13 @@ it is fixed.
   your packs.
 * Deleting warns when other definitions use the definition.
 * Changes are saved to `content/custom/<pack>/` (desktop) or the browser's storage (web).
+* **Validation happens all the time:** while you type (problems panel, half a second after you
+  stop), before saving, before a test game starts (a gamemode with errors is not started), when
+  importing a pack archive and before an online game is sent to guests.
+* **Saving a definition that has errors** asks first: *Save anyway* (the definition becomes
+  invalid until fixed, and what depends on it stops working) or *Keep as draft* — the changes are
+  kept in the pack's `.drafts` folder, the saved version stays in use, and opening the file later
+  offers *Open the draft* / *Discard it*. Saving the file normally removes its draft.
 * **Packs** (right-click a pack): *Pack settings* opens its manifest (name, version, author,
   dependencies) in the editor; *Rename pack…* changes its id and name — every identifier
   `old:…` in the pack (generated and explicit) becomes `new:…`, and references in your other packs

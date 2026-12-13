@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/event_chess",
+  "name": "Event chess",
+  "description": "Periodic random events from a trigger.",
+  "rules": [
+    {
+      "key": "events",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/random_event"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

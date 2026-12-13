@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/asymmetric",
+  "name": "Survivors",
+  "description": "Asymmetric armies and objectives: White has the usual army and must checkmate; Black has cannons and xiangqi horses and wins by surviving 60 moves.",
+  "extends": "standard:gamemode/classic",
+  "icon": "⚖️",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/asymmetric"
+  ],
+  "category": "Challenges",
+  "startingBoards": [
+    "challenges:starting_board/asymmetric"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

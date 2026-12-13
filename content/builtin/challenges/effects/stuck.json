@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:effect/stuck",
+  "name": "Stuck in the swamp",
+  "description": "Cannot move for one of its owner's turns.",
+  "target": "piece",
+  "duration": {
+    "unit": "ownerTurns",
+    "amount": 1
+  },
+  "stacking": "refresh",
+  "icon": "🪤",
+  "modifiers": [
+    {
+      "type": "preventMovement"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/golden_pieces",
+  "name": "Golden pieces",
+  "description": "A golden status effect given at the start.",
+  "rules": [
+    {
+      "key": "gild",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/gild"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

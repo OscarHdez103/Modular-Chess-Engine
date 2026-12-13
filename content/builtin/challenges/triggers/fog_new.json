@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/fog_new",
+  "name": "New pieces are in the fog",
+  "description": "Promoted and created pieces are put in the fog too.",
+  "event": "piece.transformed",
+  "actions": [
+    {
+      "type": "applyEffect",
+      "effect": "challenges:effect/fog",
+      "target": "$piece"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

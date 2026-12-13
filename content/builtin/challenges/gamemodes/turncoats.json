@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/turncoats",
+  "name": "Turncoats",
+  "description": "Captured pieces are not lost: they change sides and appear on the cell the capturing piece left.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🔄",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/turncoats"
+  ],
+  "category": "Challenges",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

@@ -3057,7 +3057,7 @@
     "evidence": [
       "src/expressions/operators.ts",
       "docs/guides/content-basics.md",
-      "tests/integration/turn-like.test.ts"
+      "tests/integration/rotate-as.test.ts"
     ]
   },
   "R14.2": {
@@ -11830,16 +11830,27 @@
     "note": "Records keep choices, random outcomes and engine-made moves; replay reproduces the saved state."
   },
   "R34.1": {
-    "status": "not_started",
-    "hash": "2fee9584e2ce"
+    "status": "tested",
+    "hash": "2fee9584e2ce",
+    "evidence": [
+      "tests/integration/multiplayer.test.ts",
+      "tests/integration/challenges.test.ts",
+      "tests/integration/hidden-effects.test.ts"
+    ]
   },
   "R34.2": {
-    "status": "not_started",
-    "hash": "165b5757fc79"
+    "status": "tested",
+    "hash": "165b5757fc79",
+    "evidence": [
+      "tests/integration/multiplayer.test.ts",
+      "tests/integration/challenges.test.ts",
+      "tests/integration/hidden-effects.test.ts"
+    ]
   },
   "R34.3": {
     "status": "not_started",
-    "hash": "0fe11b2a4b5b"
+    "hash": "0fe11b2a4b5b",
+    "note": "Limitation (Phase 7A review): per-cell visibility is reserved in the board schema (cells[].visibility) but not interpreted; fog of war is built from piece visibility effects instead."
   },
   "R34.4": {
     "status": "tested",
@@ -11855,12 +11866,17 @@
     ]
   },
   "R34.5": {
-    "status": "not_started",
-    "hash": "ba3c24632792"
+    "status": "tested",
+    "hash": "ba3c24632792",
+    "evidence": [
+      "tests/integration/hidden-effects.test.ts"
+    ],
+    "note": "Effect definitions' visibility (all/owner/none) is applied to each participant's view and the inspector."
   },
   "R34.6": {
     "status": "not_started",
-    "hash": "8f24436f6096"
+    "hash": "8f24436f6096",
+    "note": "Limitation (Phase 7A review): abilities are visible to every participant; only their effects can be hidden."
   },
   "R34.7": {
     "status": "tested",
@@ -11870,20 +11886,39 @@
     ]
   },
   "R34.8": {
-    "status": "not_started",
-    "hash": "ba424b80bb7f"
+    "status": "tested",
+    "hash": "ba424b80bb7f",
+    "evidence": [
+      "tests/integration/multiplayer.test.ts"
+    ],
+    "note": "Moves of hidden pieces are masked in the history sent to other participants."
   },
   "R34.9": {
-    "status": "not_started",
-    "hash": "8c963c17b292"
+    "status": "implemented",
+    "hash": "8c963c17b292",
+    "evidence": [
+      "tests/unit/ui/controller.test.ts",
+      "tests/integration/online-saves.test.ts"
+    ],
+    "note": "Gamemode `assistance` (evaluation, move quality) decides whether evaluations are shown; online guests analyse only their own view."
   },
   "R34.10": {
-    "status": "not_started",
-    "hash": "7839f101f8fd"
+    "status": "tested",
+    "hash": "7839f101f8fd",
+    "evidence": [
+      "tests/integration/multiplayer.test.ts",
+      "tests/integration/challenges.test.ts",
+      "tests/integration/hidden-effects.test.ts"
+    ]
   },
   "R34.11": {
-    "status": "not_started",
-    "hash": "01938db80ab7"
+    "status": "tested",
+    "hash": "01938db80ab7",
+    "evidence": [
+      "tests/integration/multiplayer.test.ts",
+      "tests/integration/challenges.test.ts",
+      "tests/integration/hidden-effects.test.ts"
+    ]
   },
   "R34.12": {
     "status": "tested",
@@ -11899,8 +11934,12 @@
     "note": "Bot profiles declare `information` (full | player); enforcement arrives with hidden information (Phase 6)."
   },
   "R35.1": {
-    "status": "not_started",
-    "hash": "31e854dc04ea"
+    "status": "tested",
+    "hash": "31e854dc04ea",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "docs/guides/tutorials.md"
+    ]
   },
   "R35.2": {
     "status": "informational",
@@ -11911,12 +11950,20 @@
     "hash": "6641e0fbb74b"
   },
   "R35.4": {
-    "status": "not_started",
-    "hash": "1d5e6dba28bd"
+    "status": "tested",
+    "hash": "1d5e6dba28bd",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "docs/guides/tutorials.md"
+    ]
   },
   "R35.5": {
-    "status": "not_started",
-    "hash": "82ff2f777458"
+    "status": "tested",
+    "hash": "82ff2f777458",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "docs/guides/tutorials.md"
+    ]
   },
   "R35.6": {
     "status": "tested",
@@ -12003,170 +12050,279 @@
     "note": "candidateGroups (piece-specific limits), examples:bot_profile/pawn_storm."
   },
   "R35.20": {
-    "status": "not_started",
-    "hash": "5ae0b6335da2"
+    "status": "tested",
+    "hash": "5ae0b6335da2",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.21": {
-    "status": "not_started",
-    "hash": "c6b97342deb5"
+    "status": "tested",
+    "hash": "c6b97342deb5",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.22": {
-    "status": "not_started",
-    "hash": "2a243604bb9e"
+    "status": "tested",
+    "hash": "2a243604bb9e",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.23": {
-    "status": "not_started",
-    "hash": "7048f8d3428a"
+    "status": "tested",
+    "hash": "7048f8d3428a",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.24": {
-    "status": "not_started",
-    "hash": "25403f5aa4cc"
+    "status": "tested",
+    "hash": "25403f5aa4cc",
+    "evidence": [
+      "tests/integration/content-phase4.test.ts",
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.25": {
-    "status": "partial",
+    "status": "tested",
     "hash": "69be9a1b7c61",
     "evidence": [
-      "tests/unit/movement/primitives.test.ts"
+      "tests/unit/movement/primitives.test.ts",
+      "tests/integration/challenges.test.ts"
     ],
     "note": "Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later."
   },
   "R35.26": {
-    "status": "not_started",
-    "hash": "409fd7c2484d"
+    "status": "tested",
+    "hash": "409fd7c2484d",
+    "evidence": [
+      "tests/integration/examples-variants.test.ts"
+    ]
   },
   "R35.27": {
-    "status": "not_started",
-    "hash": "eb8d412662bc"
+    "status": "tested",
+    "hash": "eb8d412662bc",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.28": {
-    "status": "not_started",
-    "hash": "837136ac1268"
+    "status": "tested",
+    "hash": "837136ac1268",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.29": {
-    "status": "not_started",
-    "hash": "458b7d930e1b"
+    "status": "tested",
+    "hash": "458b7d930e1b",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.30": {
-    "status": "not_started",
-    "hash": "e6d2bffc0bf8"
+    "status": "tested",
+    "hash": "e6d2bffc0bf8",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.31": {
-    "status": "not_started",
-    "hash": "dc2b1e500bc0"
+    "status": "tested",
+    "hash": "dc2b1e500bc0",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "tests/unit/movement/primitives.test.ts"
+    ]
   },
   "R35.32": {
-    "status": "not_started",
-    "hash": "b854f1b68b5b"
+    "status": "tested",
+    "hash": "b854f1b68b5b",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.33": {
-    "status": "not_started",
-    "hash": "89428f6ca5f5"
+    "status": "tested",
+    "hash": "89428f6ca5f5",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.34": {
-    "status": "not_started",
-    "hash": "7c9c4cb29378"
+    "status": "tested",
+    "hash": "7c9c4cb29378",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.35": {
-    "status": "not_started",
-    "hash": "82eafcc3cf87"
+    "status": "tested",
+    "hash": "82eafcc3cf87",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.36": {
-    "status": "not_started",
-    "hash": "005912da69a9"
+    "status": "tested",
+    "hash": "005912da69a9",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.37": {
-    "status": "partial",
+    "status": "tested",
     "hash": "9337c1d86dbf",
     "evidence": [
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/challenges.test.ts"
     ],
     "note": "Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later."
   },
   "R35.38": {
-    "status": "partial",
+    "status": "tested",
     "hash": "5ebaa71fa925",
     "evidence": [
-      "tests/unit/movement/primitives.test.ts"
+      "tests/integration/challenges.test.ts"
     ],
     "note": "Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later."
   },
   "R35.39": {
-    "status": "not_started",
-    "hash": "24ef400c7c79"
+    "status": "tested",
+    "hash": "24ef400c7c79",
+    "evidence": [
+      "tests/integration/king-capture.test.ts"
+    ]
   },
   "R35.40": {
-    "status": "not_started",
-    "hash": "cc67434ebf3d"
+    "status": "tested",
+    "hash": "cc67434ebf3d",
+    "evidence": [
+      "tests/integration/examples-variants.test.ts"
+    ]
   },
   "R35.41": {
-    "status": "not_started",
-    "hash": "65f3c8cff147"
+    "status": "tested",
+    "hash": "65f3c8cff147",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.42": {
-    "status": "not_started",
-    "hash": "d4a14def141b"
+    "status": "tested",
+    "hash": "d4a14def141b",
+    "evidence": [
+      "tests/integration/examples-variants.test.ts"
+    ]
   },
   "R35.43": {
-    "status": "not_started",
-    "hash": "f7cc50fbef34"
+    "status": "tested",
+    "hash": "f7cc50fbef34",
+    "evidence": [
+      "tests/integration/examples-variants.test.ts"
+    ]
   },
   "R35.44": {
-    "status": "not_started",
-    "hash": "67f621152e31"
+    "status": "tested",
+    "hash": "67f621152e31",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.45": {
-    "status": "not_started",
-    "hash": "6dd0483d35ce"
+    "status": "tested",
+    "hash": "6dd0483d35ce",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.46": {
-    "status": "not_started",
-    "hash": "503803af2cce"
+    "status": "tested",
+    "hash": "503803af2cce",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.47": {
-    "status": "not_started",
-    "hash": "b961ea8ae0f1"
+    "status": "tested",
+    "hash": "b961ea8ae0f1",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.48": {
-    "status": "not_started",
-    "hash": "0c9d8aea9090"
+    "status": "tested",
+    "hash": "0c9d8aea9090",
+    "evidence": [
+      "tests/integration/reserve-provenance.test.ts"
+    ]
   },
   "R35.49": {
-    "status": "not_started",
-    "hash": "4a0036073a49"
+    "status": "tested",
+    "hash": "4a0036073a49",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.50": {
-    "status": "not_started",
-    "hash": "fb2b0b8a081b"
+    "status": "tested",
+    "hash": "fb2b0b8a081b",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.51": {
-    "status": "not_started",
-    "hash": "4bbdbf2a4432"
+    "status": "tested",
+    "hash": "4bbdbf2a4432",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.52": {
-    "status": "not_started",
-    "hash": "e8e94d3c7a5f"
+    "status": "tested",
+    "hash": "e8e94d3c7a5f",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.53": {
-    "status": "not_started",
-    "hash": "ee603efe7dd9"
+    "status": "tested",
+    "hash": "ee603efe7dd9",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.54": {
-    "status": "not_started",
-    "hash": "1dc18dce03d3"
+    "status": "tested",
+    "hash": "1dc18dce03d3",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.55": {
-    "status": "not_started",
-    "hash": "629043825cfc"
+    "status": "tested",
+    "hash": "629043825cfc",
+    "evidence": [
+      "tests/integration/chess960.test.ts"
+    ]
   },
   "R35.56": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "cbba5ec04676",
-    "note": "docs/requirements/challenge-coverage.md maps all 50 mechanics to primitives; missing primitives scheduled in ROADMAP.md."
+    "note": "Missing pieces found while building the challenges pack were fixed generically (capture reserveAs, modifyMovement object merge, effects in the repetition key, effect visibility).",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R35.57": {
-    "status": "partial",
+    "status": "tested",
     "hash": "cbcc931c66ff",
-    "note": "Policy followed: only generic primitives exist; see docs/requirements/challenge-coverage.md."
+    "note": "Policy followed: only generic primitives exist; see docs/requirements/challenge-coverage.md.",
+    "evidence": [
+      "tests/architecture/no-gamemode-code.test.ts",
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R36.1": {
     "status": "tested",
@@ -12272,16 +12428,25 @@
     "note": "Manifest schema fields; id/version/engineVersion/dependencies validated (tested)."
   },
   "R36.14": {
-    "status": "not_started",
-    "hash": "35f244d66177"
+    "status": "tested",
+    "hash": "35f244d66177",
+    "evidence": [
+      "tests/integration/archives.test.ts"
+    ]
   },
   "R36.15": {
-    "status": "not_started",
-    "hash": "acb1067ff6c5"
+    "status": "tested",
+    "hash": "acb1067ff6c5",
+    "evidence": [
+      "tests/integration/archives.test.ts"
+    ]
   },
   "R36.16": {
-    "status": "not_started",
-    "hash": "59e482fd030f"
+    "status": "tested",
+    "hash": "59e482fd030f",
+    "evidence": [
+      "tests/integration/archives.test.ts"
+    ]
   },
   "R36.17": {
     "status": "tested",
@@ -12298,12 +12463,19 @@
     ]
   },
   "R36.19": {
-    "status": "not_started",
-    "hash": "37c94c007f6c"
+    "status": "tested",
+    "hash": "37c94c007f6c",
+    "evidence": [
+      "tests/integration/archives.test.ts"
+    ]
   },
   "R36.20": {
-    "status": "not_started",
-    "hash": "a95d889959f0"
+    "status": "tested",
+    "hash": "a95d889959f0",
+    "evidence": [
+      "tests/integration/editor-logic.test.ts"
+    ],
+    "note": "Duplicate pack (editor)."
   },
   "R36.21": {
     "status": "tested",
@@ -12313,12 +12485,18 @@
     ]
   },
   "R36.22": {
-    "status": "not_started",
-    "hash": "9333864f8691"
+    "status": "tested",
+    "hash": "9333864f8691",
+    "evidence": [
+      "tests/integration/multiplayer.test.ts",
+      "tests/integration/archives.test.ts"
+    ],
+    "note": "Pack archives, and online games send the host's content to guests."
   },
   "R36.23": {
     "status": "not_started",
-    "hash": "994968df2839"
+    "hash": "994968df2839",
+    "note": "Limitation (Phase 7A review): whole packs (with their custom dependencies) are the unit of sharing; a single definition is shared by putting it in a pack."
   },
   "R36.24": {
     "status": "tested",
@@ -12362,8 +12540,11 @@
     "note": "Searches yield and run in workers (built-in engine host, UCI workers); event-loop responsiveness tested."
   },
   "R37.3": {
-    "status": "not_started",
-    "hash": "b3f0b634bed0"
+    "status": "tested",
+    "hash": "b3f0b634bed0",
+    "evidence": [
+      "tests/unit/ui/large-board.test.tsx"
+    ]
   },
   "R37.4": {
     "status": "implemented",
@@ -12371,12 +12552,13 @@
     "note": "Handlers are indexed per event type/timing; events without listeners are not built; triggers run only on events/checkpoints, never per frame."
   },
   "R37.5": {
-    "status": "partial",
+    "status": "tested",
     "hash": "e7ca5e8164e2",
     "evidence": [
-      "tests/unit/content/loader.test.ts"
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/editor-5b.spec.ts"
     ],
-    "note": "Async reload; running games unaffected."
+    "note": "Safe reload of changed files from disk and after editor saves."
   },
   "R37.6": {
     "status": "tested",
@@ -12395,8 +12577,13 @@
     "note": "Locally timed clocks: guest reports measured think time, host charges it (exact in tests with latency/jitter), fallback timeouts."
   },
   "R37.8": {
-    "status": "not_started",
-    "hash": "b6149c03e9cb"
+    "status": "implemented",
+    "hash": "b6149c03e9cb",
+    "evidence": [
+      "src/platform/web/engine-worker.ts",
+      "src/platform/web/uci-worker.ts"
+    ],
+    "note": "Engines (built-in, Stockfish, Fairy-Stockfish) run in Web Workers / worker threads."
   },
   "R37.9": {
     "status": "tested",
@@ -12447,13 +12634,20 @@
     ]
   },
   "R37.14": {
-    "status": "not_started",
-    "hash": "9bb9d6575c3f"
+    "status": "implemented",
+    "hash": "9bb9d6575c3f",
+    "evidence": [
+      "src/ui/GameScreen.tsx"
+    ],
+    "note": "Clocks redraw at 10 Hz from a timer; game state is evaluated only when an action is committed; animations run in the renderer."
   },
   "R37.15": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "49041b36ad36",
-    "note": "Expression, collection, call-depth, ray, board-size, event and candidate limits are enforced; engine search limits arrive in Phase 4."
+    "note": "Limits for triggers, expressions, collections, ray length and engine search (Settings → Advanced).",
+    "evidence": [
+      "tests/integration/editor-workspace.test.ts"
+    ]
   },
   "R37.16": {
     "status": "implemented",
@@ -12476,16 +12670,31 @@
     ]
   },
   "R38.3": {
-    "status": "not_started",
-    "hash": "918ec4a4f854"
+    "status": "tested",
+    "hash": "918ec4a4f854",
+    "evidence": [
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/editor.spec.ts"
+    ],
+    "note": "Unsaved changes are validated half a second after typing stops."
   },
   "R38.4": {
-    "status": "not_started",
-    "hash": "d8a314362611"
+    "status": "tested",
+    "hash": "d8a314362611",
+    "evidence": [
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/phase7a.spec.ts"
+    ],
+    "note": "Save anyway or keep as a draft (.drafts folder, saved version stays in use)."
   },
   "R38.5": {
-    "status": "not_started",
-    "hash": "663b8b9aee97"
+    "status": "tested",
+    "hash": "663b8b9aee97",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "tests/integration/editor-workspace.test.ts"
+    ],
+    "note": "A gamemode with errors is not started from the editor."
   },
   "R38.6": {
     "status": "tested",
@@ -12496,8 +12705,11 @@
     ]
   },
   "R38.7": {
-    "status": "not_started",
-    "hash": "f088384f9e90"
+    "status": "tested",
+    "hash": "f088384f9e90",
+    "evidence": [
+      "tests/integration/archives.test.ts"
+    ]
   },
   "R38.8": {
     "status": "implemented",
@@ -13128,22 +13340,35 @@
     ]
   },
   "R40.56": {
-    "status": "not_started",
-    "hash": "289bcd8e6677"
+    "status": "tested",
+    "hash": "289bcd8e6677",
+    "evidence": [
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/editor.spec.ts"
+    ]
   },
   "R40.57": {
-    "status": "not_started",
-    "hash": "03cef063a7d3"
+    "status": "tested",
+    "hash": "03cef063a7d3",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts"
+    ]
   },
   "R40.58": {
-    "status": "not_started",
-    "hash": "11335a99b708"
+    "status": "tested",
+    "hash": "11335a99b708",
+    "evidence": [
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/editor.spec.ts"
+    ]
   },
   "R40.59": {
-    "status": "partial",
+    "status": "tested",
     "hash": "1ee9da1b42cb",
     "evidence": [
-      "tests/unit/content/loader.test.ts"
+      "e2e/editor-5b.spec.ts",
+      "tests/integration/editor-workspace.test.ts"
     ],
     "note": "Content reload tested; editor reload phase 5."
   },
@@ -13169,10 +13394,10 @@
     ]
   },
   "R40.62": {
-    "status": "partial",
+    "status": "tested",
     "hash": "acf64fd694e0",
     "evidence": [
-      "tests/unit/content/loader.test.ts"
+      "tests/integration/editor-workspace.test.ts"
     ],
     "note": "Covered at the content-pipeline level; editor tests phase 5."
   },
@@ -13193,12 +13418,19 @@
     "note": "Protected copy (resources/protected/builtin-content.json); app start restores content/builtin with backups; UI always uses the protected copy."
   },
   "R40.65": {
-    "status": "not_started",
-    "hash": "ad1f7b1f67c2"
+    "status": "tested",
+    "hash": "ad1f7b1f67c2",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ]
   },
   "R40.66": {
-    "status": "not_started",
-    "hash": "af5728be0368"
+    "status": "tested",
+    "hash": "af5728be0368",
+    "evidence": [
+      "e2e/editor.spec.ts"
+    ]
   },
   "R40.67": {
     "status": "tested",
@@ -13208,8 +13440,12 @@
     ]
   },
   "R40.68": {
-    "status": "not_started",
-    "hash": "c47ce0742229"
+    "status": "tested",
+    "hash": "c47ce0742229",
+    "evidence": [
+      "tests/integration/save-restore.test.ts",
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R40.69": {
     "status": "tested",
@@ -13262,9 +13498,15 @@
     "note": "Stale, illegal, foreign-seat, malformed and flooding messages are refused/ignored."
   },
   "R41.1": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "e976dbeaf857",
-    "note": "Architecture, roadmap, progress, requirement index, README and guides started."
+    "note": "Architecture, roadmap, progress, requirement index, README and guides started.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.2": {
     "status": "implemented",
@@ -13292,45 +13534,99 @@
     "note": "README.md, docs/ARCHITECTURE.md, PROGRESS.md."
   },
   "R41.7": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "51fceb044e5b",
-    "note": "Generated schemas/ + docs/guides/content-basics.md; per-kind reference grows with phases."
+    "note": "Generated schemas/ + docs/guides/content-basics.md; per-kind reference grows with phases.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.8": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "67d08d415e8d",
-    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md."
+    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.9": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "f8196319c372",
-    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md."
+    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.10": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "7a7866bccdaf",
-    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md."
+    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.11": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "3d7315e1bc8f",
-    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md."
+    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.12": {
-    "status": "not_started",
-    "hash": "dc3c595090f4"
+    "status": "implemented",
+    "hash": "dc3c595090f4",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.13": {
-    "status": "not_started",
-    "hash": "5398bd64bbea"
+    "status": "implemented",
+    "hash": "5398bd64bbea",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.14": {
-    "status": "not_started",
-    "hash": "56acfee34c99"
+    "status": "implemented",
+    "hash": "56acfee34c99",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.15": {
-    "status": "not_started",
-    "hash": "ed953405c02c"
+    "status": "implemented",
+    "hash": "ed953405c02c",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.16": {
     "status": "implemented",
@@ -13338,12 +13634,24 @@
     "note": "docs/guides/engines-and-bots.md (bundled in the app's documentation screen)."
   },
   "R41.17": {
-    "status": "not_started",
-    "hash": "2af52cc2afd3"
+    "status": "implemented",
+    "hash": "2af52cc2afd3",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.18": {
-    "status": "not_started",
-    "hash": "eed4a663390b"
+    "status": "implemented",
+    "hash": "eed4a663390b",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.19": {
     "status": "implemented",
@@ -13351,8 +13659,14 @@
     "note": "docs/guides/engines-and-bots.md (bundled in the app's documentation screen)."
   },
   "R41.20": {
-    "status": "not_started",
-    "hash": "dee2e6df2ea3"
+    "status": "implemented",
+    "hash": "dee2e6df2ea3",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.21": {
     "status": "implemented",
@@ -13360,17 +13674,35 @@
     "note": "README.md, docs/ARCHITECTURE.md, PROGRESS.md."
   },
   "R41.22": {
-    "status": "not_started",
-    "hash": "a90c2a7a386c"
+    "status": "implemented",
+    "hash": "a90c2a7a386c",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.23": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "6c586091c724",
-    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md."
+    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.24": {
-    "status": "not_started",
-    "hash": "f527d524b640"
+    "status": "implemented",
+    "hash": "f527d524b640",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.25": {
     "status": "implemented",
@@ -13378,14 +13710,24 @@
     "note": "docs/guides/rules-and-gamemodes.md §8."
   },
   "R41.26": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "1e3f00c0767e",
-    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md."
+    "note": "docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md.",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R41.27": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "316b9e267424",
-    "note": "Architecture, roadmap, progress, requirement index, README and guides started."
+    "note": "Editor examples and requirement statuses are checked by tests; guides updated with every change.",
+    "evidence": [
+      "tests/integration/editor-examples.test.ts",
+      "tests/requirements/coverage.test.ts"
+    ]
   },
   "R42.1": {
     "status": "implemented",
@@ -13817,8 +14159,11 @@
     ]
   },
   "R42.43": {
-    "status": "not_started",
-    "hash": "0f0e52550620"
+    "status": "tested",
+    "hash": "0f0e52550620",
+    "evidence": [
+      "e2e/play.spec.ts"
+    ]
   },
   "R42.44": {
     "status": "tested",
@@ -13845,56 +14190,134 @@
     ]
   },
   "R42.47": {
-    "status": "not_started",
-    "hash": "7b12b652ee86"
+    "status": "tested",
+    "hash": "7b12b652ee86",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.48": {
-    "status": "not_started",
-    "hash": "b9a37fc7df51"
+    "status": "tested",
+    "hash": "b9a37fc7df51",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.49": {
-    "status": "not_started",
-    "hash": "c124e753e977"
+    "status": "tested",
+    "hash": "c124e753e977",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.50": {
-    "status": "not_started",
-    "hash": "7b064a148582"
+    "status": "tested",
+    "hash": "7b064a148582",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.51": {
-    "status": "not_started",
-    "hash": "1b043fdfe249"
+    "status": "tested",
+    "hash": "1b043fdfe249",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.52": {
-    "status": "not_started",
-    "hash": "024fa0d37659"
+    "status": "tested",
+    "hash": "024fa0d37659",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.53": {
-    "status": "not_started",
-    "hash": "0be712ca73b0"
+    "status": "tested",
+    "hash": "0be712ca73b0",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.54": {
-    "status": "not_started",
-    "hash": "2e694c9f79bb"
+    "status": "tested",
+    "hash": "2e694c9f79bb",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.55": {
-    "status": "not_started",
-    "hash": "0b6f2cc60b68"
+    "status": "tested",
+    "hash": "0b6f2cc60b68",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.56": {
-    "status": "not_started",
-    "hash": "2e3548fa380c"
+    "status": "tested",
+    "hash": "2e3548fa380c",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.57": {
-    "status": "not_started",
-    "hash": "af734e7fa96d"
+    "status": "tested",
+    "hash": "af734e7fa96d",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.58": {
-    "status": "not_started",
-    "hash": "6479ec0f1b40"
+    "status": "tested",
+    "hash": "6479ec0f1b40",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.59": {
-    "status": "not_started",
-    "hash": "e224dfe2b20b"
+    "status": "tested",
+    "hash": "e224dfe2b20b",
+    "evidence": [
+      "e2e/editor.spec.ts",
+      "e2e/editor-5b.spec.ts",
+      "e2e/editor-5c.spec.ts"
+    ],
+    "note": "Phase 5 editor."
   },
   "R42.60": {
     "status": "tested",
@@ -13977,87 +14400,140 @@
     "note": "Reconnection with token keeps seats; elapsed turn time preserved; clock pause per clock rules."
   },
   "R42.70": {
-    "status": "not_started",
-    "hash": "f39226ba5f47"
+    "status": "tested",
+    "hash": "f39226ba5f47",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R42.71": {
-    "status": "not_started",
-    "hash": "32e1927da6db"
+    "status": "tested",
+    "hash": "32e1927da6db",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "tests/integration/save-restore.test.ts"
+    ]
   },
   "R42.72": {
-    "status": "not_started",
-    "hash": "78e1310d584a"
+    "status": "tested",
+    "hash": "78e1310d584a",
+    "evidence": [
+      "tools/bench-variants.ts",
+      "docs/audit/performance.md",
+      "tests/integration/challenges.test.ts"
+    ],
+    "note": "Per-gamemode profile; wrapped boards: stepping attack test (20.6 → 4.3 ms/action)."
   },
   "R42.73": {
-    "status": "not_started",
-    "hash": "0b90654ae749"
+    "status": "tested",
+    "hash": "0b90654ae749",
+    "evidence": [
+      "e2e/accessibility.spec.ts"
+    ]
   },
   "R42.74": {
-    "status": "not_started",
-    "hash": "21e5a66261b7"
+    "status": "tested",
+    "hash": "21e5a66261b7",
+    "evidence": [
+      "tests/integration/error-recovery.test.ts"
+    ]
   },
   "R42.75": {
-    "status": "not_started",
-    "hash": "7da070f7523a"
+    "status": "implemented",
+    "hash": "7da070f7523a",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R42.76": {
-    "status": "not_started",
-    "hash": "6d19d613c3f0"
+    "status": "tested",
+    "hash": "6d19d613c3f0",
+    "evidence": [
+      "e2e/accessibility.spec.ts",
+      "e2e/phase7a.spec.ts"
+    ]
   },
   "R42.77": {
+    "status": "tested",
+    "hash": "8dd6c874e4f7",
+    "evidence": [
+      "tests/integration/reserve-provenance.test.ts",
+      "tests/integration/engines.test.ts",
+      "e2e/phase7a.spec.ts"
+    ]
+  },
+  "R42.78": {
+    "status": "tested",
+    "hash": "3b8c88999e20",
+    "evidence": [
+      "tests/integration/rotate-as.test.ts"
+    ]
+  },
+  "R42.79": {
+    "status": "tested",
+    "hash": "1c0acc6ead87",
+    "evidence": [
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/phase7a.spec.ts"
+    ]
+  },
+  "R42.80": {
     "status": "not_started",
     "hash": "410268a432bc",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.78": {
+  "R42.81": {
     "status": "not_started",
     "hash": "42def7b4a92c",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.79": {
+  "R42.82": {
     "status": "not_started",
     "hash": "a63809023f54",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.80": {
+  "R42.83": {
     "status": "not_started",
     "hash": "061630905c22",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.81": {
+  "R42.84": {
     "status": "not_started",
     "hash": "9202181190d8",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.82": {
+  "R42.85": {
     "status": "not_started",
     "hash": "4d825306799e",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.83": {
+  "R42.86": {
     "status": "not_started",
     "hash": "8bd789facce4",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.84": {
+  "R42.87": {
     "status": "not_started",
     "hash": "675d181c36ad",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.85": {
+  "R42.88": {
     "status": "implemented",
     "hash": "cec8d23c2e97",
     "note": "`npm run check`, `npm run demo`."
   },
-  "R42.86": {
+  "R42.89": {
     "status": "implemented",
     "hash": "3358addf811c",
     "note": "Statuses in PROGRESS.md count only verified functionality."
@@ -14134,20 +14610,20 @@
     "note": "Possible through content definitions today (verified by tests); creating them in the visual editor is Phase 5."
   },
   "R43.9": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "2641c5b38003",
     "evidence": [
       "tests/unit/state/state.test.ts",
-      "tests/unit/expressions/expressions.test.ts"
+      "tests/integration/challenges.test.ts"
     ],
     "note": "Editable visually (condition/trigger/action/control editors and forms); demonstrated in Phase 7 acceptance."
   },
   "R43.10": {
-    "status": "implemented",
+    "status": "tested",
     "hash": "ba3567490646",
     "evidence": [
       "tests/unit/state/state.test.ts",
-      "tests/unit/expressions/expressions.test.ts"
+      "tests/integration/challenges.test.ts"
     ],
     "note": "Editable visually (condition/trigger/action/control editors and forms); demonstrated in Phase 7 acceptance."
   },
@@ -14237,9 +14713,10 @@
     ]
   },
   "R43.21": {
-    "status": "partial",
+    "status": "tested",
     "hash": "4acbcd730ea9",
     "evidence": [
+      "tests/integration/error-recovery.test.ts",
       "tests/unit/content/loader.test.ts"
     ],
     "note": "Loading/setup of standard chess unaffected by broken custom content; playability after phase 2."
@@ -14294,20 +14771,37 @@
     "note": "Saved games carry their rule snapshot and play after the pack is edited or removed."
   },
   "R43.28": {
-    "status": "partial",
-    "hash": "057292112e5c"
+    "status": "implemented",
+    "hash": "057292112e5c",
+    "evidence": [
+      "docs/guides/tutorials.md",
+      "docs/guides/content-basics.md",
+      "docs/guides/rules-and-gamemodes.md",
+      "docs/guides/extending.md"
+    ]
   },
   "R43.29": {
-    "status": "not_started",
-    "hash": "1cda395e35ad"
+    "status": "tested",
+    "hash": "1cda395e35ad",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R43.30": {
-    "status": "partial",
-    "hash": "f7fec6bda3d2"
+    "status": "tested",
+    "hash": "f7fec6bda3d2",
+    "evidence": [
+      "tests/architecture/no-gamemode-code.test.ts",
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R44.1": {
-    "status": "partial",
-    "hash": "5648c0e4cfd8"
+    "status": "tested",
+    "hash": "5648c0e4cfd8",
+    "evidence": [
+      "tests/architecture/no-gamemode-code.test.ts",
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R44.2": {
     "status": "implemented",
@@ -14318,8 +14812,11 @@
     "hash": "32853b3f4634"
   },
   "R44.4": {
-    "status": "partial",
-    "hash": "ae3b8c67e911"
+    "status": "tested",
+    "hash": "ae3b8c67e911",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
   },
   "R44.5": {
     "status": "implemented",
@@ -14342,9 +14839,12 @@
     "note": "Movement/region/operator primitives follow this checklist."
   },
   "R44.9": {
-    "status": "not_started",
+    "status": "implemented",
     "hash": "8189426ac9bf",
-    "note": "Editor phase 5."
+    "note": "New primitives appear in the editor automatically from their schemas (forms, pickers, examples).",
+    "evidence": [
+      "src/ui/editor/form.tsx"
+    ]
   },
   "R44.10": {
     "status": "implemented",
@@ -14361,9 +14861,12 @@
     ]
   },
   "R44.12": {
-    "status": "partial",
+    "status": "implemented",
     "hash": "c1ed03f41745",
-    "note": "Primitive descriptions in schemas and docs/guides; full reference later."
+    "note": "Primitive descriptions in schemas and docs/guides; full reference later.",
+    "evidence": [
+      "docs/guides/extending.md"
+    ]
   },
   "R44.13": {
     "status": "implemented",

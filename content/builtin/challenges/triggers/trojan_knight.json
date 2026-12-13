@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/trojan_knight",
+  "name": "Trojan knight",
+  "description": "A captured knight releases up to two pawns of its owner onto empty cells next to it.",
+  "event": "piece.captured",
+  "includeSimulated": true,
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "eq",
+      "args": [
+        "$capturedPiece.type",
+        "standard:piece/knight"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "forEach",
+      "as": "c",
+      "list": {
+        "op": "slice",
+        "end": 2,
+        "list": {
+          "op": "filter",
+          "list": {
+            "op": "neighbors",
+            "cell": "$cell",
+            "diagonal": true
+          },
+          "as": "c",
+          "where": {
+            "op": "and",
+            "args": [
+              "$c.empty",
+              {
+                "op": "gt",
+                "args": [
+                  "$c.y",
+                  0
+                ]
+              },
+              {
+                "op": "lt",
+                "args": [
+                  "$c.y",
+                  7
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "createPiece",
+          "pieceType": "standard:piece/pawn",
+          "owner": "$affectedPlayer",
+          "cell": "$c",
+          "ifOccupied": "skip"
+        }
+      ]
+    },
+    {
+      "type": "showMessage",
+      "text": "The knight was full of soldiers!",
+      "cell": "$cell"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

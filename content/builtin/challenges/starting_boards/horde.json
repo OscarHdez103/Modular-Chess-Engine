@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:starting_board/horde",
+  "name": "Horde",
+  "board": "standard:board/classic",
+  "players": [
+    "standard:player/white",
+    "standard:player/black"
+  ],
+  "fen": "rnbqkbnr/pppppppp/8/1PP2PP1/PPPPPPPP/PPPPPPPP/PPPPPPPP/PPPPPPPP w kq - 0 1",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

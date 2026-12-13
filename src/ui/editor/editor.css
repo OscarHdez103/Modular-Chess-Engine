@@ -62,6 +62,9 @@
 .ed-tab .close:hover { color: var(--text); }
 .ed-doc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ed-doc-head { display: flex; align-items: center; gap: 14px; padding: 14px 20px 10px; flex: none; }
+.ed-draft-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 20px 0; padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, #f0b429 18%, transparent); border: 1px solid color-mix(in srgb, #f0b429 55%, transparent); font-size: 13px; }
+.ed-draft-bar span { flex: 1 1 240px; }
+.ed-errors { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--danger, #c0392b); }
 .ed-doc-icon { width: 46px; height: 46px; border-radius: 10px; background: var(--panel); display: grid; place-items: center; font-size: 1.6em; flex: none; }
 .ed-doc-title { min-width: 0; }
 .ed-doc-title h2 { margin: 0 0 3px; font-size: 1.35em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

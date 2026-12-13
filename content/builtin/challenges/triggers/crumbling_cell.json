@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/crumbling_cell",
+  "name": "A cell crumbles",
+  "description": "Every 6 actions a random empty cell becomes unavailable for 8 actions.",
+  "event": "turn.ended",
+  "every": 6,
+  "actions": [
+    {
+      "type": "setCellInaccessible",
+      "cell": {
+        "op": "choice",
+        "values": {
+          "op": "filter",
+          "list": {
+            "op": "regionCells",
+            "region": "all"
+          },
+          "as": "c",
+          "where": "$c.empty"
+        }
+      },
+      "plies": 8,
+      "onFailure": "skip"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/shifting_alliances",
+  "name": "Shifting alliances",
+  "description": "Four-player chess where opposite players become temporary allies (they cannot capture each other) and fall out again every 16 moves.",
+  "extends": "challenges:gamemode/four_player",
+  "icon": "🤝",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/shifting_alliances"
+  ],
+  "category": "Challenges",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

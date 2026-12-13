@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/asymmetric",
+  "name": "Survivors",
+  "description": "Black wins by surviving.",
+  "rules": [
+    {
+      "key": "survival",
+      "type": "endCondition",
+      "priority": 50,
+      "condition": {
+        "type": "expression",
+        "value": {
+          "op": "gte",
+          "args": [
+            "$state.moveNumber",
+            61
+          ]
+        }
+      },
+      "outcome": {
+        "result": "win",
+        "players": "black"
+      },
+      "reason": "survived 60 moves"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

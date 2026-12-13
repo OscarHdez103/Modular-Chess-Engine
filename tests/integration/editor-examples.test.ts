@@ -1,13 +1,13 @@
 /** The editor's generated parameter examples are valid content where they are inserted. */
 import { expect, it } from "vitest";
 import { manifest, runtimeWith } from "../helpers.js";
-import { adaptExample, fullOpExample, fullSchemaExample, minimalSchemaExample, setExampleContexts, setExampleRefs } from "../../src/ui/editor/examples.js";
+import { adaptExample, fullOpExample, preferredRef, fullSchemaExample, minimalSchemaExample, setExampleContexts, setExampleRefs } from "../../src/ui/editor/examples.js";
 import { bindingsFor } from "../../src/ui/editor/logic.js";
 
 it("minimal and every-parameter examples of all conditions, actions, rules, movement and operations validate", async () => {
   const { runtime, registry: base } = await runtimeWith({});
   const ext = runtime.registries.extensions;
-  setExampleRefs((k) => base.list(k as never)[0]?.id);
+  setExampleRefs((k) => preferredRef(base.list(k as never)));
   setExampleContexts((c) => bindingsFor(ext, c).map((b) => b.name));
   const f: Record<string, unknown> = { "eg/manifest.json": manifest("eg", { standard: "^1.0.0", examples: "^1.0.0" }) };
   const both = (type: string, schema: Record<string, unknown>) => [fullSchemaExample(type, schema), minimalSchemaExample(type, schema)];

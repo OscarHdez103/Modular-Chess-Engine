@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/launchable_pawns",
+  "name": "Launchable pawns",
+  "description": "A pawn's one-time launch: a forward jump of `launchDistance` cells that may capture.",
+  "rules": [
+    {
+      "key": "launches",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "launches",
+          "scope": "piece",
+          "type": "integer",
+          "default": 1,
+          "min": 0,
+          "description": "Launches this piece has left (only pawns can launch)."
+        }
+      ]
+    },
+    {
+      "key": "launch",
+      "type": "addMovement",
+      "pieces": {
+        "types": [
+          "standard:piece/pawn"
+        ]
+      },
+      "movementRules": [
+        {
+          "id": "launch",
+          "type": "ray",
+          "vectors": [
+            [
+              0,
+              1
+            ]
+          ],
+          "minSteps": "$params.launchDistance",
+          "maxSteps": "$params.launchDistance",
+          "path": {
+            "passThrough": {
+              "friendly": true,
+              "enemy": true
+            }
+          },
+          "destination": {
+            "empty": true,
+            "enemy": true
+          },
+          "enabledWhen": {
+            "op": "gt",
+            "args": [
+              "$piece.vars.launches",
+              0
+            ]
+          },
+          "tags": [
+            "launch"
+          ],
+          "animation": {
+            "style": "jump"
+          },
+          "onExecute": [
+            {
+              "type": "modifyVariable",
+              "scope": "piece",
+              "target": "$piece",
+              "key": "launches",
+              "operation": "subtract",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

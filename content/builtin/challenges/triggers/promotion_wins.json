@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/promotion_wins",
+  "name": "First promotion wins",
+  "description": "The first player to promote a pawn wins.",
+  "event": "piece.transformed",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "eq",
+      "args": [
+        "$fromType",
+        "standard:piece/pawn"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "declareWinner",
+      "players": "$piece.owner",
+      "reason": "first promotion"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

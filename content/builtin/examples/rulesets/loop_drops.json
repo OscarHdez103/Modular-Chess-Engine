@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "Loop drops",
+  "description": "Like Crazyhouse drops, but a captured piece keeps the type it has when captured (a promoted queen goes to the reserve as a queen): capture.reserveAs is \"current\".",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "rules": [
+    {
+      "key": "captures_to_reserve",
+      "type": "modifyMovement",
+      "pieces": {
+        "tags": [
+          "standard"
+        ]
+      },
+      "set": {
+        "capture": {
+          "outcome": "reserve",
+          "reserveAs": "current"
+        }
+      }
+    },
+    {
+      "key": "drops",
+      "type": "drop",
+      "pieces": {}
+    }
+  ]
+}

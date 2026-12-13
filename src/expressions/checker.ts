@@ -17,6 +17,8 @@ export interface CheckEnvironment {
   expressionSignature?: (id: string) => { parameters: { name: string; type: ExprType; required?: boolean }[]; returns: ExprType } | undefined;
   /** Human-readable description of the context, used in messages. */
   contextName?: string;
+  /** Facts about the surrounding content that operators may use to refine types (CheckApi.fact). */
+  facts?: Record<string, unknown>;
 }
 
 export interface CheckResult {
@@ -239,6 +241,7 @@ export function checkExpression(
       typeOf: (p) => types.get(p) ?? T.any,
       typesOf: (p) => listTypes.get(p) ?? [],
       literal: (p) => n[p],
+      fact: (name) => env.facts?.[name],
       error: (m, p) => report("error", `${op}: ${m}`, p ? `${ptr}/${p}` : ptr),
       warn: (m, p) => report("warning", `${op}: ${m}`, p ? `${ptr}/${p}` : ptr),
     };

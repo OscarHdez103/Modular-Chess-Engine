@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/four_player",
+  "name": "Four-player chess",
+  "description": "Red, Blue, Yellow and Green on a cross-shaped board. A checkmated player is eliminated; the last player standing wins.",
+  "icon": "✚",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws"
+  ],
+  "category": "Challenges",
+  "players": [
+    "examples:player/red",
+    "examples:player/blue",
+    "examples:player/yellow",
+    "examples:player/green"
+  ],
+  "minPlayers": 4,
+  "maxPlayers": 4,
+  "startingBoards": [
+    "challenges:starting_board/four_player"
+  ],
+  "control": "challenges:control/four_player",
+  "playModes": [
+    "local",
+    "engine",
+    "engineVsEngine",
+    "online"
+  ],
+  "clocks": [
+    "standard:clock/unlimited",
+    "standard:clock/rapid_10_0",
+    "standard:clock/rapid_15_10"
+  ],
+  "defaultClock": "standard:clock/unlimited",
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

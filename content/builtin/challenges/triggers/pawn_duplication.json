@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/pawn_duplication",
+  "name": "Pawns multiply",
+  "description": "A pawn that captures leaves a copy of itself on the cell it came from.",
+  "event": "move.executed",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            "$movingPiece.type",
+            "standard:piece/pawn"
+          ]
+        },
+        {
+          "op": "gt",
+          "args": [
+            {
+              "op": "count",
+              "list": "$move.captures"
+            },
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "duplicatePiece",
+      "piece": "$movingPiece",
+      "cell": "$from",
+      "ifOccupied": "skip"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

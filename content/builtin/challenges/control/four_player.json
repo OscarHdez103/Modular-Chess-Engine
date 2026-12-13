@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:control/four_player",
+  "name": "Four players clockwise",
+  "initialPlayer": "red",
+  "turnOrder": [
+    "red",
+    "blue",
+    "yellow",
+    "green"
+  ],
+  "actionsPerTurn": 1,
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

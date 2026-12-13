@@ -21,13 +21,13 @@ import { stepCell } from "../state/queries.js";
 import { occupantRelation, type OccupantRelation } from "../state/relations.js";
 import type { CellId, GameState, PieceInstance } from "../state/types.js";
 import type { GameWorld } from "../state/world.js";
-import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate, MoveChoiceSpec, PassThrough } from "./types.js";
+import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate, MoveChoiceSpec, PassThrough, ReserveAs } from "./types.js";
 
 export type CellStatusView = "nonexistent" | "blocked" | "inaccessible" | "empty" | "occupied";
 
 export type CandidateInput = Omit<
   MoveCandidate,
-  "pieceId" | "ruleId" | "ruleKey" | "ruleIndex" | "ruleType" | "tags" | "consumesTurn" | "mandatory" | "choices" | "notation" | "onExecute" | "relocate" | "captureOutcome" | "partners" | "stages"
+  "pieceId" | "ruleId" | "ruleKey" | "ruleIndex" | "ruleType" | "tags" | "consumesTurn" | "mandatory" | "choices" | "notation" | "onExecute" | "relocate" | "captureOutcome" | "captureReserveAs" | "partners" | "stages"
 > &
   Partial<Pick<MoveCandidate, "partners" | "stages" | "relocate">>;
 
@@ -161,19 +161,20 @@ export function compileRules(pieceDef: Record<string, unknown>, expand?: (c: unk
 
 function compileCapture(c: unknown): CaptureRule {
   const outcome = (o: unknown): CaptureOutcome => (o === "reserve" || o === "convert" ? o : "remove");
+  const reserveAs = (r: unknown): { reserveAs?: ReserveAs } => (r === undefined || r === "current" ? {} : r === "original" ? { reserveAs: "original" } : { reserveAs: { expression: r } });
   if (c === undefined || c === "destination") return { target: "destination", required: false, outcome: "remove" };
   if (c === "none") return { target: "none" };
   if (c === "path") return { target: "path", relations: ["enemy"], required: false, outcome: "remove" };
-  const o = c as { target: string; offset?: Vec; frame?: "absolute" | "relative"; relations?: OccupantRelation[]; required?: boolean; outcome?: string };
+  const o = c as { target: string; offset?: Vec; frame?: "absolute" | "relative"; relations?: OccupantRelation[]; required?: boolean; outcome?: string; reserveAs?: unknown };
   switch (o.target) {
     case "none":
       return { target: "none" };
     case "destination":
-      return { target: "destination", required: o.required ?? false, outcome: outcome(o.outcome) };
+      return { target: "destination", required: o.required ?? false, outcome: outcome(o.outcome), ...reserveAs(o.reserveAs) };
     case "path":
-      return { target: "path", relations: o.relations ?? ["enemy"], required: o.required ?? false, outcome: outcome(o.outcome) };
+      return { target: "path", relations: o.relations ?? ["enemy"], required: o.required ?? false, outcome: outcome(o.outcome), ...reserveAs(o.reserveAs) };
     case "offset":
-      return { target: "offset", offset: o.offset ?? [0, 0], frame: o.frame ?? "relative", relations: o.relations ?? ["enemy"], required: o.required ?? false, outcome: outcome(o.outcome) };
+      return { target: "offset", offset: o.offset ?? [0, 0], frame: o.frame ?? "relative", relations: o.relations ?? ["enemy"], required: o.required ?? false, outcome: outcome(o.outcome), ...reserveAs(o.reserveAs) };
   }
   throw new EngineError("movement.capture", `Unknown capture target "${o.target}"`);
 }
@@ -350,6 +351,7 @@ export class MovementGenerator {
           onExecute: rule.onExecute,
           relocate: c.relocate ?? rule.relocate,
           captureOutcome: rule.capture.target === "none" ? "remove" : rule.capture.outcome,
+          ...(rule.capture.target !== "none" && rule.capture.reserveAs ? { captureReserveAs: rule.capture.reserveAs } : {}),
           partners: c.partners ?? EMPTY,
           stages: c.stages ?? EMPTY,
         });

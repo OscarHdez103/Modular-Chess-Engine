@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/sniper_bishops",
+  "name": "Sniper bishops",
+  "description": "Bishops gain a capture that leaves them in place (relocate: false).",
+  "rules": [
+    {
+      "key": "snipe",
+      "type": "addMovement",
+      "pieces": {
+        "types": [
+          "standard:piece/bishop"
+        ]
+      },
+      "movementRules": [
+        {
+          "id": "snipe",
+          "type": "ray",
+          "vectors": [
+            [
+              1,
+              1
+            ]
+          ],
+          "symmetry": "rotate4",
+          "maxSteps": "unlimited",
+          "destination": {
+            "empty": false,
+            "enemy": true
+          },
+          "relocate": false,
+          "tags": [
+            "snipe"
+          ],
+          "notation": "B*",
+          "animation": {
+            "style": "none"
+          }
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

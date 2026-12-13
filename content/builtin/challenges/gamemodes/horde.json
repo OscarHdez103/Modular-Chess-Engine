@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/horde",
+  "name": "Horde",
+  "description": "White has 36 pawns and no king; Black has the usual army. Black wins by capturing every white piece, White by checkmating Black.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🐜",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/horde"
+  ],
+  "category": "Challenges",
+  "startingBoards": [
+    "challenges:starting_board/horde"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

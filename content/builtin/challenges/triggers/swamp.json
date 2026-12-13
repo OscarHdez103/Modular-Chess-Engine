@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/swamp",
+  "name": "Swamp",
+  "description": "A non-royal piece that ends its move on a swamp cell is stuck for its owner's next turn.",
+  "event": "piece.moved",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "value": "$movingPiece.royal"
+        },
+        {
+          "op": "contains",
+          "list": "$to.tags",
+          "value": "hazard"
+        }
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "applyEffect",
+      "effect": "challenges:effect/stuck",
+      "target": "$movingPiece"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

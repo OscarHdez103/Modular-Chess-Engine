@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/shifting_alliances",
+  "name": "Shifting alliances",
+  "description": "Relationships changed by a trigger.",
+  "rules": [
+    {
+      "key": "alliance_state",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "allied",
+          "scope": "game",
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the opposite players are currently allied."
+        }
+      ]
+    },
+    {
+      "key": "alliance_shift",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/alliance_shift"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

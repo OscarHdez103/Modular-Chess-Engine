@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges",
+  "name": "Challenges",
+  "version": "1.0.0",
+  "engineVersion": ">=0.1.0 <1.0.0",
+  "description": "Challenge-inspired variants (spec §35) built only from generic primitives: no gamemode-specific code.",
+  "author": "Modular Chess Platform",
+  "license": "MIT",
+  "dependencies": {
+    "standard": "^1.0.0",
+    "examples": "^1.0.0"
+  }
+}

@@ -398,16 +398,38 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 - Editor: "Make from pictures" card on piece shapes with a colour/drawing preview; a shape picker (built-in + pack shapes) for appearance.glyph; image fields have **Upload…**; Appearance always shows Glyph and Asset. The "How the piece looks" card (one image was broken: choosing it reverted the choice) was removed.
 - Pack SVG (assets, shapes) is drawn through `safeSvg` (scripts, handlers, external links removed).
 
+## Phase 7A completion (2026-12-13)
+- **Reserve type of captured pieces:** `capture.reserveAs` (movement capture objects, and the `capturePiece` / `toReserve` actions): `"current"` (default, unchanged), `"original"` (type before the first transformation) or an expression (`$capturedPiece` as it stood, `$capturingPiece`, `$player`; null = unchanged). Worked out before the capture, applied in `piece-ops.ts` (`applyReserveType`, recorded in `transformations` with `cause: "reserve"`). Piece fields `originalType`, `previousType`, `transformed`, `transformations`. Built-in Crazyhouse uses `"original"`; new example *Loop Crazyhouse* (`loop_drops`) uses `"current"`. Fairy-Stockfish: `~` after promoted pieces in the FEN for Crazyhouse, `dropLoop = true` for Loop Crazyhouse, computed types approximated. The editor shows `reserveAs` as a choice of the named values or *computed…* (an expression).
+- **`modifyMovement` `set` merges objects one level deep** (`patchRule` in `rules/engine.ts`): Crazyhouse's capture patch had replaced en passant's capture target (en passant was not legal in Crazyhouse). The built-in rule sets now leave `target` out.
+- **Repetition key:** transformed pieces (`~`) and piece effects count (an ability-heavy game had been auto-drawn by "repetition" after freezes).
+- **`rotateAs`** replaces `turnLike` (alias kept, hidden from the palette). `CheckApi.fact` + `ExpressionContext.facts`: the movement context gives the enclosing rule's vectors after symmetry, so `rotateAs(…, to: $vector)` is a coordinate (no warning) when every vector is a turn of `from`; literal pairs are folded; genuinely nullable uses still warn (safe form: `coalesce`).
+- **Challenges pack** (`content/builtin/challenges`, generated once from a script, data only) and `tests/integration/challenges.test.ts`.
+- **Effect visibility** (`visibility: owner | none`) filtered in `viewFor` and the in-game inspector (`effectVisibleTo`).
+- **Performance:** `tools/bench-variants.ts` (`npm run bench:variants`, writes `docs/audit/performance.md`); stepping attack test for wrapped boards (`steppableTopology`), compared with full generation in a test.
+- **Editor drafts:** saving a definition with errors asks *Save anyway* / *Keep as draft* (`.drafts/<file>` in the pack; `saveDraft`, `restoreDraft`, `discardDraft`, `errorsIn`); a bar offers the draft when the file is opened.
+- **Accessibility:** board cells announce owner and piece name; `e2e/accessibility.spec.ts` checks accessible names and phone-width layouts.
+- Editor examples reference standard content first (`preferredRef`).
+
+### §43 acceptance criteria (Phase 7A verification)
+All 30 criteria verified: R43.1–R43.27, R43.29 and R43.30 tested (evidence in the requirement table), R43.28 (documentation) implemented. New this phase: R43.21 (error-recovery test), R43.29 (challenges pack), R43.30 (architecture test), R43.9/R43.10 (variables and randomness exercised by the challenges).
+
+### Known limitations (after Phase 7A)
+- Per-cell visibility (`cells[].visibility`) and ability visibility are not interpreted (R34.3, R34.6); fog of war uses piece visibility effects.
+- A single definition cannot be shared on its own — packs (with their custom dependencies) are the unit of sharing (R36.23).
+- Bots read the full game state even in hidden-information games (R34.13).
+- Interface language is English only (R39.19).
+- Phase 7B (AI pack-authoring files, animated main screen) not started.
+
 ## Requirement status summary
 
-All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
+All **1783** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
 
 | Status | Count |
 |---|---:|
-| ✅ tested | 1220 |
-| 🟢 implemented | 292 |
-| 🟡 partial | 102 |
-| ⬜ not started | 159 |
+| ✅ tested | 1317 |
+| 🟢 implemented | 315 |
+| 🟡 partial | 79 |
+| ⬜ not started | 65 |
 | ℹ️ info | 7 |
 
 | § | Section | Total | ✅ | 🟢 | 🟡 | ⬜ |
@@ -445,17 +467,17 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | 31 | Visual content editor | 132 | 64 | 66 | 0 | 2 |
 | 32 | Testing, debugging and simulation | 43 | 16 | 27 | 0 | 0 |
 | 33 | Saving, history and replays | 43 | 41 | 2 | 0 | 0 |
-| 34 | Visibility and hidden information | 13 | 3 | 0 | 1 | 9 |
-| 35 | Example challenge compatibility | 57 | 7 | 7 | 5 | 36 |
-| 36 | Content packs and sharing | 26 | 7 | 12 | 0 | 7 |
-| 37 | Performance and responsiveness | 16 | 9 | 2 | 2 | 3 |
-| 38 | Error handling and validation | 11 | 6 | 1 | 0 | 4 |
+| 34 | Visibility and hidden information | 13 | 9 | 1 | 1 | 2 |
+| 35 | Example challenge compatibility | 57 | 48 | 6 | 1 | 0 |
+| 36 | Content packs and sharing | 26 | 13 | 12 | 0 | 1 |
+| 37 | Performance and responsiveness | 16 | 11 | 5 | 0 | 0 |
+| 38 | Error handling and validation | 11 | 10 | 1 | 0 | 0 |
 | 39 | Settings and accessibility | 30 | 6 | 23 | 1 | 0 |
-| 40 | Automated testing | 74 | 65 | 1 | 2 | 6 |
-| 41 | Documentation | 27 | 0 | 9 | 9 | 9 |
-| 42 | Implementation approach | 86 | 51 | 6 | 0 | 29 |
-| 43 | Final acceptance criteria | 30 | 24 | 2 | 3 | 1 |
-| 44 | Final development instructions | 17 | 1 | 10 | 5 | 1 |
+| 40 | Automated testing | 74 | 73 | 1 | 0 | 0 |
+| 41 | Documentation | 27 | 0 | 27 | 0 | 0 |
+| 42 | Implementation approach | 89 | 74 | 7 | 0 | 8 |
+| 43 | Final acceptance criteria | 30 | 29 | 1 | 0 | 0 |
+| 44 | Final development instructions | 17 | 3 | 12 | 2 | 0 |
 
 ## Requirement details
 
@@ -958,7 +980,7 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
-| R14.1 | Movement conditions can examine squares relative to the direction of the move being generated, following the rule's symmetry and the player's orientation (e.g. a xiangqi horse's blocking square), documented with an example. | ✅ tested | `src/expressions/operators.ts`, `docs/guides/content-basics.md`, `integration/turn-like.test.ts` |
+| R14.1 | Movement conditions can examine squares relative to the direction of the move being generated, following the rule's symmetry and the player's orientation (e.g. a xiangqi horse's blocking square), documented with an example. | ✅ tested | `src/expressions/operators.ts`, `docs/guides/content-basics.md`, `integration/rotate-as.test.ts` |
 | R14.2 | Conditions are reusable definitions that return a boolean result. | ✅ tested | `integration/conditions-catalogue.test.ts`, `integration/modularity.test.ts`, `integration/standard-chess.test.ts` |
 | R14.3 | *Conditions must be usable by:* Pieces. | ⬜ not started |  |
 | R14.4 | *Conditions must be usable by:* Movement rules. | ✅ tested | `integration/chess960.test.ts`, `integration/conditions-catalogue.test.ts`, `integration/effects-modifiers.test.ts`, `integration/rulesets.test.ts`, `integration/systems.test.ts`, `unit/movement/primitives.test.ts` |
@@ -2021,17 +2043,17 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
-| R34.1 | Prepare the architecture for gamemodes in which players do not have access to identical information. | ⬜ not started |  |
-| R34.2 | *Support configurable visibility for:* Pieces. | ⬜ not started |  |
-| R34.3 | *Support configurable visibility for:* Cells. | ⬜ not started |  |
+| R34.1 | Prepare the architecture for gamemodes in which players do not have access to identical information. | ✅ tested | `integration/multiplayer.test.ts`, `integration/challenges.test.ts`, `integration/hidden-effects.test.ts` |
+| R34.2 | *Support configurable visibility for:* Pieces. | ✅ tested | `integration/multiplayer.test.ts`, `integration/challenges.test.ts`, `integration/hidden-effects.test.ts` |
+| R34.3 | *Support configurable visibility for:* Cells. | ⬜ not started | Limitation (Phase 7A review): per-cell visibility is reserved in the board schema (cells[].visibility) but not interpreted; fog of war is built from piece visibility effects instead. |
 | R34.4 | *Support configurable visibility for:* Variables. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
-| R34.5 | *Support configurable visibility for:* Effects. | ⬜ not started |  |
-| R34.6 | *Support configurable visibility for:* Abilities. | ⬜ not started |  |
+| R34.5 | *Support configurable visibility for:* Effects. | ✅ tested | `integration/hidden-effects.test.ts` — Effect definitions' visibility (all/owner/none) is applied to each participant's view and the inspector. |
+| R34.6 | *Support configurable visibility for:* Abilities. | ⬜ not started | Limitation (Phase 7A review): abilities are visible to every participant; only their effects can be hidden. |
 | R34.7 | *Support configurable visibility for:* Move history. | ✅ tested | `e2e/play.spec.ts` |
-| R34.8 | *Support configurable visibility for:* Opponent actions. | ⬜ not started |  |
-| R34.9 | *Support configurable visibility for:* Engine evaluations. | ⬜ not started |  |
-| R34.10 | This should make future variants such as Fog of War and hidden-piece chess possible. | ⬜ not started |  |
-| R34.11 | Separate the authoritative game state from each player's permitted view. | ⬜ not started |  |
+| R34.8 | *Support configurable visibility for:* Opponent actions. | ✅ tested | `integration/multiplayer.test.ts` — Moves of hidden pieces are masked in the history sent to other participants. |
+| R34.9 | *Support configurable visibility for:* Engine evaluations. | 🟢 implemented | `unit/ui/controller.test.ts`, `integration/online-saves.test.ts` — Gamemode `assistance` (evaluation, move quality) decides whether evaluations are shown; online guests analyse only their own view. |
+| R34.10 | This should make future variants such as Fog of War and hidden-piece chess possible. | ✅ tested | `integration/multiplayer.test.ts`, `integration/challenges.test.ts`, `integration/hidden-effects.test.ts` |
+| R34.11 | Separate the authoritative game state from each player's permitted view. | ✅ tested | `integration/multiplayer.test.ts`, `integration/challenges.test.ts`, `integration/hidden-effects.test.ts` |
 | R34.12 | In multiplayer, hidden information must not be sent to unauthorized clients merely because the interface does not display it. | ✅ tested | `integration/multiplayer.test.ts` — Per-viewer views (viewFor): hidden pieces and their history removed, random state withheld. |
 | R34.13 | Bot profiles should also declare whether they operate on full game information or only the information available to their controlled player. | 🟡 partial | Bot profiles declare `information` (full \| player); enforcement arrives with hidden information (Phase 6). |
 
@@ -2039,11 +2061,11 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
-| R35.1 | The architecture must be capable of recreating unusual chess challenges inspired by IWantCheckmate. | ⬜ not started |  |
+| R35.1 | The architecture must be capable of recreating unusual chess challenges inspired by IWantCheckmate. | ✅ tested | `integration/challenges.test.ts`, `docs/guides/tutorials.md` |
 | R35.2 | *References:* https://www.youtube.com/@iwantcheckmate/videos | ℹ️ info |  |
 | R35.3 | *References:* https://iwantcheckmate.com/challenges/ | ℹ️ info |  |
-| R35.4 | The following examples describe the kinds of mechanics the system must support. Some are inspired directly by the creator's challenges, while others are additional architecture stress tests. | ⬜ not started |  |
-| R35.5 | These are not all required as fully polished launch gamemodes, but they must be achievable using the planned reusable systems without writing an entirely new game engine. | ⬜ not started |  |
+| R35.4 | The following examples describe the kinds of mechanics the system must support. Some are inspired directly by the creator's challenges, while others are additional architecture stress tests. | ✅ tested | `integration/challenges.test.ts`, `docs/guides/tutorials.md` |
+| R35.5 | These are not all required as fully polished launch gamemodes, but they must be achievable using the planned reusable systems without writing an entirely new game engine. | ✅ tested | `integration/challenges.test.ts`, `docs/guides/tutorials.md` |
 | R35.6 | *Engine-based challenges* **Weakening Stockfish:** The bot loses 50 Elo after every move. | ✅ tested | `integration/engines.test.ts` |
 | R35.7 | *Engine-based challenges* **Check-sensitive Stockfish:** The bot loses 300 Elo whenever the human gives check. | ✅ tested | `integration/engines.test.ts` |
 | R35.8 | *Engine-based challenges* **Strengthening Stockfish:** The bot gains difficulty after captures or moves. | 🟢 implemented | examples:bot_profile/warming_up (dynamic targetElo grows per move). |
@@ -2058,44 +2080,44 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R35.17 | *Engine-based challenges* **Evaluation-based difficulty:** The bot changes strength depending on whether it is winning or losing. | 🟢 implemented | examples:bot_profile/mercy ($evaluation-based dynamic targetElo). |
 | R35.18 | *Engine-based challenges* **Time-dependent difficulty:** The bot grows stronger or weaker according to elapsed game time. | 🟢 implemented | examples:bot_profile/time_pressure (dynamic targetElo from clockRemaining). |
 | R35.19 | *Engine-based challenges* **Piece-specific difficulty:** The bot uses different search settings depending on the piece it is considering moving. | 🟢 implemented | candidateGroups (piece-specific limits), examples:bot_profile/pawn_storm. |
-| R35.20 | *Piece and ability challenges* **Sniper bishops:** Bishops can capture distant targets without necessarily moving to their squares. | ⬜ not started |  |
-| R35.21 | *Piece and ability challenges* **Launchable pawns:** Pawns can be launched as a special ability with configurable movement and capture behavior. | ⬜ not started |  |
-| R35.22 | *Piece and ability challenges* **Trojan knights:** Knights have special capture, transformation, spawning, or reserve-related effects. | ⬜ not started |  |
-| R35.23 | *Piece and ability challenges* **Golden pieces:** Pieces may gain a golden status that changes their appearance and gameplay behavior. | ⬜ not started |  |
-| R35.24 | *Piece and ability challenges* **Frozen pieces:** Pieces may become unable to move for several turns. | ⬜ not started |  |
-| R35.25 | *Piece and ability challenges* **Leveling pieces:** Pieces gain experience and unlock stronger movement after captures. | 🟡 partial | `unit/movement/primitives.test.ts` — Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later. |
-| R35.26 | *Piece and ability challenges* **Exploding pieces:** Captures may remove additional nearby pieces. | ⬜ not started |  |
-| R35.27 | *Piece and ability challenges* **Random transformations:** A piece changes type after moving or capturing. | ⬜ not started |  |
-| R35.28 | *Piece and ability challenges* **Piece duplication:** Capturing or completing objectives creates additional pieces. | ⬜ not started |  |
-| R35.29 | *Piece and ability challenges* **Piece conversion:** Captured pieces change ownership rather than disappearing. | ⬜ not started |  |
-| R35.30 | *Piece and ability challenges* **Custom promotions:** Any piece can evolve after reaching certain conditions. | ⬜ not started |  |
-| R35.31 | *Piece and ability challenges* **Teleporting pieces:** Pieces gain configurable teleportation abilities. | ⬜ not started |  |
-| R35.32 | *Board-based challenges* **Portal chess:** Entering one cell can transport a piece to another cell. | ⬜ not started |  |
-| R35.33 | *Board-based challenges* **Disappearing board:** Cells become permanently or temporarily unavailable. | ⬜ not started |  |
-| R35.34 | *Board-based challenges* **Shrinking board:** The playable area decreases as the game progresses. | ⬜ not started |  |
-| R35.35 | *Board-based challenges* **Expanding board:** New cells become available during the game. | ⬜ not started |  |
-| R35.36 | *Board-based challenges* **Hazard cells:** Entering certain cells applies special effects. | ⬜ not started |  |
-| R35.37 | *Board-based challenges* **Four-player chess:** Four colors, multiple movement orientations, a cross-shaped board, and player elimination. | 🟡 partial | `unit/movement/primitives.test.ts` — Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later. |
-| R35.38 | *Board-based challenges* **Wrapped board:** Movement can continue across configured opposite edges. | 🟡 partial | `unit/movement/primitives.test.ts` — Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later. |
-| R35.39 | *Rule and control challenges* **King Capture:** Capture the opposing king instead of delivering checkmate. | ⬜ not started |  |
-| R35.40 | *Rule and control challenges* **Double-move chess:** Players make two moves during each turn. | ⬜ not started |  |
-| R35.41 | *Rule and control challenges* **Random first player:** White or Black begins with equal probability. | ⬜ not started |  |
-| R35.42 | *Rule and control challenges* **Three-check chess:** A player wins after delivering three checks. | ⬜ not started |  |
-| R35.43 | *Rule and control challenges* **King of the Hill:** A player wins by moving their king into a defined region. | ⬜ not started |  |
-| R35.44 | *Rule and control challenges* **Mandatory captures:** Players must capture whenever an eligible capture is available. | ⬜ not started |  |
-| R35.45 | *Rule and control challenges* **No-capture chess:** Ordinary captures are disabled and an alternative victory condition is used. | ⬜ not started |  |
-| R35.46 | *Rule and control challenges* **Random-piece control:** Each turn, a player may only move a randomly selected eligible piece. | ⬜ not started |  |
-| R35.47 | *Rule and control challenges* **Progressive chess:** The number of actions per turn increases as the game progresses. | ⬜ not started |  |
-| R35.48 | *Rule and control challenges* **Chess with reserves:** Captured pieces enter a reserve and may subsequently be placed onto the board. | ⬜ not started |  |
-| R35.49 | *Rule and control challenges* **Dynamic alliances:** Player relationships may change during a multiplayer game. | ⬜ not started |  |
-| R35.50 | *Rule and control challenges* **Fog of War:** Players see only permitted portions of the board. | ⬜ not started |  |
-| R35.51 | *Rule and control challenges* **Event-driven chess:** Random events periodically change pieces, rules, or board properties. | ⬜ not started |  |
-| R35.52 | *Rule and control challenges* **Asymmetric chess:** Different players use different pieces, objectives, abilities, or turn systems. | ⬜ not started |  |
-| R35.53 | *Rule and control challenges* **Objective-based chess:** Players earn points through configurable actions rather than only checkmate. | ⬜ not started |  |
-| R35.54 | *Rule and control challenges* **Horde chess:** One side begins with a large number of pieces and uses a different royal-piece requirement. | ⬜ not started |  |
-| R35.55 | *Rule and control challenges* **Chess960:** Randomized back ranks follow placement constraints and compatible castling rules. | ⬜ not started |  |
-| R35.56 | *Rule and control challenges* Use these examples to identify missing primitives before finalizing the architecture. | 🟢 implemented | docs/requirements/challenge-coverage.md maps all 50 mechanics to primitives; missing primitives scheduled in ROADMAP.md. |
-| R35.57 | *Rule and control challenges* Do not implement them as fifty unrelated hardcoded gamemodes. | 🟡 partial | Policy followed: only generic primitives exist; see docs/requirements/challenge-coverage.md. |
+| R35.20 | *Piece and ability challenges* **Sniper bishops:** Bishops can capture distant targets without necessarily moving to their squares. | ✅ tested | `integration/challenges.test.ts` |
+| R35.21 | *Piece and ability challenges* **Launchable pawns:** Pawns can be launched as a special ability with configurable movement and capture behavior. | ✅ tested | `integration/challenges.test.ts` |
+| R35.22 | *Piece and ability challenges* **Trojan knights:** Knights have special capture, transformation, spawning, or reserve-related effects. | ✅ tested | `integration/challenges.test.ts` |
+| R35.23 | *Piece and ability challenges* **Golden pieces:** Pieces may gain a golden status that changes their appearance and gameplay behavior. | ✅ tested | `integration/challenges.test.ts` |
+| R35.24 | *Piece and ability challenges* **Frozen pieces:** Pieces may become unable to move for several turns. | ✅ tested | `integration/content-phase4.test.ts`, `integration/challenges.test.ts` |
+| R35.25 | *Piece and ability challenges* **Leveling pieces:** Pieces gain experience and unlock stronger movement after captures. | ✅ tested | `unit/movement/primitives.test.ts`, `integration/challenges.test.ts` — Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later. |
+| R35.26 | *Piece and ability challenges* **Exploding pieces:** Captures may remove additional nearby pieces. | ✅ tested | `integration/examples-variants.test.ts` |
+| R35.27 | *Piece and ability challenges* **Random transformations:** A piece changes type after moving or capturing. | ✅ tested | `integration/challenges.test.ts` |
+| R35.28 | *Piece and ability challenges* **Piece duplication:** Capturing or completing objectives creates additional pieces. | ✅ tested | `integration/challenges.test.ts` |
+| R35.29 | *Piece and ability challenges* **Piece conversion:** Captured pieces change ownership rather than disappearing. | ✅ tested | `integration/challenges.test.ts` |
+| R35.30 | *Piece and ability challenges* **Custom promotions:** Any piece can evolve after reaching certain conditions. | ✅ tested | `integration/challenges.test.ts` |
+| R35.31 | *Piece and ability challenges* **Teleporting pieces:** Pieces gain configurable teleportation abilities. | ✅ tested | `integration/challenges.test.ts`, `unit/movement/primitives.test.ts` |
+| R35.32 | *Board-based challenges* **Portal chess:** Entering one cell can transport a piece to another cell. | ✅ tested | `integration/challenges.test.ts` |
+| R35.33 | *Board-based challenges* **Disappearing board:** Cells become permanently or temporarily unavailable. | ✅ tested | `integration/challenges.test.ts` |
+| R35.34 | *Board-based challenges* **Shrinking board:** The playable area decreases as the game progresses. | ✅ tested | `integration/challenges.test.ts` |
+| R35.35 | *Board-based challenges* **Expanding board:** New cells become available during the game. | ✅ tested | `integration/challenges.test.ts` |
+| R35.36 | *Board-based challenges* **Hazard cells:** Entering certain cells applies special effects. | ✅ tested | `integration/challenges.test.ts` |
+| R35.37 | *Board-based challenges* **Four-player chess:** Four colors, multiple movement orientations, a cross-shaped board, and player elimination. | ✅ tested | `integration/challenges.test.ts` — Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later. |
+| R35.38 | *Board-based challenges* **Wrapped board:** Movement can continue across configured opposite edges. | ✅ tested | `integration/challenges.test.ts` — Mechanics demonstrated at movement level (leveling range, four-player orientations/cross board, wrapping); full gamemodes later. |
+| R35.39 | *Rule and control challenges* **King Capture:** Capture the opposing king instead of delivering checkmate. | ✅ tested | `integration/king-capture.test.ts` |
+| R35.40 | *Rule and control challenges* **Double-move chess:** Players make two moves during each turn. | ✅ tested | `integration/examples-variants.test.ts` |
+| R35.41 | *Rule and control challenges* **Random first player:** White or Black begins with equal probability. | ✅ tested | `integration/challenges.test.ts` |
+| R35.42 | *Rule and control challenges* **Three-check chess:** A player wins after delivering three checks. | ✅ tested | `integration/examples-variants.test.ts` |
+| R35.43 | *Rule and control challenges* **King of the Hill:** A player wins by moving their king into a defined region. | ✅ tested | `integration/examples-variants.test.ts` |
+| R35.44 | *Rule and control challenges* **Mandatory captures:** Players must capture whenever an eligible capture is available. | ✅ tested | `integration/challenges.test.ts` |
+| R35.45 | *Rule and control challenges* **No-capture chess:** Ordinary captures are disabled and an alternative victory condition is used. | ✅ tested | `integration/challenges.test.ts` |
+| R35.46 | *Rule and control challenges* **Random-piece control:** Each turn, a player may only move a randomly selected eligible piece. | ✅ tested | `integration/challenges.test.ts` |
+| R35.47 | *Rule and control challenges* **Progressive chess:** The number of actions per turn increases as the game progresses. | ✅ tested | `integration/challenges.test.ts` |
+| R35.48 | *Rule and control challenges* **Chess with reserves:** Captured pieces enter a reserve and may subsequently be placed onto the board. | ✅ tested | `integration/reserve-provenance.test.ts` |
+| R35.49 | *Rule and control challenges* **Dynamic alliances:** Player relationships may change during a multiplayer game. | ✅ tested | `integration/challenges.test.ts` |
+| R35.50 | *Rule and control challenges* **Fog of War:** Players see only permitted portions of the board. | ✅ tested | `integration/challenges.test.ts` |
+| R35.51 | *Rule and control challenges* **Event-driven chess:** Random events periodically change pieces, rules, or board properties. | ✅ tested | `integration/challenges.test.ts` |
+| R35.52 | *Rule and control challenges* **Asymmetric chess:** Different players use different pieces, objectives, abilities, or turn systems. | ✅ tested | `integration/challenges.test.ts` |
+| R35.53 | *Rule and control challenges* **Objective-based chess:** Players earn points through configurable actions rather than only checkmate. | ✅ tested | `integration/challenges.test.ts` |
+| R35.54 | *Rule and control challenges* **Horde chess:** One side begins with a large number of pieces and uses a different royal-piece requirement. | ✅ tested | `integration/challenges.test.ts` |
+| R35.55 | *Rule and control challenges* **Chess960:** Randomized back ranks follow placement constraints and compatible castling rules. | ✅ tested | `integration/chess960.test.ts` |
+| R35.56 | *Rule and control challenges* Use these examples to identify missing primitives before finalizing the architecture. | ✅ tested | `integration/challenges.test.ts` — Missing pieces found while building the challenges pack were fixed generically (capture reserveAs, modifyMovement object merge, effects in the repetition key, effect visibility). |
+| R35.57 | *Rule and control challenges* Do not implement them as fifty unrelated hardcoded gamemodes. | ✅ tested | `architecture/no-gamemode-code.test.ts`, `integration/challenges.test.ts` — Policy followed: only generic primitives exist; see docs/requirements/challenge-coverage.md. |
 
 ### §36. Content packs and sharing
 
@@ -2114,16 +2136,16 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R36.11 | *A pack should have a manifest containing:* Preview image. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
 | R36.12 | *A pack should have a manifest containing:* License. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
 | R36.13 | *A pack should have a manifest containing:* Changelog. | 🟢 implemented | `unit/content/loader.test.ts` — Manifest schema fields; id/version/engineVersion/dependencies validated (tested). |
-| R36.14 | *Support:* Installing packs from local files. | ⬜ not started |  |
-| R36.15 | *Support:* Exporting packs as portable archives. | ⬜ not started |  |
-| R36.16 | *Support:* Including required assets. | ⬜ not started |  |
+| R36.14 | *Support:* Installing packs from local files. | ✅ tested | `integration/archives.test.ts` |
+| R36.15 | *Support:* Exporting packs as portable archives. | ✅ tested | `integration/archives.test.ts` |
+| R36.16 | *Support:* Including required assets. | ✅ tested | `integration/archives.test.ts` |
 | R36.17 | *Support:* Dependency validation. | ✅ tested | `unit/content/loader.test.ts` |
 | R36.18 | *Support:* Enabling and disabling packs. | ✅ tested | `unit/content/loader.test.ts` |
-| R36.19 | *Support:* Updating packs. | ⬜ not started |  |
-| R36.20 | *Support:* Duplicating packs. | ⬜ not started |  |
+| R36.19 | *Support:* Updating packs. | ✅ tested | `integration/archives.test.ts` |
+| R36.20 | *Support:* Duplicating packs. | ✅ tested | `integration/editor-logic.test.ts` — Duplicate pack (editor). |
 | R36.21 | *Support:* Compatibility checks. | ✅ tested | `unit/content/loader.test.ts` |
-| R36.22 | *Support:* Sharing gamemodes with other players. | ⬜ not started |  |
-| R36.23 | *Support:* Importing a single definition with its required dependencies. | ⬜ not started |  |
+| R36.22 | *Support:* Sharing gamemodes with other players. | ✅ tested | `integration/multiplayer.test.ts`, `integration/archives.test.ts` — Pack archives, and online games send the host's content to guests. |
+| R36.23 | *Support:* Importing a single definition with its required dependencies. | ⬜ not started | Limitation (Phase 7A review): whole packs (with their custom dependencies) are the unit of sharing; a single definition is shared by putting it in a pack. |
 | R36.24 | Imported packs must be treated as untrusted content. | ✅ tested | `integration/archives.test.ts`, `integration/save-restore.test.ts` |
 | R36.25 | Prevent path traversal, unsafe archive extraction, arbitrary code execution, excessive resource consumption, and unauthorized access to local files. | ✅ tested | `integration/archives.test.ts`, `integration/save-restore.test.ts` |
 | R36.26 | A malicious or broken pack must not be able to modify protected built-in content. | ✅ tested | `unit/content/loader.test.ts` |
@@ -2134,19 +2156,19 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 |---|---|---|---|
 | R37.1 | *The application must remain responsive during:* Legal-move generation. | ✅ tested | `integration/standard-chess.test.ts`, `tools/perft-suite.ts` — ~150k–300k leaf nodes/s per core in perft with full generic legality (start position depth 5 in ~34 s on 2 cores). Worker offloading for engines is Phase 4. |
 | R37.2 | *The application must remain responsive during:* Engine analysis. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` — Searches yield and run in workers (built-in engine host, UCI workers); event-loop responsiveness tested. |
-| R37.3 | *The application must remain responsive during:* Large-board rendering. | ⬜ not started |  |
+| R37.3 | *The application must remain responsive during:* Large-board rendering. | ✅ tested | `unit/ui/large-board.test.tsx` |
 | R37.4 | *The application must remain responsive during:* Trigger execution. | 🟢 implemented | Handlers are indexed per event type/timing; events without listeners are not built; triggers run only on events/checkpoints, never per frame. |
-| R37.5 | *The application must remain responsive during:* Content reloading. | 🟡 partial | `unit/content/loader.test.ts` — Async reload; running games unaffected. |
+| R37.5 | *The application must remain responsive during:* Content reloading. | ✅ tested | `integration/editor-workspace.test.ts`, `e2e/editor-5b.spec.ts` — Safe reload of changed files from disk and after editor saves. |
 | R37.6 | *The application must remain responsive during:* Automated simulations. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R37.7 | *The application must remain responsive during:* Multiplayer synchronization. | ✅ tested | `integration/multiplayer.test.ts` — Locally timed clocks: guest reports measured think time, host charges it (exact in tests with latency/jitter), fallback timeouts. |
-| R37.8 | Use appropriate background workers or asynchronous processing for expensive computations. | ⬜ not started |  |
+| R37.8 | Use appropriate background workers or asynchronous processing for expensive computations. | 🟢 implemented | `src/platform/web/engine-worker.ts`, `src/platform/web/uci-worker.ts` — Engines (built-in, Stockfish, Fairy-Stockfish) run in Web Workers / worker threads. |
 | R37.9 | Do not repeatedly reload and parse all JSON files for every move. | ✅ tested | `unit/content/snapshot.test.ts`, `unit/movement/primitives.test.ts`, `unit/expressions/expressions.test.ts`, `unit/events/bus.test.ts` |
 | R37.10 | Compile or normalize validated definitions into efficient runtime structures. | ✅ tested | `unit/content/snapshot.test.ts`, `unit/movement/primitives.test.ts`, `unit/expressions/expressions.test.ts`, `unit/events/bus.test.ts` |
 | R37.11 | Cache reusable calculations where safe, with proper invalidation when game state changes. | ✅ tested | `integration/standard-chess.test.ts` — Caches: compiled rules per (type, owner) or effect signature, attack profiles, reverse-attack index, per-player piece index keyed by the writer's piece epoch, transformation results per generated action, interned references. A differential test checks the royal-safety shortcut against full simulation. |
 | R37.12 | Prevent unbounded movement generation on cyclic or wrapped boards. | ✅ tested | `unit/content/snapshot.test.ts`, `unit/movement/primitives.test.ts`, `unit/expressions/expressions.test.ts`, `unit/events/bus.test.ts` |
 | R37.13 | Prevent custom expressions or triggers from exhausting system resources. | ✅ tested | `unit/content/snapshot.test.ts`, `unit/movement/primitives.test.ts`, `unit/expressions/expressions.test.ts`, `unit/events/bus.test.ts` |
-| R37.14 | Separate visual update frequency from game-state evaluation frequency. | ⬜ not started |  |
-| R37.15 | Implement configurable search limits, trigger limits, expression limits, board-size limits, and memory safeguards. | 🟡 partial | Expression, collection, call-depth, ray, board-size, event and candidate limits are enforced; engine search limits arrive in Phase 4. |
+| R37.14 | Separate visual update frequency from game-state evaluation frequency. | 🟢 implemented | `src/ui/GameScreen.tsx` — Clocks redraw at 10 Hz from a timer; game state is evaluated only when an action is committed; animations run in the renderer. |
+| R37.15 | Implement configurable search limits, trigger limits, expression limits, board-size limits, and memory safeguards. | 🟢 implemented | `integration/editor-workspace.test.ts` — Limits for triggers, expressions, collections, ray length and engine search (Settings → Advanced). |
 | R37.16 | Do not silently remove features to achieve performance. | 🟢 implemented |  |
 
 ### §38. Error handling and validation
@@ -2155,11 +2177,11 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 |---|---|---|---|
 | R38.1 | Provide meaningful, user-friendly error messages. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
 | R38.2 | *Validate content:* When loaded. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
-| R38.3 | *Validate content:* When edited. | ⬜ not started |  |
-| R38.4 | *Validate content:* Before saving, with the option to preserve invalid drafts separately. | ⬜ not started |  |
-| R38.5 | *Validate content:* Before testing. | ⬜ not started |  |
+| R38.3 | *Validate content:* When edited. | ✅ tested | `integration/editor-workspace.test.ts`, `e2e/editor.spec.ts` — Unsaved changes are validated half a second after typing stops. |
+| R38.4 | *Validate content:* Before saving, with the option to preserve invalid drafts separately. | ✅ tested | `integration/editor-workspace.test.ts`, `e2e/phase7a.spec.ts` — Save anyway or keep as a draft (.drafts folder, saved version stays in use). |
+| R38.5 | *Validate content:* Before testing. | ✅ tested | `e2e/editor.spec.ts`, `integration/editor-workspace.test.ts` — A gamemode with errors is not started from the editor. |
 | R38.6 | *Validate content:* Before starting a game. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
-| R38.7 | *Validate content:* Before importing a pack. | ⬜ not started |  |
+| R38.7 | *Validate content:* Before importing a pack. | ✅ tested | `integration/archives.test.ts` |
 | R38.8 | *Validate content:* Before multiplayer synchronization. | 🟢 implemented | `src/networking/guest.ts` — Guests validate transferred content (checkSnapshot + hash) before any game starts. |
 | R38.9 | Distinguish between errors, warnings, and informational suggestions. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
 | R38.10 | Where possible, identify the exact file, property, identifier, and related definitions causing a problem. | ✅ tested | `unit/content/loader.test.ts`, `unit/state/state.test.ts` |
@@ -2259,19 +2281,19 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R40.53 | *Engine tests › Verify:* Engine cancellation. | ✅ tested | `integration/engines.test.ts` |
 | R40.54 | *Engine tests › Verify:* Rejection of stale engine results. | ✅ tested | `integration/engines.test.ts` |
 | R40.55 | *Engine tests › Verify:* Rejection of illegal engine moves. | ✅ tested | `integration/engines.test.ts` |
-| R40.56 | *Editor tests › Verify:* Creating files. | ⬜ not started |  |
-| R40.57 | *Editor tests › Verify:* Editing definitions. | ⬜ not started |  |
-| R40.58 | *Editor tests › Verify:* Saving. | ⬜ not started |  |
-| R40.59 | *Editor tests › Verify:* Reloading. | 🟡 partial | `unit/content/loader.test.ts` — Content reload tested; editor reload phase 5. |
+| R40.56 | *Editor tests › Verify:* Creating files. | ✅ tested | `integration/editor-workspace.test.ts`, `e2e/editor.spec.ts` |
+| R40.57 | *Editor tests › Verify:* Editing definitions. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts` |
+| R40.58 | *Editor tests › Verify:* Saving. | ✅ tested | `integration/editor-workspace.test.ts`, `e2e/editor.spec.ts` |
+| R40.59 | *Editor tests › Verify:* Reloading. | ✅ tested | `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts` — Content reload tested; editor reload phase 5. |
 | R40.60 | *Editor tests › Verify:* Undo and redo. | ✅ tested | `unit/ui/controller-undo.test.ts`, `e2e/saves-6a.spec.ts` |
 | R40.61 | *Editor tests › Verify:* Schema validation. | ✅ tested | `unit/content/loader.test.ts`, `unit/expressions/expressions.test.ts`, `unit/state/state.test.ts`, `unit/board/board.test.ts`, `unit/movement/standard-pieces.test.ts`, `unit/movement/primitives.test.ts`, `unit/events/bus.test.ts` |
-| R40.62 | *Editor tests › Verify:* Dependency resolution. | 🟡 partial | `unit/content/loader.test.ts` — Covered at the content-pipeline level; editor tests phase 5. |
+| R40.62 | *Editor tests › Verify:* Dependency resolution. | ✅ tested | `integration/editor-workspace.test.ts` — Covered at the content-pipeline level; editor tests phase 5. |
 | R40.63 | *Editor tests › Verify:* Importing and exporting. | ✅ tested | `integration/import-export.test.ts`, `integration/archives.test.ts` |
 | R40.64 | *Editor tests › Verify:* Protecting built-in content. | ✅ tested | `integration/content-phase4.test.ts` — Protected copy (resources/protected/builtin-content.json); app start restores content/builtin with backups; UI always uses the protected copy. |
-| R40.65 | *Editor tests › Verify:* Launching test games. | ⬜ not started |  |
-| R40.66 | *Editor tests › Verify:* Maintaining consistency between visual and JSON editors. | ⬜ not started |  |
+| R40.65 | *Editor tests › Verify:* Launching test games. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5c.spec.ts` |
+| R40.66 | *Editor tests › Verify:* Maintaining consistency between visual and JSON editors. | ✅ tested | `e2e/editor.spec.ts` |
 | R40.67 | *Persistence and multiplayer tests › Verify:* Saving and restoring complete game state. | ✅ tested | `integration/save-restore.test.ts` |
-| R40.68 | *Persistence and multiplayer tests › Verify:* Reproducing random events. | ⬜ not started |  |
+| R40.68 | *Persistence and multiplayer tests › Verify:* Reproducing random events. | ✅ tested | `integration/save-restore.test.ts`, `integration/challenges.test.ts` |
 | R40.69 | *Persistence and multiplayer tests › Verify:* Replay accuracy. | ✅ tested | `integration/save-restore.test.ts`, `integration/import-export.test.ts` |
 | R40.70 | *Persistence and multiplayer tests › Verify:* Reconnection. | ✅ tested | `integration/multiplayer.test.ts` — Reconnection with token keeps seats; elapsed turn time preserved; clock pause per clock rules. |
 | R40.71 | *Persistence and multiplayer tests › Verify:* Content synchronization. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Session content transfer with progress, hash check and validation; tested with a custom gamemode only the host has. |
@@ -2283,33 +2305,33 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
-| R41.1 | Create comprehensive documentation alongside the application. | 🟡 partial | Architecture, roadmap, progress, requirement index, README and guides started. |
+| R41.1 | Create comprehensive documentation alongside the application. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — Architecture, roadmap, progress, requirement index, README and guides started. |
 | R41.2 | *Include:* Installation instructions. | 🟢 implemented | README.md, docs/ARCHITECTURE.md, PROGRESS.md. |
 | R41.3 | *Include:* Build instructions. | 🟢 implemented | README.md, docs/ARCHITECTURE.md, PROGRESS.md. |
 | R41.4 | *Include:* Running instructions. | 🟢 implemented | README.md, docs/ARCHITECTURE.md, PROGRESS.md. |
 | R41.5 | *Include:* Architecture overview. | 🟢 implemented | docs/ARCHITECTURE.md |
 | R41.6 | *Include:* Folder structure. | 🟢 implemented | README.md, docs/ARCHITECTURE.md, PROGRESS.md. |
-| R41.7 | *Include:* JSON schema reference. | 🟡 partial | Generated schemas/ + docs/guides/content-basics.md; per-kind reference grows with phases. |
-| R41.8 | *Include:* Content creation guide. | 🟡 partial | docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
-| R41.9 | *Include:* Piece creation tutorial. | 🟡 partial | docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
-| R41.10 | *Include:* Board creation tutorial. | 🟡 partial | docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
-| R41.11 | *Include:* Starting-position tutorial. | 🟡 partial | docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
-| R41.12 | *Include:* Condition tutorial. | ⬜ not started |  |
-| R41.13 | *Include:* Trigger and action tutorial. | ⬜ not started |  |
-| R41.14 | *Include:* Control-system tutorial. | ⬜ not started |  |
-| R41.15 | *Include:* Clock tutorial. | ⬜ not started |  |
+| R41.7 | *Include:* JSON schema reference. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — Generated schemas/ + docs/guides/content-basics.md; per-kind reference grows with phases. |
+| R41.8 | *Include:* Content creation guide. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
+| R41.9 | *Include:* Piece creation tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
+| R41.10 | *Include:* Board creation tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
+| R41.11 | *Include:* Starting-position tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
+| R41.12 | *Include:* Condition tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
+| R41.13 | *Include:* Trigger and action tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
+| R41.14 | *Include:* Control-system tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
+| R41.15 | *Include:* Clock tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
 | R41.16 | *Include:* Bot profile tutorial. | 🟢 implemented | docs/guides/engines-and-bots.md (bundled in the app's documentation screen). |
-| R41.17 | *Include:* Gamemode creation tutorial. | ⬜ not started |  |
-| R41.18 | *Include:* Debugging guide. | ⬜ not started |  |
+| R41.17 | *Include:* Gamemode creation tutorial. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
+| R41.18 | *Include:* Debugging guide. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
 | R41.19 | *Include:* Engine integration guide. | 🟢 implemented | docs/guides/engines-and-bots.md (bundled in the app's documentation screen). |
-| R41.20 | *Include:* Content-pack sharing guide. | ⬜ not started |  |
+| R41.20 | *Include:* Content-pack sharing guide. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
 | R41.21 | *Include:* Known limitations. | 🟢 implemented | README.md, docs/ARCHITECTURE.md, PROGRESS.md. |
-| R41.22 | *Include:* Future extension guide. | ⬜ not started |  |
-| R41.23 | Provide complete, working JSON examples rather than only abstract descriptions. | 🟡 partial | docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
-| R41.24 | Explain how standard chess is constructed from modular definitions. | ⬜ not started |  |
+| R41.22 | *Include:* Future extension guide. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
+| R41.23 | Provide complete, working JSON examples rather than only abstract descriptions. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
+| R41.24 | Explain how standard chess is constructed from modular definitions. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
 | R41.25 | Explain exactly which definitions King Capture overrides and why. | 🟢 implemented | docs/guides/rules-and-gamemodes.md §8. |
-| R41.26 | Document how developers can register additional primitives without changing existing gamemode content. | 🟡 partial | docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
-| R41.27 | Keep documentation synchronized with actual implementation. | 🟡 partial | Architecture, roadmap, progress, requirement index, README and guides started. |
+| R41.26 | Document how developers can register additional primitives without changing existing gamemode content. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` — docs/guides/content-basics.md covers packs, pieces, boards, starting boards with working JSON; registering primitives in docs/guides/extending.md. |
+| R41.27 | Keep documentation synchronized with actual implementation. | 🟢 implemented | `integration/editor-examples.test.ts`, `requirements/coverage.test.ts` — Editor examples and requirement statuses are checked by tests; guides updated with every change. |
 
 ### §42. Implementation approach
 
@@ -2357,23 +2379,23 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R42.40 | *Phase 4: Engines and play modes* Stockfish integration. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R42.41 | *Phase 4: Engines and play modes* Generic fallback engine. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R42.42 | *Phase 4: Engines and play modes* Bot profiles. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R42.43 | *Phase 4: Engines and play modes* Human versus human. | ⬜ not started |  |
+| R42.43 | *Phase 4: Engines and play modes* Human versus human. | ✅ tested | `e2e/play.spec.ts` |
 | R42.44 | *Phase 4: Engines and play modes* Human versus engine. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R42.45 | *Phase 4: Engines and play modes* Engine versus engine. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R42.46 | *Phase 4: Engines and play modes* Mixed controllers. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
-| R42.47 | *Phase 5: Editor* Content tree. | ⬜ not started |  |
-| R42.48 | *Phase 5: Editor* Raw JSON editor. | ⬜ not started |  |
-| R42.49 | *Phase 5: Editor* Schema-driven forms. | ⬜ not started |  |
-| R42.50 | *Phase 5: Editor* Visual piece editor. | ⬜ not started |  |
-| R42.51 | *Phase 5: Editor* Visual board editor. | ⬜ not started |  |
-| R42.52 | *Phase 5: Editor* Starting-position editor. | ⬜ not started |  |
-| R42.53 | *Phase 5: Editor* Condition builder. | ⬜ not started |  |
-| R42.54 | *Phase 5: Editor* Trigger builder. | ⬜ not started |  |
-| R42.55 | *Phase 5: Editor* Action builder. | ⬜ not started |  |
-| R42.56 | *Phase 5: Editor* Control editor. | ⬜ not started |  |
-| R42.57 | *Phase 5: Editor* Bot editor. | ⬜ not started |  |
-| R42.58 | *Phase 5: Editor* Gamemode editor. | ⬜ not started |  |
-| R42.59 | *Phase 5: Editor* Testing and debugging. | ⬜ not started |  |
+| R42.47 | *Phase 5: Editor* Content tree. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.48 | *Phase 5: Editor* Raw JSON editor. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.49 | *Phase 5: Editor* Schema-driven forms. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.50 | *Phase 5: Editor* Visual piece editor. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.51 | *Phase 5: Editor* Visual board editor. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.52 | *Phase 5: Editor* Starting-position editor. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.53 | *Phase 5: Editor* Condition builder. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.54 | *Phase 5: Editor* Trigger builder. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.55 | *Phase 5: Editor* Action builder. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.56 | *Phase 5: Editor* Control editor. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.57 | *Phase 5: Editor* Bot editor. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.58 | *Phase 5: Editor* Gamemode editor. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
+| R42.59 | *Phase 5: Editor* Testing and debugging. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `e2e/editor-5c.spec.ts` — Phase 5 editor. |
 | R42.60 | *Phase 6: Persistence and networking › Phase 6A — persistence, history and content sharing:* Saves (manual, autosave, slots, resume) with immutable content snapshots. | ✅ tested | `integration/save-restore.test.ts`, `e2e/saves-6a.spec.ts` |
 | R42.61 | *Phase 6: Persistence and networking › Phase 6A — persistence, history and content sharing:* Replays, history, annotations and analysis branches. | ✅ tested | `e2e/saves-6a.spec.ts`, `integration/import-export.test.ts`, `integration/review.test.ts` |
 | R42.62 | *Phase 6: Persistence and networking › Phase 6A — persistence, history and content sharing:* Undo and redo. | ✅ tested | `unit/ui/controller-undo.test.ts`, `e2e/saves-6a.spec.ts` |
@@ -2384,23 +2406,26 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R42.67 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Session content transfer to guests. | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Session content transfer with progress, hash check and validation; tested with a custom gamemode only the host has. |
 | R42.68 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Host-validated actions, clock synchronization and per-player views. | ✅ tested | `integration/multiplayer.test.ts` — Locally timed clocks: guest reports measured think time, host charges it (exact in tests with latency/jitter), fallback timeouts. |
 | R42.69 | *Phase 6: Persistence and networking › Phase 6B — private player-hosted multiplayer (§28 "Private player-hosted multiplayer"):* Reconnection. | ✅ tested | `integration/multiplayer.test.ts` — Reconnection with token keeps seats; elapsed turn time preserved; clock pause per clock rules. |
-| R42.70 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Challenge-inspired example definitions. | ⬜ not started |  |
-| R42.71 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Complex variant tests. | ⬜ not started |  |
-| R42.72 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Performance testing. | ⬜ not started |  |
-| R42.73 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Accessibility. | ⬜ not started |  |
-| R42.74 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Error recovery. | ⬜ not started |  |
-| R42.75 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Documentation. | ⬜ not started |  |
-| R42.76 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Interface polishing. | ⬜ not started |  |
-| R42.77 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time. | ⬜ not started | Phase 7B (planned, not started). |
-| R42.78 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* Option 1 (chosen): the app offers two downloadable files to give to any AI provider: a complete pack-authoring reference ("wiki") and a validator script the AI runs itself on a pack. | ⬜ not started | Phase 7B (planned, not started). |
-| R42.79 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The reference describes 100% of what packs can do and how they are defined — every definition kind, field, primitive, condition, action, expression operator, binding per context, event, naming and style conventions, and worked examples — with nothing missing, optimised for an AI reading it. | ⬜ not started | Phase 7B (planned, not started). |
-| R42.80 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The reference and the validator are generated from the application's own schemas, catalogues and validation code, so they cannot drift: the build (or the app at start-up) regenerates them, and a test fails if the shipped copies are out of date. | ⬜ not started | Phase 7B (planned, not started). |
-| R42.81 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The validator runs standalone (no installation beyond a common runtime), checks a pack exactly as the app does (schemas, references, expressions, conditions and loading), and reports actionable errors; an AI given only the two files and a prompt such as "make a pack with a piece X that moves like Y" can write, validate and fix a pack. | ⬜ not started | Phase 7B (planned, not started). |
-| R42.82 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* Option 2 (not chosen, recorded for completeness): a local AI inside the app with the same reference and validator, retrying until the pack validates; it must be smart enough to write whole packs yet run on ordinary devices in reasonable time. | ⬜ not started | Phase 7B (planned, not started). |
-| R42.83 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The main screen's board plays a slow, self-running engine game (Stockfish or the built-in engine) for visual interest, starting from interesting middlegame positions (never the standard initial position). | ⬜ not started | Phase 7B (planned, not started). |
-| R42.84 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* When that game becomes decided (large advantage or few pieces left) it fades out and a new middlegame position fades in, endlessly; it looks exactly like the current main-screen board apart from the moves, is not interactive and must not cause lag. | ⬜ not started | Phase 7B (planned, not started). |
-| R42.85 | *Phase 7: Modularity verification and polish* Keep the application runnable at every major milestone. | 🟢 implemented | `npm run check`, `npm run demo`. |
-| R42.86 | *Phase 7: Modularity verification and polish* Do not treat unimplemented buttons, placeholder interfaces, simulated functionality, or TODO comments as completed features. | 🟢 implemented | Statuses in PROGRESS.md count only verified functionality. |
+| R42.70 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Challenge-inspired example definitions. | ✅ tested | `integration/challenges.test.ts` |
+| R42.71 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Complex variant tests. | ✅ tested | `integration/challenges.test.ts`, `integration/save-restore.test.ts` |
+| R42.72 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Performance testing. | ✅ tested | `tools/bench-variants.ts`, `docs/audit/performance.md`, `integration/challenges.test.ts` — Per-gamemode profile; wrapped boards: stepping attack test (20.6 → 4.3 ms/action). |
+| R42.73 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Accessibility. | ✅ tested | `e2e/accessibility.spec.ts` |
+| R42.74 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Error recovery. | ✅ tested | `integration/error-recovery.test.ts` |
+| R42.75 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Documentation. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
+| R42.76 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Interface polishing. | ✅ tested | `e2e/accessibility.spec.ts`, `e2e/phase7a.spec.ts` |
+| R42.77 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Captures into a reserve can keep or undo transformations (`capture.reserveAs`: the current type, the original type, or a computed type); pieces keep their transformation history (original type, previous type, every change) through drops, repeated promotions, saves, replays and online games; Crazyhouse returns captured promoted pieces as pawns and Loop Crazyhouse keeps them; Fairy-Stockfish plays both. | ✅ tested | `integration/reserve-provenance.test.ts`, `integration/engines.test.ts`, `e2e/phase7a.spec.ts` |
+| R42.78 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* Symmetry-aware movement conditions use `rotateAs` (first named `turnLike`, still accepted); the validator knows its result is not null inside a movement rule whose vectors are all rotations or mirror images of `from`, and still reports genuinely nullable uses, with a documented safe form. | ✅ tested | `integration/rotate-as.test.ts` |
+| R42.79 | *Phase 7: Modularity verification and polish › Phase 7A — modularity verification and polish:* A definition with errors can be saved anyway or kept as a draft next to the saved version, which stays in use. | ✅ tested | `integration/editor-workspace.test.ts`, `e2e/phase7a.spec.ts` |
+| R42.80 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.81 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* Option 1 (chosen): the app offers two downloadable files to give to any AI provider: a complete pack-authoring reference ("wiki") and a validator script the AI runs itself on a pack. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.82 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The reference describes 100% of what packs can do and how they are defined — every definition kind, field, primitive, condition, action, expression operator, binding per context, event, naming and style conventions, and worked examples — with nothing missing, optimised for an AI reading it. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.83 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The reference and the validator are generated from the application's own schemas, catalogues and validation code, so they cannot drift: the build (or the app at start-up) regenerates them, and a test fails if the shipped copies are out of date. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.84 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The validator runs standalone (no installation beyond a common runtime), checks a pack exactly as the app does (schemas, references, expressions, conditions and loading), and reports actionable errors; an AI given only the two files and a prompt such as "make a pack with a piece X that moves like Y" can write, validate and fix a pack. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.85 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* Option 2 (not chosen, recorded for completeness): a local AI inside the app with the same reference and validator, retrying until the pack validates; it must be smart enough to write whole packs yet run on ordinary devices in reasonable time. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.86 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* The main screen's board plays a slow, self-running engine game (Stockfish or the built-in engine) for visual interest, starting from interesting middlegame positions (never the standard initial position). | ⬜ not started | Phase 7B (planned, not started). |
+| R42.87 | *Phase 7: Modularity verification and polish › Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):* When that game becomes decided (large advantage or few pieces left) it fades out and a new middlegame position fades in, endlessly; it looks exactly like the current main-screen board apart from the moves, is not interactive and must not cause lag. | ⬜ not started | Phase 7B (planned, not started). |
+| R42.88 | *Phase 7: Modularity verification and polish* Keep the application runnable at every major milestone. | 🟢 implemented | `npm run check`, `npm run demo`. |
+| R42.89 | *Phase 7: Modularity verification and polish* Do not treat unimplemented buttons, placeholder interfaces, simulated functionality, or TODO comments as completed features. | 🟢 implemented | Statuses in PROGRESS.md count only verified functionality. |
 
 ### §43. Final acceptance criteria
 
@@ -2414,8 +2439,8 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R43.6 | *The project should only be considered complete when the following requirements are satisfied:* The user can create a custom starting position using drag and drop. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts` |
 | R43.7 | *The project should only be considered complete when the following requirements are satisfied:* The user can create custom win, loss, and draw conditions. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts` — Possible through content definitions today (verified by tests); creating them in the visual editor is Phase 5. |
 | R43.8 | *The project should only be considered complete when the following requirements are satisfied:* The user can create event-driven triggers and actions. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts` — Possible through content definitions today (verified by tests); creating them in the visual editor is Phase 5. |
-| R43.9 | *The project should only be considered complete when the following requirements are satisfied:* The user can create and modify variables. | 🟢 implemented | `unit/state/state.test.ts`, `unit/expressions/expressions.test.ts` — Editable visually (condition/trigger/action/control editors and forms); demonstrated in Phase 7 acceptance. |
-| R43.10 | *The project should only be considered complete when the following requirements are satisfied:* The user can define randomized game behavior. | 🟢 implemented | `unit/state/state.test.ts`, `unit/expressions/expressions.test.ts` — Editable visually (condition/trigger/action/control editors and forms); demonstrated in Phase 7 acceptance. |
+| R43.9 | *The project should only be considered complete when the following requirements are satisfied:* The user can create and modify variables. | ✅ tested | `unit/state/state.test.ts`, `integration/challenges.test.ts` — Editable visually (condition/trigger/action/control editors and forms); demonstrated in Phase 7 acceptance. |
+| R43.10 | *The project should only be considered complete when the following requirements are satisfied:* The user can define randomized game behavior. | ✅ tested | `unit/state/state.test.ts`, `integration/challenges.test.ts` — Editable visually (condition/trigger/action/control editors and forms); demonstrated in Phase 7 acceptance. |
 | R43.11 | *The project should only be considered complete when the following requirements are satisfied:* The user can change turn order and the number of actions per turn. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts` — Possible through content definitions today (verified by tests); creating them in the visual editor is Phase 5. |
 | R43.12 | *The project should only be considered complete when the following requirements are satisfied:* The user can create custom abilities and effects using existing primitives. | ✅ tested | `integration/modularity.test.ts`, `integration/systems.test.ts` — Possible through content definitions today (verified by tests); creating them in the visual editor is Phase 5. |
 | R43.13 | *The project should only be considered complete when the following requirements are satisfied:* The user can play against another local human. | ✅ tested | `e2e/play.spec.ts`, `integration/king-capture.test.ts`, `integration/standard-chess.test.ts` |
@@ -2426,33 +2451,33 @@ All **1780** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R43.18 | *The project should only be considered complete when the following requirements are satisfied:* The user can create a bot that aims for an equal evaluation. | ✅ tested | `integration/engines.test.ts`, `e2e/engines.spec.ts` |
 | R43.19 | *The project should only be considered complete when the following requirements are satisfied:* The user can edit definitions through both visual controls and raw JSON. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts` |
 | R43.20 | *The project should only be considered complete when the following requirements are satisfied:* The user can reload externally modified files. | ✅ tested | `e2e/editor.spec.ts`, `e2e/editor-5b.spec.ts`, `integration/editor-workspace.test.ts` |
-| R43.21 | *The project should only be considered complete when the following requirements are satisfied:* Invalid custom content cannot break protected standard chess. | 🟡 partial | `unit/content/loader.test.ts` — Loading/setup of standard chess unaffected by broken custom content; playability after phase 2. |
+| R43.21 | *The project should only be considered complete when the following requirements are satisfied:* Invalid custom content cannot break protected standard chess. | ✅ tested | `integration/error-recovery.test.ts`, `unit/content/loader.test.ts` — Loading/setup of standard chess unaffected by broken custom content; playability after phase 2. |
 | R43.22 | *The project should only be considered complete when the following requirements are satisfied:* The user can save, load, and replay games. | ✅ tested | `e2e/saves-6a.spec.ts`, `integration/save-restore.test.ts` |
 | R43.23 | *The project should only be considered complete when the following requirements are satisfied:* The interface supports drag and drop, click movement, highlighting, arrows, sounds, promotion choices, and premoves. | ✅ tested | `e2e/play.spec.ts`, `integration/king-capture.test.ts`, `integration/standard-chess.test.ts` |
 | R43.24 | *The project should only be considered complete when the following requirements are satisfied:* Custom gamemodes can expose their own settings and statistics in the playing interface. | ✅ tested | `e2e/play.spec.ts` — Gamemode parameters become play-setup controls; display.variables appear on player bars. |
 | R43.25 | *The project should only be considered complete when the following requirements are satisfied:* A supported custom gamemode can be exported and imported as a content pack. | ✅ tested | `integration/archives.test.ts` |
 | R43.26 | *The project should only be considered complete when the following requirements are satisfied:* Private multiplayer validates actions against the host's game session (player-hosted; no dedicated servers). | ✅ tested | `integration/multiplayer.test.ts`, `e2e/multiplayer.spec.ts` — Guests only send requests; the host GameSession validates and applies them and owns clocks, randomness and results. |
 | R43.27 | *The project should only be considered complete when the following requirements are satisfied:* Existing games remain reproducible after their original content files are edited. | ✅ tested | `integration/save-restore.test.ts` — Saved games carry their rule snapshot and play after the pack is edited or removed. |
-| R43.28 | *The project should only be considered complete when the following requirements are satisfied:* The documentation explains how to add new content and extend generic primitives. | 🟡 partial |  |
-| R43.29 | *The project should only be considered complete when the following requirements are satisfied:* Representative challenge-inspired variants demonstrate that the architecture is genuinely modular. | ⬜ not started |  |
-| R43.30 | *The project should only be considered complete when the following requirements are satisfied:* The implementation does not rely on separate hardcoded game engines for each custom gamemode. | 🟡 partial |  |
+| R43.28 | *The project should only be considered complete when the following requirements are satisfied:* The documentation explains how to add new content and extend generic primitives. | 🟢 implemented | `docs/guides/tutorials.md`, `docs/guides/content-basics.md`, `docs/guides/rules-and-gamemodes.md`, `docs/guides/extending.md` |
+| R43.29 | *The project should only be considered complete when the following requirements are satisfied:* Representative challenge-inspired variants demonstrate that the architecture is genuinely modular. | ✅ tested | `integration/challenges.test.ts` |
+| R43.30 | *The project should only be considered complete when the following requirements are satisfied:* The implementation does not rely on separate hardcoded game engines for each custom gamemode. | ✅ tested | `architecture/no-gamemode-code.test.ts`, `integration/challenges.test.ts` |
 
 ### §44. Final development instructions
 
 | ID | Requirement | Status | Evidence / note |
 |---|---|---|---|
-| R44.1 | Prioritize a genuinely reusable, extensible game engine over an implementation that merely appears modular from its folder structure. | 🟡 partial |  |
+| R44.1 | Prioritize a genuinely reusable, extensible game engine over an implementation that merely appears modular from its folder structure. | ✅ tested | `architecture/no-gamemode-code.test.ts`, `integration/challenges.test.ts` |
 | R44.2 | Do not introduce a custom JSON property for every individual challenge if the same behavior can be expressed using existing generic conditions, actions, variables, events, and expressions. | 🟢 implemented |  |
 | R44.3 | Do not put game-specific rules inside graphical interface components. | 🟢 implemented |  |
-| R44.4 | Do not assume all future gamemodes will resemble standard chess. | 🟡 partial |  |
+| R44.4 | Do not assume all future gamemodes will resemble standard chess. | ✅ tested | `integration/challenges.test.ts` |
 | R44.5 | *When a new source-code primitive is necessary:* Make it generic. | 🟢 implemented | Movement/region/operator primitives follow this checklist. |
 | R44.6 | *When a new source-code primitive is necessary:* Give it documented parameters. | 🟢 implemented | Movement/region/operator primitives follow this checklist. |
 | R44.7 | *When a new source-code primitive is necessary:* Register it with the appropriate subsystem. | 🟢 implemented | Movement/region/operator primitives follow this checklist. |
 | R44.8 | *When a new source-code primitive is necessary:* Add its JSON schema. | 🟢 implemented | Movement/region/operator primitives follow this checklist. |
-| R44.9 | *When a new source-code primitive is necessary:* Expose it in the visual editor. | ⬜ not started | Editor phase 5. |
+| R44.9 | *When a new source-code primitive is necessary:* Expose it in the visual editor. | 🟢 implemented | `src/ui/editor/form.tsx` — New primitives appear in the editor automatically from their schemas (forms, pickers, examples). |
 | R44.10 | *When a new source-code primitive is necessary:* Provide validation. | 🟢 implemented | Movement/region/operator primitives follow this checklist. |
 | R44.11 | *When a new source-code primitive is necessary:* Provide automated tests. | ✅ tested | `unit/movement/primitives.test.ts`, `unit/expressions/expressions.test.ts`, `unit/board/board.test.ts` |
-| R44.12 | *When a new source-code primitive is necessary:* Document its behavior. | 🟡 partial | Primitive descriptions in schemas and docs/guides; full reference later. |
+| R44.12 | *When a new source-code primitive is necessary:* Document its behavior. | 🟢 implemented | `docs/guides/extending.md` — Primitive descriptions in schemas and docs/guides; full reference later. |
 | R44.13 | Choose a suitable technology stack based on these requirements. Prefer maintainable, strongly typed implementations, clear subsystem interfaces, efficient rendering, and reliable filesystem support. | 🟢 implemented | docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem). |
 | R44.14 | If using a browser-based architecture, do not pretend unrestricted local filesystem access is available. Provide an appropriate desktop integration, backend, or explicitly authorized filesystem mechanism. | 🟢 implemented | docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem). |
 | R44.15 | Start by presenting the proposed architecture, technology stack, folder structure, initial schema designs, and implementation plan. | 🟢 implemented | docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem). |

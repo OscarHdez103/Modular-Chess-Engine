@@ -54,7 +54,12 @@ export interface PieceInstance {
   moveCount: number;
   captureCount: number;
   createdPly: number;
-  transformations: { from: string; to: string; ply: number }[];
+  /**
+   * Type changes in order (promotions, transformations, a capture's reserveAs). The first entry's
+   * `from` is the type the piece entered the game with; `cause` says what changed it when it was
+   * not an ordinary transformation (e.g. "reserve").
+   */
+  transformations: { from: string; to: string; ply: number; cause?: string }[];
   vars: Vars;
   effects: EffectInstance[];
 }

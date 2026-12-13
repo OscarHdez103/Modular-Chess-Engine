@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/shrinking_board",
+  "name": "Shrinking board",
+  "description": "The edge of the board falls away twice during the game: empty cells of the outer ring vanish (occupied ones stay until left).",
+  "extends": "standard:gamemode/classic",
+  "icon": "📉",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/shrinking_board"
+  ],
+  "category": "Challenges",
+  "startingBoards": [
+    "challenges:starting_board/shrinking"
+  ],
+  "display": {
+    "variables": [
+      {
+        "scope": "game",
+        "key": "shrinks",
+        "label": "Rings removed"
+      }
+    ]
+  },
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

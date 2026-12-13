@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/random_transformation",
+  "name": "Random transformation",
+  "description": "After a knight, bishop, rook or queen moves, it has a 1 in 4 chance to turn into another of those types.",
+  "event": "move.executed",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "contains",
+      "list": [
+        "standard:piece/knight",
+        "standard:piece/bishop",
+        "standard:piece/rook",
+        "standard:piece/queen"
+      ],
+      "value": "$movingPiece.type.id"
+    }
+  },
+  "actions": [
+    {
+      "type": "randomBranch",
+      "branches": [
+        {
+          "weight": 1,
+          "actions": [
+            {
+              "type": "transformPiece",
+              "piece": "$movingPiece",
+              "preserveState": true,
+              "to": {
+                "op": "choice",
+                "values": {
+                  "op": "filter",
+                  "list": [
+                    "standard:piece/knight",
+                    "standard:piece/bishop",
+                    "standard:piece/rook",
+                    "standard:piece/queen"
+                  ],
+                  "as": "t",
+                  "where": {
+                    "op": "neq",
+                    "args": [
+                      "$t",
+                      "$movingPiece.type.id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "showMessage",
+              "text": "Transformed!",
+              "cell": "$to"
+            }
+          ]
+        },
+        {
+          "weight": 3,
+          "actions": []
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

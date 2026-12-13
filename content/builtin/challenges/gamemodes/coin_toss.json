@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/coin_toss",
+  "name": "Coin toss",
+  "description": "Standard chess, but a coin decides whether White or Black moves first.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🪙",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws"
+  ],
+  "category": "Challenges",
+  "control": "challenges:control/coin_toss",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

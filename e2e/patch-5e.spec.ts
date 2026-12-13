@@ -35,6 +35,7 @@ test("editing a switched-off pack: identifier shown, banner with Enable pack; St
   await page.getByTestId("menu-packs").click();
   await expect(page.getByTestId("pack-toggle-standard")).toHaveCount(0);
   await page.getByTestId("pack-toggle-examples").evaluate((el) => (el as HTMLInputElement).click());
+  await page.getByTestId("pack-confirm-off").click(); // the challenges pack depends on it
   await expect(page.getByTestId("pack-row-examples")).toContainText("off");
   await page.getByRole("button", { name: /back/i }).first().click();
   await page.getByTestId("menu-editor").click();

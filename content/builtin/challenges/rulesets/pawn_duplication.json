@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/pawn_duplication",
+  "name": "Multiplying pawns",
+  "description": "Captures by pawns duplicate them.",
+  "rules": [
+    {
+      "key": "duplication",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/pawn_duplication"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

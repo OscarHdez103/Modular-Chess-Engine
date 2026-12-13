@@ -74,6 +74,13 @@ export class GameHost implements ExpressionHost {
     switch (field) {
       case "id": return p.id;
       case "type": return makeRef("pieceType", p.type);
+      case "originalType": return makeRef("pieceType", p.transformations[0]?.from ?? p.type);
+      case "previousType": {
+        const last = p.transformations[p.transformations.length - 1];
+        return last ? makeRef("pieceType", last.from) : null;
+      }
+      case "transformed": return (p.transformations[0]?.from ?? p.type) !== p.type;
+      case "transformations": return p.transformations.map((t) => ({ ...t }));
       case "owner": return p.owner === null ? null : makeRef("player", p.owner);
       case "color": return p.color ?? (p.owner ? this.state.players[p.owner]?.pieceColor ?? null : null);
       case "team": {

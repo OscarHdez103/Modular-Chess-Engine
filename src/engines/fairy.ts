@@ -30,6 +30,8 @@ export interface FairyTranslation {
   /** Piece type → lowercase letter. */
   letters: Map<string, string>;
   drops: boolean;
+  /** Captured promoted pieces return as pawns: promoted pieces are marked "~" in the FEN. */
+  demote?: boolean;
   width: number;
   height: number;
 }
@@ -307,6 +309,7 @@ function translate(session: GameSession): FairyResult {
   let extinction = false;
   let castling = false;
   let drops = false;
+  let demote = false;
   let promotion: string[] = [];
   for (const e of compiled.entries) {
     if (e.when?.length) {
@@ -328,6 +331,16 @@ function translate(session: GameSession): FairyResult {
       case "castling":
         castling = true;
         break;
+      case "captures_to_reserve": {
+        // Fairy-Stockfish demotes captured promoted pieces (marked "~" in the FEN) unless dropLoop.
+        const ra = ((e.raw.set as { capture?: { reserveAs?: unknown } } | undefined)?.capture?.reserveAs ?? "current") as unknown;
+        if (ra === "original") demote = true;
+        else if (ra !== "current") {
+          demote = true;
+          approx.push("a computed reserve type is played as \"original\" (promoted pieces return as pawns)");
+        }
+        break;
+      }
       case "drops":
         drops = true;
         if (e.raw.when !== undefined || (e.raw.region ?? "all") !== "all") approx.push("drop restrictions are ignored");
@@ -407,7 +420,7 @@ function translate(session: GameSession): FairyResult {
     }
   }
   const partnerLetters = pieceIds.filter((id) => w.pieceType(id).tags.includes("castling_partner")).map((id) => letters.get(id)!);
-  const variant = `mc${hash(JSON.stringify([W, H, custom, promoLetters, partnerLetters, kingRoyal, extinction, castling, drops]))}`;
+  const variant = `mc${hash(JSON.stringify([W, H, custom, promoLetters, partnerLetters, kingRoyal, extinction, castling, drops, demote]))}`;
   const fileLetter = (x: number) => String.fromCharCode(97 + x);
   const lines = [`[${variant}:chess]`, `maxRank = ${H}`, `maxFile = ${fileLetter(W - 1)}`];
   custom.forEach((c, i) => lines.push(`customPiece${i + 1} = ${c}`));
@@ -417,9 +430,11 @@ function translate(session: GameSession): FairyResult {
   if (!kingRoyal) lines.push("king = -", "commoner = k", "castlingKingPiece = k");
   if (extinction) lines.push("extinctionValue = loss", "extinctionPieceTypes = k");
   if (drops) lines.push("pieceDrops = true", "capturesToHand = true", "firstRankPawnDrops = true", "promotionZonePawnDrops = true");
-  lines.push(`startFen = ${fairyFen(session, { variant, ini: "", letters, drops, width: W, height: H }, true)}`);
+  // Captured promoted pieces: back to pawns (Crazyhouse) or unchanged (dropLoop, "Loop chess").
+  if (drops && !demote) lines.push("dropLoop = true");
+  lines.push(`startFen = ${fairyFen(session, { variant, ini: "", letters, drops, demote, width: W, height: H }, true)}`);
   const unique = [...new Set(approx)];
-  return { ok: true, level: unique.length ? "partial" : "full", approximations: unique, t: { variant, ini: `${lines.join("\n")}\n`, letters, drops, width: W, height: H } };
+  return { ok: true, level: unique.length ? "partial" : "full", approximations: unique, t: { variant, ini: `${lines.join("\n")}\n`, letters, drops, demote, width: W, height: H } };
 }
 
 function hash(s: string): string {
@@ -461,6 +476,7 @@ export function fairyFen(session: GameSession, t: FairyTranslation, initial = fa
       const p = st.pieces[occ]!;
       const l = t.letters.get(p.type) ?? "?";
       row += p.owner === first ? l.toUpperCase() : l;
+      if (t.demote && t.drops && p.transformations.length && p.transformations[0]!.from !== p.type) row += "~";
     }
     if (empty) row += String(empty);
     rows.push(row);

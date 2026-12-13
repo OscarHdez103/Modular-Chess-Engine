@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:control/progressive",
+  "name": "Progressive turns",
+  "initialPlayer": "white",
+  "actionsPerTurn": {
+    "op": "min",
+    "args": [
+      "$state.turnNumber",
+      4
+    ]
+  },
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

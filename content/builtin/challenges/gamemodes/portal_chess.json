@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/portal_chess",
+  "name": "Portal chess",
+  "description": "Coloured cells on the a- and h-files are portals: a piece ending its move on one is carried to the twin portal of the same colour, if it is empty.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🌀",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/portals"
+  ],
+  "category": "Challenges",
+  "startingBoards": [
+    "challenges:starting_board/portals"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

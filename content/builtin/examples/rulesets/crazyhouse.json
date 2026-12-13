@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Crazyhouse drops",
-  "description": "Captured pieces join the capturer's reserve and may be dropped on any empty cell instead of moving.",
+  "description": "Captured pieces join the capturer's reserve and may be dropped on any empty cell instead of moving. A promoted piece returns to the reserve as the type it started as (a promoted pawn comes back as a pawn): capture.reserveAs is \"original\".",
   "author": "Modular Chess Platform",
   "tags": [
     "example"
@@ -17,8 +17,8 @@
       },
       "set": {
         "capture": {
-          "target": "destination",
-          "outcome": "reserve"
+          "outcome": "reserve",
+          "reserveAs": "original"
         }
       }
     },

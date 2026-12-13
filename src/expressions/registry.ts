@@ -31,6 +31,8 @@ export interface CheckApi {
   /** Element types of an exprList parameter. */
   typesOf(param: string): ExprType[];
   literal(param: string): unknown;
+  /** What the surrounding content tells the checker (e.g. "movementVectors": the enclosing rule's vectors after symmetry). */
+  fact?(name: string): unknown;
   error(message: string, param?: string): void;
   warn(message: string, param?: string): void;
 }
@@ -68,6 +70,8 @@ export interface OperatorSpec {
   result(api: CheckApi): ExprType;
   evaluate(api: EvalApi): unknown;
   example?: unknown;
+  /** Kept for old content under a former name: hidden from the editor's palette (value = the new name). */
+  deprecated?: string;
   /** More examples, each demonstrating other parameters or combinations (shown in the editor). */
   examples?: { label: string; value: unknown }[];
 }

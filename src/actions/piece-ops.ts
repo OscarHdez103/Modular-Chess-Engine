@@ -17,6 +17,22 @@ const cr = (id: string | null) => (id ? makeRef("cell", id) : null);
 
 export type CaptureOutcome = "remove" | "reserve" | "convert";
 
+/** The type a piece entered the game with (before its first transformation). */
+export function originalTypeOf(p: { type: string; transformations: { from: string }[] }): string {
+  return p.transformations[0]?.from ?? p.type;
+}
+
+/**
+ * Gives a piece that has just entered a reserve the type a capture rule asked for (reserveAs,
+ * worked out before the capture so expressions see the piece as it stood). The change is recorded
+ * in the piece's transformation history (cause "reserve"), so provenance survives: a pawn that
+ * promoted, was captured back into a pawn and dropped still has the pawn as its original type.
+ */
+function applyReserveType(host: ActionHost, pieceId: PieceId, target: string | null): void {
+  if (!target || target === host.state.pieces[pieceId]!.type) return;
+  transformPiece(host, pieceId, target, false, "reserve");
+}
+
 /**
  * Captures a piece. Returns false if a before-handler cancelled the capture.
  *  - remove:  the piece leaves the board ("captured", held by the capturing player)
@@ -24,7 +40,13 @@ export type CaptureOutcome = "remove" | "reserve" | "convert";
  *  - convert: the piece changes owner; it stays on its cell unless `vacate` is true, in which
  *             case it goes to the new owner's reserve
  */
-export function capturePiece(host: ActionHost, pieceId: PieceId, capturerId: PieceId | null, outcome: CaptureOutcome = "remove", opts: { capturingPlayer?: PlayerId | null; vacate?: boolean } = {}): boolean {
+export function capturePiece(
+  host: ActionHost,
+  pieceId: PieceId,
+  capturerId: PieceId | null,
+  outcome: CaptureOutcome = "remove",
+  opts: { capturingPlayer?: PlayerId | null; vacate?: boolean; reserveType?: (pieceId: PieceId) => string | null } = {},
+): boolean {
   const s = host.state;
   const victim = s.pieces[pieceId];
   if (!victim || victim.location !== "board") throw new ActionError(`Piece "${pieceId}" is not on the board and cannot be captured`, "capturePiece");
@@ -36,6 +58,8 @@ export function capturePiece(host: ActionHost, pieceId: PieceId, capturerId: Pie
     if (host.emit("piece.captured", "before", payload()).cancelled) return false;
   }
   const w = host.writer;
+  const toReserve = outcome === "reserve" || (outcome === "convert" && opts.vacate);
+  const reserveType = toReserve && opts.reserveType ? opts.reserveType(pieceId) : null;
   switch (outcome) {
     case "remove":
       takeOffBoard(w, pieceId, "captured", capturingPlayer);
@@ -44,11 +68,15 @@ export function capturePiece(host: ActionHost, pieceId: PieceId, capturerId: Pie
       takeOffBoard(w, pieceId, "reserve", capturingPlayer);
       w.set(victim, "owner", capturingPlayer);
       w.set(victim, "color", null);
+      applyReserveType(host, pieceId, reserveType);
       break;
     case "convert":
       w.set(victim, "owner", capturingPlayer);
       w.set(victim, "color", null);
-      if (opts.vacate) takeOffBoard(w, pieceId, "reserve", capturingPlayer);
+      if (opts.vacate) {
+        takeOffBoard(w, pieceId, "reserve", capturingPlayer);
+        applyReserveType(host, pieceId, reserveType);
+      }
       break;
   }
   if (capturer) w.set(capturer, "captureCount", capturer.captureCount + 1);
@@ -168,7 +196,7 @@ export function removePiece(host: ActionHost, pieceId: PieceId): void {
 }
 
 /** Changes a piece's type. preserve: keep variables/effects/counters (true) or reset them (false). */
-export function transformPiece(host: ActionHost, pieceId: PieceId, toType: string, preserve: boolean): boolean {
+export function transformPiece(host: ActionHost, pieceId: PieceId, toType: string, preserve: boolean, cause?: string): boolean {
   const w = host.writer;
   const p = host.state.pieces[pieceId];
   if (!p) throw new ActionError(`Piece "${pieceId}" does not exist`, "transformPiece");
@@ -182,7 +210,7 @@ export function transformPiece(host: ActionHost, pieceId: PieceId, toType: strin
   host.world.pieceType(target);
   const from = p.type;
   w.set(p, "type", target);
-  w.set(p, "transformations", [...p.transformations, { from, to: target, ply: host.state.control.ply }]);
+  w.set(p, "transformations", [...p.transformations, { from, to: target, ply: host.state.control.ply, ...(cause ? { cause } : {}) }]);
   if (!preserve) {
     // Reset: only the new type's variables, at their initial values.
     w.set(p, "vars", pieceVarDefaults(host, target, pieceId, p.owner));
@@ -194,6 +222,30 @@ export function transformPiece(host: ActionHost, pieceId: PieceId, toType: strin
   }
   if (host.bus.hasListeners("piece.transformed", "after", w.inSimulation)) host.emit("piece.transformed", "after", { piece: pr(pieceId), fromType: makeRef("pieceType", from), toType: makeRef("pieceType", target) });
   return true;
+}
+
+/**
+ * Resolver for a capture's reserveAs ("current" | "original" | { expression }); `evaluate` runs an
+ * expression with the capture bindings. Returns undefined when nothing changes.
+ */
+export function reserveTypeResolver(
+  spec: "current" | "original" | { expression: unknown } | undefined,
+  host: ActionHost,
+  evaluate: (expr: unknown, bindings: Record<string, unknown>) => unknown,
+  capturer: PieceId | null,
+  player: PlayerId | null,
+): ((pieceId: PieceId) => string | null) | undefined {
+  if (!spec || spec === "current") return undefined;
+  if (spec === "original") return (id) => originalTypeOf(host.state.pieces[id]!);
+  return (id) => {
+    const v = evaluate(spec.expression, { capturedPiece: makeRef("piece", id), capturingPiece: pr(capturer), player: plr(player) });
+    if (v === null || v === undefined || v === "current") return null;
+    if (v === "original") return originalTypeOf(host.state.pieces[id]!);
+    if (typeof v === "string") return v;
+    const r = v as { ref?: string; id?: string };
+    if (r.ref === "pieceType" && r.id) return r.id;
+    throw new ActionError(`reserveAs must give a piece type, got ${JSON.stringify(v)}`, "capturePiece");
+  };
 }
 
 export function changeOwner(host: ActionHost, pieceId: PieceId, owner: PlayerId | null): void {

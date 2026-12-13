@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/first_to_15",
+  "name": "First to 15",
+  "description": "Points for captures and a score threshold.",
+  "rules": [
+    {
+      "key": "score",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/score_captures"
+      ]
+    },
+    {
+      "key": "score_var",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "score",
+          "scope": "player",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "label": "Points"
+        }
+      ]
+    },
+    {
+      "key": "score_win",
+      "type": "endCondition",
+      "priority": 60,
+      "condition": {
+        "type": "scoreThreshold",
+        "player": "$lastPlayer",
+        "value": 15
+      },
+      "outcome": {
+        "result": "win"
+      },
+      "reason": "15 points"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

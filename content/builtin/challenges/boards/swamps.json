@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:board/swamps",
+  "name": "Swamp board",
+  "description": "Classic board whose four centre-adjacent cells (c4, f4, c5, f5) are swamps.",
+  "extends": "standard:board/classic",
+  "cells": [
+    {
+      "at": "c4",
+      "terrain": "swamp",
+      "tags": [
+        "hazard"
+      ],
+      "color": "#6d8b5a"
+    },
+    {
+      "at": "f4",
+      "terrain": "swamp",
+      "tags": [
+        "hazard"
+      ],
+      "color": "#6d8b5a"
+    },
+    {
+      "at": "c5",
+      "terrain": "swamp",
+      "tags": [
+        "hazard"
+      ],
+      "color": "#6d8b5a"
+    },
+    {
+      "at": "f5",
+      "terrain": "swamp",
+      "tags": [
+        "hazard"
+      ],
+      "color": "#6d8b5a"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

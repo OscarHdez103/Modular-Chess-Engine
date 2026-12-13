@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/expand",
+  "name": "The board grows",
+  "description": "Every 8 actions one missing cell of the outer files appears.",
+  "event": "turn.ended",
+  "every": 8,
+  "actions": [
+    {
+      "type": "addCell",
+      "onFailure": "skip",
+      "cell": {
+        "op": "choice",
+        "values": {
+          "op": "filter",
+          "list": [
+            "a1",
+            "a2",
+            "a3",
+            "a4",
+            "a5",
+            "a6",
+            "a7",
+            "a8",
+            "j1",
+            "j2",
+            "j3",
+            "j4",
+            "j5",
+            "j6",
+            "j7",
+            "j8"
+          ],
+          "as": "c",
+          "where": {
+            "op": "eq",
+            "args": [
+              {
+                "op": "cell",
+                "id": "$c"
+              },
+              null
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

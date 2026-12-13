@@ -37,6 +37,8 @@ export interface MoveCandidate {
   vector: Vec;
   captures: PieceId[];
   captureOutcome: CaptureOutcome;
+  /** Type taken by pieces this move puts into a reserve (absent = unchanged). */
+  captureReserveAs?: ReserveAs;
   occupant: PieceId | null;
   occupantRelation: OccupantRelation | null;
   /** False: the piece does not move (e.g. captures from a distance). */
@@ -85,11 +87,18 @@ export interface PassThrough {
   pieces?: { types?: string[]; tags?: string[]; notTags?: string[]; condition?: unknown };
 }
 
+/**
+ * Which type a piece captured into a reserve takes: "current" (unchanged), "original" (the type it
+ * had before its first transformation, e.g. a promoted queen returns as a pawn) or an expression
+ * giving a piece type (bindings: $capturedPiece, $capturingPiece, $player).
+ */
+export type ReserveAs = "current" | "original" | { expression: unknown };
+
 export type CaptureRule =
   | { target: "none" }
-  | { target: "destination"; required: boolean; outcome: CaptureOutcome }
-  | { target: "path"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome }
-  | { target: "offset"; offset: Vec; frame: "absolute" | "relative"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome };
+  | { target: "destination"; required: boolean; outcome: CaptureOutcome; reserveAs?: ReserveAs }
+  | { target: "path"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome; reserveAs?: ReserveAs }
+  | { target: "offset"; offset: Vec; frame: "absolute" | "relative"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome; reserveAs?: ReserveAs };
 
 /** A movement rule after defaults are applied. */
 export interface CompiledRule {

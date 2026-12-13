@@ -77,6 +77,7 @@ export const CONTEXT_DOCS: Record<string, string> = {
   trigger: "a trigger's conditions and actions (its event's payload plus $state, $params, $player, $event)",
   action: "actions (evaluated when the action runs; may use random values)",
   movement: "movement rule conditions (evaluated per candidate move)",
+  capture: "the type a captured piece takes in a reserve ($capturedPiece, $capturingPiece, $player)",
   pieceStatic: "per-piece movement parameters (evaluated once per piece)",
   pieceAppearance: "how a piece is drawn (indicators; evaluated after every action)",
   initialization: "initial values (evaluated once when the game starts)",
@@ -202,7 +203,7 @@ export function describeExpr(e: unknown, lookup: Lookup = () => undefined, depth
     case "randomFloat": return `a random number from ${d(e.min ?? 0)} to ${d(e.max ?? 1)}`;
     case "chance": return `true with probability ${d(e.probability)}`;
     case "randomBool": return "true or false at random";
-    case "choice": return `a random one of ${((e.values ?? []) as unknown[]).map(d).join(", ")}`;
+    case "choice": return Array.isArray(e.values) ? `a random one of ${(e.values as unknown[]).map(d).join(", ")}` : `a random element of ${d(e.values)}`;
     case "weightedChoice": return "a weighted random choice";
     case "shuffle": return `${d(e.list)} shuffled`;
     case "sample": return `${d(e.count)} random elements of ${d(e.list)}`;

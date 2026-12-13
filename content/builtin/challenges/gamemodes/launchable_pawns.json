@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/launchable_pawns",
+  "name": "Launchable pawns",
+  "description": "Once per game each pawn may be launched straight ahead over everything in its way, landing on an empty cell or capturing the enemy piece there. The distance is a game option.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🚀",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/launchable_pawns"
+  ],
+  "category": "Challenges",
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "launchDistance",
+      "label": "Launch distance",
+      "description": "How many cells a launched pawn flies.",
+      "type": "integer",
+      "default": 3,
+      "min": 2,
+      "max": 5
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

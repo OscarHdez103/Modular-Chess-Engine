@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/dice_chess",
+  "name": "Dice chess",
+  "description": "Each turn a die picks which piece type you must move (only types that have a legal move are rolled).",
+  "extends": "standard:gamemode/classic",
+  "icon": "🎲",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/dice_chess"
+  ],
+  "category": "Challenges",
+  "display": {
+    "variables": [
+      {
+        "scope": "game",
+        "key": "rolled",
+        "label": "Must move"
+      }
+    ]
+  },
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

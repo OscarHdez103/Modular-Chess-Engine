@@ -239,6 +239,8 @@ export function Field({ schema, name, value, onChange, ctx: outer, depth = 0 }: 
   if (schema["x-icon"] || name === "icon") return <IconPicker value={typeof value === "string" ? value : ""} onChange={(v) => onChange(v || undefined)} ctx={ctx} />;
   if (schema["x-primitive"]) return <PrimitiveField category={String(schema["x-primitive"])} value={value} onChange={onChange} ctx={ctx} depth={depth} />;
   if (schema["x-expression-body"]) return <ExpressionEditor value={value} onChange={onChange} ctx={ctx} type="any" label={name} />;
+  if (schema["x-expression"] !== undefined && Array.isArray(schema["x-literals"]) && schema["x-literal-choice"])
+    return <LiteralOrExpression literals={schema["x-literals"] as string[]} value={value} onChange={onChange} ctx={ctx} type={String(schema["x-expression"] || "any")} name={name} />;
   if (schema["x-expression"] !== undefined) return <ExpressionEditor value={value} onChange={onChange} ctx={ctx} type={String(schema["x-expression"] || "any")} label={name} />;
   if (schema.title === "Variable declaration") return <VariableDeclField schema={schema} value={isObj(value) ? value : {}} onChange={onChange} ctx={ctx} depth={depth} />;
   const lit = literalOptions(schema);
@@ -288,6 +290,29 @@ export function Field({ schema, name, value, onChange, ctx: outer, depth = 0 }: 
     );
   }
   return <JsonField value={(value ?? null) as JsonValue} onChange={onChange} ctx={ctx} />;
+}
+
+/** A choice among named values, or "Computed" for an expression (e.g. a capture's reserveAs). */
+function LiteralOrExpression({ literals, value, onChange, ctx, type, name }: { literals: string[]; value: unknown; onChange(v: JsonValue | undefined): void; ctx: FormContext; type: string; name: string }) {
+  const computed = value !== undefined && !literals.includes(value as string);
+  return (
+    <span className="ed-literal-expr">
+      <select
+        disabled={ctx.readOnly}
+        data-testid={`literal-choice-${name}`}
+        value={computed ? "__expr" : String(value ?? literals[0])}
+        onChange={(e) => onChange(e.target.value === "__expr" ? { op: "if", condition: true, then: null, else: null } : e.target.value)}
+      >
+        {literals.map((l) => (
+          <option key={l} value={l}>
+            {l}
+          </option>
+        ))}
+        <option value="__expr">computed…</option>
+      </select>
+      {computed ? <ExpressionEditor value={value} onChange={onChange} ctx={ctx} type={type} label={name} /> : null}
+    </span>
+  );
 }
 
 export function NumberInput({ value, integer, min, max, readOnly, onChange }: { value: number | undefined; integer: boolean; min?: number; max?: number; readOnly: boolean; onChange(v: number): void }) {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Crazyhouse",
-  "description": "Standard chess where captured pieces change sides and can be dropped back onto the board. Fairy-Stockfish can play it (rules translated automatically).",
+  "description": "Standard chess where captured pieces change sides and can be dropped back onto the board; a captured promoted piece comes back as a pawn. Fairy-Stockfish can play it (rules translated automatically).",
   "author": "Modular Chess Platform",
   "tags": [
     "example",

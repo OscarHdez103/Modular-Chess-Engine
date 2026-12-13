@@ -536,6 +536,7 @@ function validateEntry(
       purity: purityOverride ?? ctx?.purity ?? "pure",
       expressionSignature: signature,
       contextName: ctx?.description,
+      ...(ctx?.facts ? { facts: ctx.facts(data, pointer) } : {}),
     }, pointer);
     for (const d of result.diagnostics) {
       e.diagnostics.push(d);

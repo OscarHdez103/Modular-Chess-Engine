@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/alliance_shift",
+  "name": "Alliances shift",
+  "description": "Every 16 actions Red and Yellow switch between being allies and enemies (Blue and Green likewise).",
+  "event": "turn.ended",
+  "every": 16,
+  "actions": [
+    {
+      "type": "if",
+      "condition": {
+        "type": "expression",
+        "value": {
+          "op": "eq",
+          "args": [
+            "$state.vars.allied",
+            true
+          ]
+        }
+      },
+      "then": [
+        {
+          "type": "setRelationship",
+          "from": "red",
+          "to": "yellow",
+          "relationship": "hostile",
+          "mutual": true
+        },
+        {
+          "type": "setRelationship",
+          "from": "blue",
+          "to": "green",
+          "relationship": "hostile",
+          "mutual": true
+        },
+        {
+          "type": "modifyVariable",
+          "scope": "game",
+          "key": "allied",
+          "operation": "set",
+          "value": false
+        },
+        {
+          "type": "showMessage",
+          "text": "Alliances broken!"
+        }
+      ],
+      "else": [
+        {
+          "type": "setRelationship",
+          "from": "red",
+          "to": "yellow",
+          "relationship": "temporarilyAllied",
+          "mutual": true
+        },
+        {
+          "type": "setRelationship",
+          "from": "blue",
+          "to": "green",
+          "relationship": "temporarilyAllied",
+          "mutual": true
+        },
+        {
+          "type": "modifyVariable",
+          "scope": "game",
+          "key": "allied",
+          "operation": "set",
+          "value": true
+        },
+        {
+          "type": "showMessage",
+          "text": "Red & Yellow and Blue & Green are allies!"
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

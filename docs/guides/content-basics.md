@@ -79,8 +79,33 @@ A piece has identity fields and a list of `movementRules`, each using a register
 Shared rule fields: `frame` (`relative` = `[right, forward]` in the owner's orientation;
 `absolute` = board `[dx, dy]`), `symmetry` (`mirror`, `rotate4`, `rotate8`), `destination`
 (`empty`/`enemy`/`friendly`/`neutral` occupants allowed), `capture` (`destination`, `none`,
-`path`, or `{ "target": "offset", "offset": [0, -1] }`, with `required`), `threatens`, `when`
-(per-candidate condition), `enabledWhen` (per-piece condition), `tags`.
+`path`, or `{ "target": "offset", "offset": [0, -1] }`, with `required`, `outcome` and
+`reserveAs`), `threatens`, `when` (per-candidate condition), `enabledWhen` (per-piece condition),
+`tags`.
+
+**Captures into a reserve (Crazyhouse and friends).** `capture.outcome: "reserve"` puts the
+captured piece into the capturer's reserve. `capture.reserveAs` decides which type it has there:
+`"current"` (default) keeps it unchanged — a promoted queen stays a queen (*Loop Crazyhouse*,
+`examples/rulesets/loop_drops.json`); `"original"` gives it the type it entered the game with — a
+promoted pawn comes back as a pawn (*Crazyhouse*, `examples/rulesets/crazyhouse.json`); anything
+else is an expression giving a piece type, with `$capturedPiece` (still as it stood on the
+board), `$capturingPiece` and `$player` bound — `null` keeps the type, `"$capturedPiece.previousType"`
+undoes only the last transformation, `"standard:piece/pawn"` turns everything into pawns. A rule
+set usually applies it to every piece with `modifyMovement`:
+
+```json
+{ "key": "captures_to_reserve", "type": "modifyMovement", "pieces": { "tags": ["standard"] },
+  "set": { "capture": { "outcome": "reserve", "reserveAs": "original" } } }
+```
+
+`set` merges objects one level deep, so leaving out `target` keeps every rule's own capture target
+(en passant still takes the passed pawn); a `"target"` in `set` would replace it for every rule.
+
+Every piece remembers its type changes (`$piece.transformations`: `{ from, to, ply, cause }`),
+so `$piece.originalType`, `$piece.previousType` and `$piece.transformed` work in any expression,
+and the history survives drops, repeated promotions, saves, replays and online games (a type
+change made by `reserveAs` is recorded with `cause: "reserve"`). The `capturePiece` and
+`toReserve` actions take the same `reserveAs`.
 
 **Example — the standard pawn** (`content/builtin/standard/pieces/pawn.json`, abbreviated):
 
@@ -171,23 +196,34 @@ More examples: `examples/pieces/cannon.json` (screens), `ghost_rook.json` (pass-
 **Conditions that follow a rule's symmetry.** A rule written once with `symmetry` produces moves
 in several directions; inside its `when`, `$vector` is the direction of the move being checked
 (absolute `[dx, dy]`, after the symmetry and the player's orientation). To look at a square
-*relative to that direction*, write the vector in the same frame as the rule's own and turn it the
-same way with `turnLike` (`vector`, `like` = the rule's written vector, `into` = `$vector`).
+*relative to that direction*, write a vector the same way as the rule's own vector and let
+`rotateAs` rotate (or mirror) it exactly the way the rule's vector was rotated for this move:
+`vector` = what to turn, `from` = the vector as written in the rule, `to` = `$vector`.
 A xiangqi-style horse as a leap whose first orthogonal square must be empty:
 
 ```json
 { "id": "leap", "type": "leap", "vectors": [[1, 2]], "symmetry": "rotate8",
   "when": { "type": "cellEmpty",
             "cell": { "op": "offset", "cell": "$origin",
-                      "vector": { "op": "turnLike", "vector": [0, 1], "like": [1, 2], "into": "$vector" } } } }
+                      "vector": { "op": "rotateAs", "vector": [0, 1], "from": [1, 2], "to": "$vector" } } } }
 ```
 
-For [1, 2] the blocking square is [0, 1] (one step along the long side); for each of the 8 moves
-`turnLike` turns it the way [1, 2] was turned, so the move to the upper right checks the square
-above, the move to the right and up checks the square to the right, and so on. The same pattern
-works for anything checked relative to the move (the square behind the destination, both sides of
-the path…). A `path` rule (`horse.json`) does the plain "these squares must be empty" case without
-a condition. `turnLike` gives null when `into` is not a turned `like`.
+Read it as "the square one step ahead, where *ahead* means the way this leap points". For [1, 2]
+the blocking square is [0, 1] (one step along the long side); for each of the 8 moves `rotateAs`
+turns [0, 1] the way [1, 2] was turned, so the move to the upper right checks the square above,
+the move to the right and up checks the square to the right, and so on. The same pattern works for
+anything checked relative to the move (the square behind the destination, both sides of the
+path…). A `path` rule (`horse.json`) does the plain "these squares must be empty" case without a
+condition.
+
+*When can it be null?* Only when `to` is not a rotation or mirror image of `from` — for example a
+rule with vectors `[[1, 2], [1, 0]]`, where the [1, 0] moves have no "[1, 2] direction". The
+validator works this out: when every vector of the enclosing rule (after its symmetry) is a turn of
+`from`, the result is known to be a coordinate and there is no warning; otherwise it warns that
+`offset`'s `vector` may be null. The safe form for such mixed rules gives a fallback with
+`coalesce`: `{ "op": "coalesce", "args": [ { "op": "rotateAs", … }, [0, 0] ] }` (here [0, 0] makes
+the condition look at the piece's own square). `turnLike` (with `like`/`into`) is the old name of
+`rotateAs` and still works.
 
 ## 4. Boards
 
@@ -491,6 +527,11 @@ Everything below lives in `content/builtin/examples/` (pack id `examples`):
 | Player default piece colours (`pieceColors`) | `players/blue.json`, `players/yellow.json` |
 | Gamemode and bot icons (emoji or asset) | every `gamemodes/*.json`, `bot_profiles/*.json` |
 | Explicit ids vs generated ids | `pieces/ghost_rook.json` (explicit `id`); `gamemodes/cannons_horses.json` (none → `examples:gamemode/cannons_horses`) |
+| Captured pieces keep or lose their promotion (`capture.reserveAs`) | `rulesets/crazyhouse.json` (`"original"`), `rulesets/loop_drops.json` (`"current"`) |
+
+The **challenges** pack (`content/builtin/challenges/`) has 27 more variants built the same way —
+portals, shrinking and expanding boards, four-player chess, fog of war, dice chess, horde and more;
+[the tutorials](tutorials.md#9-the-challenges-pack) list which primitives each one uses.
 | Tags and tag groups (functional) | `pieces/ghost_rook.json` (tag `rook` → castles); `tag_groups/custom_minors.json` (horses/cannons count as minor pieces) |
 | Fairy-Stockfish declarations | `pieces/cannon.json` (`"engine": { "betza": "mRcpR", "exact": true }`) |
 | Partial engine compatibility | `gamemodes/ghost_rooks.json` (`engineCompatibility.pieceApproximations`) |

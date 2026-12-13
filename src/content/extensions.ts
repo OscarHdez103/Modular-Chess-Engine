@@ -34,6 +34,12 @@ export interface ExpressionContext {
   description: string;
   purity: EvalPurity;
   bindings: Record<string, ExprType>;
+  /**
+   * Facts about the content around an expression (given the whole definition and the expression's
+   * JSON pointer) that operators may use to refine their types — e.g. the movement context gives
+   * the enclosing rule's vectors, so rotateAs(…, to: $vector) is known not to be null.
+   */
+  facts?(definition: unknown, pointer: string): Record<string, unknown> | undefined;
 }
 
 /**

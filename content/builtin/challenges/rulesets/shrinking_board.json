@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/shrinking_board",
+  "name": "Shrinking board",
+  "description": "Removes empty outer cells over time.",
+  "rules": [
+    {
+      "key": "shrink",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/shrink"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

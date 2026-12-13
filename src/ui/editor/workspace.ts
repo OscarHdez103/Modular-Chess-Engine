@@ -33,7 +33,12 @@ export interface EditorDoc {
   undo: string[];
   redo: string[];
   lastEdit: number;
+  /** A draft kept for this file (in the pack's `.drafts` folder, which is never loaded as content). */
+  draft?: string | null;
 }
+
+/** Where a file's draft is kept: `.drafts/<file>` inside its pack (dot-folders are ignored by the loader). */
+export const draftPath = (file: string) => `.drafts/${file}`;
 
 export type Parsed = { value: JsonObject; error: null } | { value: null; error: { message: string; line: number; column: number } };
 
@@ -195,7 +200,9 @@ export class EditorWorkspace {
     if (!pack) throw new Error(`Unknown pack "${packId}"`);
     const text = await pack.fs.readText(file);
     const e = this.entryFor(packId, file) ?? identify(packId, file, text);
-    const doc: EditorDoc = { key, packId, file, text, saved: text, readOnly: pack.builtin || pack.fs.readOnly, id: e?.id ?? null, kind: e?.kind ?? null, undo: [], redo: [], lastEdit: 0 };
+    let draft: string | null = null;
+    if (!pack.builtin && !pack.fs.readOnly) draft = await pack.fs.readText(draftPath(file)).catch(() => null);
+    const doc: EditorDoc = { key, packId, file, text, saved: text, readOnly: pack.builtin || pack.fs.readOnly, id: e?.id ?? null, kind: e?.kind ?? null, undo: [], redo: [], lastEdit: 0, draft };
     this.docs.set(key, doc);
     this.changed();
     return doc;
@@ -292,7 +299,51 @@ export class EditorWorkspace {
     await this.ensureDependencies(d.packId, d.text);
     await pack.fs.writeText(d.file, d.text);
     d.saved = d.text;
+    // Saving supersedes a draft of the same file.
+    if (d.draft != null) await this.discardDraft(key);
     await this.reload();
+  }
+
+  /**
+   * Keeps the current text as a draft without touching the saved file (spec §38: invalid drafts are
+   * preserved separately). The saved version stays the one the game uses.
+   */
+  async saveDraft(key: string): Promise<void> {
+    const d = this.docs.get(key);
+    if (!d || d.readOnly) return;
+    await this.registry.packs.get(d.packId)!.fs.writeText(draftPath(d.file), d.text);
+    d.draft = d.text;
+    this.changed();
+  }
+
+  /** Loads the draft into the editor (as an unsaved change). */
+  restoreDraft(key: string): void {
+    const d = this.docs.get(key);
+    if (d?.draft != null) this.update(key, d.draft);
+  }
+
+  async discardDraft(key: string): Promise<void> {
+    const d = this.docs.get(key);
+    if (!d || d.readOnly || d.draft == null) return;
+    const fs = this.registry.packs.get(d.packId)!.fs;
+    await fs.remove(draftPath(d.file)).catch(() => undefined);
+    d.draft = null;
+    this.changed();
+  }
+
+  /** Errors that the current (unsaved) text of a document has, from the last validation. */
+  errorsIn(key: string, problems: Diagnostic[] = this.problems): Diagnostic[] {
+    const d = this.docs.get(key);
+    if (!d) return [];
+    // Undeclared dependencies are not counted: saving adds them to the manifest.
+    return problems.filter((p) => p.severity === "error" && p.code !== "content.undeclared-dependency" && p.packId === d.packId && p.file === d.file);
+  }
+
+  /** Validates the document's current text now (independently of background validation runs). */
+  async errorsNow(key: string): Promise<Diagnostic[]> {
+    const rt = new Runtime({ sources: await this.overlaySources() });
+    const reg = await rt.content.reload();
+    return this.errorsIn(key, [...reg.diagnostics]);
   }
 
   async saveAll(): Promise<void> {

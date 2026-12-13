@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:board/shrinking",
+  "name": "Shrinking 8×8",
+  "description": "Classic board with the outer rings named ring0 (edge) and ring1 for shrinking-board rules.",
+  "extends": "standard:board/classic",
+  "regions": {
+    "ring0": {
+      "type": "cells",
+      "cells": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "a6",
+        "a7",
+        "a8",
+        "b1",
+        "b8",
+        "c1",
+        "c8",
+        "d1",
+        "d8",
+        "e1",
+        "e8",
+        "f1",
+        "f8",
+        "g1",
+        "g8",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "h7",
+        "h8"
+      ]
+    },
+    "ring1": {
+      "type": "cells",
+      "cells": [
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "c2",
+        "c7",
+        "d2",
+        "d7",
+        "e2",
+        "e7",
+        "f2",
+        "f7",
+        "g2",
+        "g3",
+        "g4",
+        "g5",
+        "g6",
+        "g7"
+      ]
+    }
+  },
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

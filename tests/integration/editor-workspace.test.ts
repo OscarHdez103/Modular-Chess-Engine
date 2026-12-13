@@ -56,6 +56,32 @@ describe("editor workspace", () => {
     expect(s.legalActions().length).toBe(20);
   });
 
+  it("an invalid document can be kept as a draft while the saved version stays in use", async () => {
+    const { ws, custom } = await setup();
+    await ws.createPack("mine", "Mine");
+    const doc = await ws.duplicate("standard:gamemode/classic", "mine", "My Chess");
+    const good = doc.text;
+    ws.update(doc.key, doc.text.replace('"standard:control/alternating_turns"', '"mine:control/missing"'));
+    await ws.validate();
+    expect(ws.errorsIn(doc.key).length).toBeGreaterThan(0);
+    await ws.saveDraft(doc.key);
+    // The saved file and the loaded definition are untouched; the draft is not loaded as content.
+    expect(await custom.readText(`mine/${doc.file}`)).toBe(good);
+    await ws.reload();
+    expect(ws.registry.entry(doc.id!)?.status).toBe("valid");
+    expect(ws.registry.list(undefined, { includeInvalid: true }).filter((e) => e.packId === "mine")).toHaveLength(1);
+    // Reopening offers the draft; restoring it makes it an unsaved change again; saving removes it.
+    ws.docs.delete(doc.key);
+    const again = await ws.open("mine", doc.file);
+    expect(again.draft).toContain("mine:control/missing");
+    ws.restoreDraft(again.key);
+    expect(again.text).toContain("mine:control/missing");
+    ws.update(again.key, good);
+    await ws.save(again.key);
+    expect(again.draft).toBeNull();
+    await expect(custom.readText(`mine/.drafts/${doc.file}`)).rejects.toThrow();
+  });
+
   it("changes ids with reference updates, renames files, deletes, searches", async () => {
     const { ws } = await setup();
     await ws.createPack("mine", "Mine");

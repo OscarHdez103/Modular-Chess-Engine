@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/hazard_cells",
+  "name": "Swamps",
+  "description": "Four swamp cells: a piece (other than a king) that stops on one cannot move on its owner's next turn.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🐊",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/hazard_cells"
+  ],
+  "category": "Challenges",
+  "startingBoards": [
+    "challenges:starting_board/swamps"
+  ],
+  "effects": [
+    "challenges:effect/stuck"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

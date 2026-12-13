@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:effect/fog",
+  "name": "In the fog",
+  "description": "Hidden from opponents unless one of their pieces is within two cells.",
+  "target": "piece",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "not",
+      "value": {
+        "op": "any",
+        "list": "$state.pieces",
+        "as": "p",
+        "where": {
+          "op": "and",
+          "args": [
+            {
+              "op": "neq",
+              "args": [
+                "$p.owner",
+                "$piece.owner"
+              ]
+            },
+            {
+              "op": "lte",
+              "args": [
+                {
+                  "op": "distance",
+                  "from": {
+                    "op": "coalesce",
+                    "args": [
+                      "$p.cell.coordinate",
+                      [
+                        -99,
+                        -99
+                      ]
+                    ]
+                  },
+                  "to": {
+                    "op": "coalesce",
+                    "args": [
+                      "$piece.cell.coordinate",
+                      [
+                        99,
+                        99
+                      ]
+                    ]
+                  }
+                },
+                2
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "modifiers": [
+    {
+      "type": "visibility",
+      "hiddenFrom": "opponents"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

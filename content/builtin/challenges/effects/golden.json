@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:effect/golden",
+  "name": "Golden",
+  "description": "Worth twice as much and also moves like a king.",
+  "target": "piece",
+  "icon": "⭐",
+  "stacking": "ignore",
+  "modifiers": [
+    {
+      "type": "appearance",
+      "badge": "★"
+    },
+    {
+      "type": "materialValue",
+      "multiplier": 2
+    },
+    {
+      "type": "addMovementRules",
+      "movementRules": [
+        {
+          "id": "golden_step",
+          "type": "leap",
+          "vectors": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "symmetry": "rotate4"
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

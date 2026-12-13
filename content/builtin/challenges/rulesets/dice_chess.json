@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/dice_chess",
+  "name": "Dice chess",
+  "description": "Random piece type each turn + an action filter.",
+  "rules": [
+    {
+      "key": "rolled_type",
+      "type": "variables",
+      "variables": [
+        {
+          "key": "rolled",
+          "scope": "game",
+          "type": "string",
+          "default": "",
+          "label": "Must move"
+        }
+      ]
+    },
+    {
+      "key": "roll",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/roll_piece"
+      ]
+    },
+    {
+      "key": "only_rolled",
+      "type": "actionFilter",
+      "mode": "restrictTo",
+      "match": {
+        "type": "expression",
+        "value": {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                "$state.vars.rolled",
+                ""
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                "$action.piece.type.id",
+                "$state.vars.rolled"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

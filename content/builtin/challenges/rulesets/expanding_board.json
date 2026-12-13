@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/expanding_board",
+  "name": "Expanding board",
+  "description": "Adds cells over time.",
+  "rules": [
+    {
+      "key": "expand",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/expand"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

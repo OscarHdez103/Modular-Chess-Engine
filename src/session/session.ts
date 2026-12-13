@@ -329,7 +329,10 @@ export class GameSession {
       const occ = s.occupancy[id];
       if (occ) {
         const p = s.pieces[occ]!;
-        parts.push(`${id}:${p.type}:${p.owner}`);
+        // A transformed piece (e.g. a promoted pawn) is a different position from an original one:
+        // with reserveAs "original" it returns to the reserve as something else.
+        // Effects on a piece (frozen, shielded …) make a different position too.
+        parts.push(`${id}:${p.type}:${p.owner}${p.transformations.length && p.transformations[0]!.from !== p.type ? "~" : ""}${p.effects.length ? `+${p.effects.map((e) => e.effect).sort().join("+")}` : ""}`);
       }
       if (!c.exists) parts.push(`${id}:x`);
       if (c.blocked) parts.push(`${id}:#`);

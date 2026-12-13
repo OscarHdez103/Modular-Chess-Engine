@@ -47,6 +47,8 @@ export interface PieceLook {
   /** Detail colour (inner lines); default: contrasting with the fill. */
   detail?: string;
   label: string;
+  /** Spoken name for screen readers, e.g. "White Pawn". */
+  name?: string;
   owner: string | null;
   ownerColorName?: string;
   /** The owner's player definition id (its pieceColors apply); else found from the game's seats. */

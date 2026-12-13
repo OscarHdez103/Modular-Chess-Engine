@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/roll_piece",
+  "name": "Roll for a piece type",
+  "description": "At the start of each turn one piece type that can move is chosen at random; only pieces of that type may move.",
+  "event": "turn.started",
+  "includeSimulated": true,
+  "actions": [
+    {
+      "type": "modifyVariable",
+      "scope": "game",
+      "key": "rolled",
+      "operation": "set",
+      "value": ""
+    },
+    {
+      "type": "modifyVariable",
+      "scope": "game",
+      "key": "rolled",
+      "operation": "set",
+      "value": {
+        "op": "let",
+        "bindings": {
+          "types": {
+            "op": "unique",
+            "list": {
+              "op": "map",
+              "list": {
+                "op": "legalActions",
+                "player": "$player"
+              },
+              "as": "a",
+              "value": "$a.piece.type.id"
+            }
+          }
+        },
+        "in": {
+          "op": "if",
+          "condition": {
+            "op": "eq",
+            "args": [
+              {
+                "op": "count",
+                "list": "$types"
+              },
+              0
+            ]
+          },
+          "then": "",
+          "else": {
+            "op": "choice",
+            "values": "$types"
+          }
+        }
+      }
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

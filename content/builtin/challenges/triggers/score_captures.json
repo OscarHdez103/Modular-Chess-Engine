@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/score_captures",
+  "name": "Score captures",
+  "description": "The capturing player scores the captured piece's material value.",
+  "event": "piece.captured",
+  "includeSimulated": true,
+  "actions": [
+    {
+      "type": "awardPoints",
+      "player": "$actingPlayer",
+      "amount": "$capturedPiece.materialValue"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

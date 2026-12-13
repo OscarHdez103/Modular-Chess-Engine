@@ -81,3 +81,15 @@ Legend: **V** variables · **X** expressions (incl. random) · **E** events · *
 | per-candidate-group engine search | engine provider | 14 | 4 |
 | `engineValue` host readings (`$engine.lastEval`) | expression host | 12 | 4 |
 | player-view projection | persistence/networking | 45 | 6 |
+
+## Phase 7A: the challenges are built
+
+Every mechanic of §35 now has a working, tested definition — the built-in **challenges** pack
+(`content/builtin/challenges`, 27 gamemodes) plus the examples pack (King Capture, Marseillais,
+Three-check, King of the Hill, Crazyhouse/Loop Crazyhouse, Chess960, explosive captures, freeze
+ability, leveling and teleporting pieces). The table in `docs/guides/tutorials.md` §9 maps each
+gamemode to the primitives it uses; `tests/integration/challenges.test.ts` plays and checks them.
+Building them found four gaps, closed generically: the reserve type of captured pieces
+(`capture.reserveAs`), object merging in `modifyMovement`, effects in the repetition key, and
+effect visibility in per-player views.
+

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/turncoats",
+  "name": "Turncoats",
+  "description": "Captures convert (outcome convert) and the converted piece is placed where the capturer stood.",
+  "rules": [
+    {
+      "key": "convert_captures",
+      "type": "modifyMovement",
+      "pieces": {
+        "tags": [
+          "standard"
+        ]
+      },
+      "set": {
+        "capture": {
+          "outcome": "convert"
+        }
+      }
+    },
+    {
+      "key": "turncoats",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/turncoats"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

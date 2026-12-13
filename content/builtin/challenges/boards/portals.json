@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:board/portals",
+  "name": "Portal board",
+  "description": "Classic 8×8 board with two linked portal pairs: a piece that stops on a portal is carried to its twin (if empty).",
+  "extends": "standard:board/classic",
+  "cells": [
+    {
+      "at": "a4",
+      "portal": "h5",
+      "tags": [
+        "portal"
+      ],
+      "color": "#7e57c2"
+    },
+    {
+      "at": "h5",
+      "portal": "a4",
+      "tags": [
+        "portal"
+      ],
+      "color": "#7e57c2"
+    },
+    {
+      "at": "h4",
+      "portal": "a5",
+      "tags": [
+        "portal"
+      ],
+      "color": "#26a69a"
+    },
+    {
+      "at": "a5",
+      "portal": "h4",
+      "tags": [
+        "portal"
+      ],
+      "color": "#26a69a"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

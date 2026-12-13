@@ -17,6 +17,10 @@ export const FIELD_CATALOG: Record<string, Record<string, FieldInfo>> = {
   piece: {
     id: { type: T.string, description: "Unique runtime identifier of the piece instance." },
     type: { type: T.pieceType, description: "The piece's current type definition." },
+    originalType: { type: T.pieceType, description: "The type the piece entered the game with, before any promotion or transformation (= type when it never changed)." },
+    previousType: { type: T.nullable(T.pieceType), description: "The type before the most recent transformation; null if the piece never changed type." },
+    transformed: { type: T.boolean, description: "True when the current type differs from originalType (e.g. a promoted pawn)." },
+    transformations: { type: T.list(T.object), description: "Type changes in order: { from, to, ply, cause } (from/to are piece type ids; cause is absent for ordinary transformations, \"reserve\" for a capture's reserveAs)." },
     owner: { type: T.player, description: "Player who owns (controls) the piece." },
     color: { type: T.string, description: "Display colour (owner's colour unless overridden)." },
     team: { type: T.nullable(T.team), description: "Team of the owner." },

@@ -161,5 +161,5 @@ export function buildPieceLook(session: GameSession, state: GameState, theme: Lo
   const color = order === 0 && theme.pieceLight && isLightish(base) ? theme.pieceLight : order === 1 && theme.pieceDark && !isLightish(base) ? theme.pieceDark : base;
   const type = session.world.pieceType(pc.type);
   const x = lookExtras(session, state, pc, viewer, testMode);
-  return { type: pc.type, color, outline: theme.outline, label: type.symbol || type.name.slice(0, 1), owner: pc.owner, player: owner?.definition ?? null, indicators: x.indicators, tint: x.tint, opacity: x.opacity, hidden: x.hidden };
+  return { type: pc.type, color, outline: theme.outline, label: type.symbol || type.name.slice(0, 1), name: `${owner?.name ?? ""} ${String(type.name ?? pc.type)}`.trim(), owner: pc.owner, player: owner?.definition ?? null, indicators: x.indicators, tint: x.tint, opacity: x.opacity, hidden: x.hidden };
 }

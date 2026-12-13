@@ -31,7 +31,7 @@ export const MODIFIER_PRIMITIVES: PrimitiveSchema[] = [
   M("preventCapture", "movement", "The piece moves but cannot capture."),
   M("immuneToCapture", "movement", "The piece cannot be captured."),
   M("movementRange", "movement", "Changes how far sliding moves reach.", { delta: int("Cells added to (or, negative, removed from) every sliding move's range.", { default: -1, examples: [-1, 2] }), max: int("Caps sliding range at this many cells.", { minimum: 1, examples: [2] }) }, [], { max: 2 }),
-  M("addMovementRules", "movement", "Adds movement rules while active.", { movementRules: { type: "array", items: { type: "object", required: ["type"], properties: { type: { type: "string" } }, "x-primitive": "movement", "x-context": "movement" }, description: "Rules added to the piece's own.", default: [] } }, ["movementRules"], { movementRules: [{ type: "leap", vectors: [[1, 2]], symmetry: "all" }] }),
+  M("addMovementRules", "movement", "Adds movement rules while active.", { movementRules: { type: "array", items: { type: "object", required: ["type"], properties: { type: { type: "string" } }, "x-primitive": "movement", "x-context": "movement" }, description: "Rules added to the piece's own.", default: [] } }, ["movementRules"], { movementRules: [{ type: "leap", vectors: [[1, 2]], symmetry: "rotate8" }] }),
   M("removeMovementRules", "movement", "Removes movement rules (by rule id or rule tag) while active.", { ids: { type: "array", items: { type: "string" }, description: "Movement rule ids.", examples: [["double_step"]] }, tags: { type: "array", items: { type: "string" }, description: "Movement rule tags.", examples: [["capture"]] } }, [], { ids: ["double_step"] }),
   M(
     "materialValue",

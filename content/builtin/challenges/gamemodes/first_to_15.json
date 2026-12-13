@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/first_to_15",
+  "name": "First to 15",
+  "description": "Objective-based chess: captures score the piece's value (pawn 1 … queen 9). The first player to 15 points wins; checkmate still wins at once.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🏅",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/first_to_15"
+  ],
+  "category": "Challenges",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

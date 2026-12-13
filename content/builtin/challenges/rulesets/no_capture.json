@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/no_capture",
+  "name": "Peaceful race",
+  "description": "Captures disabled; a promotion ends the game.",
+  "rules": [
+    {
+      "key": "no_captures",
+      "type": "modifyMovement",
+      "pieces": {
+        "tags": [
+          "standard"
+        ]
+      },
+      "set": {
+        "destination": {
+          "enemy": false
+        }
+      }
+    },
+    {
+      "key": "promotion_wins",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/promotion_wins"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

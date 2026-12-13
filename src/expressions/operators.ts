@@ -826,32 +826,7 @@ export const CORE_OPERATORS: OperatorSpec[] = [
       return [r * right[0] + f * fwd[0], r * right[1] + f * fwd[1]];
     },
   },
-  {
-    op: "turnLike", category: "board", purity: "pure",
-    description:
-      "Turns `vector` the same way `like` was turned into `into` (one of the 8 board rotations/reflections). With a symmetric movement rule, $vector is the move actually being made, so this finds squares relative to the direction of movement — e.g. the square a xiangqi horse needs empty: offset($origin, turnLike([0, 1], like: [1, 2], into: $vector)) for a leap written as [1, 2]. Null if `into` is not a rotation/reflection of `like`.",
-    params: {
-      vector: { kind: "expr", type: T.coordinate, required: true, description: "The vector to turn, written in the same frame as `like` (e.g. [0, 1])." },
-      like: { kind: "expr", type: T.coordinate, required: true, description: "The vector as written in the rule (e.g. [1, 2])." },
-      into: { kind: "expr", type: T.coordinate, required: true, description: "What it became for this move (usually $vector)." },
-    },
-    result: () => T.nullable(T.coordinate),
-    evaluate: (api) => {
-      const [vx, vy] = toCoord(api, api.arg("vector"), "vector");
-      const [lx, ly] = toCoord(api, api.arg("like"), "like");
-      const [ix, iy] = toCoord(api, api.arg("into"), "into");
-      // The 8 symmetries of the square grid, rotations first.
-      const turns: ((x: number, y: number) => [number, number])[] = [
-        (x, y) => [x, y], (x, y) => [-y, x], (x, y) => [-x, -y], (x, y) => [y, -x],
-        (x, y) => [-x, y], (x, y) => [x, -y], (x, y) => [y, x], (x, y) => [-y, -x],
-      ];
-      for (const t of turns) {
-        const [a, b] = t(lx, ly);
-        if (a === ix && b === iy) return t(vx, vy);
-      }
-      return null;
-    },
-  },
+  ...rotateAsOperators(),
   {
     op: "distance", category: "board", purity: "pure", description: "Distance between two cells/coordinates (geometric, ignoring wrapping).",
     params: {
@@ -887,3 +862,62 @@ export function registerCoreOperators(registry: OperatorRegistry): void {
 }
 
 export type { Ref };
+
+/** The 8 symmetries of the square grid, rotations first (identity, 90°, 180°, 270°, then mirrors). */
+const GRID_TURNS: ((x: number, y: number) => [number, number])[] = [
+  (x, y) => [x, y], (x, y) => [-y, x], (x, y) => [-x, -y], (x, y) => [y, -x],
+  (x, y) => [-x, y], (x, y) => [x, -y], (x, y) => [y, x], (x, y) => [-y, -x],
+];
+
+/** Whether `to` is one of the 8 rotations/reflections of `from`. */
+export function isGridTurnOf(from: readonly number[], to: readonly number[]): boolean {
+  return GRID_TURNS.some((t) => {
+    const [a, b] = t(from[0]!, from[1]!);
+    return a === to[0] && b === to[1];
+  });
+}
+
+const literalCoord = (v: unknown): [number, number] | null => (Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x)) ? [v[0], v[1]] : null);
+
+/**
+ * rotateAs (and its old name turnLike): turns a vector the way one vector was turned into another.
+ * The result is null only when `to` is not a rotation/reflection of `from`; the checker proves it
+ * is not null when both are literals that match, or when `to` is $vector inside a movement rule
+ * whose every vector is a rotation/reflection of `from` (then every candidate move matches).
+ */
+function rotateAsOperators(): OperatorSpec[] {
+  const make = (op: string, fromKey: string, toKey: string, deprecated: boolean): OperatorSpec => ({
+    op, category: "board", purity: "pure",
+    description: deprecated
+      ? `Old name of rotateAs (\`${fromKey}\` = from, \`${toKey}\` = to); prefer rotateAs.`
+      : "Rotates (or mirrors) `vector` exactly the way `from` is rotated (or mirrored) to give `to`. In a symmetric movement rule $vector is the move being made, so with `from` = the vector as written in the rule and `to` = $vector, this turns a vector you write once — e.g. [0, 1], \"one step ahead\" — to point the same way as each move. Xiangqi horse: the leg cell is offset($origin, rotateAs([0, 1], from: [1, 2], to: $vector)) for a leap written as [1, 2]. The result is null only if `to` is not a rotation or mirror image of `from`; inside a movement rule where every vector is one of those images, it is never null (no warning).",
+    params: {
+      vector: { kind: "expr", type: T.coordinate, required: true, description: "The vector to turn, written the same way as `from` (e.g. [0, 1] = one step in the rule's own direction)." },
+      [fromKey]: { kind: "expr", type: T.coordinate, required: true, description: "A vector as written in the rule (e.g. [1, 2])." },
+      [toKey]: { kind: "expr", type: T.coordinate, required: true, description: "The same vector after the rule's symmetry turned it — usually $vector, the move being made." },
+    },
+    result: (c) => {
+      const f = literalCoord(c.literal(fromKey));
+      const t = literalCoord(c.literal(toKey));
+      if (f && t) return isGridTurnOf(f, t) ? T.coordinate : T.null;
+      if (f && c.literal(toKey) === "$vector") {
+        const vs = c.fact?.("movementVectors") as number[][] | undefined;
+        if (vs?.length && vs.every((v) => isGridTurnOf(f, v))) return T.coordinate;
+      }
+      return T.nullable(T.coordinate);
+    },
+    evaluate: (api) => {
+      const [vx, vy] = toCoord(api, api.arg("vector"), "vector");
+      const [lx, ly] = toCoord(api, api.arg(fromKey), fromKey);
+      const [ix, iy] = toCoord(api, api.arg(toKey), toKey);
+      for (const t of GRID_TURNS) {
+        const [a, b] = t(lx, ly);
+        if (a === ix && b === iy) return t(vx, vy);
+      }
+      return null;
+    },
+    example: { op: "rotateAs", vector: [0, 1], from: [1, 2], to: [-2, 1] },
+    ...(deprecated ? { deprecated: "rotateAs" } : {}),
+  });
+  return [make("rotateAs", "from", "to", false), make("turnLike", "like", "into", true)];
+}

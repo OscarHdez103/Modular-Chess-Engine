@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/forced_captures",
+  "name": "Forced captures",
+  "description": "An action filter: only capturing moves when one exists.",
+  "rules": [
+    {
+      "key": "forced_captures",
+      "type": "actionFilter",
+      "mode": "onlyIfAny",
+      "match": {
+        "type": "expression",
+        "value": {
+          "op": "gt",
+          "args": [
+            {
+              "op": "count",
+              "list": "$action.captures"
+            },
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

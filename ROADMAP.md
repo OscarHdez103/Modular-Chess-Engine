@@ -266,20 +266,45 @@ practice board and puzzles.
 
 ## Phase 7 — Modularity verification and polish (split into 7A and 7B)
 
-### Phase 7A — Modularity verification and polish ◐ (started 2026-12-12)
+### Phase 7A — Modularity verification and polish ✅ (complete 2026-12-13)
 
 Spec: §35, §37, §39, §41. Challenge-inspired example packs, complex variant tests (four-player,
 fog of war, reserves, Chess960, …), performance profiling, accessibility, error recovery, full
 documentation set, UI polish.
 
-Delivered so far (2026-12-12): engines play variants that only change the turn order
-(Marseillais, random order) move by move; symmetry-aware movement conditions (`turnLike`) and their
-guide; a piece-look editor (built-in shape, one image, an image per player, with import);
-rematches with random sides kept; bot Elo badges with the engine's top rating (`3190+`); engine
-matches that can be watched and reviewed; analysis engine choice; working profile pictures from
-phones; editor deep search and hidden packs; `amend` rule entries.
+Delivered:
 
-**Exit criteria:** all 30 acceptance criteria of §43 verified and recorded in `PROGRESS.md`.
+- **Challenges pack** (`content/builtin/challenges`, 27 gamemodes, data only): sniper bishops,
+  launchable pawns, trojan knights, golden pieces, random transformations, multiplying pawns,
+  turncoats, evolution, blinking knights, portals, crumbling/shrinking/expanding boards, swamps,
+  cylinder, four-player chess, shifting alliances, forced captures, peaceful race, dice chess,
+  progressive chess, coin toss, fog of war, event chess, asymmetric survivors, first to 15, horde.
+  Every gamemode is played for 80 random actions, saved, restored and continued identically, and
+  each mechanic has its own test (`tests/integration/challenges.test.ts`).
+- **Generic fixes found by the challenges** (no gamemode code): `capture.reserveAs` with piece
+  provenance (Crazyhouse returns promoted pieces as pawns, Loop Crazyhouse keeps them; Fairy-Stockfish
+  `~` markers / `dropLoop`); `modifyMovement` merges objects (Crazyhouse en passant works again);
+  effects count in the repetition key; effect `visibility` applied to per-player views; `rotateAs`
+  (formerly `turnLike`) proven non-null inside movement rules.
+- **Performance:** `npm run bench:variants` profiles every built-in gamemode
+  (`docs/audit/performance.md`); wrapped boards test attacks by stepping through the topology
+  (20.6 → 4.3 ms per action), checked against full generation; 32×32 board rendering test.
+- **Accessibility and polish:** accessible names on every control of the main screens, board cells
+  announce "e4 White Pawn", phone-width layouts without sideways scrolling (`e2e/accessibility.spec.ts`).
+- **Error recovery:** broken custom packs (hijacked ids, invalid JSON, bad expressions, missing
+  dependencies) are isolated from standard chess; a failing trigger undoes the whole move;
+  corrupt saves are refused (`tests/integration/error-recovery.test.ts`); invalid definitions can be
+  kept as drafts in the editor.
+- **Documentation:** `docs/guides/tutorials.md` (how standard chess is built, condition, trigger,
+  control, clock and gamemode tutorials, debugging, sharing, the challenges pack, extensions).
+- **Architecture test:** the rule layers never name a gamemode or example content
+  (`tests/architecture/no-gamemode-code.test.ts`).
+- Earlier in 7A: engines play turn-order variants move by move; rematches with random sides; bot
+  Elo badges; watchable engine matches; analysis engine choice; profile pictures from phones;
+  editor deep search and hidden packs; `amend` rule entries; custom piece shapes.
+
+**Exit criteria met:** all 30 acceptance criteria of §43 verified and recorded (29 tested, 1
+implemented — the documentation criterion). Known limitations are listed in `PROGRESS.md`.
 
 ### Phase 7B — AI-assisted pack authoring and animated main screen ☐ (not started)
 
@@ -314,6 +339,7 @@ indefinitely without measurable frame drops and never shows the standard initial
 | 2026-12-04 | Built-in piece art switched to the BSD-licensed Cburnett set (recolourable), at the user's request. | Matches the requested visual style; licence recorded in docs/licenses/THIRD_PARTY.md. |
 | 2026-12-04 | Premove chains are allowed unless a gamemode sets `premoves.multiple: false`. | Requested; previews show future positions. |
 | 2026-12-04 | Premoves are offered only when some opponent is not a local human (engine/online); built-in clocks start after the first move and charge 1 s for it (clock definition fields). | User decision for pass-and-play. |
+| 2026-12-13 | Phase 7A completed; per-cell and ability visibility and single-definition sharing recorded as limitations (not needed by any variant: fog of war uses piece visibility effects, sharing uses packs). | Review of outstanding requirements within 7A scope. |
 | 2026-12-12 | Phase 7 split into 7A (verification and polish, started) and 7B (AI pack authoring with generated reference + validator; animated main-screen games), at the user's request. | 7B is planned only; its option (shareable files) chosen over a local model. |
 | 2026-12-12 | Bots no longer offer Elo levels above an engine's native UCI_Elo range; full strength is shown as the native top followed by "+". | User request: no ratings invented on top of an engine. |
 | 2026-12-09 | Phase 6 split into 6A (persistence, history, sharing) and 6B (private player-hosted multiplayer); "authoritative server" replaced by the host's game session; no dedicated servers, accounts or mandatory services. | User decision (spec §28 subsection, change log 2026-12-09). |

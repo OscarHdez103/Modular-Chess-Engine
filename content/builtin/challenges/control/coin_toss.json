@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:control/coin_toss",
+  "name": "Coin toss for the first move",
+  "initialPlayer": {
+    "op": "choice",
+    "values": [
+      "white",
+      "black"
+    ]
+  },
+  "actionsPerTurn": 1,
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

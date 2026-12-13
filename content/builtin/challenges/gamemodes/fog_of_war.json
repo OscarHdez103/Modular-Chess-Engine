@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/fog_of_war",
+  "name": "Fog of war",
+  "description": "You only see enemy pieces within two cells of your own. Play it against a bot or online: each player sees only their own view.",
+  "extends": "standard:gamemode/classic",
+  "icon": "🌫️",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/fog_of_war"
+  ],
+  "category": "Challenges",
+  "effects": [
+    "challenges:effect/fog"
+  ],
+  "playModes": [
+    "local",
+    "engine",
+    "online"
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

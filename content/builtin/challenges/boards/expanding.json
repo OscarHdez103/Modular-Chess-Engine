@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:board/expanding",
+  "name": "Expanding 10×8",
+  "description": "10×8 board whose outer files (a and j) start missing and are added during the game.",
+  "topology": "grid",
+  "dimensions": {
+    "width": 10,
+    "height": 8
+  },
+  "shape": {
+    "inactiveCells": [
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7",
+      "a8",
+      "j1",
+      "j2",
+      "j3",
+      "j4",
+      "j5",
+      "j6",
+      "j7",
+      "j8"
+    ]
+  },
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

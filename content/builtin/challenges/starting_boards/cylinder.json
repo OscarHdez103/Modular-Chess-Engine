@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:starting_board/cylinder",
+  "name": "Cylinder, standard setup",
+  "extends": "standard:starting_board/classic",
+  "board": "examples:board/cylinder",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

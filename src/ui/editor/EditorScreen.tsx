@@ -12,7 +12,7 @@ import { ErrorBoundary } from "../ErrorBoundary.js";
 import { PlayerRegions } from "./RegionsPanel.js";
 import { glyphMarkup, resolvePieceColors, type PieceStyle } from "../pieces.js";
 import { bindingsFor, describeDefinition, type BindingInfo } from "./logic.js";
-import { setExampleContexts, setExampleRefs } from "./examples.js";
+import { preferredRef, setExampleContexts, setExampleRefs } from "./examples.js";
 import { SearchBar } from "./SearchBar.js";
 import type { SearchHit } from "./search.js";
 import { TestRunner, loadRecentTests, rememberTest, type TestConfig } from "./TestRunner.js";
@@ -83,7 +83,7 @@ function saveOpenState(s: Record<string, boolean>): void {
 export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, platform, onEnablePack }: EditorProps) {
   useSyncExternalStore((f) => ws.subscribe(f), () => ws.version);
   // Examples name real definitions and the bindings of the place they go.
-  setExampleRefs((k) => ws.registry.list(k as never)[0]?.id);
+  setExampleRefs((k) => preferredRef(ws.registry.list(k as never)));
   setExampleContexts((c) => bindingsFor(ws.runtime.registries.extensions, c).map((b) => b.name));
   const [active, setActiveState] = useState<string | null>(ws.view.active);
   const [mode, setModeState] = useState<Record<string, "visual" | "json">>(ws.view.mode);
@@ -213,7 +213,12 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
     setDialog({ kind: "reload", changes, fresh: fresh ?? {} });
   };
 
-  const save = async (key?: string) => {
+  const save = async (key?: string, force = false) => {
+    // An invalid document can be saved anyway, or kept as a draft next to the saved version.
+    if (key && !force) {
+      const errs = await ws.errorsNow(key);
+      if (errs.length) return setDialog({ kind: "saveInvalid", key, errors: errs.map((e) => e.message) });
+    }
     await guard(async () => {
       if (key) await ws.save(key);
       else await ws.saveAll();
@@ -400,6 +405,7 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
             onCopyField={(field, defKind, apply) => setDialog({ kind: "copyField", field, defKind, apply })}
             onTest={(startingBoard?: string) => test(doc.id ? { gamemode: doc.id, ...(startingBoard ? { startingBoard } : {}) } : null)}
             onEnablePack={onEnablePack}
+            onSave={() => void save(doc.key)}
           />
           </ErrorBoundary>
         ) : (
@@ -589,7 +595,7 @@ function Welcome({ ws, onNew, onOpen }: { ws: EditorWorkspace; onNew(): void; on
 
 // ───────────────────────────── document view ─────────────────────────────
 
-function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, theme, sandbox, onDuplicate, onTest, openState, setOpenState, platform, onCopyField, onEnablePack }: { onEnablePack?(packId: string): Promise<void>; ws: EditorWorkspace; doc: EditorDoc; mode: "visual" | "json"; setMode(m: "visual" | "json"): void; lookup: (id: string) => unknown; openDefinition(id: string): void; jump: { line: number; column: number; at: number } | null; find?: FindRequest | null; theme: BoardTheme; sandbox: { runtime: Runtime; registry: ContentRegistry } | null; onDuplicate(): void; onTest(startingBoard?: string): void; openState: Record<string, boolean>; setOpenState(s: Record<string, boolean>): void; platform: PlatformServices; onCopyField(field: string, kind: DefinitionKind, apply: (v: JsonValue) => void): void }) {
+function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, theme, sandbox, onDuplicate, onTest, openState, setOpenState, platform, onCopyField, onEnablePack, onSave }: { onSave?(): void; onEnablePack?(packId: string): Promise<void>; ws: EditorWorkspace; doc: EditorDoc; mode: "visual" | "json"; setMode(m: "visual" | "json"): void; lookup: (id: string) => unknown; openDefinition(id: string): void; jump: { line: number; column: number; at: number } | null; find?: FindRequest | null; theme: BoardTheme; sandbox: { runtime: Runtime; registry: ContentRegistry } | null; onDuplicate(): void; onTest(startingBoard?: string): void; openState: Record<string, boolean>; setOpenState(s: Record<string, boolean>): void; platform: PlatformServices; onCopyField(field: string, kind: DefinitionKind, apply: (v: JsonValue) => void): void }) {
   // Starting board chosen in the gamemode overview: also used by the Test buttons.
   const [testBoard, setTestBoard] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -676,7 +682,7 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
     ws,
     packId: doc.packId,
     file: doc.file,
-    operators: ws.runtime.registries.operators.list(),
+    operators: ws.runtime.registries.operators.list().filter((o) => !o.deprecated),
     localBindings: definitionBindings(kind, parsed.value),
     pointer: "",
     reveal,
@@ -710,6 +716,13 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
   const handled: Record<string, string[]> = { trigger: ["event", "conditions", "actions", "timing", "enabled"], condition: ["condition"], starting_board: ["pieces"], player: ["regions"], piece: ["movementRules"], control: ["phases", "initialPlayer", "turnOrder", "orderMode", "actionsPerTurn", "skipEliminated"] };
   return (
     <div className="ed-doc">
+      {doc.draft != null && doc.draft !== doc.text ? (
+        <div className="ed-draft-bar" role="status" data-testid="draft-bar">
+          <span>A draft of this file with unsaved changes was kept (the saved version is still the one in use).</span>
+          <button onClick={() => ws.restoreDraft(doc.key)} data-testid="draft-restore">Open the draft</button>
+          <button onClick={() => void ws.discardDraft(doc.key)} data-testid="draft-discard">Discard it</button>
+        </div>
+      ) : null}
       <div className="ed-doc-head">
         <span className="ed-doc-icon"><DefIcon icon={v?.icon ?? (kind === "piece" || kind === "asset" ? doc.id : undefined)} lookup={lookup} size={34} fallback={<span>{KIND_ICON[kind ?? ""] ?? "📄"}</span>} /></span>
         <div className="ed-doc-title">
@@ -771,7 +784,7 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
       )}
       {effectiveMode === "json" ? (
         <div className="ed-raw">
-          <JsonEditor doc={doc} registry={ws.registry} ext={ws.runtime.registries.extensions} onChange={(t) => ws.update(doc.key, t)} onSave={() => void ws.save(doc.key)} jump={jump} />
+          <JsonEditor doc={doc} registry={ws.registry} ext={ws.runtime.registries.extensions} onChange={(t) => ws.update(doc.key, t)} onSave={() => (onSave ? onSave() : void ws.save(doc.key))} jump={jump} />
         </div>
       ) : (
         v && schema && (
@@ -1329,6 +1342,7 @@ type Dialog =
   | { kind: "copyField"; field: string; defKind: DefinitionKind; apply(v: JsonValue): void }
   | { kind: "pack" }
   | { kind: "leave" }
+  | { kind: "saveInvalid"; key: string; errors: string[] }
   | { kind: "close"; keys: string[] }
   | { kind: "packOp"; action: "rename" | "duplicate" | "delete"; packId: string; dependents: { pack: string; builtin: boolean; references: number }[] }
   | { kind: "rename"; key: string; folder?: boolean }
@@ -1657,6 +1671,21 @@ function DialogView({ dialog, ws, close, onBack, note, open, setActive, onSaved 
       );
       break;
     }
+    case "saveInvalid":
+      title = "This definition has errors";
+      body = (
+        <>
+          <p>Saving it as it is makes the definition invalid: games and other definitions that use it stop working until it is fixed. You can instead keep these changes as a <b>draft</b>: the saved version stays in use, and the draft is offered again when you open the file.</p>
+          <ul className="ed-errors">{dialog.errors.slice(0, 5).map((e, i) => <li key={i}>{e}</li>)}</ul>
+        </>
+      );
+      actions = (
+        <>
+          <button onClick={() => run(async () => { await ws.saveDraft(dialog.key); note("Kept as a draft; the saved version is unchanged."); close(); })} data-testid="save-draft">Keep as draft</button>
+          <button className="btn-danger" onClick={() => run(async () => { await ws.save(dialog.key); onSaved(); note("Saved with errors."); close(); })} data-testid="save-anyway">Save anyway</button>
+        </>
+      );
+      break;
     case "leave":
       title = "Leave the editor?";
       body = <p>{ws.dirty().length} document(s) have unsaved changes.</p>;

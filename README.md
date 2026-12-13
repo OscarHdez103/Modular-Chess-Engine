@@ -3,8 +3,10 @@
 A data-driven chess engine, variant system and gamemode editor. Standard chess and every variant
 are described by JSON content interpreted by generic primitives.
 
-**Current state: Phases 1–6 complete.** Standard Chess, King Capture, Chess960, Crazyhouse,
-Cannons & Horses and a reserves/abilities demo are playable in a desktop app (Electron) or browser
+**Current state: Phases 1–6 and 7A complete** (Phase 7B planned). Standard Chess, King Capture,
+Chess960, Crazyhouse, Loop Crazyhouse, Cannons & Horses, a reserves/abilities demo and 27
+challenge-inspired variants (*Challenges* category: four-player chess, fog of war, portals, horde,
+shrinking boards, dice chess, progressive chess, …) are playable in a desktop app (Electron) or browser
 build with a Chess.com-style interface — locally, against Stockfish, Fairy-Stockfish or the
 built-in engine, or engine versus engine (including automated matches). Everything runs on the
 generic, data-driven rules engine (verified by perft and integration tests). The **content

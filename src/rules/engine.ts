@@ -15,7 +15,7 @@
 import { tagsMatch, type TagMatch } from "../core/tags.js";
 import { toAbsolute } from "../board/orientation.js";
 import type { ActionExecutor } from "../actions/executor.js";
-import { capturePiece, dropFromReserve, movePieceTo, moveTogether, transformPiece } from "../actions/piece-ops.js";
+import { capturePiece, dropFromReserve, reserveTypeResolver, movePieceTo, moveTogether, transformPiece } from "../actions/piece-ops.js";
 import { ActionError, type ActionHost } from "../actions/types.js";
 import { EngineError } from "../core/errors.js";
 import type { JsonObject } from "../core/json.js";
@@ -76,13 +76,17 @@ export class RulesEngine implements RuleProvider, GameServices {
   private legalDepth = 0;
   private threatDepth = 0;
   private readonly simpleTopology: boolean;
+  /** Wrapping/static links but no occupancy rules: attacks can be tested by stepping through the topology. */
+  private readonly steppableTopology: boolean;
 
   constructor(private readonly ctx: RulesContext, readonly rules: CompiledRuleset) {
     this.gated = rules.entries.filter((e) => e.when?.length);
     this.gatedMovement = this.gated.some((e) => e.type === "addMovement" || e.type === "modifyMovement");
     const topo = ctx.world.topology;
     // The arithmetic attack test is only valid on plain grids (no wrapping, links or occupancy rules).
-    this.simpleTopology = !topo.wrapX && !topo.wrapY && !topo.hasLinks && !Object.values(ctx.host.state.board.cells).some((c) => c.occupancy);
+    const occupancyRules = Object.values(ctx.host.state.board.cells).some((c) => c.occupancy);
+    this.simpleTopology = !topo.wrapX && !topo.wrapY && !topo.hasLinks && !occupancyRules;
+    this.steppableTopology = !occupancyRules;
     ctx.movement.provider = this;
     ctx.world.registerServices(ctx.host.state, this);
   }
@@ -178,7 +182,7 @@ export class RulesEngine implements RuleProvider, GameServices {
       out = out.map((r) => {
         if (ids && !ids.includes(r.id)) return r;
         if (rtags && !rtags.some((t) => r.tags.includes(t))) return r;
-        const raw: Record<string, unknown> = { ...r.raw, ...(e.raw.set as object) };
+        const raw = patchRule(r.raw, e.raw.set as Record<string, unknown> | undefined);
         for (const u of (e.raw.unset ?? []) as string[]) delete raw[u];
         return compileRule(raw, r.index, r.source, world.expandCondition);
       });
@@ -359,7 +363,7 @@ export class RulesEngine implements RuleProvider, GameServices {
     if (!byOrient) this.profileCache.set(rules, (byOrient = new Map()));
     let prof = byOrient.get(okey);
     if (prof) return prof;
-    prof = { leaps: new Set(), rays: [], slow: [] };
+    prof = { leaps: new Set(), leapVecs: [], rays: [], slow: [] };
     for (const r of rules) {
       if (!r.threatens) continue;
       if (!r.simple) {
@@ -371,7 +375,12 @@ export class RulesEngine implements RuleProvider, GameServices {
         vectors = r.frame === "relative" ? r.vectors.map((v) => toAbsolute(v, orientation)) : r.vectors;
         r.absCache.set(okey, vectors);
       }
-      if (r.type === "leap") for (const v of vectors) prof.leaps.add(vecKey(v[0], v[1]));
+      if (r.type === "leap") {
+        for (const v of vectors) {
+          if (!prof.leaps.has(vecKey(v[0], v[1]))) prof.leapVecs.push(v);
+          prof.leaps.add(vecKey(v[0], v[1]));
+        }
+      }
       else {
         const min = r.minSteps === "unlimited" ? 1 : (r.minSteps as number);
         const max = r.maxSteps === "unlimited" ? this.ctx.world.limits.rayLength : (r.maxSteps as number);
@@ -397,7 +406,25 @@ export class RulesEngine implements RuleProvider, GameServices {
       this.lastProfile = { rules, f: fwd, r: rgt, prof };
     }
     if (!simple) {
-      // Links (portals/wormholes) can change geometry: use full generation for every threatening rule.
+      if (this.steppableTopology && isEmptyObject(state.board.links)) {
+        // Wrapping edges / static links: follow the topology step by step (no candidate lists).
+        for (const v of prof.leapVecs) if (topo.step(p.cell!, v) === cell && usable(state, cell)) return true;
+        for (const ray of prof.rays) {
+          let cur: string | undefined = p.cell!;
+          for (let i = 1; i <= ray.max; i++) {
+            cur = topo.step(cur, [ray.vx, ray.vy]);
+            if (!cur || cur === p.cell) break;
+            if (cur === cell) {
+              if (i >= ray.min && usable(state, cell)) return true;
+              break;
+            }
+            if (!isEmptyCell(state, cur)) break;
+          }
+        }
+        if (prof.slow.length > 0) for (const c of this.ctx.movement.generate(state, p.id, "threats", prof.slow)) if (c.to === cell) return true;
+        return false;
+      }
+      // Dynamic links or occupancy rules can change geometry: use full generation for every threatening rule.
       for (const c of this.ctx.movement.generate(state, p.id, "threats", [...prof.simpleRules!, ...prof.slow])) if (c.to === cell) return true;
       return false;
     }
@@ -876,11 +903,20 @@ export class RulesEngine implements RuleProvider, GameServices {
         chosen[ch.key] = opt.raw;
       }
     }
+    const reserveType = c.captureReserveAs
+      ? reserveTypeResolver(
+          c.captureReserveAs,
+          host,
+          (expr, b) => this.ctx.world.evaluator(host.state, { purity: "pure" }).evaluate(expr, { state: STATE_REF, params: host.state.params, ...b }),
+          piece.id,
+          a.player,
+        )
+      : undefined;
     for (const victim of c.captures) {
       if (this.immune(victim)) throw new ActionError("The target is immune to capture", "move");
       const v = host.state.pieces[victim]!;
       const vacate = c.relocate && v.cell === c.to;
-      const ok = capturePiece(host, victim, piece.id, c.captureOutcome, { capturingPlayer: a.player, vacate });
+      const ok = capturePiece(host, victim, piece.id, c.captureOutcome, { capturingPlayer: a.player, vacate, reserveType });
       if (!ok && vacate) throw new ActionError("Capture prevented", "move");
     }
     // A reaction to a capture (a trigger) may have removed the moving piece: the move ends there.
@@ -988,6 +1024,7 @@ interface ReverseIndex {
 
 interface AttackProfile {
   leaps: Set<number>;
+  leapVecs: [number, number][];
   rays: { vx: number; vy: number; min: number; max: number }[];
   slow: CompiledRule[];
   simpleRules?: CompiledRule[];
@@ -1067,4 +1104,22 @@ export function pieceTypeValue(world: { pieceType(t: string): { materialValue: n
     if (typeof e.multiplier === "number") v *= e.multiplier;
   }
   return v;
+}
+
+/**
+ * modifyMovement's `set`: fields replace the rule's own, except objects, which are merged one level
+ * deep — so `{ "capture": { "outcome": "reserve" } }` keeps each rule's own capture target (a pawn's
+ * en passant still captures the passed pawn). A capture written as a string ("destination") counts as
+ * `{ "target": "destination" }`.
+ */
+export function patchRule(rule: Record<string, unknown>, set: Record<string, unknown> | undefined): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...rule };
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  for (const [k, v] of Object.entries(set ?? {})) {
+    let cur = out[k];
+    if (k === "capture" && typeof cur === "string") cur = { target: cur };
+    if (k === "capture" && cur === undefined && isObj(v) && v.target === undefined) cur = { target: "destination" };
+    out[k] = isObj(v) && isObj(cur) ? { ...cur, ...v } : v;
+  }
+  return out;
 }

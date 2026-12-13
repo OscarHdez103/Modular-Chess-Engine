@@ -18,8 +18,8 @@
       },
       "set": {
         "capture": {
-          "target": "destination",
-          "outcome": "reserve"
+          "outcome": "reserve",
+          "reserveAs": "current"
         }
       }
     },

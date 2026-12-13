@@ -31,6 +31,8 @@ async function setJson(page: Page, json: unknown) {
   // Pasted (typing would trigger the editor's bracket auto-closing).
   await page.evaluate((t) => navigator.clipboard.writeText(t), JSON.stringify(json, null, 1));
   await page.keyboard.press("ControlOrMeta+V");
+  // The paste is asynchronous: save only once the text is in (saving an empty document asks first).
+  await expect(ed).toContainText('"schemaVersion"');
   await page.keyboard.press("ControlOrMeta+S");
   await page.getByTestId("ed-mode-visual").click();
 }

@@ -18,6 +18,7 @@
     "progress": "tsx tools/generate-progress.ts",
     "check": "npm run typecheck && npm test && npm run validate-content",
     "bench": "tsx tools/bench-movement.ts",
+    "bench:variants": "tsx tools/bench-variants.ts",
     "perft": "node tools/build-tools.mjs && node .build/tools/perft.mjs",
     "dev": "vite",
     "build": "vite build && node tools/build-electron.mjs",

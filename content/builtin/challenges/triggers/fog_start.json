@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/fog_start",
+  "name": "Fog covers the board",
+  "description": "Every piece is put in the fog when the game starts.",
+  "event": "game.started",
+  "actions": [
+    {
+      "type": "forEach",
+      "list": "$state.pieces",
+      "as": "p",
+      "actions": [
+        {
+          "type": "applyEffect",
+          "effect": "challenges:effect/fog",
+          "target": "$p"
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

@@ -17,6 +17,7 @@ import { assetUrlById } from "./assets.js";
 import { PieceIcon, type PieceLook } from "./pieces.js";
 import type { Settings } from "./settings.js";
 import type { BoardTheme } from "./Board.js";
+import { effectVisibleTo } from "../networking/view.js";
 
 interface DisplayVar {
   scope: "game" | "player" | "piece" | "engine";
@@ -603,7 +604,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
               <div className="title-sm">{world.pieceType(inspected.type).name} <span className="muted">on {inspected.cell}</span></div>
               <div className="muted small">{ctl.playerName(inspected.owner ?? "")} · moved {inspected.moveCount}× · {inspected.captureCount} capture{inspected.captureCount === 1 ? "" : "s"}</div>
               {Object.entries(inspected.vars).map(([k, v]) => <div key={k} className="small">{k}: {JSON.stringify(v)}</div>)}
-              {inspected.effects.map((e) => <div key={e.id} className="small">{effectIcon(e.effect)} {String(world.snapshot.definitions[e.effect]?.name ?? e.effect)}{e.remaining !== null ? ` (${e.remaining})` : ""}</div>)}
+              {inspected.effects.filter((e) => devShown || effectVisibleTo(world.snapshot.definitions[e.effect] as never, inspected.owner, lookViewer)).map((e) => <div key={e.id} className="small">{effectIcon(e.effect)} {String(world.snapshot.definitions[e.effect]?.name ?? e.effect)}{e.remaining !== null ? ` (${e.remaining})` : ""}</div>)}
             </div>
             <button className="btn-icon close" aria-label="Close inspector" onClick={() => setInspect(null)}>✕</button>
           </div>

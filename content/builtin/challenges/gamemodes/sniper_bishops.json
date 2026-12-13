@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:gamemode/sniper_bishops",
+  "name": "Sniper bishops",
+  "description": "Bishops can shoot the first enemy piece on a diagonal without moving onto its square (they may still capture normally).",
+  "extends": "standard:gamemode/classic",
+  "icon": "🎯",
+  "rulesets": [
+    "standard:ruleset/core",
+    "standard:ruleset/special_moves",
+    "standard:ruleset/royal_safety",
+    "standard:ruleset/victory",
+    "standard:ruleset/draws",
+    "challenges:ruleset/sniper_bishops"
+  ],
+  "category": "Challenges",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

@@ -443,7 +443,7 @@ export function Board(p: BoardProps) {
         const mark = notes.marks.get(id);
         const hover = (drag?.moved && hoverCell === id && targetCells.has(id)) || (p.externalHover === id && !!p.extraTargets?.cells.has(id));
         return (
-          <g key={id} data-cell={id} role="gridcell" aria-label={`${id}${state.occupancy[id] && !lookOf(state.occupancy[id]!).hidden ? ` ${lookOf(state.occupancy[id]!).label}` : ""}`}>
+          <g key={id} data-cell={id} role="gridcell" aria-label={`${id}${state.occupancy[id] && !lookOf(state.occupancy[id]!).hidden ? ` ${lookOf(state.occupancy[id]!).name ?? lookOf(state.occupancy[id]!).label}` : ""}`}>
             <rect x={c * S} y={r * S} width={S} height={S} fill={light ? t.light : t.dark} />
             {cs.terrain && t.terrain?.[cs.terrain] && <image href={t.terrain[cs.terrain]} x={c * S} y={r * S} width={S} height={S} preserveAspectRatio="xMidYMid slice" />}
             {cs.blocked && <path d={`M${c * S + 15} ${r * S + 15}l70 70M${c * S + 85} ${r * S + 15}l-70 70`} stroke={t.blocked} strokeWidth={10} />}
