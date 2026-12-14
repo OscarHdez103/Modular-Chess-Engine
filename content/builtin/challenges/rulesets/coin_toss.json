@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/coin_toss",
+  "name": "Coin toss",
+  "description": "Shows the toss.",
+  "rules": [
+    {
+      "key": "coin",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/coin_flip"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

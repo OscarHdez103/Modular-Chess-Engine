@@ -10,6 +10,19 @@
       "type": "awardPoints",
       "player": "$actingPlayer",
       "amount": "$capturedPiece.materialValue"
+    },
+    {
+      "type": "showVisual",
+      "style": "text",
+      "text": {
+        "op": "format",
+        "text": "+{v}",
+        "values": {
+          "v": "$capturedPiece.materialValue"
+        }
+      },
+      "at": "$cell",
+      "color": "#ffd54f"
     }
   ],
   "author": "Modular Chess Platform",

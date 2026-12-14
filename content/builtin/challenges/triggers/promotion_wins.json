@@ -16,6 +16,11 @@
   },
   "actions": [
     {
+      "type": "showVisual",
+      "visual": "challenges:visual/sparkle",
+      "at": "$piece"
+    },
+    {
       "type": "declareWinner",
       "players": "$piece.owner",
       "reason": "first promotion"

@@ -12,7 +12,8 @@ import { adaptExample, exampleOfParam, fullOpExample } from "./examples.js";
 import { typeToString } from "../../expressions/types.js";
 import type { OperatorSpec, ParamSpec } from "../../expressions/registry.js";
 import { elementType } from "../../content/scopes.js";
-import { ArgsEditor, JsonField, NumberInput, RefPicker, childPointer, revealsInside, type FormContext } from "./form.js";
+import { ArgsEditor, Field, JsonField, NumberInput, RefPicker, childPointer, revealsInside, type FormContext } from "./form.js";
+import { FreeValue, KeyValueEditor } from "./FreeValue.js";
 import { Popover, usePopover } from "./Popover.js";
 import { TypePicker, findUsages, type TypeOption } from "./TypePicker.js";
 import { BINDING_ALIASES, bindingsFor, describeExpr, fieldsOf, typeOfPath, CONTEXT_DOCS, type BindingInfo } from "./logic.js";
@@ -26,7 +27,7 @@ export function visibleBindings(ctx: FormContext): BindingInfo[] {
   return [...(ctx.localBindings ?? []), ...base.filter((b) => !ctx.localBindings?.some((l) => l.name === b.name))];
 }
 
-type Shape = "number" | "boolean" | "text" | "binding" | "op" | "list" | "null" | "json";
+type Shape = "number" | "boolean" | "text" | "binding" | "op" | "list" | "object" | "null" | "json";
 const shapeOf = (v: unknown): Shape => {
   if (v === null || v === undefined) return "null";
   if (typeof v === "number") return "number";
@@ -34,9 +35,10 @@ const shapeOf = (v: unknown): Shape => {
   if (typeof v === "string") return v.startsWith("$") && !v.startsWith("$$") ? "binding" : "text";
   if (Array.isArray(v)) return "list";
   if (isObj(v) && typeof v.op === "string") return "op";
+  if (isObj(v)) return "object";
   return "json";
 };
-const SHAPES: [Shape, string][] = [["number", "Number"], ["boolean", "Yes / no"], ["text", "Text / id"], ["binding", "$ Binding"], ["op", "ƒ Operation"], ["list", "[ ] List"], ["null", "Nothing"], ["json", "{ } JSON"]];
+const SHAPES: [Shape, string][] = [["number", "Number"], ["boolean", "Yes / no"], ["text", "Text / id"], ["binding", "$ Binding"], ["op", "ƒ Operation"], ["list", "[ ] List"], ["object", "{ } Object"], ["null", "Nothing"], ["json", "JSON"]];
 
 /** Initial value of an operator's parameters (required ones only, or the operator's example). */
 export function opSkeleton(spec: OperatorSpec, keep?: JsonObject): JsonObject {
@@ -78,6 +80,7 @@ const shapeDefault = (s: Shape, type: string, bindings: BindingInfo[]): JsonValu
     case "op": return { op: type.startsWith("boolean") ? "compare" : "add", ...(type.startsWith("boolean") ? { left: "$piece.moveCount", operator: "equal", right: 0 } : { args: [0, 1] }) };
     case "list": return [];
     case "null": return null;
+    case "object": return {};
     case "json": return {};
   }
 };
@@ -111,6 +114,15 @@ export function ExpressionEditor({ value, onChange, ctx, type = "any", depth = 0
         {shapeSel}
         <JsonField value={(value ?? null) as JsonValue} onChange={onChange} ctx={ctx} compact />
         {raw && shape !== "json" && <button className="ed-mini" title="Back to the visual editor" onClick={() => setRaw(false)}>◧</button>}
+      </div>
+    );
+  }
+  if (shape === "object") {
+    // An object whose values are evaluated (e.g. a record stored in a variable).
+    return (
+      <div className="ed-xp ed-xp-object">
+        {shapeSel}
+        <KeyValueEditor value={value as JsonObject} onChange={onChange} ctx={ctx} label={label ?? "object"} keyLabel="key" valueEditor={(k, v, set) => <ExpressionEditor value={v} onChange={set} ctx={{ ...ctx, pointer: childPointer(ctx, k) }} type="any" depth={depth + 1} label={k} />} />
       </div>
     );
   }
@@ -224,9 +236,26 @@ function ParamEditor({ name, p, value, whole, onChange, ctx, depth }: { name: st
   const ro = ctx.readOnly;
   if (p.kind === "expr") return <ExpressionEditor value={value} onChange={onChange} ctx={ctx} type={typeToString(p.type)} depth={depth + 1} label={name} />;
   if (p.kind === "exprList") {
+    // Either separate items or one expression giving the whole list (e.g. a filter).
+    const whole1 = value !== undefined && !Array.isArray(value);
+    const modeSel = (
+      <select className="ed-shape" disabled={ro} aria-label={`${name} shape`} data-testid={`xp-list-mode-${name}`} value={whole1 ? "one" : "items"} onChange={(e) => onChange(e.target.value === "one" ? (Array.isArray(value) && value.length === 1 ? (value[0] as JsonValue) : { op: "literal", value: (Array.isArray(value) ? value : []) as JsonValue[] }) : whole1 ? [value as JsonValue] : [])}>
+        <option value="items">items</option>
+        <option value="one">one list expression</option>
+      </select>
+    );
+    if (whole1) {
+      return (
+        <div className="ed-xp-items">
+          {modeSel}
+          <ExpressionEditor value={value} onChange={onChange} ctx={ctx} type={`list<${typeToString(p.type)}>`} depth={depth + 1} label={name} />
+        </div>
+      );
+    }
     const list = Array.isArray(value) ? (value as JsonValue[]) : [];
     return (
       <div className="ed-xp-items">
+        {modeSel}
         {list.map((x, i) => (
           <div key={i} className="ed-xp-item">
             <ExpressionEditor value={x} ctx={{ ...ctx, pointer: childPointer(ctx, i) }} type={typeToString(p.type)} depth={depth + 1} onChange={(n) => onChange(list.map((y, j) => (j === i ? n : y)))} label={`${name} ${i + 1}`} />
@@ -269,7 +298,42 @@ function ParamEditor({ name, p, value, whole, onChange, ctx, depth }: { name: st
       </label>
     );
   if (s.type === "number" || s.type === "integer") return <NumberInput value={typeof value === "number" ? value : undefined} integer={s.type === "integer"} readOnly={ro} onChange={onChange} />;
-  return <JsonField value={(value ?? null) as JsonValue} onChange={onChange} ctx={ctx} compact />;
+  if (name === "bindings" && whole.op === "let") return <LetBindings value={(isObj(value) ? value : {}) as JsonObject} onChange={onChange} ctx={ctx} depth={depth} />;
+  if ((s as Record<string, unknown>)["x-expression"] !== undefined) {
+    // let's `in` sees every binding.
+    const inner = whole.op === "let" && name === "in" ? { ...ctx, localBindings: [...letNames(whole), ...(ctx.localBindings ?? [])] } : ctx;
+    return <ExpressionEditor value={value} onChange={onChange} ctx={inner} type={String((s as Record<string, unknown>)["x-expression"] || "any")} depth={depth + 1} label={name} />;
+  }
+  const sc = s as Record<string, unknown>;
+  if (sc.anyOf || sc.properties || sc.items || sc.additionalProperties) return <Field schema={sc as never} name={name} value={value} onChange={(v) => onChange((v ?? null) as JsonValue)} ctx={ctx} depth={depth + 1} />;
+  return <FreeValue value={value} onChange={onChange} ctx={ctx} expressions={false} label={name} depth={depth + 1} />;
+}
+
+const letNames = (whole: JsonObject): BindingInfo[] => Object.keys(isObj(whole.bindings) ? whole.bindings : {}).map((n) => ({ name: n, type: "any", description: "Bound by this let." }));
+
+/** `let` bindings: name → expression, in order; each one may use the names above it. */
+function LetBindings({ value, onChange, ctx, depth }: { value: JsonObject; onChange(v: JsonValue): void; ctx: FormContext; depth: number }) {
+  const names = Object.keys(value);
+  return (
+    <KeyValueEditor
+      value={value}
+      onChange={onChange}
+      ctx={ctx}
+      label="bindings"
+      keyLabel="name"
+      newValue={0}
+      valueEditor={(k, v, set, i) => (
+        <ExpressionEditor
+          value={v}
+          onChange={set}
+          ctx={{ ...ctx, pointer: childPointer(ctx, k), localBindings: [...names.slice(0, i).map((n) => ({ name: n, type: "any", description: "Bound earlier in this let." })), ...(ctx.localBindings ?? [])] }}
+          type="any"
+          depth={depth + 1}
+          label={k}
+        />
+      )}
+    />
+  );
 }
 
 /** Declared variables (definitions and gamemode/piece declarations), for key suggestions. */

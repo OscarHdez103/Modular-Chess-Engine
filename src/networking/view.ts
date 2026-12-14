@@ -9,8 +9,40 @@ import type { GameState } from "../state/types.js";
 import { createRngState } from "../core/rng.js";
 
 /** Pieces hidden from `viewer` (null = a spectator: hidden pieces of everyone are hidden). */
+/**
+ * Cells covered by fog for `viewer` (null when there is no fog for them). Spectators see only
+ * what every player in the fog sees.
+ */
+export function fogCells(session: GameSession, viewer: string | null): Set<string> | null {
+  if (!session.rules.fog()) return null;
+  const players = viewer !== null ? [viewer] : session.state.playerOrder;
+  const sights = players.map((pl) => session.rules.visibleCells(pl)).filter((x): x is Set<string> => !!x);
+  if (!sights.length) return null;
+  const out = new Set<string>();
+  for (const c of Object.keys(session.state.board.cells)) if (sights.some((v) => !v.has(c))) out.add(c);
+  return out;
+}
+
+/** Whether a visual may be shown to `viewer`: its recipients and every cell and piece it touches must be visible to them. */
+export function visualVisibleTo(session: GameSession, data: { cells?: string[]; pieces?: string[]; from?: string | null; to?: string | null; players?: string[] }, viewer: string | null, hidden = hiddenPieces(session, viewer), fog = fogCells(session, viewer)): boolean {
+  if (data.players && viewer !== null && !data.players.includes(viewer)) return false;
+  if ((data.pieces ?? []).some((p) => hidden.has(p))) return false;
+  const cells = [...(data.cells ?? []), ...(data.from ? [data.from] : []), ...(data.to ? [data.to] : [])];
+  if (fog && cells.some((c) => fog.has(c))) return false;
+  return true;
+}
 export function hiddenPieces(session: GameSession, viewer: string | null): Set<string> {
   const out = new Set<string>();
+  // Fog of war: other players' pieces on cells the viewer cannot see. A spectator sees a piece
+  // only where every player in the fog sees it.
+  if (session.rules.fog()) {
+    const players = viewer !== null ? [viewer] : session.state.playerOrder;
+    const sight = players.map((pl) => [pl, session.rules.visibleCells(pl)] as const);
+    for (const p of Object.values(session.state.pieces)) {
+      if (p.location !== "board" || !p.cell) continue;
+      if (sight.some(([pl, vis]) => vis && p.owner !== pl && !vis.has(p.cell!))) out.add(p.id);
+    }
+  }
   for (const p of Object.values(session.state.pieces)) {
     if (p.location !== "board" && p.location !== "reserve") continue;
     let mods: { type: string; hiddenFrom?: unknown }[] = [];
@@ -42,6 +74,7 @@ export function effectVisibleTo(def: { visibility?: unknown } | undefined, holde
 
 /** Whether the gamemode can hide anything (a visibility effect exists in its rules). */
 export function hasHiddenInformation(session: GameSession): boolean {
+  if (session.rules.entries("visibility").length) return true;
   return Object.values(session.world.snapshot.definitions).some(
     (d) => JSON.stringify((d as { modifiers?: unknown }).modifiers ?? []).includes('"visibility"') || ((d as { visibility?: unknown }).visibility !== undefined && (d as { visibility?: unknown }).visibility !== "all" && Array.isArray((d as { modifiers?: unknown }).modifiers)),
   );

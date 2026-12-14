@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:gamemode/no_capture",
   "name": "Peaceful race",
-  "description": "No piece can capture. Block, outmanoeuvre and be the first to promote a pawn to win; checks still must be answered.",
+  "description": "A race without captures: nothing can be taken, so there is no check. Pawns may also step diagonally forward onto an empty cell (an option), so a blocked pawn can go around; pieces block each other. The first player to promote a pawn wins.",
   "extends": "standard:gamemode/classic",
   "icon": "🕊️",
   "rulesets": [
@@ -17,5 +17,21 @@
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
+  ],
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "sidesteps",
+      "label": "Pawns may side-step",
+      "description": "A pawn may also move one cell diagonally forward onto an empty cell (needed to get past blocking pawns).",
+      "type": "boolean",
+      "default": true
+    }
   ]
 }

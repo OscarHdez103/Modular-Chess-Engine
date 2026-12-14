@@ -4,11 +4,22 @@
   "name": "Progressive turns",
   "initialPlayer": "white",
   "actionsPerTurn": {
-    "op": "min",
-    "args": [
-      "$state.turnNumber",
-      4
-    ]
+    "op": "if",
+    "condition": {
+      "op": "gt",
+      "args": [
+        "$params.maxMoves",
+        0
+      ]
+    },
+    "then": {
+      "op": "min",
+      "args": [
+        "$state.turnNumber",
+        "$params.maxMoves"
+      ]
+    },
+    "else": "$state.turnNumber"
   },
   "skipEliminated": true,
   "phases": [
@@ -22,5 +33,6 @@
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
-  ]
+  ],
+  "description": "Turn n has n moves (or at most `maxMoves`)."
 }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:gamemode/blinking_knights",
   "name": "Blinking knights",
-  "description": "Each knight may once per game teleport to any empty cell of its own half of the board.",
+  "description": "Each knight may once per game teleport to any empty cell of its own half of the board: right-click (or long-press) the cell. Cells it can also reach by an ordinary jump take an ordinary click as a jump.",
   "extends": "standard:gamemode/classic",
   "icon": "✨",
   "rulesets": [

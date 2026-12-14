@@ -99,6 +99,12 @@ export class GameSession {
   readonly abilities: AbilitySystem;
   /** Presentation outputs for the UI (messages, sounds, highlights). Not authoritative. */
   readonly outputs: PresentationItem[] = [];
+  /**
+   * Every presentation item of this session in order (not drained; at most the last 2000), with
+   * its ply: replays show a ply's visuals again and the host forwards new ones to guests.
+   */
+  readonly presentationLog: PresentationItem[] = [];
+  presentationSeq = 0;
   /** Pending engine requests created by engine actions (fulfilled by Phase 4 providers or tests). */
   readonly engineRequests = new Map<string, EngineRequest>();
   readonly now: () => number;
@@ -136,7 +142,14 @@ export class GameSession {
         return id;
       },
     };
-    const presentation: PresentationApi = { push: (item) => self.outputs.push(item) };
+    const presentation: PresentationApi = {
+      push: (item) => {
+        const it = { ...item, ply: self.state.control.ply, seq: ++self.presentationSeq };
+        self.outputs.push(it);
+        self.presentationLog.push(it);
+        if (self.presentationLog.length > 2000) self.presentationLog.splice(0, self.presentationLog.length - 2000);
+      },
+    };
     const ruleToggles: RuleToggleApi = {
       setRuleEnabled: (key, on) => self.writer.set(self.state.toggles.rules, key, on),
       setTriggerEnabled: (id, on) => self.writer.set(self.state.toggles.triggers, id, on),

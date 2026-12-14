@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:control/moves_and_abilities",
+  "name": "Moves or piece abilities",
+  "description": "Alternating turns; a turn is a move or the use of a piece's ability.",
+  "initialPlayer": "white",
+  "actionsPerTurn": 1,
+  "skipEliminated": true,
+  "phases": [
+    {
+      "id": "play",
+      "permits": [
+        "move",
+        "ability"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

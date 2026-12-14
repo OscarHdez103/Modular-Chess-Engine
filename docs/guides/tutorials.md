@@ -11,7 +11,7 @@ Contents: [how Standard Chess is built](#1-how-standard-chess-is-built) ·
 [control](#4-tutorial-a-control-system) · [clocks](#5-tutorial-a-clock) ·
 [gamemodes](#6-tutorial-a-gamemode-from-parts) · [debugging](#7-debugging-guide) ·
 [sharing](#8-sharing-packs) · [the challenges pack](#9-the-challenges-pack) ·
-[extending the engine](#10-future-extensions)
+[extending the engine](#10-future-extensions) · visuals, fog and interactions: [their own guide](visuals-and-interactions.md)
 
 ## 1. How Standard Chess is built
 
@@ -188,10 +188,10 @@ each mechanic is checked on its own):
 
 | Gamemode | Mechanic | Built from |
 |---|---|---|
-| Sniper bishops | capture from a distance | `addMovement` ray with `relocate: false` |
+| Sniper bishops | capture from a distance (right-click shoots) | `addMovement` ray with `relocate: false`, `interaction: secondary`, projectile visual |
 | Launchable pawns | one-use special move, configurable | piece variable + `enabledWhen` + `onExecute`, distance from `$params` |
-| Trojan knights | capture side effects | `piece.captured` trigger creating pieces |
-| Golden pieces | status that changes looks and play | effect with icon, `materialValue` and `addMovementRules` modifiers, applied on `game.started` |
+| Trojan knights | capture side effects; right-click a knight to open it | `piece.captured` trigger creating pieces; a piece ability with `interaction: self` |
+| Golden pieces | status that changes looks and play | effect with a badge, sparkle `visual`, `materialValue` and `addMovementRules` modifiers, applied on `game.started` |
 | Random transformations | random type changes | `move.executed` trigger + `randomBranch` + `transformPiece` |
 | Multiplying pawns | duplication | `duplicatePiece` |
 | Turncoats | conversion | capture `outcome: "convert"` + `dropFromReserve` |
@@ -206,15 +206,15 @@ each mechanic is checked on its own):
 | Four-player chess | 4 players, orientations, elimination | 4 player definitions, cross-shaped board, turn order |
 | Shifting alliances | dynamic relationships | `setRelationship` from a trigger |
 | Forced captures | mandatory captures | `actionFilter` `onlyIfAny` |
-| Peaceful race | no captures + other victory | `modifyMovement` + `piece.transformed` trigger |
-| Dice chess | random-piece control | `turn.started` trigger + `actionFilter` `restrictTo` |
-| Progressive chess | growing turns | `actionsPerTurn` expression |
-| Coin toss | random first player | `initialPlayer` expression |
-| Fog of war | hidden information | visibility effect with a distance condition; each player (and online guest) gets their own view |
-| Event chess | periodic random events | `turn.ended` trigger with `every` + `randomBranch` |
+| Peaceful race | no captures + other victory | `modifyMovement`, optional pawn side-steps (`addMovement` gated by a parameter), `piece.transformed` trigger |
+| Dice chess | random-piece control (1–3 rolls) | `turn.started` trigger, list variable, `actionFilter` `restrictTo`, roll pop-up |
+| Progressive chess | growing turns (Scottish rules) | `actionsPerTurn` expression, a check ends the series (`endTurn`) |
+| Coin toss | random first player | `initialPlayer` expression, coin-flip visual |
+| Fog of war | hidden information (dark chess) | `visibility` rule entry (sight by moves or distance, fog overlay), king capture; each player (and online guest) gets their own view |
+| Event chess | periodic random events, announced | `turn.ended` trigger with `every` + `randomBranch`, `format` pop-ups and highlights |
 | Survivors | asymmetric armies and objectives | per-player starting pieces + `endCondition` for one side |
 | First to 15 | objective scoring | `awardPoints` + `scoreThreshold` |
-| Horde | different royal requirement | `royalPieces` for one player + an extinction `endCondition` |
+| Horde | different royal requirement (lichess rules) | `royalPieces` for one player, an extinction `endCondition`, first-rank double steps |
 
 The examples pack adds King Capture, Marseillais (double moves), Three-check, King of the Hill,
 Crazyhouse and Loop Crazyhouse (reserves), Chess960, explosive captures, frozen pieces (an

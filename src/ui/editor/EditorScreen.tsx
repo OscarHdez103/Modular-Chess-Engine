@@ -5,6 +5,8 @@
  * into the user's packs.
  */
 import { GlyphMaker } from "./GlyphEditor.js";
+import { VisualPreview } from "../Visuals.js";
+import { assetUrlById } from "../assets.js";
 import { hiddenPacks, hiddenPacksVersion, onHiddenPacks, suggestable } from "./hidden-packs.js";
 import { BackButton } from "../BackButton.js";
 import { closeAllPopovers } from "./Popover.js";
@@ -700,6 +702,7 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
   );
   /** Kind-specific visual editors: they replace the generic card of the fields they handle. */
   const special: Record<string, ReactNode> = {};
+  if (v && kind === "visual") special.visualPreview = card("visualPreview", "Preview", "✨", <VisualPreview spec={v as Record<string, unknown>} asset={(id) => (id ? assetUrlById((x) => ws.registry.get(x), id) : null)} />, "How this visual looks on the board (replays every few seconds).");
   if (v && kind === "glyph") special.glyphMaker = card("glyphMaker", "Make from pictures", "🖼", <GlyphMaker value={v} onChange={set} ctx={ctx} />, "Trace a white and a black picture (or one) into a recolourable shape.");
   if (v && kind === "piece") special.movementRules = card("movementRules", "Movement", "♞", <MovementEditor value={(v.movementRules ?? []) as JsonValue[]} onChange={(n) => set({ ...v, movementRules: n })} ctx={ctx} schema={schema!} />, "How the piece moves and captures.");
   if (v && kind === "board") special.dimensions = card("board", "Board", "▦", <BoardEditor value={v} onChange={set} ctx={ctx} />, "Paint cells, regions, terrain and portals.");

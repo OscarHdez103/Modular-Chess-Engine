@@ -54,6 +54,8 @@ export interface MoveCandidate {
   choices: MoveChoiceSpec[] | null;
   /** Notation override (e.g. "O-O"). */
   notation: string | null;
+  /** How a player chooses this move on the board (see MoveInteraction); absent = an ordinary click or drag. */
+  interaction?: MoveInteraction;
   /** Actions executed with the move (from the rule's onExecute). */
   onExecute: unknown[] | null;
 }
@@ -100,8 +102,22 @@ export type CaptureRule =
   | { target: "path"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome; reserveAs?: ReserveAs }
   | { target: "offset"; offset: Vec; frame: "absolute" | "relative"; relations: OccupantRelation[]; required: boolean; outcome: CaptureOutcome; reserveAs?: ReserveAs };
 
+/**
+ * How a move (or ability) is chosen on the board: "primary" — an ordinary click/drag on the target
+ * (default); "secondary" — a right-click (or long-press / the hint button on touch screens) on the
+ * target, so it can share a target with an ordinary move (a sniper's shot vs its capture);
+ * "self" — a right-click / long-press on the piece itself (abilities without a target).
+ */
+export interface MoveInteraction {
+  input: "primary" | "secondary" | "self";
+  label?: string;
+  hint?: string;
+  icon?: string;
+}
+
 /** A movement rule after defaults are applied. */
 export interface CompiledRule {
+  interaction?: MoveInteraction;
   index: number;
   id: string;
   key: string;

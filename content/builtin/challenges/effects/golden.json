@@ -39,5 +39,6 @@
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
-  ]
+  ],
+  "visual": "challenges:visual/sparkle"
 }

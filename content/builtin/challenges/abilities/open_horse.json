@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ability/open_horse",
+  "name": "Open the horse",
+  "description": "Once per knight: two pawns of its owner step out onto empty cells next to it (not on the first or last rank). Right-click or long-press the knight.",
+  "icon": "🐴",
+  "interaction": {
+    "input": "self",
+    "label": "Open the horse",
+    "icon": "🐴"
+  },
+  "maxUses": 1,
+  "consumesTurn": true,
+  "activation": {
+    "type": "expression",
+    "value": {
+      "op": "gt",
+      "args": [
+        {
+          "op": "count",
+          "list": {
+            "op": "slice",
+            "end": 2,
+            "list": {
+              "op": "filter",
+              "list": {
+                "op": "neighbors",
+                "cell": {
+                  "op": "notNull",
+                  "value": "$piece.cell"
+                },
+                "diagonal": true
+              },
+              "as": "c",
+              "where": {
+                "op": "and",
+                "args": [
+                  "$c.empty",
+                  {
+                    "op": "gt",
+                    "args": [
+                      "$c.y",
+                      0
+                    ]
+                  },
+                  {
+                    "op": "lt",
+                    "args": [
+                      "$c.y",
+                      7
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        0
+      ]
+    }
+  },
+  "visual": "challenges:visual/puff",
+  "actions": [
+    {
+      "type": "forEach",
+      "as": "c",
+      "list": {
+        "op": "slice",
+        "end": 2,
+        "list": {
+          "op": "filter",
+          "list": {
+            "op": "neighbors",
+            "cell": {
+              "op": "notNull",
+              "value": "$piece.cell"
+            },
+            "diagonal": true
+          },
+          "as": "c",
+          "where": {
+            "op": "and",
+            "args": [
+              "$c.empty",
+              {
+                "op": "gt",
+                "args": [
+                  "$c.y",
+                  0
+                ]
+              },
+              {
+                "op": "lt",
+                "args": [
+                  "$c.y",
+                  7
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "createPiece",
+          "pieceType": "standard:piece/pawn",
+          "owner": "$player",
+          "cell": "$c",
+          "ifOccupied": "skip"
+        },
+        {
+          "type": "showVisual",
+          "style": "highlight",
+          "animation": "appear",
+          "color": "#8d6e63",
+          "at": "$c"
+        }
+      ]
+    },
+    {
+      "type": "showVisual",
+      "visual": "challenges:visual/event",
+      "title": "Trojan horse",
+      "text": {
+        "op": "format",
+        "text": "{piece} ({cell}) opens: soldiers step out!",
+        "values": {
+          "piece": "$piece",
+          "cell": "$piece.cell"
+        }
+      },
+      "at": "$piece"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

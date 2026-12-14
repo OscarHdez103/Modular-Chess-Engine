@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:gamemode/fog_of_war",
   "name": "Fog of war",
-  "description": "You only see enemy pieces within two cells of your own. Play it against a bot or online: each player sees only their own view.",
+  "description": "You only see what your pieces see: by default the cells they could move to or capture on (rooks and bishops see along open lines, pawns their pushes and capture cells), or everything within a distance. Unseen cells are covered by fog. There is no check: capture the enemy king to win. Play it against a bot, online, or pass-and-play (the fog follows the player to move).",
   "extends": "standard:gamemode/classic",
   "icon": "🌫️",
   "rulesets": [
@@ -11,12 +11,10 @@
     "standard:ruleset/royal_safety",
     "standard:ruleset/victory",
     "standard:ruleset/draws",
+    "examples:ruleset/king_capture",
     "challenges:ruleset/fog_of_war"
   ],
   "category": "Challenges",
-  "effects": [
-    "challenges:effect/fog"
-  ],
   "playModes": [
     "local",
     "engine",
@@ -25,5 +23,47 @@
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
+  ],
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "fogSight",
+      "label": "What pieces see",
+      "description": "moves: the cells each piece could move to or capture on; distance: every cell within the distance.",
+      "type": "string",
+      "default": "moves",
+      "options": [
+        {
+          "value": "moves",
+          "label": "Their moves and captures"
+        },
+        {
+          "value": "distance",
+          "label": "Everything within a distance"
+        }
+      ]
+    },
+    {
+      "key": "fogDistance",
+      "label": "Sight distance",
+      "description": "For distance sight.",
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 6
+    },
+    {
+      "key": "fogOverlay",
+      "label": "Draw the fog",
+      "description": "Cover unseen cells with fog (otherwise only the pieces there are hidden).",
+      "type": "boolean",
+      "default": true
+    }
   ]
 }

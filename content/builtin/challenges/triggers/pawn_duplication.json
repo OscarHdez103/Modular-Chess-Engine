@@ -35,6 +35,20 @@
       "piece": "$movingPiece",
       "cell": "$from",
       "ifOccupied": "skip"
+    },
+    {
+      "type": "showVisual",
+      "style": "text",
+      "text": "+1",
+      "at": "$from",
+      "color": "#66bb6a"
+    },
+    {
+      "type": "showVisual",
+      "style": "highlight",
+      "animation": "appear",
+      "at": "$from",
+      "color": "#66bb6a"
     }
   ],
   "author": "Modular Chess Platform",

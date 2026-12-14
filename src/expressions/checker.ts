@@ -152,6 +152,9 @@ export function checkExpression(
       return infer(n.in, scope, `${ptr}/in`);
     }
     if (op === "once" && n.value !== undefined) infer(n.value, bindings, `${ptr}/value`);
+    if (op === "format" && n.values && typeof n.values === "object" && !Array.isArray(n.values)) {
+      for (const [k, v] of Object.entries(n.values as Record<string, unknown>)) infer(v, bindings, `${ptr}/values/${k}`);
+    }
     if (op === "weightedChoice" && Array.isArray(n.choices)) {
       n.choices.forEach((c, i) => {
         if (c && typeof c === "object" && !Array.isArray(c)) {

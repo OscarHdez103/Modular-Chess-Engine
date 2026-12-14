@@ -29,6 +29,7 @@ export function createPiece(
     vars: { ...(spec.vars ?? {}) },
     effects: [],
   };
+  if (spec.cell) piece.startCell = spec.cell;
   w.set(w.state.pieces, id, piece);
   if (spec.cell) placePiece(w, id, spec.cell);
   return id;

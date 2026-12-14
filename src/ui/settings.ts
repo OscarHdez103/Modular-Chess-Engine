@@ -18,6 +18,8 @@ export interface Settings {
   musicVolume: number;
   animationMs: number;
   reducedMotion: boolean;
+  /** Visuals from content (particles, pop-ups, projectiles, coin flips…): all, calm (no particles or motion, pop-ups and highlights only) or off (a short message instead). */
+  visualEffects: "full" | "calm" | "off";
   showLegalMoves: boolean;
   showCoordinates: boolean;
   showLastMove: boolean;
@@ -73,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 0.4,
   animationMs: 160,
   reducedMotion: false,
+  visualEffects: "full",
   showLegalMoves: true,
   showCoordinates: true,
   showLastMove: true,

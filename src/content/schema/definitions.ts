@@ -453,6 +453,7 @@ export const DEFINITION_SCHEMAS: Record<DefinitionKind, TObject> = {
   theme: RK.themeSchema,
   asset: RK.assetSchema,
   glyph: RK.glyphSchema,
+  visual: RK.visualSchema,
   tag_group: RK.tagGroupSchema,
   opening_book: RK.openingBookSchema,
 };
@@ -460,7 +461,7 @@ export const DEFINITION_SCHEMAS: Record<DefinitionKind, TObject> = {
 /** Kinds whose content the engine already interprets. */
 export const IMPLEMENTED_KINDS: readonly DefinitionKind[] = [
   "piece", "board", "starting_board", "player", "variable", "expression",
-  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "glyph", "engine", "bot_profile", "tag_group", "opening_book",
+  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "glyph", "visual", "engine", "bot_profile", "tag_group", "opening_book",
 ];
 
 export { Coordinate };

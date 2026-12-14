@@ -76,6 +76,7 @@ const cases: [string, Record<string, unknown>, (s: S) => unknown][] = [
   ["requestBotMove", { player: "white", storeIn: { scope: "game", key: "n" } }, (s) => s.engineRequests.size === 1],
   ["setEngineSettings", { player: "black", settings: { elo: 1500 } }, (s) => JSON.stringify(s.state.vars.engine).includes("1500")],
   ["showMessage", { text: "hello" }, (s) => s.outputs.some((o) => JSON.stringify(o).includes("hello"))],
+  ["showVisual", { style: "burst", at: "e4", text: { op: "format", text: "{c} burst", values: { c: "e4" } } }, (s) => s.outputs.some((o) => o.kind === "visual" && o.data.style === "burst" && JSON.stringify(o.data.cells) === '["e4"]' && o.data.text === "e4 burst")],
   ["notify", { text: "n1" }, (s) => s.outputs.some((o) => JSON.stringify(o).includes("n1"))],
   ["playSound", { sound: "capture" }, (s) => s.outputs.some((o) => JSON.stringify(o).includes("capture"))],
   ["playAnimation", { animation: "shake" }, (s) => s.outputs.some((o) => JSON.stringify(o).includes("shake"))],

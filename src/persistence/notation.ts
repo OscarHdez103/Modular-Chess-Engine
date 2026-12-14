@@ -41,7 +41,8 @@ export function sanBase(world: GameWorld, state: GameState, def: NotationDef, ac
   const sym = omit ? "" : pieceSymbol(world, def, type);
   if (action.kind === "drop") return `${sym || pieceSymbol(world, def, type)}${def.dropMark ?? "@"}${action.to}`;
   const c = action.candidate!;
-  if (c.notation) return c.notation;
+  // A rule's own notation; {piece}, {from} and {to} are filled in (e.g. "B*{to}" for a shot).
+  if (c.notation) return c.notation.replace(/\{piece\}/g, sym).replace(/\{from\}/g, action.from ?? "").replace(/\{to\}/g, action.to ?? "");
   const capture = action.captures.length > 0;
   const x = def.captureMark ?? "x";
   let dis = "";

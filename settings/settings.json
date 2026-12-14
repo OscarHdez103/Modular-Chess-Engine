@@ -7,6 +7,7 @@
   "musicVolume": 0.4,
   "animationMs": 160,
   "reducedMotion": false,
+  "visualEffects": "full",
   "showLegalMoves": true,
   "showCoordinates": true,
   "showLastMove": true,
@@ -50,12 +51,5 @@
   "relayUrl": "",
   "analysisEngine": "standard:engine/generic",
   "onlineService": true,
-  "disabledPacks": [
-    "eval",
-    "p4_player_chess",
-    "sniper_bishops",
-    "behind_the_mirror",
-    "custom_gr",
-    "shop_variant"
-  ]
+  "disabledPacks": []
 }

@@ -121,6 +121,81 @@ export class RulesEngine implements RuleProvider, GameServices {
     return k;
   }
 
+  // ───────────── fog of war (visibility rule entries) ─────────────
+
+  private fogCache: { version: number; byPlayer: Map<string, Set<string> | null> } | null = null;
+
+  /** The fog settings of the enabled `visibility` entry (the last one wins); null = no fog. */
+  fog(): { sight: string; distance: number; overlay: boolean; color?: string; opacity?: number; texture?: string; players: string[] | null } | null {
+    const e = this.entries("visibility").at(-1) as (RuleEntryBase & { raw: Record<string, unknown> }) | undefined;
+    if (!e) return null;
+    const r = e.raw;
+    const ev = (x: unknown, d: unknown) => {
+      if (x === undefined) return d;
+      try {
+        return this.ctx.world.evaluator(this.state, { purity: "pure" }).evaluate(x, { state: STATE_REF, params: this.state.params });
+      } catch {
+        return d;
+      }
+    };
+    return {
+      sight: String(ev(r.sight, "moves")),
+      distance: Number(ev(r.distance, 2)),
+      overlay: ev(r.overlay, true) !== false,
+      ...(typeof r.color === "string" ? { color: r.color } : {}),
+      ...(typeof r.opacity === "number" ? { opacity: r.opacity } : {}),
+      ...(typeof r.texture === "string" ? { texture: r.texture } : {}),
+      players: Array.isArray(r.players) ? (r.players as string[]) : null,
+    };
+  }
+
+  /**
+   * The cells `player` can see (null = everything: no fog for them). Worked out only from the
+   * player's own pieces: their cells, plus what each one sees — the cells it could move to or
+   * capture on (its own movement rules, the board and obstructions), or every cell within the
+   * sight distance.
+   */
+  visibleCells(player: string, state?: GameState): Set<string> | null {
+    const fog = this.fog();
+    if (!fog || (fog.players && !fog.players.includes(player))) return null;
+    const live = !state || state === this.state;
+    const version = this.ctx.host.writer.version;
+    if (live) {
+      if (!this.fogCache || this.fogCache.version !== version) this.fogCache = { version, byPlayer: new Map() };
+      const hit = this.fogCache.byPlayer.get(player);
+      if (hit !== undefined) return hit;
+    }
+    const st = state ?? this.state;
+    const topo = this.ctx.world.topology;
+    const out = new Set<string>();
+    const own = Object.values(st.pieces).filter((p) => p.location === "board" && p.cell && p.owner === player);
+    if (fog.sight === "distance") {
+      const n = Math.max(0, Math.floor(fog.distance));
+      const cells = Object.keys(st.board.cells).filter((c) => st.board.cells[c]!.exists);
+      for (const p of own) {
+        const o = topo.coordOf(p.cell!);
+        if (!o) continue;
+        for (const c of cells) {
+          const k = topo.coordOf(c);
+          if (k && Math.max(Math.abs(k[0] - o[0]), Math.abs(k[1] - o[1])) <= n) out.add(c);
+        }
+      }
+    } else {
+      for (const p of own) {
+        out.add(p.cell!);
+        try {
+          for (const c of this.ctx.movement.generate(st, p.id, "moves")) if (c.to) out.add(c.to);
+          for (const c of this.ctx.movement.generate(st, p.id, "threats")) if (c.to) out.add(c.to);
+        } catch {
+          /* a piece whose rules cannot run here sees only its own cell */
+        }
+      }
+    }
+    for (const p of own) out.add(p.cell!);
+    if (live) this.fogCache!.byPlayer.set(player, out);
+    return out;
+  }
+
   entries(type: string): RuleEntryBase[] {
     const toggles = this.state.toggles.rules;
     let tkey = this.gateKey();

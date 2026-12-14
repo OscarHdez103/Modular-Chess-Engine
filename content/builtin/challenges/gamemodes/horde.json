@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:gamemode/horde",
   "name": "Horde",
-  "description": "White has 36 pawns and no king; Black has the usual army. Black wins by capturing every white piece, White by checkmating Black.",
+  "description": "Horde (as on lichess): White has 36 pawns and no king; Black has the usual army. White pawns on the first rank may also advance two cells. Black wins by capturing every white piece, White by checkmating Black.",
   "extends": "standard:gamemode/classic",
   "icon": "🐜",
   "rulesets": [

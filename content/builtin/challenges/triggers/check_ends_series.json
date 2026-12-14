@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/check_ends_series",
+  "name": "A check ends the series",
+  "description": "Scottish progressive chess: giving check ends the player's series of moves.",
+  "event": "move.executed",
+  "includeSimulated": true,
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "any",
+      "list": "$state.activePlayers",
+      "as": "p",
+      "where": {
+        "op": "and",
+        "args": [
+          {
+            "op": "neq",
+            "args": [
+              "$p",
+              "$actingPlayer"
+            ]
+          },
+          {
+            "op": "inCheck",
+            "player": "$p"
+          }
+        ]
+      }
+    }
+  },
+  "actions": [
+    {
+      "type": "endTurn"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

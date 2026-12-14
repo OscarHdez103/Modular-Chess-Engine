@@ -17,7 +17,9 @@ import { assetUrlById } from "./assets.js";
 import { PieceIcon, type PieceLook } from "./pieces.js";
 import type { Settings } from "./settings.js";
 import type { BoardTheme } from "./Board.js";
-import { effectVisibleTo } from "../networking/view.js";
+import { effectVisibleTo, visualVisibleTo } from "../networking/view.js";
+import { VisualCards } from "./Visuals.js";
+import { hintText, type InteractionHint } from "./interactions.js";
 
 interface DisplayVar {
   scope: "game" | "player" | "piece" | "engine";
@@ -50,6 +52,8 @@ export interface GameScreenProps {
   rematchAnytime?: boolean;
   /** Rematch button label (e.g. "Rematch" in a lobby). */
   rematchLabel?: string;
+  /** The random seed this game uses (recorded in saves; shown for reproducibility). */
+  seed?: string;
   /** Extra panel in the side bar (lobby chat in network games). */
   sidePanel?: React.ReactNode;
   notices: Notice[];
@@ -94,7 +98,7 @@ function useVisibleNotices(notices: Notice[], ply: number, seconds: number): Not
   return visible;
 }
 
-export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, onNewGame, rematchAnytime, rematchLabel, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
+export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, onNewGame, rematchAnytime, rematchLabel, seed, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
   const [saving, setSaving] = useState<string | null>(null);
   const shownNotices = useVisibleNotices(notices, ctl.session.state.history.actions.length, settings.noticeSeconds);
   const [commenting, setCommenting] = useState(false);
@@ -108,7 +112,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
   const [drop, setDrop] = useState<{ player: string; type: string } | null>(null);
   /** Reserve piece being dragged onto the board. */
   const [rdrag, setRdrag] = useState<{ player: string; type: string; x: number; y: number; sx: number; sy: number; moved: boolean; wasSelected: boolean; hover: string | null } | null>(null);
-  const boardApi = useRef<{ cellAt(pt: { clientX: number; clientY: number }): string | null } | null>(null);
+  const boardApi = useRef<{ cellAt(pt: { clientX: number; clientY: number }): string | null; armSecondary?(on: boolean): void } | null>(null);
   const [annotate, setAnnotate] = useState(false);
   // A game opened already finished shows no result dialog.
   const [resultSeen, setResultSeen] = useState(() => !!ctl.session.state.result);
@@ -215,7 +219,41 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
     lookCache.set(pieceId, made);
     return made;
   };
+  const [hints, setHints] = useState<InteractionHint[]>([]);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => setArmed(false), [hints]);
+  const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   const lookViewer = humans.length === 1 ? humans[0]! : null;
+  // Fog of war (visibility rules): drawn for the human at this screen (in hotseat games, for the
+  // player to act), from what that player may know; the test mode and finished games show all.
+  const fogFor = devShown || st.result ? null : (lookViewer ?? (humans.length > 1 ? (st.control.currentPlayer ?? null) : null));
+  const fogRule = ctl.session.rules.fog();
+  const fog = useMemo(() => {
+    if (!fogFor || !fogRule) return null;
+    const vis = ctl.session.rules.visibleCells(fogFor, st);
+    if (!vis) return null;
+    const cells = new Set(Object.keys(st.board.cells).filter((c) => !vis.has(c)));
+    const hidden = new Set(Object.values(st.pieces).filter((p) => p.location === "board" && p.cell && p.owner !== fogFor && cells.has(p.cell)).map((p) => p.id));
+    return { cells, hidden, overlay: fogRule.overlay, color: fogRule.color, opacity: fogRule.opacity, texture: fogRule.texture ? assetUrlById((x) => world.snapshot.definitions[x] ?? asset(x), fogRule.texture) : null };
+  }, [st, fogFor, fogRule?.sight, fogRule?.distance, fogRule?.overlay]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Moves another player made with a piece this viewer cannot see now are not spelled out.
+  const maskedMove = (i: number) => {
+    if (!fog) return false;
+    const rec = ctl.session.state.history.actions[i];
+    const d = rec?.data as { piece?: string | null } | undefined;
+    return !!rec && rec.player !== fogFor && !!d?.piece && fog.hidden.has(d.piece);
+  };
+  // Visuals from content: only those this screen's viewer may see.
+  useEffect(() => {
+    ctl.options.visualFilter = (d) => {
+      if (devShown) return true;
+      const viewer = lookViewer ?? fogFor;
+      if (d.players && viewer && !d.players.includes(viewer)) return false;
+      if (!viewer) return true;
+      return visualVisibleTo(ctl.session, d, viewer);
+    };
+  }, [ctl, devShown, lookViewer, fogFor]);
+  const visualAsset = (id: string | undefined) => (id ? assetUrlById((x) => world.snapshot.definitions[x] ?? asset(x), id) : null);
   const makeLook = (pieceId: string): PieceLook => buildPieceLook(ctl.session, st, theme, pieceId, lookViewer, devShown);
 
   // Display variables ---------------------------------------------------------------------------
@@ -435,6 +473,11 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             controller={ctl}
             viewer={lookViewer}
             testMode={devShown}
+            fog={fog && fog.overlay ? { cells: fog.cells, color: fog.color, opacity: fog.opacity, texture: fog.texture } : null}
+            hiddenPieces={fog?.hidden}
+            visuals={ctl.activeVisuals}
+            visualMode={settings.visualEffects === "off" ? "off" : settings.reducedMotion || settings.visualEffects === "calm" ? "calm" : "full"}
+            visualAsset={visualAsset}
             world={world}
             state={preview ?? st}
             theme={theme}
@@ -448,7 +491,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             arrowColors={settings.arrowColors}
             annotateTouch={annotate}
             extraTargets={extraTargets}
-            lastMove={last}
+            lastMove={last && fog && ((last.from && fog.cells.has(last.from)) || (last.to && fog.cells.has(last.to))) ? null : last}
             onAmbiguous={(actions, done) => setModal({ kind: "ambiguous", actions, done })}
             onPremoveChoice={(actions, done) => setModal({ kind: "premoveChoice", actions, done })}
             onInspect={(id) => {
@@ -459,7 +502,31 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             externalSelection={!!drop || !!targeting}
             externalHover={rdrag?.moved ? rdrag.hover : null}
             apiRef={boardApi}
+            onHints={setHints}
           />
+          {hints.length > 0 && (
+            <div className="interaction-hints" data-testid="interaction-hints">
+              {hints.map((h, i) => (
+                <button
+                  key={i}
+                  className={`chip interaction-hint${h.input === "secondary" && armed ? " on" : ""}`}
+                  title={hintText(h, coarse)}
+                  data-testid={`interaction-${h.input}-${i}`}
+                  onClick={() => {
+                    if (h.action) return void ctl.play(h.action.key, { player: h.action.player });
+                    const on = !armed;
+                    setArmed(on);
+                    boardApi.current?.armSecondary?.(on);
+                  }}
+                >
+                  {h.icon ? <span aria-hidden>{h.icon} </span> : null}
+                  {h.label}
+                  <span className="muted small"> — {hintText(h, coarse)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <VisualCards visuals={ctl.activeVisuals} asset={visualAsset} mode={settings.visualEffects === "off" ? "off" : settings.reducedMotion || settings.visualEffects === "calm" ? "calm" : "full"} playerName={(id) => String(st.players[id]?.name ?? id)} />
           {rdrag?.moved && (
             <div className="drag-ghost" style={{ left: rdrag.x, top: rdrag.y }} aria-hidden>
               <PieceIcon world={world} look={look(Object.values(st.pieces).find((p) => p.location === "reserve" && (p.heldBy ?? p.owner) === rdrag.player && p.type === rdrag.type)!.id)} set={settings.pieceSet} size={64} />
@@ -491,7 +558,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
                 <li className={!ctl.branch && (ctl.viewIndex === i + 1 || (ctl.viewIndex === null && i === moves.length - 1)) ? "cur" : ""}>
                   {order.length === 2 && i % 2 === 0 ? <span className="num">{Math.floor(i / 2) + 1}.</span> : null}
                   <button onClick={() => ctl.view(i + 1 === moves.length ? null : i + 1)} title={an ? explainQuality(an, m.san) : undefined}>
-                    {m.san}
+                    {maskedMove(i) ? "?" : m.san}
                     {q ? <QualityMark q={q} /> : null}
                     {ctl.annotations.has(i + 1) ? <span className="ann-mark" title={ctl.annotations.get(i + 1)}>💬</span> : null}
                   </button>
@@ -632,6 +699,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
           {onExport && <button className="btn-secondary btn-sm" onClick={() => onExport("game")} data-testid="export-game" title="Download the game (replay file, works without the packs)">⤓ Export</button>}
           {onExport && s.currentFen() !== null && <button className="btn-secondary btn-sm" onClick={() => onExport("pgn")} data-testid="export-pgn">⤓ PGN</button>}
         </div>
+        {seed ? <div className="muted small game-seed" data-testid="game-seed" title="Random events of this game come from this seed. Enter it under New game → Advanced to replay them.">Seed: <span className="mono">{seed}</span></div> : null}
         {saving !== null && onSave && (
           <form className="save-box" onSubmit={(e) => { e.preventDefault(); void onSave(saving).then(() => setSaving(null)); }}>
             <input value={saving} onChange={(e) => setSaving(e.target.value)} aria-label="Save name" data-testid="save-name" autoFocus maxLength={120} />

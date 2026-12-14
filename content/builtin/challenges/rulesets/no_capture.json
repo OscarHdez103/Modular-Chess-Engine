@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:ruleset/no_capture",
   "name": "Peaceful race",
-  "description": "Captures disabled; a promotion ends the game.",
+  "description": "Captures disabled; pawns may side-step diagonally forward; a promotion ends the game.",
   "rules": [
     {
       "key": "no_captures",
@@ -23,6 +23,50 @@
       "type": "triggers",
       "triggers": [
         "challenges:trigger/promotion_wins"
+      ]
+    },
+    {
+      "key": "pawn_sidestep",
+      "type": "addMovement",
+      "pieces": {
+        "types": [
+          "standard:piece/pawn"
+        ]
+      },
+      "movementRules": [
+        {
+          "id": "sidestep",
+          "type": "leap",
+          "vectors": [
+            [
+              1,
+              1
+            ],
+            [
+              -1,
+              1
+            ]
+          ],
+          "destination": {
+            "empty": true,
+            "enemy": false
+          },
+          "capture": "none",
+          "threatens": false,
+          "enabledWhen": {
+            "type": "expression",
+            "value": {
+              "op": "eq",
+              "args": [
+                "$params.sidesteps",
+                true
+              ]
+            }
+          },
+          "tags": [
+            "sidestep"
+          ]
+        }
       ]
     }
   ],

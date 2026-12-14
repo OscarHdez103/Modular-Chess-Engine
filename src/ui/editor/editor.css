@@ -606,3 +606,16 @@
 .ed-inherit-table td.ed-inherit-act { width: 190px; text-align: right; white-space: nowrap; }
 .ed-inherit-table tr.removed td, .ed-inherit-table tr.over td { opacity: .8; }
 @container (max-width: 560px) { .ed-inherit-table td.ed-inherit-act { width: auto; white-space: normal; } }
+
+/* Free values (any JSON built visually), key → value maps, tuples, patches */
+.ed-free { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; min-width: 0; }
+.ed-free > .ed-shape { flex: 0 0 auto; }
+.ed-free > :not(.ed-shape) { flex: 1 1 180px; min-width: 0; }
+.ed-free-items, .ed-kv { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.ed-free-item, .ed-kv-row { display: flex; align-items: flex-start; gap: 6px; padding: 4px 6px; border-left: 2px solid var(--ed-line, rgba(127,127,127,.25)); }
+.ed-kv-key input { width: 9em; }
+.ed-kv-arrow { opacity: .55; padding-top: 4px; }
+.ed-kv-value { flex: 1 1 auto; min-width: 0; }
+.ed-tuple { display: inline-flex; gap: 6px; align-items: center; }
+.ed-tuple input.num { width: 5em; }
+.ed-patch-custom { display: inline-flex; gap: 6px; margin-top: 6px; }

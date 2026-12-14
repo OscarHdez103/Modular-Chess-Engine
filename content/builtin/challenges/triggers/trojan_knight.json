@@ -59,13 +59,28 @@
           "owner": "$affectedPlayer",
           "cell": "$c",
           "ifOccupied": "skip"
+        },
+        {
+          "type": "showVisual",
+          "style": "highlight",
+          "animation": "appear",
+          "color": "#8d6e63",
+          "at": "$c"
         }
       ]
     },
     {
-      "type": "showMessage",
-      "text": "The knight was full of soldiers!",
-      "cell": "$cell"
+      "type": "showVisual",
+      "visual": "challenges:visual/event",
+      "title": "Trojan horse",
+      "text": {
+        "op": "format",
+        "text": "The captured {piece} was full of soldiers!",
+        "values": {
+          "piece": "$capturedPiece"
+        }
+      },
+      "at": "$cell"
     }
   ],
   "author": "Modular Chess Platform",

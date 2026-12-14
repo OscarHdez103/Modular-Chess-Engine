@@ -17,5 +17,8 @@
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
-  ]
+  ],
+  "engineEvaluation": {
+    "contempt": 120
+  }
 }

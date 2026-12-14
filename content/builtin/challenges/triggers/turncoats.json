@@ -16,6 +16,19 @@
           "player": "$actingPlayer",
           "cell": "$from",
           "onFailure": "skip"
+        },
+        {
+          "type": "showVisual",
+          "style": "text",
+          "text": "Turncoat!",
+          "at": "$from",
+          "color": "#ffb300"
+        },
+        {
+          "type": "showVisual",
+          "style": "ripple",
+          "at": "$from",
+          "color": "#ffb300"
         }
       ]
     }

@@ -3,6 +3,9 @@
  * Interaction: click-to-move, drag and drop (mouse, pen, touch via pointer events), keyboard
  * cursor, right-click/drag annotations, premoves. Annotations never touch game state.
  */
+import { BoardVisuals, FogOverlay, type VisualMode } from "./Visuals.js";
+import type { ActiveVisual } from "./controller.js";
+import { interactionOf, type InteractionHint } from "./interactions.js";
 import { buildPieceLook } from "./indicators.js";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type KeyboardEvent as RKeyboardEvent } from "react";
 import { jumpKeyframes, pieceAnimations, ruleAnimation, ruleKeyOfAction } from "./piece-animation.js";
@@ -37,6 +40,14 @@ export interface BoardTheme {
 }
 
 export interface BoardProps {
+  /** Content visuals playing now (particles, highlights, projectiles …) and how much of them to show. */
+  visuals?: ActiveVisual[];
+  visualMode?: VisualMode;
+  visualAsset?: (id: string | undefined) => string | null;
+  /** Fog of war for this viewer: cells they cannot see are covered and other players' pieces there are not drawn. */
+  fog?: { cells: Set<string>; color?: string; opacity?: number; texture?: string | null } | null;
+  /** Pieces this viewer may not see (hidden information), not drawn. */
+  hiddenPieces?: Set<string>;
   /** Whose view (indicators visible to the owner only, hidden pieces); null = everyone. */
   viewer?: string | null;
   /** Test mode: hidden pieces are drawn faded. */
@@ -74,7 +85,9 @@ export interface BoardProps {
   /** Move-quality icon on the moved piece (analysis), drawn at the cell's upper-right corner. */
   badge?: { cell: string; symbol: string; color: string; title: string; quality: string } | null;
   /** Lets the host map screen points to cells (drag-and-drop from outside the board). */
-  apiRef?: { current: { cellAt(pt: { clientX: number; clientY: number }): string | null } | null };
+  apiRef?: { current: { cellAt(pt: { clientX: number; clientY: number }): string | null; armSecondary?(on: boolean): void } | null };
+  /** Special interactions of the selected piece (right-click / long-press targets, its own actions), for hints. */
+  onHints?: (hints: InteractionHint[]) => void;
 }
 
 const S = 100;
@@ -93,7 +106,7 @@ export function Board(p: BoardProps) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [hoverCell, setHoverCell] = useState<string | null>(null);
   const [notes, setNotes] = useState<Annotation>({ arrows: [], marks: new Map() });
-  const rightStart = useRef<{ cell: string; color: string } | null>(null);
+  const rightStart = useRef<{ cell: string; color: string; interact?: boolean } | null>(null);
   const [rightPreview, setRightPreview] = useState<{ from: string; to: string; color: string } | null>(null);
 
   // Geometry ---------------------------------------------------------------------------------
@@ -162,14 +175,62 @@ export function Board(p: BoardProps) {
   // Targets ----------------------------------------------------------------------------------
   const sel = selected ?? drag?.cell ?? null;
   const targets = useMemo(() => (sel ? ctl.targetsFrom(sel) : { actions: [] as GameAction[], premove: false }), [sel, ctl, ctl.version]);
-  const targetCells = useMemo(() => {
-    const m = new Map<string, GameAction[]>();
-    for (const a of targets.actions) {
+  // Custom interactions (content: movement rules' and abilities' `interaction`): secondary-click
+  // targets and actions on the piece itself. Ordinary clicks keep their usual targets; a target
+  // reachable only through a secondary interaction also takes an ordinary click.
+  const pieceAbilities = useMemo(() => (sel && !targets.premove ? ctl.pieceAbilitiesAt(sel) : []), [sel, ctl, ctl.version, targets.premove]);
+  const { targetCells, secondaryCells } = useMemo(() => {
+    const prim = new Map<string, GameAction[]>();
+    const sec = new Map<string, GameAction[]>();
+    for (const a of [...targets.actions, ...pieceAbilities]) {
+      const input = interactionOf(world, a)?.input;
+      if (input === "self") continue;
       const cells = [a.to!, ...(a.candidate?.partners.map((x) => x.from) ?? [])].filter(Boolean) as string[];
-      for (const c of cells) m.set(c, [...(m.get(c) ?? []), a]);
+      const into = input === "secondary" ? sec : prim;
+      if (a.kind === "ability" && !input) continue;
+      for (const c of cells) into.set(c, [...(into.get(c) ?? []), a]);
     }
-    return m;
-  }, [targets]);
+    for (const [c, acts] of sec) if (!prim.has(c)) prim.set(c, acts);
+    return { targetCells: prim, secondaryCells: sec };
+  }, [targets, pieceAbilities, world]);
+  /** Actions started by right-clicking / long-pressing the piece on `cell` itself. */
+  const selfActions = (cell: string): GameAction[] => (targets.premove ? [] : ctl.pieceAbilitiesAt(cell).filter((a) => interactionOf(world, a)?.input === "self"));
+  const [secondaryArmed, setSecondaryArmed] = useState(false);
+  // The selected piece's special interactions, for hints beside the board.
+  const hintKey = sel ? `${sel}|${[...secondaryCells.keys()].join(",")}|${selfActions(sel).map((a) => a.key).join(",")}` : "";
+  useEffect(() => {
+    if (!p.onHints) return;
+    if (!sel) return p.onHints([]);
+    const seen = new Map<string, InteractionHint>();
+    for (const acts of secondaryCells.values()) for (const a of acts) {
+      const i = interactionOf(world, a)!;
+      const k = `s|${i.label ?? ""}`;
+      if (!seen.has(k)) seen.set(k, { input: "secondary", label: i.label ?? "Special move", icon: i.icon, hint: i.hint });
+    }
+    for (const a of selfActions(sel)) {
+      const i = interactionOf(world, a)!;
+      seen.set(`self|${a.key}`, { input: "self", label: i.label ?? String(world.snapshot.definitions[a.ability ?? ""]?.name ?? "Use"), icon: i.icon, hint: i.hint, action: a });
+    }
+    p.onHints([...seen.values()]);
+  }, [hintKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setSecondaryArmed(false), [sel]);
+  /** Plays one of several actions (asking which when they differ). */
+  const playOne = (acts: GameAction[]) => {
+    setSelected(null);
+    setSecondaryArmed(false);
+    if (!acts.length) return false;
+    if (acts.length > 1) p.onAmbiguous(acts, (a) => a && ctl.play(a.choices ? { from: a.from!, to: a.to! } : a.key, { player: a.player }));
+    else ctl.play(acts[0]!.key, { player: acts[0]!.player });
+    return true;
+  };
+  const longPress = useRef<{ cell: string; timer: ReturnType<typeof setTimeout>; fired: boolean } | null>(null);
+  /** Secondary input (right-click or long-press) on a cell: a secondary target of the selection, or the piece's own action. */
+  const secondaryAt = (cell: string): boolean => {
+    if (selected && secondaryCells.has(cell)) return playOne(secondaryCells.get(cell)!);
+    const own = selfActions(cell);
+    if (own.length) return playOne(own);
+    return false;
+  };
 
   useEffect(() => {
     if (p.externalSelection) setSelected(null);
@@ -182,7 +243,11 @@ export function Board(p: BoardProps) {
 
   // Acting -----------------------------------------------------------------------------------
   const perform = (from: string, to: string) => {
-    const acts = targetCells.get(to) ?? [];
+    const all = targetCells.get(to) ?? [];
+    // An ordinary click plays the ordinary moves; secondary ones only when nothing else goes there.
+    const ordinary = all.filter((a) => interactionOf(world, a)?.input !== "secondary");
+    const acts = ordinary.length ? ordinary : all;
+    if (!ordinary.length && acts.length) return playOne(acts);
     setSelected(null);
     if (!acts.length) return false;
     const owner = state.pieces[state.occupancy[from] ?? ""]?.owner ?? undefined;
@@ -225,7 +290,7 @@ export function Board(p: BoardProps) {
     if (x < 0 || y < 0 || x >= geo.cols * S || y >= geo.rows * S) return null;
     return geo.byPos.get(`${Math.floor(x / S)},${Math.floor(y / S)}`) ?? null;
   };
-  if (p.apiRef) p.apiRef.current = { cellAt };
+  if (p.apiRef) p.apiRef.current = { cellAt, armSecondary: (on) => setSecondaryArmed(on) };
   const markerColor = (e: { shiftKey: boolean; ctrlKey: boolean; altKey: boolean; metaKey: boolean }) => {
     const colors = p.arrowColors.length ? p.arrowColors : p.theme.markers;
     const i = e.shiftKey ? 1 : e.ctrlKey || e.metaKey ? 2 : e.altKey ? 3 : 0;
@@ -239,6 +304,7 @@ export function Board(p: BoardProps) {
       setSelected(null);
       return;
     }
+    if (secondaryArmed && selected && secondaryCells.has(cell)) return void playOne(secondaryCells.get(cell)!);
     if (selected && targetCells.has(cell) && perform(selected, cell)) return;
     if (selected === cell) return setSelected(null);
     if (ctl.targetsFrom(cell).actions.length) setSelected(cell);
@@ -248,8 +314,24 @@ export function Board(p: BoardProps) {
   const onPointerDown = (e: RPointerEvent<SVGSVGElement>) => {
     const cell = cellAt(e);
     if (e.button === 2 || (p.annotateTouch && e.pointerType !== "mouse")) {
-      if (cell) rightStart.current = { cell, color: markerColor(e) };
+      // A plain right-click on a secondary target or a piece with its own action uses it
+      // (released on the same cell); with a modifier key, or when dragged, it draws as usual.
+      const plain = !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && e.button === 2;
+      if (cell) rightStart.current = { cell, color: markerColor(e), interact: plain && ((!!selected && secondaryCells.has(cell)) || selfActions(cell).length > 0) };
       return;
+    }
+    if (cell && e.pointerType !== "mouse" && e.button === 0) {
+      // Long-press = secondary input on touch screens.
+      if (longPress.current) clearTimeout(longPress.current.timer);
+      const lp = { cell, fired: false, timer: setTimeout(() => {
+        if (longPress.current !== lp) return;
+        if ((selected && secondaryCells.has(cell)) || selfActions(cell).length) {
+          lp.fired = true;
+          setDrag(null);
+          secondaryAt(cell);
+        }
+      }, 550) };
+      longPress.current = lp;
     }
     if (e.button !== 0) return;
     setNotes({ arrows: [], marks: new Map() });
@@ -269,6 +351,10 @@ export function Board(p: BoardProps) {
     setSelected(null);
   };
   const onPointerMove = (e: RPointerEvent<SVGSVGElement>) => {
+    if (longPress.current && cellAt(e) !== longPress.current.cell) {
+      clearTimeout(longPress.current.timer);
+      longPress.current = null;
+    }
     if (rightStart.current) {
       const cell = cellAt(e);
       if (cell && cell !== rightStart.current.cell) setRightPreview({ from: rightStart.current.cell, to: cell, color: rightStart.current.color });
@@ -280,12 +366,19 @@ export function Board(p: BoardProps) {
     setDrag({ ...drag, x, y, moved: drag.moved || Math.hypot(x - center(drag.cell)[0], y - center(drag.cell)[1]) > S * 0.2 });
   };
   const onPointerUp = (e: RPointerEvent<SVGSVGElement>) => {
+    if (longPress.current) {
+      const lp = longPress.current;
+      clearTimeout(lp.timer);
+      longPress.current = null;
+      if (lp.fired) return setDrag(null);
+    }
     if (rightStart.current) {
       const start = rightStart.current;
       rightStart.current = null;
       setRightPreview(null);
       const cell = cellAt(e);
       if (!cell) return;
+      if (start.interact && cell === start.cell && secondaryAt(cell)) return;
       setNotes((n) => {
         if (cell === start.cell) {
           const marks = new Map(n.marks);
@@ -443,7 +536,7 @@ export function Board(p: BoardProps) {
         const mark = notes.marks.get(id);
         const hover = (drag?.moved && hoverCell === id && targetCells.has(id)) || (p.externalHover === id && !!p.extraTargets?.cells.has(id));
         return (
-          <g key={id} data-cell={id} role="gridcell" aria-label={`${id}${state.occupancy[id] && !lookOf(state.occupancy[id]!).hidden ? ` ${lookOf(state.occupancy[id]!).name ?? lookOf(state.occupancy[id]!).label}` : ""}`}>
+          <g key={id} data-cell={id} role="gridcell" aria-label={`${id}${p.fog?.cells.has(id) ? " fog" : ""}${state.occupancy[id] && !lookOf(state.occupancy[id]!).hidden && !p.hiddenPieces?.has(state.occupancy[id]!) ? ` ${lookOf(state.occupancy[id]!).name ?? lookOf(state.occupancy[id]!).label}` : ""}`}>
             <rect x={c * S} y={r * S} width={S} height={S} fill={light ? t.light : t.dark} />
             {cs.terrain && t.terrain?.[cs.terrain] && <image href={t.terrain[cs.terrain]} x={c * S} y={r * S} width={S} height={S} preserveAspectRatio="xMidYMid slice" />}
             {cs.blocked && <path d={`M${c * S + 15} ${r * S + 15}l70 70M${c * S + 85} ${r * S + 15}l-70 70`} stroke={t.blocked} strokeWidth={10} />}
@@ -469,9 +562,10 @@ export function Board(p: BoardProps) {
         </marker>
       </defs>
       {t.texture && <image href={t.texture} x={0} y={0} width={geo.cols * S} height={geo.rows * S} preserveAspectRatio="xMidYMid slice" opacity={t.textureOpacity ?? 0.35} style={{ pointerEvents: "none", mixBlendMode: "multiply" }} />}
+      {p.fog && <FogOverlay cells={geo.ids.filter((id) => p.fog!.cells.has(id) && state.board.cells[id]!.exists)} rect={(id) => { const [c, r] = geo.pos(id); return [c * S, r * S]; }} color={p.fog.color} opacity={p.fog.opacity} texture={p.fog.texture} />}
       {pieces.map((pc) => {
         const lk = lookOf(pc.id);
-        if (lk.hidden) return null; // hidden from this viewer (visibility modifier)
+        if (lk.hidden || p.hiddenPieces?.has(pc.id)) return null; // hidden from this viewer (visibility modifier, fog)
         const dragging = drag?.moved && drag.cell === pc.cell;
         const [cx, cy] = dragging ? [drag!.x, drag!.y] : center(pc.cell!);
         return (
@@ -518,6 +612,17 @@ export function Board(p: BoardProps) {
             <circle key={`t${id}`} data-target={id} cx={x} cy={y} r={S * 0.16} fill={color} />
           );
         })}
+      {p.showLegal &&
+        [...secondaryCells.keys()].map((id) => {
+          const [x, y] = center(id);
+          const i = interactionOf(world, secondaryCells.get(id)![0]!);
+          return (
+            <g key={`s${id}`} data-secondary-target={id} pointerEvents="none" opacity={secondaryArmed ? 1 : 0.85}>
+              <circle cx={x + S * 0.3} cy={y - S * 0.3} r={S * 0.17} fill={secondaryArmed ? t.capture : "#fff"} stroke={t.capture} strokeWidth={S * 0.04} />
+              <text x={x + S * 0.3} y={y - S * 0.3} dy="0.35em" textAnchor="middle" fontSize={S * 0.2}>{i?.icon ?? "◎"}</text>
+            </g>
+          );
+        })}
       {p.extraTargets &&
         [...p.extraTargets.cells.keys()].map((id) => {
           const [x, y] = center(id);
@@ -544,6 +649,7 @@ export function Board(p: BoardProps) {
         const ey = y2 - ((y2 - y1) / len) * S * 0.3;
         return <line key={`a${i}`} data-arrow={`${a.from}-${a.to}`} x1={x1} y1={y1} x2={ex} y2={ey} stroke={a.color} strokeWidth={S * 0.18} strokeLinecap="round" markerEnd="url(#arrowhead)" opacity={0.85} />;
       })}
+      {p.visuals && p.visuals.length > 0 && <BoardVisuals visuals={p.visuals} center={center} asset={p.visualAsset ?? (() => null)} mode={p.visualMode ?? "full"} />}
       </g>
       {p.badge && state.board.cells[p.badge.cell] && (() => {
         const [vc, vr] = geo.seen(p.badge.cell);

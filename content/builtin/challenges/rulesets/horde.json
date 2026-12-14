@@ -41,6 +41,63 @@
         "players": "black"
       },
       "reason": "horde destroyed"
+    },
+    {
+      "key": "first_rank_double_step",
+      "type": "addMovement",
+      "pieces": {
+        "types": [
+          "standard:piece/pawn"
+        ],
+        "players": [
+          "white"
+        ]
+      },
+      "movementRules": [
+        {
+          "id": "first_rank_double",
+          "type": "ray",
+          "vectors": [
+            [
+              0,
+              1
+            ]
+          ],
+          "minSteps": 2,
+          "maxSteps": 2,
+          "destination": {
+            "empty": true,
+            "enemy": false
+          },
+          "capture": "none",
+          "threatens": false,
+          "enabledWhen": {
+            "type": "expression",
+            "value": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    "$piece.moveCount",
+                    0
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    "$piece.cell.y",
+                    0
+                  ]
+                }
+              ]
+            }
+          },
+          "tags": [
+            "pawn_double"
+          ]
+        }
+      ]
     }
   ],
   "author": "Modular Chess Platform",

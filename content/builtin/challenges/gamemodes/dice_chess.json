@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:gamemode/dice_chess",
   "name": "Dice chess",
-  "description": "Each turn a die picks which piece type you must move (only types that have a legal move are rolled).",
+  "description": "Each turn dice pick which piece types you may move (only types with a legal move are rolled). With more than one roll you may move any piece of any rolled type; the same type can come up twice.",
   "extends": "standard:gamemode/classic",
   "icon": "🎲",
   "rulesets": [
@@ -18,13 +18,31 @@
     "variables": [
       {
         "scope": "game",
-        "key": "rolled",
-        "label": "Must move"
+        "key": "rolledNames",
+        "label": "🎲 Must move"
       }
     ]
   },
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
+  ],
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "rolls",
+      "label": "Dice per turn",
+      "description": "How many piece types are rolled each turn (1–3; repeats possible).",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "max": 3
+    }
   ]
 }

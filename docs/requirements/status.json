@@ -11848,9 +11848,14 @@
     ]
   },
   "R34.3": {
-    "status": "not_started",
+    "status": "tested",
     "hash": "0fe11b2a4b5b",
-    "note": "Limitation (Phase 7A review): per-cell visibility is reserved in the board schema (cells[].visibility) but not interpreted; fog of war is built from piece visibility effects instead."
+    "note": "Cells are hidden by fog of war (the visibility rule entry: cells a player cannot see are covered, their contents left out of the view). The per-cell `visibility` field of board cells stays reserved.",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "tests/integration/visuals.test.ts",
+      "e2e/phase7a-fixes.spec.ts"
+    ]
   },
   "R34.4": {
     "status": "tested",
@@ -14481,59 +14486,107 @@
     ]
   },
   "R42.80": {
+    "status": "tested",
+    "hash": "4e3e478344a8",
+    "evidence": [
+      "tests/unit/ui/editor-forms.test.tsx",
+      "e2e/phase7a-fixes.spec.ts"
+    ]
+  },
+  "R42.81": {
+    "status": "tested",
+    "hash": "034b087603bc",
+    "evidence": [
+      "e2e/phase7a-fixes.spec.ts"
+    ]
+  },
+  "R42.82": {
+    "status": "tested",
+    "hash": "5483f42838fa",
+    "evidence": [
+      "tests/integration/visuals.test.ts",
+      "tests/integration/actions-catalogue.test.ts",
+      "e2e/phase7a-fixes.spec.ts"
+    ]
+  },
+  "R42.83": {
+    "status": "tested",
+    "hash": "b519a81e16ef",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "tests/integration/visuals.test.ts",
+      "e2e/phase7a-fixes.spec.ts"
+    ]
+  },
+  "R42.84": {
+    "status": "tested",
+    "hash": "1a662cc2beb6",
+    "evidence": [
+      "tests/integration/challenges.test.ts",
+      "e2e/phase7a-fixes.spec.ts"
+    ]
+  },
+  "R42.85": {
+    "status": "tested",
+    "hash": "a3863951baa9",
+    "evidence": [
+      "tests/integration/challenges.test.ts"
+    ]
+  },
+  "R42.86": {
     "status": "not_started",
     "hash": "410268a432bc",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.81": {
+  "R42.87": {
     "status": "not_started",
     "hash": "42def7b4a92c",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.82": {
+  "R42.88": {
     "status": "not_started",
     "hash": "a63809023f54",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.83": {
+  "R42.89": {
     "status": "not_started",
     "hash": "061630905c22",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.84": {
+  "R42.90": {
     "status": "not_started",
     "hash": "9202181190d8",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.85": {
+  "R42.91": {
     "status": "not_started",
     "hash": "4d825306799e",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.86": {
+  "R42.92": {
     "status": "not_started",
     "hash": "8bd789facce4",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.87": {
+  "R42.93": {
     "status": "not_started",
     "hash": "675d181c36ad",
     "evidence": [],
     "note": "Phase 7B (planned, not started)."
   },
-  "R42.88": {
+  "R42.94": {
     "status": "implemented",
     "hash": "cec8d23c2e97",
     "note": "`npm run check`, `npm run demo`."
   },
-  "R42.89": {
+  "R42.95": {
     "status": "implemented",
     "hash": "3358addf811c",
     "note": "Statuses in PROGRESS.md count only verified functionality."

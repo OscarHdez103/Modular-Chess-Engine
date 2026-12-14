@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:trigger/random_event",
   "name": "Random event",
-  "description": "Every 10 actions something unexpected happens: a random non-royal piece changes type, a random empty cell is blocked for 6 actions, or a random pawn of each player is moved back to its reserve.",
+  "description": "Every 10 actions something unexpected happens, announced with a pop-up: a random piece (not a king or pawn) changes type, a random empty cell is blocked for 6 actions, or the player who just moved gets an extra move.",
   "event": "turn.ended",
   "every": 10,
   "actions": [
@@ -13,45 +13,99 @@
           "weight": 1,
           "actions": [
             {
-              "type": "transformPiece",
-              "onFailure": "skip",
-              "preserveState": true,
-              "piece": {
-                "op": "choice",
-                "values": {
-                  "op": "filter",
-                  "list": "$state.pieces",
-                  "as": "p",
-                  "where": {
-                    "op": "and",
-                    "args": [
-                      {
-                        "op": "not",
-                        "value": "$p.royal"
-                      },
-                      {
-                        "op": "neq",
-                        "args": [
-                          "$p.type",
-                          "standard:piece/pawn"
-                        ]
-                      }
-                    ]
+              "type": "forEach",
+              "as": "p",
+              "list": [
+                {
+                  "op": "choice",
+                  "values": {
+                    "op": "filter",
+                    "list": "$state.pieces",
+                    "as": "p",
+                    "where": {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "not",
+                          "value": "$p.royal"
+                        },
+                        {
+                          "op": "neq",
+                          "args": [
+                            "$p.type",
+                            "standard:piece/pawn"
+                          ]
+                        }
+                      ]
+                    }
                   }
                 }
-              },
-              "to": {
-                "op": "choice",
-                "values": [
-                  "standard:piece/knight",
-                  "standard:piece/bishop",
-                  "standard:piece/rook"
-                ]
-              }
-            },
-            {
-              "type": "showMessage",
-              "text": "Event: a piece changed!"
+              ],
+              "actions": [
+                {
+                  "type": "forEach",
+                  "as": "t",
+                  "list": [
+                    {
+                      "op": "choice",
+                      "values": {
+                        "op": "filter",
+                        "list": [
+                          "standard:piece/knight",
+                          "standard:piece/bishop",
+                          "standard:piece/rook",
+                          "standard:piece/queen"
+                        ],
+                        "as": "t",
+                        "where": {
+                          "op": "neq",
+                          "args": [
+                            "$t",
+                            "$p.type.id"
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "showVisual",
+                      "visual": "challenges:visual/event",
+                      "title": "Event: transformation",
+                      "text": {
+                        "op": "format",
+                        "text": "Piece {p} ({c}) transformed into a {t}",
+                        "values": {
+                          "p": "$p",
+                          "c": "$p.cell",
+                          "t": "$t"
+                        }
+                      },
+                      "at": "$p"
+                    },
+                    {
+                      "type": "showVisual",
+                      "style": "highlight",
+                      "animation": "pulse",
+                      "color": "#7e57c2",
+                      "at": "$p",
+                      "durationMs": 2200
+                    },
+                    {
+                      "type": "transformPiece",
+                      "piece": "$p",
+                      "preserveState": true,
+                      "to": "$t"
+                    },
+                    {
+                      "type": "showVisual",
+                      "visual": "challenges:visual/sparkle",
+                      "at": "$p",
+                      "delayMs": 300
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -59,25 +113,51 @@
           "weight": 1,
           "actions": [
             {
-              "type": "setCellInaccessible",
-              "onFailure": "skip",
-              "plies": 6,
-              "cell": {
-                "op": "choice",
-                "values": {
-                  "op": "filter",
-                  "list": {
-                    "op": "regionCells",
-                    "region": "all"
-                  },
-                  "as": "c",
-                  "where": "$c.empty"
+              "type": "forEach",
+              "as": "c",
+              "list": [
+                {
+                  "op": "choice",
+                  "values": {
+                    "op": "filter",
+                    "list": {
+                      "op": "regionCells",
+                      "region": "all"
+                    },
+                    "as": "c",
+                    "where": "$c.empty"
+                  }
                 }
-              }
-            },
-            {
-              "type": "showMessage",
-              "text": "Event: a cell is blocked!"
+              ],
+              "actions": [
+                {
+                  "type": "setCellInaccessible",
+                  "cell": "$c",
+                  "plies": 6,
+                  "onFailure": "skip"
+                },
+                {
+                  "type": "showVisual",
+                  "visual": "challenges:visual/event",
+                  "title": "Event: blocked cell",
+                  "text": {
+                    "op": "format",
+                    "text": "Cell {c} is blocked for 6 moves",
+                    "values": {
+                      "c": "$c"
+                    }
+                  },
+                  "at": "$c"
+                },
+                {
+                  "type": "showVisual",
+                  "style": "highlight",
+                  "animation": "pulse",
+                  "color": "#e53935",
+                  "at": "$c",
+                  "durationMs": 2200
+                }
+              ]
             }
           ]
         },
@@ -90,8 +170,16 @@
               "turns": 1
             },
             {
-              "type": "showMessage",
-              "text": "Event: an extra move!"
+              "type": "showVisual",
+              "visual": "challenges:visual/event",
+              "title": "Event: extra move",
+              "text": {
+                "op": "format",
+                "text": "{player} gets an extra move",
+                "values": {
+                  "player": "$player"
+                }
+              }
             }
           ]
         }

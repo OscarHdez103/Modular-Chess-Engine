@@ -38,6 +38,13 @@
       "mode": "automatic",
       "preserveState": true,
       "tag": "evolution"
+    },
+    {
+      "key": "evolved",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/evolved"
+      ]
     }
   ],
   "author": "Modular Chess Platform",

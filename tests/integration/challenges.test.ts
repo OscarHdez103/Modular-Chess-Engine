@@ -56,9 +56,14 @@ describe("challenges pack: every gamemode plays and restores", async () => {
 });
 
 describe("challenge mechanics", () => {
-  it("sniper bishops capture from a distance without moving", async () => {
+  it("sniper bishops capture from a distance without moving (a secondary interaction with a projectile)", async () => {
     const s = await fen("4k3/8/8/8/8/2p5/8/B3K3 w - - 0 1", { gamemode: C("sniper_bishops") });
+    const both = s.legalActions().filter((a) => a.from === "a1" && a.to === "c3");
+    expect(both.map((a) => a.candidate?.interaction?.input ?? "primary").sort()).toEqual(["primary", "secondary"]);
     move(s, "a1", "c3", (a) => a.tags.includes("snipe"));
+    expect((s.state.history.actions[0]!.data as { san: string }).san).toBe("B*c3");
+    const shot = s.presentationLog.find((v) => v.data.style === "projectile")!;
+    expect([shot.data.from, shot.data.to]).toEqual(["a1", "c3"]);
     expect(at(s, "a1")?.type).toBe("standard:piece/bishop");
     expect(s.state.occupancy.c3).toBeUndefined();
   });
@@ -70,6 +75,18 @@ describe("challenge mechanics", () => {
     expect(s.legalActions().some((a) => a.from === "e5" && a.tags.includes("launch"))).toBe(false);
     const far = await game(C("launchable_pawns"), { params: { launchDistance: 4 } });
     expect(far.legalActions().some((a) => a.from === "d2" && a.to === "d6")).toBe(true);
+  });
+  it("trojan knights: a knight can be opened once (an ability used by right-clicking the knight)", async () => {
+    const s = await game(C("trojan_knights"));
+    play(s, "Nf3", "a6");
+    const open = s.legalActions().filter((a) => a.kind === "ability" && a.piece === s.state.occupancy.f3);
+    expect(open).toHaveLength(1);
+    expect((s.world.snapshot.definitions[open[0]!.ability!] as { interaction?: { input: string } }).interaction?.input).toBe("self");
+    expect(s.submit(open[0]!.key).ok).toBe(true);
+    expect(onBoard(s, "white").filter((p) => p.type === "standard:piece/pawn")).toHaveLength(10);
+    play(s, "b6");
+    expect(s.legalActions().some((a) => a.kind === "ability" && a.piece === s.state.occupancy.f3)).toBe(false); // once per knight
+    expect(s.presentationLog.some((v) => v.kind === "visual" && v.data.style === "popup")).toBe(true);
   });
   it("trojan knights release two pawns when captured", async () => {
     const s = await fen("4k3/8/8/3n4/8/8/8/3QK3 w - - 0 1", { gamemode: C("trojan_knights") });
@@ -178,24 +195,33 @@ describe("challenge mechanics", () => {
     play(s, "e4", "d5");
     expect(s.legalActions().map((a) => a.to)).toEqual(["d5"]);
   });
-  it("peaceful race: nothing can capture, the first promotion wins", async () => {
+  it("peaceful race: nothing can capture, blocked pawns side-step, the first promotion wins", async () => {
     const s = await game(C("no_capture"));
-    play(s, "e4", "d5");
+    play(s, "e4", "e5");
     expect(s.legalActions().some((a) => a.captures.length > 0)).toBe(false);
+    expect(s.legalActions().filter((a) => a.from === "e4").map((a) => a.to).sort()).toEqual(["d5", "f5"]);
+    const off = await game(C("no_capture"), { params: { sidesteps: false } });
+    play(off, "e4", "e5");
+    expect(off.legalActions().some((a) => a.from === "e4")).toBe(false);
     const p = await fen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1", { gamemode: C("no_capture") });
     play(p, "a8=Q");
     expect(p.state.result?.winners).toEqual(["white"]);
   });
-  it("dice chess: every legal action moves the rolled piece type", async () => {
-    const s = await game(C("dice_chess"), { seed: "dice" });
-    for (let i = 0; i < 12 && !s.state.result; i++) {
-      const rolled = s.state.vars.game.rolled as string;
-      expect(rolled).not.toBe("");
-      expect(new Set(s.legalActions().map((a) => s.state.pieces[a.piece!]!.type))).toEqual(new Set([rolled]));
-      playRandom(s, 1, i);
+  it("dice chess: every legal action moves a rolled piece type; up to three rolls, repeats allowed", async () => {
+    for (const rolls of [1, 3]) {
+      const s = await game(C("dice_chess"), { seed: `dice${rolls}`, params: { rolls } });
+      for (let i = 0; i < 12 && !s.state.result; i++) {
+        const rolled = s.state.vars.game.rolled as string[];
+        expect(rolled).toHaveLength(rolls);
+        const types = new Set(s.legalActions().map((a) => s.state.pieces[a.piece!]!.type));
+        expect([...types].every((t) => rolled.includes(t))).toBe(true);
+        expect(new Set(rolled)).toEqual(types);
+        expect(String(s.state.vars.game.rolledNames)).toMatch(/Pawn|Knight|King|Queen|Rook|Bishop/);
+        playRandom(s, 1, i);
+      }
     }
   });
-  it("progressive chess: 1, 2, 3, then 4 moves per turn", async () => {
+  it("progressive chess: 1, 2, 3, 4, 5 … moves per turn (Scottish: no limit)", async () => {
     const s = await game(C("progressive"));
     const turns: string[] = [];
     for (let i = 0; i < 14; i++) {
@@ -204,17 +230,34 @@ describe("challenge mechanics", () => {
     }
     expect(turns.join("")).toBe(["white", "black", "black", "white", "white", "white", "black", "black", "black", "black", "white", "white", "white", "white"].join(""));
   });
-  it("coin toss: either side may start", async () => {
+  it("coin toss: either side may start, shown by a coin flip landing on the right face", async () => {
+    const t = await game(C("coin_toss"), { seed: "flip" });
+    const flip = t.presentationLog.find((v) => v.data.style === "flip")!;
+    expect(flip.data.result).toBe(t.state.control.currentPlayer);
     const first = new Set<string>();
     for (const seed of ["a", "b", "c", "d", "e", "f", "g", "h"]) first.add((await game(C("coin_toss"), { seed })).state.control.currentPlayer!);
     expect(first).toEqual(new Set(["white", "black"]));
   });
-  it("fog of war: distant enemy pieces are hidden from each player", async () => {
+  it("fog of war: each player sees what their pieces can move to or capture on (or within a distance)", async () => {
     const s = await game(C("fog_of_war"));
     expect(hiddenPieces(s, "white").size).toBe(16);
+    const vis = s.rules.visibleCells("white")!;
+    for (const c of ["e3", "e4", "d3", "f3", "a3", "h3"]) expect(vis.has(c), c).toBe(true);
+    expect(vis.has("e5")).toBe(false);
     play(s, "e4", "d5");
-    // The d5 pawn is now within two cells of the e4 pawn.
+    // The d5 pawn is on a capture cell of the e4 pawn: visible; the black queen is not.
     expect(hiddenPieces(s, "white").has(s.state.occupancy.d5!)).toBe(false);
+    expect(hiddenPieces(s, "white").has(s.state.occupancy.d8!)).toBe(true);
+    play(s, "Bb5+");
+    // A bishop sees along its open diagonal up to the first piece.
+    // (d7 is empty after …d5, so the line reaches the king on e8 and stops there; f7 stays hidden.)
+    for (const c of ["c6", "d7", "e8", "a6", "a4", "c4", "d3"]) expect(s.rules.visibleCells("white")!.has(c), c).toBe(true);
+    expect(s.rules.visibleCells("white")!.has("f7")).toBe(false);
+    // Dark chess rules: no check — the king may be left attacked, and capturing it wins.
+    expect(s.legalActions().length).toBeGreaterThan(5);
+    const d = await game(C("fog_of_war"), { params: { fogSight: "distance", fogDistance: 2 } });
+    expect(d.rules.visibleCells("white")!.has("e4")).toBe(true);
+    expect(d.rules.visibleCells("white")!.has("e5")).toBe(false);
   });
   it("survivors: Black wins by surviving 60 moves", async () => {
     const rt = await runtime();

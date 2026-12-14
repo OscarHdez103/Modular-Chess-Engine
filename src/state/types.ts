@@ -51,6 +51,8 @@ export interface PieceInstance {
   /** Player holding the piece in reserve, or the capturer for captured pieces. */
   heldBy: PlayerId | null;
   previousCell: CellId | null;
+  /** The cell the piece was first placed on (its "home"); absent in games saved before it existed. */
+  startCell?: CellId | null;
   moveCount: number;
   captureCount: number;
   createdPly: number;

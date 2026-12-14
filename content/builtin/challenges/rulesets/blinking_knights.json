@@ -99,8 +99,30 @@
               "key": "blinks",
               "operation": "subtract",
               "value": 1
+            },
+            {
+              "type": "showVisual",
+              "style": "ripple",
+              "at": "$origin",
+              "color": "#4fc3f7"
+            },
+            {
+              "type": "showVisual",
+              "style": "burst",
+              "at": "$destination",
+              "colors": [
+                "#4fc3f7",
+                "#e1f5fe"
+              ],
+              "count": 12,
+              "spread": 0.7
             }
-          ]
+          ],
+          "interaction": {
+            "input": "secondary",
+            "label": "Blink",
+            "icon": "✨"
+          }
         }
       ]
     }

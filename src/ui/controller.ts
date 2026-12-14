@@ -7,6 +7,8 @@
 import { pieceTypeValue } from "../rules/engine.js";
 import { log } from "../core/log.js";
 import type { JsonObject } from "../core/json.js";
+import type { PresentationItem } from "../actions/types.js";
+import { interactionOf } from "./interactions.js";
 import { AnalysisService } from "../engines/analysis.js";
 import { BotRunner, type BotSeat } from "../engines/runner.js";
 import type { EngineProvider, SearchLimits } from "../engines/types.js";
@@ -36,6 +38,8 @@ export interface ControllerOptions {
   lowTimeMs: number;
   onSound?: (cue: SoundCue) => void;
   onNotice?: (text: string) => void;
+  /** Whether a visual may be shown on this screen (hidden information, recipients, settings). */
+  visualFilter?: (data: VisualData) => boolean;
   /** Watching a game played elsewhere (engine matches): no moves or takebacks, only browsing and analysis lines. */
   spectator?: boolean;
 }
@@ -516,6 +520,19 @@ export class GameController {
   }
 
   /** Actions a human may take now from a cell, or premove candidates for a waiting human. */
+  /**
+   * Abilities of the piece on `cell` that have a board interaction (content `interaction`), for the
+   * human player to act (none while premoving or exploring).
+   */
+  pieceAbilitiesAt(cell: string): GameAction[] {
+    const s = this.session;
+    if (this.exploring || !this.live || s.result || s.pendingChoice) return [];
+    const id = s.state.occupancy[cell];
+    const owner = id ? s.state.pieces[id]?.owner : undefined;
+    if (!owner || !s.actingPlayers().includes(owner) || !this.options.humanPlayers.includes(owner)) return [];
+    return s.legalActions(owner).filter((a) => a.kind === "ability" && a.piece === id && interactionOf(s.world, a) !== null);
+  }
+
   targetsFrom(cell: string): { actions: GameAction[]; premove: boolean } {
     if (this.exploring) {
       // Analysis: either side may be moved to try ideas (the game is not changed).
@@ -800,7 +817,40 @@ export class GameController {
       const text = typeof o.data.text === "string" ? o.data.text : null;
       if ((o.kind === "message" || o.kind === "notification") && text) this.options.onNotice?.(text);
       if (o.kind === "sound" || o.kind === "notification") this.options.onSound?.("notify");
+      if (o.kind === "visual") this.playVisual(o);
     }
+  }
+
+  // ───────────── visuals (content-defined feedback; never authoritative) ─────────────
+
+  /** Visuals playing now (the board and the screen draw them; they expire by themselves). */
+  activeVisuals: ActiveVisual[] = [];
+  private visualSeq = 0;
+
+  /** Shows a visual: it is dropped for this screen's viewer when it touches something they may not see. */
+  playVisual(item: PresentationItem): void {
+    const d = item.data as VisualData;
+    if (this.options.visualFilter && !this.options.visualFilter(d)) return;
+    const ms = Math.max(50, Number(d.durationMs ?? 900)) + Math.max(0, Number(d.delayMs ?? 0));
+    const v: ActiveVisual = { id: ++this.visualSeq, startedAt: Date.now(), data: d };
+    this.activeVisuals = [...this.activeVisuals.slice(-24), v];
+    if (typeof d.sound === "string" && d.sound) this.options.onSound?.(d.sound as never);
+    // Pop-ups and coin flips also leave a line in the messages (for players who missed them).
+    if ((d.style === "popup" || d.style === "flip") && (d.text || d.title)) this.options.onNotice?.([d.title, d.text].filter(Boolean).join(": "));
+    setTimeout(() => {
+      this.activeVisuals = this.activeVisuals.filter((x) => x.id !== v.id);
+      this.changed();
+    }, ms + 60);
+    this.changed();
+  }
+
+  /** The visuals of the action that led to the shown position (replay browsing shows them again). */
+  visualsOfIndex(index: number): PresentationItem[] {
+    const recs = this.session.state.history.actions;
+    const rec = recs[index - 1];
+    if (!rec) return [];
+    const next = recs[index]?.ply ?? Infinity;
+    return this.session.presentationLog.filter((x) => x.kind === "visual" && (x.ply ?? -1) >= rec.ply && (x.ply ?? -1) < next);
   }
 
   // ───────────── premoves ─────────────
@@ -905,7 +955,10 @@ export class GameController {
       this.syncAnalysis();
     }
     if (index !== null && (index < 0 || index >= this.snapshots.length - 1)) index = null;
+    const forward = index !== null && index === (this.viewIndex ?? Infinity) + 1;
     this.viewIndex = index;
+    // Stepping forward through a game shows what happened in that move again.
+    if (forward && index !== null) for (const v of this.visualsOfIndex(index)) this.playVisual(v);
     // Analysis follows the displayed position (outdated requests are cancelled by the service).
     if (this.analysis && this.analysisMode) this.analysis.focus(index);
     this.changed();
@@ -950,4 +1003,25 @@ export class GameController {
     }
     return sum;
   }
+}
+
+/** A visual's data as the showVisual action produced it (see VISUAL_SPEC_PROPS). */
+export interface VisualData {
+  style?: string;
+  cells?: string[];
+  pieces?: string[];
+  from?: string | null;
+  to?: string | null;
+  text?: string;
+  title?: string;
+  result?: unknown;
+  players?: string[];
+  durationMs?: number;
+  delayMs?: number;
+  [k: string]: unknown;
+}
+export interface ActiveVisual {
+  id: number;
+  startedAt: number;
+  data: VisualData;
 }

@@ -34,6 +34,23 @@ export const Parameter = Type.Object(
   { additionalProperties: false, title: "Gamemode parameter" },
 );
 
+const Heuristics = Type.Object(
+  {
+    material: Type.Optional(Type.Number({ description: "Weight of material (piece materialValue × 100 centipawns)." })),
+    centrality: Type.Optional(Type.Number({ description: "Centipawns per step towards the board centre." })),
+    mobility: Type.Optional(Type.Number({ description: "Centipawns ×100 per extra pseudo-legal action (costly)." })),
+    threats: Type.Optional(Type.Number()),
+    safety: Type.Optional(Type.Number()),
+    quiescence: Type.Optional(Type.Integer({ minimum: 0, maximum: 12, description: "Capture-search depth beyond the nominal depth." })),
+    contempt: Type.Optional(Type.Number({ minimum: -500, maximum: 500, description: "How much the engine dislikes draws, in centipawns (default 20): it avoids repetitions and other draws unless it is behind by more than this. 0 = indifferent; negative = it prefers draws." })),
+    algorithm: Type.Optional(Type.Union([Type.Literal("alphabeta"), Type.Literal("mcts")], { description: "alphabeta (default; paranoid search for more than two players) or mcts (Monte Carlo Tree Search; samples random rule outcomes)." })),
+    playoutPlies: Type.Optional(Type.Integer({ minimum: 0, maximum: 200, description: "MCTS playout length before the heuristic evaluation." })),
+    tagWeights: Type.Optional(Type.Array(Type.Object({ tags: Type.Unsafe<unknown>({ ...TAG_MATCH_SCHEMA }), multiplier: Type.Number() }, { additionalProperties: false }), { description: "Material multipliers for pieces whose tags match (e.g. value pieces tagged mypack:valuable twice as much)." })),
+    objective: Type.Optional(Expr("number", { "x-context": "endCondition", description: "Extra score (centipawns) for $player, the player to move." })),
+  },
+  { additionalProperties: false },
+);
+
 export const gamemodeSchema = definitionSchema(
   "gamemode",
   "Gamemode",
@@ -99,6 +116,7 @@ export const gamemodeSchema = definitionSchema(
     botProfiles: Type.Optional(Ids("bot_profile", "Suggested bots.")),
     tagGroups: Type.Optional(Ids("tag_group", "Tag groups (derived tags) active in this gamemode.")),
     openingBooks: Type.Optional(Ids("opening_book", "Opening books bots use in this gamemode (unless a bot profile names its own).")),
+    engineEvaluation: Type.Optional(Type.Unsafe<Record<string, unknown>>({ ...Heuristics, description: "How the built-in engine judges positions in this gamemode (defaults for every bot; a bot profile's own evaluation overrides each value). E.g. a higher contempt where repetitions come easily." })),
     assistance: Type.Optional(
       Type.Object(
         {
@@ -223,10 +241,65 @@ export const clockSchema = definitionSchema("clock", "Clock", "A time control.",
   displayPrecision: Type.Optional(Type.Union([Type.Literal("auto"), Type.Literal("seconds"), Type.Literal("tenths"), Type.Literal("hundredths")])),
 });
 
+/**
+ * What a visual looks like (spec §42 Phase 7A fixes: visual feedback from content packs). Shared by
+ * visual definitions, the showVisual action (as overrides) and effect/ability visuals. Visuals only
+ * show committed outcomes: they never change the game, never run in simulations or engine searches,
+ * and are filtered by hidden information.
+ */
+export const VISUAL_SPEC_PROPS = {
+  style: Type.Optional(
+    Type.Union(
+      [
+        Type.Literal("burst", { title: "Burst of particles", description: "Particles flying out from each target (explosions, sparkles)." }),
+        Type.Literal("highlight", { title: "Highlight", description: "Glowing cells or pieces (with an animation: pulse, appear, fade)." }),
+        Type.Literal("projectile", { title: "Projectile", description: "Something flying from `from` to `to` (shots, throws)." }),
+        Type.Literal("image", { title: "Image", description: "A picture (asset, SVG or animated GIF) shown on each target." }),
+        Type.Literal("text", { title: "Floating text", description: "Short text rising from each target (\"+3\", \"Frozen!\")." }),
+        Type.Literal("popup", { title: "Pop-up", description: "A card over the board with a title, text and picture; the targets are highlighted too." }),
+        Type.Literal("flip", { title: "Coin flip", description: "A coin (or any two-or-more-faced token) spinning and landing on `result`." }),
+        Type.Literal("ripple", { title: "Ripple", description: "Expanding rings from each target." }),
+      ],
+      { default: "highlight", description: "Kind of visual." },
+    ),
+  ),
+  title: Type.Optional(Type.String({ description: "Title (pop-ups and coin flips)." })),
+  text: Type.Optional(Type.String({ description: "Text (pop-ups and floating text). The showVisual action can compute it (e.g. with format)." })),
+  color: Type.Optional(Type.String({ "x-color": true, description: "Main colour (any CSS colour)." })),
+  colors: Type.Optional(Type.Array(Type.String({ "x-color": true }), { description: "Several colours (particles pick among them)." })),
+  asset: Type.Optional(DefinitionRef("asset", { description: "Picture: an image, an SVG or an animated GIF (images, projectiles, pop-ups, particles)." })),
+  size: Type.Optional(Type.Number({ minimum: 0.05, maximum: 8, default: 1, description: "Size in cells." })),
+  durationMs: Type.Optional(Type.Integer({ minimum: 50, maximum: 10000, default: 900, description: "How long it shows." })),
+  delayMs: Type.Optional(Type.Integer({ minimum: 0, maximum: 10000, default: 0, description: "Wait before it starts (e.g. after the move animation)." })),
+  count: Type.Optional(Type.Integer({ minimum: 1, maximum: 120, default: 18, description: "Number of particles (burst)." })),
+  spread: Type.Optional(Type.Number({ minimum: 0.1, maximum: 6, default: 1.2, description: "How far particles fly, in cells (burst, ripple)." })),
+  shape: Type.Optional(Type.Union(["circle", "square", "star", "spark"].map((x) => Type.Literal(x)), { default: "circle", description: "Particle shape (burst)." })),
+  animation: Type.Optional(Type.Union(["pulse", "appear", "fade", "spin", "bounce", "none"].map((x) => Type.Literal(x)), { description: "How a highlight or an image moves." })),
+  arc: Type.Optional(Type.Number({ minimum: 0, maximum: 4, default: 0.3, description: "Height of a projectile's arc, in cells (0 = straight)." })),
+  position: Type.Optional(Type.Union(["center", "top", "bottom"].map((x) => Type.Literal(x)), { default: "center", description: "Where a pop-up or coin flip appears over the board." })),
+  faces: Type.Optional(
+    Type.Array(
+      Type.Object(
+        {
+          value: Type.Unknown({ description: "The result this face stands for (e.g. a player id); matched against `result`.", examples: ["white"] }),
+          label: Type.Optional(Type.String({ description: "Text on the face." })),
+          color: Type.Optional(Type.String({ "x-color": true, description: "Face colour." })),
+          textColor: Type.Optional(Type.String({ "x-color": true, description: "Text colour." })),
+          asset: Type.Optional(DefinitionRef("asset", { description: "Picture on the face." })),
+        },
+        { additionalProperties: false },
+      ),
+      { description: "Faces of a coin flip (two or more)." },
+    ),
+  ),
+  sound: Type.Optional(Type.String({ description: "Sound to play with it (a sound-set key such as capture, notify, check, or an asset)." })),
+};
+
 export const effectSchema = definitionSchema("effect", "Effect", "A temporary or permanent status modifier.", {
   target: Type.Union(["piece", "cell", "player", "team", "game", "any"].map((x) => Type.Literal(x))),
   duration: Type.Optional(Type.Object({ unit: Type.Union(["permanent", "turns", "ownerTurns", "rounds", "plies", "activations", "ms", "counter"].map((x) => Type.Literal(x))), amount: Type.Optional(Expr("integer", { "x-context": "condition" })) }, { additionalProperties: false })),
   stacking: Type.Optional(Type.Union(["refresh", "stack", "ignore", "replace"].map((x) => Type.Literal(x)))),
+  visual: Type.Optional(Type.Union([DefinitionRef("visual"), Type.Object(VISUAL_SPEC_PROPS, { additionalProperties: false })], { description: "Shown on the target when the effect is applied (a visual definition or one written here)." })),
   maxStacks: Type.Optional(Type.Integer({ minimum: 1 })),
   priority: Type.Optional(Type.Integer()),
   conditions: Type.Optional(Cond("Active only while true.")),
@@ -240,6 +313,18 @@ export const effectSchema = definitionSchema("effect", "Effect", "A temporary or
 });
 
 export const abilitySchema = definitionSchema("ability", "Ability", "A special action available to players or pieces.", {
+  interaction: Type.Optional(
+    Type.Object(
+      {
+        input: Type.Union([Type.Literal("button"), Type.Literal("secondary"), Type.Literal("self"), Type.Literal("primary")], { default: "button", description: "button: the ability bar (default); self: right-click / long-press the piece that has it (abilities without targets); secondary: select the piece, then right-click / long-press the target; primary: select the piece, then click the target." }),
+        label: Type.Optional(Type.String({ description: "Short name in hints and choices." })),
+        hint: Type.Optional(Type.String({ description: "Hint shown while the piece is selected." })),
+        icon: Type.Optional(Type.String({ description: "Emoji or symbol for hints and markers." })),
+      },
+      { additionalProperties: false, description: "Using the ability on the board itself (for abilities of pieces), besides the ability bar." },
+    ),
+  ),
+  visual: Type.Optional(Type.Union([DefinitionRef("visual"), Type.Object(VISUAL_SPEC_PROPS, { additionalProperties: false })], { description: "Shown on the piece (or the first target) when the ability is used." })),
   icon: Type.Optional(IconRef("on buttons and badges")),
   activation: Type.Optional(Cond("Available only when true (bindings $player, $source).")),
   targets: Type.Optional(Type.Array(Type.Object({ name: Type.String(), kind: Type.Union(["piece", "cell", "player", "direction", "option"].map((x) => Type.Literal(x))), from: Expr("list<any>", { "x-context": "condition" }), filter: Type.Optional(Cond("Bindings: $candidate and earlier targets.")) }, { additionalProperties: false }))),
@@ -369,6 +454,13 @@ export const glyphSchema = definitionSchema(
   },
 );
 
+export const visualSchema = definitionSchema(
+  "visual",
+  "Visual",
+  "A reusable visual (particles, highlight, projectile, image, floating text, pop-up, coin flip, ripple). Shown with the showVisual action (from triggers, actions, movement rules' onExecute, abilities) or by effects (`visual`). Visuals show what happened; they never change the game.",
+  VISUAL_SPEC_PROPS,
+);
+
 const Limits = Type.Object(
   {
     depth: Type.Optional(Type.Integer({ minimum: 1, maximum: 64, description: "Search depth in plies." })),
@@ -378,21 +470,6 @@ const Limits = Type.Object(
   { additionalProperties: false },
 );
 
-const Heuristics = Type.Object(
-  {
-    material: Type.Optional(Type.Number({ description: "Weight of material (piece materialValue × 100 centipawns)." })),
-    centrality: Type.Optional(Type.Number({ description: "Centipawns per step towards the board centre." })),
-    mobility: Type.Optional(Type.Number({ description: "Centipawns ×100 per extra pseudo-legal action (costly)." })),
-    threats: Type.Optional(Type.Number()),
-    safety: Type.Optional(Type.Number()),
-    quiescence: Type.Optional(Type.Integer({ minimum: 0, maximum: 12, description: "Capture-search depth beyond the nominal depth." })),
-    algorithm: Type.Optional(Type.Union([Type.Literal("alphabeta"), Type.Literal("mcts")], { description: "alphabeta (default; paranoid search for more than two players) or mcts (Monte Carlo Tree Search; samples random rule outcomes)." })),
-    playoutPlies: Type.Optional(Type.Integer({ minimum: 0, maximum: 200, description: "MCTS playout length before the heuristic evaluation." })),
-    tagWeights: Type.Optional(Type.Array(Type.Object({ tags: Type.Unsafe<unknown>({ ...TAG_MATCH_SCHEMA }), multiplier: Type.Number() }, { additionalProperties: false }), { description: "Material multipliers for pieces whose tags match (e.g. value pieces tagged mypack:valuable twice as much)." })),
-    objective: Type.Optional(Expr("number", { "x-context": "endCondition", description: "Extra score (centipawns) for $player, the player to move." })),
-  },
-  { additionalProperties: false },
-);
 
 export const engineSchema = definitionSchema("engine", "Engine provider", "An analysis/search provider (spec §26): the built-in generic engine or an external UCI engine such as Stockfish or Fairy-Stockfish, with the rules it is authoritative for.", {
   provider: Type.Union([Type.Literal("generic"), Type.Literal("uci")], { description: "generic: the application's own search over its legal actions; uci: an external engine speaking UCI." }),

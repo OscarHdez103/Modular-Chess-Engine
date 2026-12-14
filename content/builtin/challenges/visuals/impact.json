@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:visual/impact",
+  "name": "Impact",
+  "description": "A small red burst where a shot lands.",
+  "style": "burst",
+  "colors": [
+    "#e53935",
+    "#ff8a65",
+    "#fff3e0"
+  ],
+  "count": 14,
+  "spread": 0.7,
+  "size": 0.8,
+  "durationMs": 520,
+  "delayMs": 380,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

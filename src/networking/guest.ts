@@ -266,6 +266,8 @@ export class LobbyGuest {
       if (m.seq < this.game.seq) return; // older than what we have
       this.game.seq = m.seq;
       this.noteTurn(state, m.turnElapsedMs);
+      // The host's visuals for this update are shown like local ones (they never change the game).
+      for (const v of m.visuals ?? []) this.game.session.outputs.push(v as never);
       if (this.sync) this.sync(state);
       else this.game.session.restoreState(state);
       this.showClock(this.game.session);

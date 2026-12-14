@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:gamemode/progressive",
   "name": "Progressive chess",
-  "description": "White makes one move, Black two, White three, and from then on four moves per turn.",
+  "description": "Scottish progressive chess: White makes one move, Black two, White three, and so on. Giving check ends your series at once; if you are in check, your first move must get out of it. Optionally cap the number of moves per turn.",
   "extends": "standard:gamemode/classic",
   "icon": "📶",
   "rulesets": [
@@ -10,12 +10,31 @@
     "standard:ruleset/special_moves",
     "standard:ruleset/royal_safety",
     "standard:ruleset/victory",
-    "standard:ruleset/draws"
+    "standard:ruleset/draws",
+    "challenges:ruleset/progressive"
   ],
   "category": "Challenges",
   "control": "challenges:control/progressive",
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
+  ],
+  "parameters": [
+    {
+      "key": "autoClaimDraws",
+      "label": "Automatically claim draws (casual)",
+      "description": "Threefold repetition and the 50-move rule end the game without a claim.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "maxMoves",
+      "label": "Most moves per turn (0 = no limit)",
+      "description": "0 follows the classic rules (no limit).",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 20
+    }
   ]
 }

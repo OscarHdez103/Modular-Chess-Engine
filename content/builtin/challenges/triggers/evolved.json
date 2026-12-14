@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/evolved",
+  "name": "Evolved!",
+  "description": "Shows when a knight or bishop evolves.",
+  "event": "piece.transformed",
+  "conditions": {
+    "type": "expression",
+    "value": {
+      "op": "contains",
+      "list": [
+        "standard:piece/knight",
+        "standard:piece/bishop"
+      ],
+      "value": "$fromType"
+    }
+  },
+  "actions": [
+    {
+      "type": "showVisual",
+      "visual": "challenges:visual/sparkle",
+      "at": "$piece"
+    },
+    {
+      "type": "showVisual",
+      "style": "text",
+      "text": "Evolved!",
+      "at": "$piece",
+      "color": "#ffd54f"
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

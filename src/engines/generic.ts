@@ -36,6 +36,8 @@ interface Weights {
   objective?: unknown;
   /** Material multipliers by tag, e.g. [{ "tags": ["royal"], "multiplier": 0 }]. */
   tagWeights?: { tags: TagMatch; multiplier: number }[];
+  /** Centipawns the engine gives up to avoid a draw (repetitions, draw rules); default 20. */
+  contempt?: number;
   /** Quiescence (capture) search depth. */
   quiescence?: number;
   /**
@@ -76,7 +78,9 @@ export class GenericEngine implements EngineProvider {
     const s = req.session.fork();
     const me = req.player;
     const h = (this.def.heuristics ?? {}) as Partial<Weights>;
-    const w: Weights = { material: 1, mobility: 0, threats: 0, safety: 0, centrality: 4, quiescence: 8, ...h, ...((req.evaluation ?? {}) as Partial<Weights>) };
+    // Engine defaults, then the gamemode's own (engineEvaluation), then the bot profile's.
+    const gm = ((req.session.world.gamemode as { engineEvaluation?: Partial<Weights> } | null)?.engineEvaluation ?? {}) as Partial<Weights>;
+    const w: Weights = { material: 1, mobility: 0, threats: 0, safety: 0, centrality: 4, quiescence: 8, ...h, ...gm, ...((req.evaluation ?? {}) as Partial<Weights>) };
     const start = Date.now();
     const deadline = req.limits.timeMs ? start + req.limits.timeMs : Infinity;
     const maxDepth = Math.min(64, req.limits.depth ?? (req.limits.timeMs || req.limits.nodes ? 64 : 2));
@@ -113,8 +117,11 @@ export class GenericEngine implements EngineProvider {
       if (nodes > nodeLimit) throw new Stop();
     };
 
+    // Contempt: a draw counts as slightly bad for the searching side, so it plays on (avoids
+    // repeating a position) unless it is clearly worse; legitimate draws still happen.
+    const drawScore = -Number(w.contempt ?? 20);
     const terminal = (r: GameResult, ply: number): number => {
-      if (r.status === "drawn") return 0;
+      if (r.status === "drawn") return drawScore;
       if (r.winners.includes(me)) return MATE - ply;
       return -(MATE - ply);
     };
@@ -303,7 +310,7 @@ export class GenericEngine implements EngineProvider {
       // A position that already occurred (in the game or earlier on this line) counts as a draw
       // when the gamemode draws by repetition: the side that is ahead avoids repeating, and keeps
       // making progress instead of shuffling into a repetition draw.
-      if (repetitionDraws && ply > 0 && (path.includes(key) || (s.state.history.positionCounts[key] ?? 0) > 0)) return 0;
+      if (repetitionDraws && ply > 0 && (path.includes(key) || (s.state.history.positionCounts[key] ?? 0) > 0)) return drawScore;
       if (depth <= 0) return quiesce(ply, qdepth, alpha, beta, mover);
       path.push(key);
       try {

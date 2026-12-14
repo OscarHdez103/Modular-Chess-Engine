@@ -75,6 +75,7 @@ export class GameHost implements ExpressionHost {
       case "id": return p.id;
       case "type": return makeRef("pieceType", p.type);
       case "originalType": return makeRef("pieceType", p.transformations[0]?.from ?? p.type);
+      case "startCell": return p.startCell && this.state.board.cells[p.startCell] ? makeRef("cell", p.startCell) : null;
       case "previousType": {
         const last = p.transformations[p.transformations.length - 1];
         return last ? makeRef("pieceType", last.from) : null;

@@ -409,9 +409,20 @@ rematch); `tsc --noEmit` clean; content validation 0 errors.
 All 30 criteria verified: R43.1–R43.27, R43.29 and R43.30 tested (evidence in the requirement table), R43.28 (documentation) implemented. New this phase: R43.21 (error-recovery test), R43.29 (challenges pack), R43.30 (architecture test), R43.9/R43.10 (variables and randomness exercised by the challenges).
 
 ### Known limitations (after Phase 7A)
-- Per-cell visibility (`cells[].visibility`) and ability visibility are not interpreted (R34.3, R34.6); fog of war uses piece visibility effects.
+- Ability visibility is not interpreted (R34.6); the per-cell `visibility` field of boards stays reserved — fog of war is the `visibility` rule entry.
 - A single definition cannot be shared on its own — packs (with their custom dependencies) are the unit of sharing (R36.23).
 - Bots read the full game state even in hidden-information games (R34.13).
 - Interface language is English only (R39.19).
 - Phase 7B (AI pack-authoring files, animated main screen) not started.
+
+## Phase 7A fixes (2026-12-13, user request)
+- **Visual editor:** `FreeValue` / `KeyValueEditor` (src/ui/editor/FreeValue.tsx) replace raw JSON boxes for open-ended values (kind chooser; JSON stays one option); `x-patch-of` patches (modifyMovement / amend `set`: union of a category's fields + custom keys); `let` bindings (names + expressions, later ones see earlier names; `in` sees all); object literals in expressions; tuples; inline region references; `x-condition-body`. Ruleset `variables` use the variable-declaration schema. Unknown keys are edited visually. Test: no built-in definition renders a raw JSON box (`tests/unit/ui/editor-forms.test.tsx`).
+- **List parameters given as one expression** (e.g. `choice.values` = a filter) were shown empty (the editor only read arrays): exprList parameters now switch between items and one list expression, shown read-only too.
+- **Seeds:** the configured seed (setup, kept as typed, empty = random) and the runtime seed (saved in `setup.seed`, shown under the game tools, kept when resuming) are separate; rematches and new games draw new seeds; online games already drew one per game.
+- **Visuals:** `visual` definition kind, `showVisual` action, effect/ability `visual`; `format`/`describe`/`notNull` operators; session `presentationLog` (ply + seq); controller `activeVisuals`, replays on stepping forward; `BoardVisuals`/`VisualCards`/`VisualPreview` (src/ui/Visuals.tsx); host forwards visible visuals with each update; setting *Game visuals* (all / calm / off).
+- **Fog of war:** `visibility` rule entry; `RulesEngine.fog()` / `visibleCells(player, state?)`; `hiddenPieces`, `fogCells`, `visualVisibleTo`; Board fog overlay, hidden pieces, last-move and move-list masking.
+- **Interactions:** `interaction` on movement rules (compiled into candidates) and abilities; Board routes right-click / long-press / hint buttons (`interactionOf`, `pieceAbilitiesAt`); annotations unchanged when nothing applies.
+- **Challenges corrected:** Fog of war (dark chess, sight by moves or distance, overlay option), Horde (first-rank double steps), Progressive (Scottish: unlimited series, check ends it, optional cap), Peaceful race (pawn side-steps option: head-on blocked pawns can pass), Dice chess (1–3 rolls with repeats, shown in a pop-up and the display), Event chess (exact pop-ups + highlights), Trojan knights (open-the-horse ability on right-click), Sniper bishops (secondary shot with projectile), Blinking knights (secondary blink), Coin toss (coin flip), visuals for most challenges and explosive captures. Other challenges reviewed: no canonical rules exist for most (they are inspired by challenge videos/ideas), descriptions now match behaviour.
+- **Engines:** contempt (default 20 cp) for draws and repetitions; gamemode `engineEvaluation` (Multiplying pawns: contempt 120 — the capture loop dxe6 fxe6 repeated positions).
+- **Pieces:** `startCell`.
 

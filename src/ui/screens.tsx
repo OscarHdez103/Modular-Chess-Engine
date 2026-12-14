@@ -329,7 +329,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
             </label>
           ) : null}
           <label>Random seed
-            <input value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="random" />
+            <input value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="empty = a new random seed every game" data-testid="setup-seed" />
           </label>
         </details>
         {compat.length > 0 && <div className="error small" role="alert">{compat.map((c, i) => <div key={i}>{c}</div>)}</div>}
@@ -446,6 +446,7 @@ export function SettingsPanel({ registry, settings, onChange, onBack, inGame }: 
           <div className="grid2">
             {toggle("reducedMotion", "Reduced motion")}
             {range("animationMs", "Animation speed", 0, 600, 20, " ms")}
+            {select("Game visuals (particles, pop-ups, coin flips…)", settings.visualEffects, [{ value: "full", label: "All" }, { value: "calm", label: "Calm (no particles or motion)" }, { value: "off", label: "Off (messages only)" }], (v) => set({ visualEffects: v as Settings["visualEffects"] }))}
             <button className="btn-secondary" onClick={() => set({ theme: "standard:theme/high_contrast" })}>Use high-contrast theme</button>
             <button className="btn-secondary" onClick={() => set({ pieceSet: "letters" })}>Use letter pieces</button>
           </div>

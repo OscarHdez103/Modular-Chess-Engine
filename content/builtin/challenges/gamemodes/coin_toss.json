@@ -10,7 +10,8 @@
     "standard:ruleset/special_moves",
     "standard:ruleset/royal_safety",
     "standard:ruleset/victory",
-    "standard:ruleset/draws"
+    "standard:ruleset/draws",
+    "challenges:ruleset/coin_toss"
   ],
   "category": "Challenges",
   "control": "challenges:control/coin_toss",

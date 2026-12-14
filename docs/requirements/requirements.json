@@ -17264,13 +17264,73 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "The visual editor edits every valid configuration visually, including open-ended values (patches such as modifyMovement set, let bindings, variable declarations, objects and lists inside expressions, list parameters given as one expression), without losing anything JSON allows.",
+    "hash": "4e3e478344a8"
+  },
+  {
+    "id": "R42.81",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "An empty random seed gives every new game its own seed (new games, rematches and other ways of starting); an entered seed is kept as configured; the seed a game uses is recorded in saves and replays and shown in the game; resumed games keep their seed and random state, locally and online.",
+    "hash": "034b087603bc"
+  },
+  {
+    "id": "R42.82",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "Content packs can show visual feedback (particles, highlights, projectiles, images and animated images, floating text, pop-ups, coin flips, ripples) through reusable visual definitions, a showVisual action and effect/ability visuals, with dynamic text (format); visuals show only committed outcomes (never during simulations or engine searches), are filtered by hidden information, replay with the game, reach online guests, and can be reduced or turned off in the settings.",
+    "hash": "5483f42838fa"
+  },
+  {
+    "id": "R42.83",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "Fog of war is configurable content: each player sees the cells their pieces could move to or capture on, or everything within a distance, with a fog overlay drawn only from what the player may know.",
+    "hash": "b519a81e16ef"
+  },
+  {
+    "id": "R42.84",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "Movement rules and abilities can declare board interactions (ordinary click, right-click / long-press on the target, or on the piece itself), with hints and touch alternatives, routed to ordinary legal actions without breaking annotations, dragging, drops or premoves.",
+    "hash": "1a662cc2beb6"
+  },
+  {
+    "id": "R42.85",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7A — modularity verification and polish:",
+    "kind": "bullet",
+    "text": "Challenge rules match their known originals where they exist (Fog of war as dark chess, Horde as on lichess, Scottish progressive chess) and are otherwise made playable (Peaceful race side-steps, Dice chess with up to three rolls), with options for alternatives; engines avoid easily avoidable repetition draws (contempt, gamemode engine settings).",
+    "hash": "a3863951baa9"
+  },
+  {
+    "id": "R42.86",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
     "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
     "kind": "bullet",
     "text": "AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time.",
     "hash": "410268a432bc"
   },
   {
-    "id": "R42.81",
+    "id": "R42.87",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17280,7 +17340,7 @@
     "hash": "42def7b4a92c"
   },
   {
-    "id": "R42.82",
+    "id": "R42.88",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17290,7 +17350,7 @@
     "hash": "a63809023f54"
   },
   {
-    "id": "R42.83",
+    "id": "R42.89",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17300,7 +17360,7 @@
     "hash": "061630905c22"
   },
   {
-    "id": "R42.84",
+    "id": "R42.90",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17310,7 +17370,7 @@
     "hash": "9202181190d8"
   },
   {
-    "id": "R42.85",
+    "id": "R42.91",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17320,7 +17380,7 @@
     "hash": "4d825306799e"
   },
   {
-    "id": "R42.86",
+    "id": "R42.92",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17330,7 +17390,7 @@
     "hash": "8bd789facce4"
   },
   {
-    "id": "R42.87",
+    "id": "R42.93",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17340,7 +17400,7 @@
     "hash": "675d181c36ad"
   },
   {
-    "id": "R42.88",
+    "id": "R42.94",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17350,7 +17410,7 @@
     "hash": "cec8d23c2e97"
   },
   {
-    "id": "R42.89",
+    "id": "R42.95",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",

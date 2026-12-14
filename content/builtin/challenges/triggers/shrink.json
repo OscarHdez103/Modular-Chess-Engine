@@ -41,6 +41,33 @@
   },
   "actions": [
     {
+      "type": "showVisual",
+      "style": "highlight",
+      "animation": "fade",
+      "color": "#e53935",
+      "durationMs": 1200,
+      "at": {
+        "op": "filter",
+        "list": {
+          "op": "regionCells",
+          "region": {
+            "op": "if",
+            "condition": {
+              "op": "eq",
+              "args": [
+                "$state.vars.shrinks",
+                0
+              ]
+            },
+            "then": "ring0",
+            "else": "ring1"
+          }
+        },
+        "as": "c",
+        "where": "$c.empty"
+      }
+    },
+    {
       "type": "forEach",
       "as": "c",
       "list": {
@@ -79,8 +106,10 @@
       "value": 1
     },
     {
-      "type": "showMessage",
-      "text": "The board shrinks!"
+      "type": "showVisual",
+      "visual": "challenges:visual/event",
+      "title": "The board shrinks!",
+      "text": "Empty cells of the outer ring are gone."
     }
   ],
   "author": "Modular Chess Platform",

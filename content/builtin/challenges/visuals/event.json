@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:visual/event",
+  "name": "Event pop-up",
+  "description": "A pop-up card announcing an event.",
+  "style": "popup",
+  "title": "Event",
+  "color": "#7e57c2",
+  "durationMs": 2600,
+  "position": "top",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

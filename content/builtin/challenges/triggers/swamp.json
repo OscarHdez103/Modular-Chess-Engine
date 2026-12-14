@@ -26,6 +26,19 @@
       "type": "applyEffect",
       "effect": "challenges:effect/stuck",
       "target": "$movingPiece"
+    },
+    {
+      "type": "showVisual",
+      "style": "text",
+      "text": "Stuck!",
+      "at": "$movingPiece",
+      "color": "#aed581"
+    },
+    {
+      "type": "showVisual",
+      "style": "ripple",
+      "at": "$to",
+      "color": "#558b2f"
     }
   ],
   "author": "Modular Chess Platform",

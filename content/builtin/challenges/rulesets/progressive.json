@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:ruleset/progressive",
+  "name": "Progressive chess",
+  "description": "A check ends the series.",
+  "rules": [
+    {
+      "key": "check_ends",
+      "type": "triggers",
+      "triggers": [
+        "challenges:trigger/check_ends_series"
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

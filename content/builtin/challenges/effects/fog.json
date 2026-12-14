@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:effect/fog",
   "name": "In the fog",
-  "description": "Hidden from opponents unless one of their pieces is within two cells.",
+  "description": "Hidden from opponents unless one of their pieces is within two cells (an example of visibility effects; the Fog of war gamemode now uses the visibility rule instead).",
   "target": "piece",
   "conditions": {
     "type": "expression",

@@ -7,21 +7,56 @@
   "every": 6,
   "actions": [
     {
-      "type": "setCellInaccessible",
-      "cell": {
-        "op": "choice",
-        "values": {
-          "op": "filter",
-          "list": {
-            "op": "regionCells",
-            "region": "all"
-          },
-          "as": "c",
-          "where": "$c.empty"
+      "type": "forEach",
+      "as": "c",
+      "list": [
+        {
+          "op": "choice",
+          "values": {
+            "op": "filter",
+            "list": {
+              "op": "regionCells",
+              "region": "all"
+            },
+            "as": "c",
+            "where": "$c.empty"
+          }
         }
-      },
-      "plies": 8,
-      "onFailure": "skip"
+      ],
+      "actions": [
+        {
+          "type": "setCellInaccessible",
+          "cell": "$c",
+          "plies": 8,
+          "onFailure": "skip"
+        },
+        {
+          "type": "showVisual",
+          "style": "burst",
+          "at": "$c",
+          "colors": [
+            "#8d6e63",
+            "#a1887f",
+            "#5d4037"
+          ],
+          "shape": "square",
+          "count": 16,
+          "spread": 0.8
+        },
+        {
+          "type": "showVisual",
+          "style": "text",
+          "text": {
+            "op": "format",
+            "text": "{c} crumbles",
+            "values": {
+              "c": "$c"
+            }
+          },
+          "at": "$c",
+          "color": "#ffcc80"
+        }
+      ]
     }
   ],
   "author": "Modular Chess Platform",

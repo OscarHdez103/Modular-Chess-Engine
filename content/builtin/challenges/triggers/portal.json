@@ -36,6 +36,25 @@
   },
   "actions": [
     {
+      "type": "showVisual",
+      "style": "ripple",
+      "at": "$to",
+      "color": "#7e57c2"
+    },
+    {
+      "type": "showVisual",
+      "style": "ripple",
+      "at": {
+        "op": "coalesce",
+        "args": [
+          "$to.portal",
+          "$to"
+        ]
+      },
+      "color": "#7e57c2",
+      "delayMs": 150
+    },
+    {
       "type": "teleportPiece",
       "piece": "$movingPiece",
       "to": {

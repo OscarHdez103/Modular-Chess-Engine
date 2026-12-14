@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:trigger/coin_flip",
+  "name": "Coin flip",
+  "description": "Shows the coin toss when the first turn starts.",
+  "event": "turn.started",
+  "once": true,
+  "actions": [
+    {
+      "type": "showVisual",
+      "style": "flip",
+      "title": "Coin toss",
+      "result": "$player",
+      "text": {
+        "op": "format",
+        "text": "{p} moves first",
+        "values": {
+          "p": "$player"
+        }
+      },
+      "durationMs": 2600,
+      "faces": [
+        {
+          "value": "white",
+          "label": "White",
+          "color": "#f5f5f5",
+          "textColor": "#222"
+        },
+        {
+          "value": "black",
+          "label": "Black",
+          "color": "#212121",
+          "textColor": "#f5f5f5"
+        }
+      ]
+    }
+  ],
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

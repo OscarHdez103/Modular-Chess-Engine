@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:visual/shot",
+  "name": "Shot",
+  "description": "A fast red projectile.",
+  "style": "projectile",
+  "color": "#e53935",
+  "arc": 0.12,
+  "durationMs": 420,
+  "sound": "capture",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

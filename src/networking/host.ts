@@ -28,7 +28,7 @@ import { parseGuestMessage, PROTOCOL_VERSION, type AutofillConfig, type ChatLine
 import type { IncomingConnection } from "./rendezvous.js";
 import { newSealKey, seal, unseal } from "./seal.js";
 import type { Transport } from "./transport.js";
-import { hasHiddenInformation, viewFor } from "./view.js";
+import { hasHiddenInformation, viewFor, visualVisibleTo } from "./view.js";
 
 export interface BotAssignment {
   profile: string;
@@ -128,6 +128,8 @@ export class LobbyHost {
   private listeners = new Set<() => void>();
   private readonly now: () => number;
   private seedCounter = 0;
+  /** Last visual (presentation seq) sent to each participant. */
+  private readonly visualSent = new Map<string, number>();
   private nextOrder = 0;
   private banned = { identities: new Set<string>(), tokenHashes: new Set<string>() };
   private failures: { remote: string; at: number }[] = [];
@@ -725,7 +727,14 @@ export class LobbyHost {
   private sendGame(p: Participant, turnElapsedMs: number, reason?: string): void {
     const s = this.session;
     if (!s || !this.gameId || !p.transport?.open || !this.content) return;
-    this.send(p, { type: "game", gameId: this.gameId, contentHash: this.content.hash, gamemode: this.settings.gamemode, startingBoard: this.settings.startingBoard, seq: this.seq, state: pack(viewFor(s, this.seatsOf(p.id))), turnElapsedMs: Math.max(0, Math.round(turnElapsedMs)), ...(reason ? { reason } : {}) });
+    // Visuals of the game since this participant's last update, only those they may see.
+    const seats = this.seatsOf(p.id);
+    const from = this.visualSent.get(p.id) ?? 0;
+    const fresh = s.presentationLog.filter((x) => x.kind === "visual" && (x.seq ?? 0) > from);
+    this.visualSent.set(p.id, s.presentationSeq);
+    const viewers = seats.length ? seats : [null];
+    const visuals = fresh.filter((x) => viewers.some((v) => visualVisibleTo(s, x.data, v))).slice(-12);
+    this.send(p, { type: "game", gameId: this.gameId, contentHash: this.content.hash, gamemode: this.settings.gamemode, startingBoard: this.settings.startingBoard, seq: this.seq, state: pack(viewFor(s, seats)), turnElapsedMs: Math.max(0, Math.round(turnElapsedMs)), ...(reason ? { reason } : {}), ...(visuals.length && !reason ? { visuals } : {}) });
   }
 
   private tickTimers(): void {

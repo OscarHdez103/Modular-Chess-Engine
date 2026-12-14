@@ -7,6 +7,24 @@ import type { ContentExtensions, PrimitiveSchema } from "../content/extensions.j
 import { T } from "../expressions/types.js";
 import { expandSymmetry, type Symmetry } from "../board/orientation.js";
 
+/**
+ * How a move or ability is chosen on the board (secondary clicks, clicking the piece itself). The
+ * resulting action is an ordinary legal action: engines and online games see no difference.
+ */
+export const INTERACTION_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  description: "How players choose this on the board: an ordinary click (primary, default), a right-click / long-press on the target (secondary — e.g. shooting instead of capturing by moving), or a right-click / long-press on the piece itself (self). Touch screens also get a button.",
+  required: ["input"],
+  properties: {
+    input: { enum: ["primary", "secondary", "self"], default: "secondary", description: "primary: ordinary click or drag; secondary: right-click or long-press on the target; self: right-click or long-press on the piece itself." },
+    label: { type: "string", description: "Short name shown in hints and choices (e.g. \"Shoot\")." },
+    hint: { type: "string", description: "Hint shown while the piece is selected (default: how to use it)." },
+    icon: { type: "string", description: "Emoji or short symbol for hints and target markers." },
+  },
+  examples: [{ input: "secondary", label: "Shoot", icon: "🎯" }],
+};
+
 const vec = { type: "array", items: { type: "integer" }, minItems: 2, maxItems: 2 };
 const relation = { enum: ["friendly", "enemy", "neutral"] };
 
@@ -55,7 +73,8 @@ const common: Record<string, unknown> = {
   },
   threatens: { type: "boolean", default: true, description: "Whether this rule attacks the cells it reaches (pawn pushes do not)." },
   relocate: { type: "boolean", default: true, description: "false: the piece captures without moving (e.g. a sniper)." },
-  notation: { type: "string", description: 'Notation override for moves of this rule (e.g. "O-O").' },
+  notation: { type: "string", description: 'Notation override for moves of this rule (e.g. "O-O"); {piece}, {from} and {to} are filled in (e.g. "{piece}*{to}").' },
+  interaction: INTERACTION_SCHEMA,
   animation: {
     type: "object",
     additionalProperties: false,

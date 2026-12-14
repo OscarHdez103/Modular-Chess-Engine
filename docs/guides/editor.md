@@ -162,6 +162,11 @@ it is fixed.
   your packs.
 * Deleting warns when other definitions use the definition.
 * Changes are saved to `content/custom/<pack>/` (desktop) or the browser's storage (web).
+* **Everything is visual:** values the schema leaves open — patches such as `modifyMovement.set`
+  (every field of every movement type can be added, plus custom keys), `let` bindings, variable
+  declarations, objects and lists inside expressions, parameter defaults — have editors with a kind
+  chooser (text, number, yes/no, nothing, list, object, computed); *JSON* is still one choice away.
+  A list parameter can be separate items or one list expression (e.g. a filter).
 * **Validation happens all the time:** while you type (problems panel, half a second after you
   stop), before saving, before a test game starts (a gamemode with errors is not started), when
   importing a pack archive and before an online game is sent to guests.

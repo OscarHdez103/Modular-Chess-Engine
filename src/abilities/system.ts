@@ -185,6 +185,12 @@ export class AbilitySystem implements AbilityProvider {
     const key = this.usesKey(action.ability!, player, source);
     const prev = host.state.abilityUses[key];
     host.writer.set(host.state.abilityUses, key, { uses: (prev?.uses ?? 0) + 1, lastTurn: host.state.players[player]?.turnsTaken ?? 0 });
+    // The ability's visual, on its piece (or its first cell target), before its actions change the board.
+    if (def.visual !== undefined && !host.writer.inSimulation && host.presentation) {
+      const spec = (typeof def.visual === "string" ? host.world.snapshot.definitions[def.visual] : def.visual) as Record<string, unknown> | undefined;
+      const cell = source ? host.state.pieces[source]?.cell : (Object.values(action.targets ?? {}).find((v) => isRef(v, "cell")) as { id: string } | undefined)?.id;
+      if (spec) host.presentation.push({ kind: "visual", data: { style: "highlight", ...spec, cells: cell ? [cell] : [], pieces: source ? [source] : [] } });
+    }
     this.executor.execute(host, def.actions, base);
     if (host.bus.hasListeners("ability.activated", "after", host.writer.inSimulation)) host.emit("ability.activated", "after", { ability: action.ability, actingPlayer: makeRef("player", player) });
     if (host.bus.hasListeners("ability.completed", "after", host.writer.inSimulation)) host.emit("ability.completed", "after", { ability: action.ability, actingPlayer: makeRef("player", player) });

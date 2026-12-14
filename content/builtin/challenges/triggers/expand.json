@@ -7,43 +7,70 @@
   "every": 8,
   "actions": [
     {
-      "type": "addCell",
-      "onFailure": "skip",
-      "cell": {
-        "op": "choice",
-        "values": {
-          "op": "filter",
-          "list": [
-            "a1",
-            "a2",
-            "a3",
-            "a4",
-            "a5",
-            "a6",
-            "a7",
-            "a8",
-            "j1",
-            "j2",
-            "j3",
-            "j4",
-            "j5",
-            "j6",
-            "j7",
-            "j8"
-          ],
-          "as": "c",
-          "where": {
-            "op": "eq",
-            "args": [
-              {
-                "op": "cell",
-                "id": "$c"
-              },
-              null
-            ]
+      "type": "forEach",
+      "as": "c",
+      "list": [
+        {
+          "op": "choice",
+          "values": {
+            "op": "filter",
+            "list": [
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6",
+              "a7",
+              "a8",
+              "j1",
+              "j2",
+              "j3",
+              "j4",
+              "j5",
+              "j6",
+              "j7",
+              "j8"
+            ],
+            "as": "c",
+            "where": {
+              "op": "eq",
+              "args": [
+                {
+                  "op": "cell",
+                  "id": "$c"
+                },
+                null
+              ]
+            }
           }
         }
-      }
+      ],
+      "actions": [
+        {
+          "type": "addCell",
+          "cell": "$c",
+          "onFailure": "skip"
+        },
+        {
+          "type": "showVisual",
+          "visual": "challenges:visual/appear",
+          "at": {
+            "op": "cell",
+            "id": "$c"
+          }
+        },
+        {
+          "type": "showVisual",
+          "style": "ripple",
+          "at": {
+            "op": "cell",
+            "id": "$c"
+          },
+          "color": "#66bb6a",
+          "delayMs": 200
+        }
+      ]
     }
   ],
   "author": "Modular Chess Platform",

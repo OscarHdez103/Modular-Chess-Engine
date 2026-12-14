@@ -11,9 +11,17 @@
         {
           "key": "rolled",
           "scope": "game",
+          "type": "list<string>",
+          "default": [],
+          "description": "Piece types rolled this turn (may repeat)."
+        },
+        {
+          "key": "rolledNames",
+          "scope": "game",
           "type": "string",
           "default": "",
-          "label": "Must move"
+          "label": "Rolled",
+          "description": "The roll, for display."
         }
       ]
     },
@@ -36,16 +44,17 @@
             {
               "op": "eq",
               "args": [
-                "$state.vars.rolled",
-                ""
+                {
+                  "op": "count",
+                  "list": "$state.vars.rolled"
+                },
+                0
               ]
             },
             {
-              "op": "eq",
-              "args": [
-                "$action.piece.type.id",
-                "$state.vars.rolled"
-              ]
+              "op": "contains",
+              "list": "$state.vars.rolled",
+              "value": "$action.piece.type.id"
             }
           ]
         }

@@ -26,6 +26,7 @@ import type { OperatorSpec } from "../../expressions/registry.js";
 import { ExpressionEditor, visibleBindings } from "./ExpressionEditor.js";
 import { TypePicker, findUsages, type TypeOption } from "./TypePicker.js";
 import { describeAction, describeDefinition, type BindingInfo } from "./logic.js";
+import { FreeValue } from "./FreeValue.js";
 
 type Schema = Record<string, unknown> & {
   type?: string | string[];
@@ -157,8 +158,8 @@ export function ObjectFields({ schema, value, onChange, ctx, skip = [], depth = 
         </FieldRow>
       ))}
       {unknown.map((k) => (
-        <FieldRow key={k} name={k} schema={{ description: "Not part of this definition kind's schema: kept unchanged (edit it in JSON)." }} ctx={ctx} pointer={childPointer(ctx, k)} unknown>
-          <JsonField value={value[k]!} onChange={(v) => set(k, v)} ctx={ctx} />
+        <FieldRow key={k} name={k} schema={{ description: "Not part of this definition kind's schema: kept as it is." }} ctx={ctx} pointer={childPointer(ctx, k)} unknown onRemove={ctx.readOnly ? undefined : () => set(k, undefined)}>
+          <FreeValue value={value[k]} onChange={(v) => set(k, v)} ctx={{ ...ctx, pointer: childPointer(ctx, k) }} expressions={false} label={k} />
         </FieldRow>
       ))}
       {addable.length > 0 && !ctx.readOnly && <AddField options={addable.map((k) => ({ key: k, schema: props[k]! }))} onAdd={(k) => set(k, initialValue(props[k]!))} />}
@@ -238,6 +239,10 @@ export function Field({ schema, name, value, onChange, ctx: outer, depth = 0 }: 
   if (name === "file" && ctx.ws && ctx.packId && ctx.file?.includes("asset")) return <AssetFileField value={typeof value === "string" ? value : ""} onChange={onChange} ctx={ctx} />;
   if (schema["x-icon"] || name === "icon") return <IconPicker value={typeof value === "string" ? value : ""} onChange={(v) => onChange(v || undefined)} ctx={ctx} />;
   if (schema["x-primitive"]) return <PrimitiveField category={String(schema["x-primitive"])} value={value} onChange={onChange} ctx={ctx} depth={depth} />;
+  if (schema["x-condition-body"]) return <ConditionBuilder value={value} onChange={onChange} ctx={{ ...ctx, context: ctx.context ?? "condition" }} />;
+  if (schema["x-patch-of"]) return <PatchField category={String(schema["x-patch-of"])} value={isObj(value) ? value : {}} onChange={onChange} ctx={ctx} depth={depth} />;
+  if (schema["x-primitive-inline"]) return <InlinePrimitiveRef category={String(schema["x-primitive-inline"])} value={value} onChange={onChange} ctx={ctx} depth={depth} />;
+  if (Array.isArray(schema.items) && typeOf(schema) === "array") return <TupleField items={schema.items as Schema[]} value={Array.isArray(value) ? value : []} onChange={onChange} ctx={ctx} name={name} depth={depth} />;
   if (schema["x-expression-body"]) return <ExpressionEditor value={value} onChange={onChange} ctx={ctx} type="any" label={name} />;
   if (schema["x-expression"] !== undefined && Array.isArray(schema["x-literals"]) && schema["x-literal-choice"])
     return <LiteralOrExpression literals={schema["x-literals"] as string[]} value={value} onChange={onChange} ctx={ctx} type={String(schema["x-expression"] || "any")} name={name} />;
@@ -275,12 +280,13 @@ export function Field({ schema, name, value, onChange, ctx: outer, depth = 0 }: 
   if (t === "number" || t === "integer")
     return <NumberInput value={typeof value === "number" ? value : undefined} integer={t === "integer"} min={schema.minimum} max={schema.maximum} readOnly={ro} onChange={onChange} />;
   if (t === "string") {
-    if (/colou?r|fill|outline|detail|tint/i.test(name) || schema.format === "color") return <ColorField value={typeof value === "string" ? value : ""} onChange={onChange} readOnly={ro} />;
+    if (/colou?r|fill|outline|detail|tint/i.test(name) || schema.format === "color" || schema["x-color"]) return <ColorField value={typeof value === "string" ? value : ""} onChange={onChange} readOnly={ro} />;
     if (name === "description" || name === "comment" || (typeof value === "string" && value.length > 70))
       return <textarea rows={Math.min(8, Math.max(2, String(value ?? "").length / 60 + 1))} readOnly={ro} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />;
     return <input type="text" readOnly={ro} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />;
   }
   if (t === "array" && schema.items) return <ArrayField items={schema.items} name={name} value={Array.isArray(value) ? (value as JsonValue[]) : []} onChange={onChange} ctx={ctx} depth={depth} />;
+  if (t === "null") return <span className="muted small">none</span>;
   if (t === "object" && isRecord(schema)) return <RecordField valueSchema={recordValueSchema(schema)} value={isObj(value) ? value : {}} onChange={onChange} ctx={ctx} depth={depth} />;
   if (t === "object" && schema.properties) {
     return (
@@ -289,7 +295,68 @@ export function Field({ schema, name, value, onChange, ctx: outer, depth = 0 }: 
       </div>
     );
   }
-  return <JsonField value={(value ?? null) as JsonValue} onChange={onChange} ctx={ctx} />;
+  // Open-ended values (any JSON): built visually, with raw JSON one choice away.
+  return <FreeValue value={value} onChange={onChange} ctx={ctx} expressions={!!schema["x-free-expressions"]} label={name} depth={depth} />;
+}
+
+/** Fixed-length lists such as coordinates [x, y]. */
+function TupleField({ items, value, onChange, ctx, name, depth }: { items: Schema[]; value: unknown[]; onChange(v: JsonValue[]): void; ctx: FormContext; name: string; depth: number }) {
+  return (
+    <span className="ed-tuple">
+      {items.map((it, i) => (
+        <Field key={i} schema={it} name={`${name} ${i + 1}`} value={value[i]} onChange={(v) => onChange(items.map((_, j) => (j === i ? (v ?? null) : ((value[j] ?? initialValue(items[j]!)) as JsonValue))))} ctx={ctx} depth={depth + 1} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A patch of another primitive (modifyMovement / amend `set`): the fields of every type of that
+ * category can be added; keys outside them are kept and edited as free values.
+ */
+function PatchField({ category, value, onChange, ctx, depth }: { category: string; value: JsonObject; onChange(v: JsonValue): void; ctx: FormContext; depth: number }) {
+  const schema = useMemo(() => patchSchema(ctx.ext, category), [ctx.ext, category]);
+  const [custom, setCustom] = useState("");
+  return (
+    <div className={`ed-object depth-${Math.min(depth, 3)}`} data-testid={`patch-${category}`}>
+      <ObjectFields schema={schema} value={value} onChange={onChange} ctx={ctx} depth={depth} />
+      {!ctx.readOnly && (
+        <span className="ed-patch-custom">
+          <input type="text" className="mono" placeholder="custom key" value={custom} aria-label="Custom key" onChange={(e) => setCustom(e.target.value)} />
+          <button className="btn-ghost btn-sm" disabled={!custom.trim() || custom in value} onClick={() => { onChange({ ...value, [custom.trim()]: "" }); setCustom(""); }}>＋ Add key</button>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Every property of every primitive of a category (patches may set any of them). */
+export function patchSchema(ext: ContentExtensions, category: string): Schema {
+  const props: Record<string, Schema> = {};
+  const owners: Record<string, string[]> = {};
+  for (const p of ext.primitiveTypes(category)) {
+    for (const [k, v] of Object.entries(((p.schema as Schema).properties ?? {}) as Record<string, Schema>)) {
+      if (k === "type" || k === "id" || k === "key") continue;
+      (owners[k] ??= []).push(p.type);
+      props[k] ??= v;
+    }
+  }
+  for (const [k, v] of Object.entries(props)) props[k] = { ...v, description: `${String(v.description ?? "")}${v.description ? " " : ""}(${category === "rule" ? "entries" : "rules"}: ${owners[k]!.slice(0, 6).join(", ")}${owners[k]!.length > 6 ? ", …" : ""})` };
+  return { type: "object", properties: props };
+}
+
+/** A named reference or an inline primitive (e.g. a region inside a region union). */
+function InlinePrimitiveRef({ category, value, onChange, ctx, depth }: { category: string; value: unknown; onChange(v: JsonValue | undefined): void; ctx: FormContext; depth: number }) {
+  const inline = isObj(value);
+  return (
+    <div className="ed-union">
+      <select className="ed-shape" disabled={ctx.readOnly} value={inline ? "inline" : "name"} aria-label={`${category} shape`} onChange={(e) => onChange(e.target.value === "inline" ? { type: ctx.ext.primitiveTypes(category)[0]?.type ?? "cells" } : "")}>
+        <option value="name">by name</option>
+        <option value="inline">defined here</option>
+      </select>
+      {inline ? <PrimitiveField category={category} value={value} onChange={onChange} ctx={ctx} depth={depth + 1} /> : <input type="text" readOnly={ctx.readOnly} value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value)} aria-label={`${category} name`} />}
+    </div>
+  );
 }
 
 /** A choice among named values, or "Computed" for an expression (e.g. a capture's reserveAs). */

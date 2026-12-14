@@ -3,6 +3,10 @@
 A data-driven chess engine, variant system and gamemode editor. Standard chess and every variant
 are described by JSON content interpreted by generic primitives.
 
+Content packs can also show **visuals** (particles, pop-ups, projectiles, coin flips), play
+in **fog of war**, and offer **right-click / long-press interactions** on pieces and squares
+(`docs/guides/visuals-and-interactions.md`).
+
 **Current state: Phases 1–6 and 7A complete** (Phase 7B planned). Standard Chess, King Capture,
 Chess960, Crazyhouse, Loop Crazyhouse, Cannons & Horses, a reserves/abilities demo and 27
 challenge-inspired variants (*Challenges* category: four-player chess, fog of war, portals, horde,

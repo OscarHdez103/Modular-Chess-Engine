@@ -21,7 +21,7 @@ import { stepCell } from "../state/queries.js";
 import { occupantRelation, type OccupantRelation } from "../state/relations.js";
 import type { CellId, GameState, PieceInstance } from "../state/types.js";
 import type { GameWorld } from "../state/world.js";
-import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate, MoveChoiceSpec, PassThrough, ReserveAs } from "./types.js";
+import type { CaptureOutcome, CaptureRule, CompiledRule, GenerationMode, MoveCandidate, MoveChoiceSpec, PassThrough, ReserveAs, MoveInteraction } from "./types.js";
 
 export type CellStatusView = "nonexistent" | "blocked" | "inaccessible" | "empty" | "occupied";
 
@@ -119,6 +119,7 @@ export function compileRule(r: Record<string, unknown>, index: number, source: s
     when: r.when === undefined ? undefined : expand(r.when),
     enabledWhen: r.enabledWhen === undefined ? undefined : expand(r.enabledWhen),
     tags: (r.tags as string[] | undefined) ?? [],
+    ...(r.interaction && typeof r.interaction === "object" ? { interaction: r.interaction as MoveInteraction } : {}),
     consumesTurn: r.consumesTurn !== false,
     mandatory: r.mandatory === true,
     choices: Array.isArray(r.choices) && r.choices.length ? (r.choices as MoveChoiceSpec[]) : null,
@@ -348,6 +349,7 @@ export class MovementGenerator {
           mandatory: rule.mandatory,
           choices: rule.choices,
           notation: rule.notation,
+          ...(rule.interaction ? { interaction: rule.interaction } : {}),
           onExecute: rule.onExecute,
           relocate: c.relocate ?? rule.relocate,
           captureOutcome: rule.capture.target === "none" ? "remove" : rule.capture.outcome,

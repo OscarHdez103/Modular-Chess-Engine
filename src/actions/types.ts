@@ -67,8 +67,11 @@ export interface EngineApi {
   request(req: EngineRequest): string;
 }
 export interface PresentationItem {
-  kind: "message" | "notification" | "sound" | "animation" | "highlight" | "effectIndicator";
+  kind: "message" | "notification" | "sound" | "animation" | "highlight" | "effectIndicator" | "visual";
   data: Record<string, unknown>;
+  /** Set by the session: the ply it belongs to and a running number (for replays and online guests). */
+  ply?: number;
+  seq?: number;
 }
 export interface PresentationApi {
   push(item: PresentationItem): void;

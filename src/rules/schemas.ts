@@ -2,6 +2,7 @@
  * Ruleset entry primitives (spec §20). Each entry has a `key` (override identity) and a `type`.
  */
 import { TAG_MATCH_SCHEMA } from "../core/tags.js";
+import { VariableDeclaration } from "../content/schema/variable-decl.js";
 import type { ContentExtensions, PrimitiveSchema } from "../content/extensions.js";
 
 const selector = {
@@ -38,7 +39,7 @@ export const RULE_ENTRIES: PrimitiveSchema[] = [
     pieces: selector,
     rules: { type: "array", items: { type: "string" }, description: "Rule ids to patch (default all)." },
     ruleTags: { type: "array", items: { type: "string" } },
-    set: { type: "object", description: "Properties merged into each matched rule." },
+    set: { type: "object", "x-patch-of": "movement", description: "Properties merged into each matched rule (objects such as capture are merged one level deep, so { capture: { outcome: \"reserve\" } } keeps each rule's capture target)." },
     unset: { type: "array", items: { type: "string" } },
   }, ["pieces"]),
   entry("transformation", "Transforms a piece after it moves when a condition holds (promotion). Choices are expanded into separate legal actions.", {
@@ -84,9 +85,18 @@ export const RULE_ENTRIES: PrimitiveSchema[] = [
     rulesets: { type: "array", items: { type: "string", "x-ref": { kind: "ruleset" } }, description: "Amend every entry defined in these rulesets." },
     triggers: { type: "array", items: { type: "string", "x-ref": { kind: "trigger" } }, description: "Triggers that also need `when` to hold before they fire (checked with the trigger's own bindings)." },
     when: cond("The amended entries only apply while this holds. Bindings: $player (the player to act)."),
-    set: { type: "object", description: "Properties merged into each amended entry (its key and type stay)." },
+    set: { type: "object", "x-patch-of": "rule", description: "Properties merged into each amended entry (its key and type stay)." },
   }),
-  entry("variables", "Declares variables used by the ruleset.", { variables: { type: "array", items: { type: "object" } } }, ["variables"]),
+  entry("visibility", "Fog of war: each player sees only some cells; other players' pieces elsewhere are hidden from them (in their view, online and in saves of their view). What a player sees comes only from their own pieces, so it never reveals more than they may know.", {
+    sight: { "x-expression": "string", "x-literals": ["moves", "distance"], "x-literal-choice": true, "x-context": "condition", default: "moves", description: 'What a piece sees: "moves" — the cells it could move to or capture on (a rook sees along open lines up to the first piece, a pawn its pushes and both capture cells), respecting the piece\'s own movement rules, the board and obstructions; "distance" — every cell within `distance` of it. Or computed, e.g. "$params.fogSight".' },
+    distance: { "x-expression": "integer", "x-context": "condition", default: 2, description: "For sight \"distance\": how far (in king steps) a piece sees." },
+    overlay: { "x-expression": "boolean", "x-context": "condition", default: true, description: "Draw fog over the cells a player cannot see (otherwise only the pieces there are hidden)." },
+    color: { type: "string", "x-color": true, description: "Fog colour (default a grey-blue)." },
+    opacity: { type: "number", minimum: 0.2, maximum: 1, description: "Fog opacity (default 0.82)." },
+    texture: { type: "string", "x-ref": { kind: "asset" }, description: "A picture drawn as the fog (default generated clouds)." },
+    players: { type: "array", items: { type: "string" }, description: "Players who play in the fog (default all)." },
+  }),
+  entry("variables", "Declares variables used by the ruleset.", { variables: { type: "array", items: VariableDeclaration as unknown as Record<string, unknown> } }, ["variables"]),
 ];
 
 export function registerRuleEntries(ext: ContentExtensions): void {

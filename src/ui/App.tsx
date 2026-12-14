@@ -312,7 +312,7 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [screen, library]);
 
   /** Shared by new, loaded and test games: controller, bots, analysis, autosave. */
-  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string; reviewOnly?: boolean; tags?: string[] }) => {
+  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string; reviewOnly?: boolean; tags?: string[]; seed?: string }) => {
     const reg = o.registry;
     const resources = { threads: settings.engineThreads, hashMb: settings.engineMemoryMb };
     const seats = createSeats(reg, session, o.controllers, platform, resources, o.config?.openingBook);
@@ -334,7 +334,8 @@ export function App({ platform }: { platform: PlatformServices }) {
     analysisArgs.set(controller, { reg, session, books: applicableBooks(reg, session, o.config?.openingBook), ...(o.replay ? { replay: o.replay } : {}), wanted: settings.engineAnalysis || hasEngineRules(session), engineRules: hasEngineRules(session) });
     attachAnalysisTo(controller, settings.analysisEngine);
     replayRef.current = o.replay;
-    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly, counted: !!session.state.result, ...(o.tags ? { tags: o.tags } : {}) };
+    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.seed ?? o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly, counted: !!session.state.result, ...(o.tags ? { tags: o.tags } : {}) };
+    seedRef.current = gameRef.current.seed;
     setNotices(o.notice ? [o.notice] : []);
     if (o.config) setConfig(o.config);
     setCtl(controller);
@@ -396,7 +397,7 @@ export function App({ platform }: { platform: PlatformServices }) {
       const view = !!g.meta.tags?.includes("view");
       const online = !!g.meta.tags?.includes("online");
       const note = view ? "Your view of an online game with hidden information: review only." : online && !r.session.state.result ? "This online game continues here as a local game." : undefined;
-      openGame(r.session, { registry: reg0, controllers, replay: r.replay, initial: g.initial, save: { id, createdAt: g.meta.createdAt, kind: fresh ? "autosave" : (g.meta.kind ?? "autosave") }, autosave: true, history: r.history, annotations: g.annotations, reviewOnly: view, ...(online ? { tags: g.meta.tags } : {}), notice: problems ?? note ?? `Loaded “${g.meta.name}”${r.session.state.result ? " (finished: review mode)" : ""}` });
+      openGame(r.session, { seed: g.setup.seed, registry: reg0, controllers, replay: r.replay, initial: g.initial, save: { id, createdAt: g.meta.createdAt, kind: fresh ? "autosave" : (g.meta.kind ?? "autosave") }, autosave: true, history: r.history, annotations: g.annotations, reviewOnly: view, ...(online ? { tags: g.meta.tags } : {}), notice: problems ?? note ?? `Loaded “${g.meta.name}”${r.session.state.result ? " (finished: review mode)" : ""}` });
     } catch (e) {
       setError(`Could not open the saved game: ${(e as Error).message}`);
     }
@@ -432,7 +433,10 @@ export function App({ platform }: { platform: PlatformServices }) {
         controllers: c.controllers ?? {},
         replay: replayRef.current!,
         initial: initialState,
-        config: { ...c, seed },
+        // The configured seed stays as configured (empty = a new random seed for every game,
+        // rematches included); the seed this game actually uses is recorded separately.
+        config: c,
+        seed,
         save: { id: newSaveId(), createdAt: Date.now(), kind: "autosave" },
         autosave: !sandbox,
       });
@@ -677,6 +681,7 @@ export function App({ platform }: { platform: PlatformServices }) {
                 ? () => { ctl.setBotsPaused(true); start(testing ? config : rematchConfig(config, registry), testing ?? undefined); }
                 : null
           }
+          seed={isNetGame ? undefined : seedRef.current}
           rematchLabel={isNetGame ? (peer?.host?.view().settings.shuffleEachGame ? "Rematch (random seats)" : "Rematch (swap seats)") : config?.randomSides ? "Rematch (random sides)" : "Rematch"}
           rematchAnytime={isNetGame && !!peer?.host}
           onNewGame={isNetGame || testing ? null : () => { ctl.setBotsPaused(true); setScreen("setup"); }}

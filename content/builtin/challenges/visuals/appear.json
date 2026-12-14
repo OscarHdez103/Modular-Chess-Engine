@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:visual/appear",
+  "name": "Cell appears",
+  "description": "A cell growing into place.",
+  "style": "highlight",
+  "animation": "appear",
+  "color": "#66bb6a",
+  "durationMs": 1100,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

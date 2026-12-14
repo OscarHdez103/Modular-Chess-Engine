@@ -69,6 +69,11 @@
               "key": "launches",
               "operation": "subtract",
               "value": 1
+            },
+            {
+              "type": "showVisual",
+              "visual": "challenges:visual/puff",
+              "at": "$origin"
             }
           ]
         }

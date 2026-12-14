@@ -63,7 +63,7 @@ export interface EvalApi {
 
 export interface OperatorSpec {
   op: string;
-  category: "literal" | "math" | "logic" | "compare" | "collection" | "random" | "state" | "board" | "meta";
+  category: "literal" | "math" | "logic" | "compare" | "collection" | "random" | "state" | "board" | "meta" | "text";
   description: string;
   purity: Purity;
   params: Record<string, ParamSpec>;

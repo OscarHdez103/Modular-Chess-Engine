@@ -21,6 +21,7 @@ export const KINDS: Record<string, { one: string; many: string; icon: string }> 
   theme: { one: "Theme", many: "Themes", icon: "🎨" },
   asset: { one: "Asset", many: "Assets", icon: "🖼" },
   glyph: { one: "Piece shape", many: "Piece shapes", icon: "♞" },
+  visual: { one: "Visual", many: "Visuals", icon: "✨" },
   tag_group: { one: "Tag group", many: "Tag groups", icon: "🏷" },
   opening_book: { one: "Opening book", many: "Opening books", icon: "📖" },
 };

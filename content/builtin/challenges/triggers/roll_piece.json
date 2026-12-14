@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:trigger/roll_piece",
   "name": "Roll for a piece type",
-  "description": "At the start of each turn one piece type that can move is chosen at random; only pieces of that type may move.",
+  "description": "At the start of each turn the dice pick `rolls` piece types among those that can move (repeats possible); only pieces of a rolled type may move.",
   "event": "turn.started",
   "includeSimulated": true,
   "actions": [
@@ -11,7 +11,10 @@
       "scope": "game",
       "key": "rolled",
       "operation": "set",
-      "value": ""
+      "value": {
+        "op": "literal",
+        "value": []
+      }
     },
     {
       "type": "modifyVariable",
@@ -46,13 +49,63 @@
               0
             ]
           },
-          "then": "",
+          "then": {
+            "op": "literal",
+            "value": []
+          },
           "else": {
-            "op": "choice",
-            "values": "$types"
+            "op": "map",
+            "list": {
+              "op": "range",
+              "to": {
+                "op": "max",
+                "args": [
+                  1,
+                  {
+                    "op": "min",
+                    "args": [
+                      3,
+                      "$params.rolls"
+                    ]
+                  }
+                ]
+              }
+            },
+            "as": "i",
+            "value": {
+              "op": "choice",
+              "values": "$types"
+            }
           }
         }
       }
+    },
+    {
+      "type": "modifyVariable",
+      "scope": "game",
+      "key": "rolledNames",
+      "operation": "set",
+      "value": {
+        "op": "describe",
+        "value": "$state.vars.rolled"
+      }
+    },
+    {
+      "type": "showVisual",
+      "style": "popup",
+      "title": "🎲 Roll",
+      "text": {
+        "op": "format",
+        "text": "{player} must move: {roll}",
+        "values": {
+          "player": "$player",
+          "roll": "$state.vars.rolled"
+        }
+      },
+      "position": "top",
+      "durationMs": 1600,
+      "color": "#ff7043",
+      "players": "$player"
     }
   ],
   "author": "Modular Chess Platform",

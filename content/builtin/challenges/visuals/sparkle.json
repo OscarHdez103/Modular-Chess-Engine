@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:visual/sparkle",
+  "name": "Sparkle",
+  "description": "Golden stars.",
+  "style": "burst",
+  "shape": "star",
+  "colors": [
+    "#ffd54f",
+    "#ffb300",
+    "#fff8e1"
+  ],
+  "count": 16,
+  "spread": 0.9,
+  "durationMs": 1000,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

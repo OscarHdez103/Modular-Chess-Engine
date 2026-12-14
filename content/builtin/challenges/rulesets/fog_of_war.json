@@ -2,15 +2,14 @@
   "schemaVersion": 1,
   "id": "challenges:ruleset/fog_of_war",
   "name": "Fog of war",
-  "description": "Visibility effects hide distant enemy pieces.",
+  "description": "Visibility from each player's pieces.",
   "rules": [
     {
       "key": "fog",
-      "type": "triggers",
-      "triggers": [
-        "challenges:trigger/fog_start",
-        "challenges:trigger/fog_new"
-      ]
+      "type": "visibility",
+      "sight": "$params.fogSight",
+      "distance": "$params.fogDistance",
+      "overlay": "$params.fogOverlay"
     }
   ],
   "author": "Modular Chess Platform",

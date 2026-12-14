@@ -32,10 +32,28 @@
           "tags": [
             "snipe"
           ],
-          "notation": "B*",
+          "notation": "{piece}*{to}",
           "animation": {
             "style": "none"
-          }
+          },
+          "interaction": {
+            "input": "secondary",
+            "label": "Shoot",
+            "icon": "🎯"
+          },
+          "onExecute": [
+            {
+              "type": "showVisual",
+              "visual": "challenges:visual/shot",
+              "from": "$origin",
+              "to": "$destination"
+            },
+            {
+              "type": "showVisual",
+              "visual": "challenges:visual/impact",
+              "at": "$destination"
+            }
+          ]
         }
       ]
     }

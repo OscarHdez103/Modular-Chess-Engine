@@ -17,6 +17,7 @@ export const FIELD_CATALOG: Record<string, Record<string, FieldInfo>> = {
   piece: {
     id: { type: T.string, description: "Unique runtime identifier of the piece instance." },
     type: { type: T.pieceType, description: "The piece's current type definition." },
+    startCell: { type: T.nullable(T.cell), description: "The cell the piece was first placed on (its home), or null (dropped from a reserve, or created off the board)." },
     originalType: { type: T.pieceType, description: "The type the piece entered the game with, before any promotion or transformation (= type when it never changed)." },
     previousType: { type: T.nullable(T.pieceType), description: "The type before the most recent transformation; null if the piece never changed type." },
     transformed: { type: T.boolean, description: "True when the current type differs from originalType (e.g. a promoted pawn)." },

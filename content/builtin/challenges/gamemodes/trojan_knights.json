@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "challenges:gamemode/trojan_knights",
   "name": "Trojan knights",
-  "description": "Capturing a knight is risky: up to two pawns of the knight's owner jump out onto the empty cells around it.",
+  "description": "Knights are Trojan horses. Right-click (or long-press) one of your knights to open it once per game: two of your pawns step out next to it (that is your move). Capturing a knight is risky too: up to two pawns of its owner jump out.",
   "extends": "standard:gamemode/classic",
   "icon": "🐴",
   "rulesets": [
@@ -17,5 +17,16 @@
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
+  ],
+  "control": "challenges:control/moves_and_abilities",
+  "abilityGrants": [
+    {
+      "ability": "challenges:ability/open_horse",
+      "pieces": {
+        "types": [
+          "standard:piece/knight"
+        ]
+      }
+    }
   ]
 }

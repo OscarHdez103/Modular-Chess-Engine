@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:visual/puff",
+  "name": "Puff",
+  "description": "A grey puff of smoke.",
+  "style": "burst",
+  "colors": [
+    "#9e9e9e",
+    "#cfd8dc",
+    "#eceff1"
+  ],
+  "count": 12,
+  "spread": 0.6,
+  "durationMs": 700,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

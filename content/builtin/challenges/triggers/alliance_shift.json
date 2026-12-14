@@ -41,7 +41,9 @@
           "value": false
         },
         {
-          "type": "showMessage",
+          "type": "showVisual",
+          "visual": "challenges:visual/event",
+          "title": "Alliances",
           "text": "Alliances broken!"
         }
       ],
@@ -68,7 +70,9 @@
           "value": true
         },
         {
-          "type": "showMessage",
+          "type": "showVisual",
+          "visual": "challenges:visual/event",
+          "title": "Alliances",
           "text": "Red & Yellow and Blue & Green are allies!"
         }
       ]

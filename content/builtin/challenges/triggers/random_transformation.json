@@ -25,34 +25,58 @@
           "weight": 1,
           "actions": [
             {
-              "type": "transformPiece",
-              "piece": "$movingPiece",
-              "preserveState": true,
-              "to": {
-                "op": "choice",
-                "values": {
-                  "op": "filter",
-                  "list": [
-                    "standard:piece/knight",
-                    "standard:piece/bishop",
-                    "standard:piece/rook",
-                    "standard:piece/queen"
-                  ],
-                  "as": "t",
-                  "where": {
-                    "op": "neq",
-                    "args": [
-                      "$t",
-                      "$movingPiece.type.id"
-                    ]
+              "type": "forEach",
+              "as": "t",
+              "list": [
+                {
+                  "op": "choice",
+                  "values": {
+                    "op": "filter",
+                    "list": [
+                      "standard:piece/knight",
+                      "standard:piece/bishop",
+                      "standard:piece/rook",
+                      "standard:piece/queen"
+                    ],
+                    "as": "t",
+                    "where": {
+                      "op": "neq",
+                      "args": [
+                        "$t",
+                        "$movingPiece.type.id"
+                      ]
+                    }
                   }
                 }
-              }
-            },
-            {
-              "type": "showMessage",
-              "text": "Transformed!",
-              "cell": "$to"
+              ],
+              "actions": [
+                {
+                  "type": "showVisual",
+                  "style": "text",
+                  "text": {
+                    "op": "format",
+                    "text": "→ {t}",
+                    "values": {
+                      "t": "$t"
+                    }
+                  },
+                  "at": "$movingPiece",
+                  "color": "#ce93d8",
+                  "durationMs": 1300
+                },
+                {
+                  "type": "showVisual",
+                  "style": "ripple",
+                  "at": "$movingPiece",
+                  "color": "#ab47bc"
+                },
+                {
+                  "type": "transformPiece",
+                  "piece": "$movingPiece",
+                  "preserveState": true,
+                  "to": "$t"
+                }
+              ]
             }
           ]
         },

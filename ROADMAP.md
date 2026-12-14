@@ -142,6 +142,15 @@ vertical evaluation bar for the displayed position, move-quality icons on pieces
 the strongest compatible engine, Elo 0–3600 (native/estimated/maximum), asset files and a
 consistent `icon` property, Fairy-Stockfish partial compatibility with validation and fallback.
 
+- **Fixes after completion (2026-12-13):** visual editors for every open-ended value (no raw JSON
+  boxes), list parameters given as one expression shown and editable, configured vs runtime seeds
+  (new seed every game unless one is entered), visuals from content packs (particles, pop-ups,
+  projectiles, coin flips … with a `visual` definition kind and the showVisual action), fog of war
+  as a rule entry (sight by moves or distance, fog overlay), right-click / long-press board
+  interactions, corrected challenge rules (Fog of war, Horde, Progressive, Peaceful race, Dice
+  chess, Event chess, Trojan knights, Sniper bishops) and engine contempt against easy repetition
+  draws.
+
 **Exit criteria met:** §40 engine tests (`engines.test.ts`), human vs Stockfish, engine vs engine
 batch, second-best, equalizer and dynamic-Elo bots (`e2e/engines.spec.ts`, Electron incl.
 Fairy-Stockfish).

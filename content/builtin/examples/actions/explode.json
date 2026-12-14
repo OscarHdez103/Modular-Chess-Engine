@@ -16,6 +16,18 @@
   ],
   "actions": [
     {
+      "type": "showVisual",
+      "visual": "examples:visual/explosion",
+      "at": "$cell"
+    },
+    {
+      "type": "showVisual",
+      "style": "ripple",
+      "at": "$cell",
+      "color": "#ff7043",
+      "spread": 1.5
+    },
+    {
       "type": "forEach",
       "list": {
         "op": "filter",
@@ -61,9 +73,12 @@
       ]
     },
     {
-      "type": "showMessage",
+      "type": "showVisual",
+      "style": "text",
       "text": "Boom!",
-      "cell": "$cell"
+      "at": "$cell",
+      "color": "#ffca28",
+      "size": 1.2
     }
   ]
 }

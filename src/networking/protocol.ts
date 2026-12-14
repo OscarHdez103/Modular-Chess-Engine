@@ -172,7 +172,7 @@ export type HostMessage =
   | { type: "chat"; line: ChatLine }
   | { type: "content-begin"; hash: string; chunks: number; bytes: number }
   | { type: "content-chunk"; hash: string; i: number; data: string }
-  | { type: "game"; gameId: string; contentHash: string; gamemode: string; startingBoard: string; seq: number; state: string; turnElapsedMs: number; reason?: string }
+  | { type: "game"; gameId: string; contentHash: string; gamemode: string; startingBoard: string; seq: number; state: string; turnElapsedMs: number; reason?: string; visuals?: { kind: string; data: Record<string, unknown>; ply?: number; seq?: number }[] }
   | { type: "refused"; gameId: string; ply: number; error: string }
   | { type: "error"; message: string }
   | { type: "pong"; t: number }

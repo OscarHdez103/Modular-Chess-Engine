@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:visual/explosion",
+  "name": "Explosion",
+  "description": "A fiery burst of particles (used by the explosive captures example).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "example"
+  ],
+  "style": "burst",
+  "colors": [
+    "#ff6f00",
+    "#ffca28",
+    "#e53935",
+    "#fff3e0"
+  ],
+  "count": 30,
+  "spread": 1.6,
+  "size": 1.3,
+  "durationMs": 900,
+  "sound": "capture"
+}

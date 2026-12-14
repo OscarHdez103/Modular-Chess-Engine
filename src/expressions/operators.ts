@@ -4,7 +4,7 @@
  * evaluator, JSON schema export and editor pick it up automatically.
  */
 import { TAG_MATCH_SCHEMA, tagsMatch, type TagMatch } from "../core/tags.js";
-import type { EvalApi, OperatorRegistry, OperatorSpec } from "./registry.js";
+import type { EvalApi, ExpressionHost, OperatorRegistry, OperatorSpec } from "./registry.js";
 import { T, arithmeticResult, elementType, isComparable, isNumeric, normaliseType, typeToString, withoutNull, type ExprType } from "./types.js";
 import { isCoordinate, isRef, makeRef, refId, valuesEqual, type Ref } from "./values.js";
 
@@ -78,7 +78,7 @@ export const CORE_OPERATORS: OperatorSpec[] = [
     purity: "pure",
     params: {
       bindings: { kind: "literal", schema: { type: "object" }, required: true, description: "Name → expression." },
-      in: { kind: "literal", schema: {}, required: true, description: "Expression using the bindings as $name." },
+      in: { kind: "literal", schema: { "x-expression": "any" }, required: true, description: "Expression using the bindings as $name." },
     },
     result: () => ANY, // refined by the checker's special handling
     evaluate: (api) => {
@@ -118,7 +118,7 @@ export const CORE_OPERATORS: OperatorSpec[] = [
       key: { kind: "literal", schema: { type: "string" }, required: true, description: "Memo key, unique within the scope." },
       scope: { kind: "literal", schema: { type: "string", enum: ["game", "player", "piece", "turn"] }, description: "Memo scope.", default: "game" },
       target: { kind: "expr", type: ANY, description: "Player or piece the value belongs to (player/piece scopes)." },
-      value: { kind: "literal", schema: {}, required: true, description: "Expression evaluated once." },
+      value: { kind: "literal", schema: { "x-expression": "any" }, required: true, description: "Expression evaluated once." },
     },
     result: () => ANY,
     evaluate: (api) => {
@@ -657,7 +657,7 @@ export const CORE_OPERATORS: OperatorSpec[] = [
   },
   {
     op: "weightedChoice", category: "random", purity: "random", description: "Selects a value with probability proportional to its weight.",
-    params: { choices: { kind: "literal", schema: { type: "array", items: { type: "object", required: ["value", "weight"] } }, required: true, description: "[{ value, weight }] (both may be expressions)." } },
+    params: { choices: { kind: "literal", schema: { type: "array", items: { type: "object", required: ["value", "weight"], properties: { value: { "x-expression": "any", description: "The value (may be an expression)." }, weight: { "x-expression": "number", description: "Relative weight (may be an expression)." } } } }, required: true, description: "[{ value, weight }] (both may be expressions)." } },
     result: () => ANY,
     evaluate: (api) => {
       const raw = (api.literal("choices") ?? []) as { value: unknown; weight: unknown }[];
@@ -827,6 +827,7 @@ export const CORE_OPERATORS: OperatorSpec[] = [
     },
   },
   ...rotateAsOperators(),
+  ...textOperators(),
   {
     op: "distance", category: "board", purity: "pure", description: "Distance between two cells/coordinates (geometric, ignoring wrapping).",
     params: {
@@ -920,4 +921,85 @@ function rotateAsOperators(): OperatorSpec[] {
     ...(deprecated ? { deprecated: "rotateAs" } : {}),
   });
   return [make("rotateAs", "from", "to", false), make("turnLike", "like", "into", true)];
+}
+
+/**
+ * Human-readable text for any value: a piece is "White Queen", a cell "a4", a piece type
+ * "Knight", a player "White", lists are joined with commas.
+ */
+export function describeValue(host: ExpressionHost, v: unknown): string {
+  if (v === null || v === undefined) return "nothing";
+  if (Array.isArray(v)) return v.map((x) => describeValue(host, x)).join(", ");
+  if (isRef(v)) {
+    const r = v as Ref;
+    const f = (ref: Ref, field: string) => { try { return host.getField(ref, field); } catch { return null; } };
+    switch (r.ref) {
+      case "piece": {
+        const owner = f(r, "owner") as Ref | null;
+        const type = f(r, "type") as Ref | null;
+        return `${owner ? String(f(owner, "name") ?? owner.id) : ""} ${type ? String(f(type, "name") ?? type.id) : r.id}`.trim();
+      }
+      case "cell": return String(f(r, "id") ?? r.id);
+      case "player": case "pieceType": case "team": return String(f(r, "name") ?? r.id);
+      default: return String(f(r, "name") ?? r.id);
+    }
+  }
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (typeof v === "object") return JSON.stringify(v);
+  // A piece type written as its id ("standard:piece/knight") reads as its name.
+  if (typeof v === "string" && /^[\w-]+:piece\/[\w-]+$/.test(v)) {
+    try {
+      const n = host.getField(makeRef("pieceType", v), "name");
+      if (typeof n === "string") return n;
+    } catch {
+      /* not a known piece type */
+    }
+  }
+  return String(v);
+}
+
+function textOperators(): OperatorSpec[] {
+  return [
+    {
+      op: "notNull", category: "logic", purity: "pure",
+      description: "The value, when you know it cannot be null here (e.g. the cell of a piece that is on the board): its type loses the null, so no \"may be null\" warning. If it is null after all, the expression stops with an error (the action is undone and the message says where). Use coalesce instead when null is possible and has a sensible fallback.",
+      params: { value: { kind: "expr", type: ANY, required: true, description: "A value that may be null in general." }, message: { kind: "literal", schema: { type: "string" }, description: "Error message if it is null." } },
+      result: (c) => withoutNull(c.typeOf("value")),
+      evaluate: (api) => {
+        const v = api.arg("value");
+        if (v === null || v === undefined) api.fail(String(api.literal("message") ?? "a value that should be present is missing (null)"));
+        return v;
+      },
+      example: { op: "notNull", value: "$piece.cell" },
+    },
+    {
+      op: "format", category: "text", purity: "pure",
+      description: "Builds a text from a template: each {name} is replaced by the value of `values.name`, described for people (a piece reads \"White Queen\", a cell \"a4\", a piece type \"Knight\", a player \"White\", a list \"a, b\"). Use {name.field} for a field of a value.",
+      params: {
+        text: { kind: "literal", schema: { type: "string" }, required: true, description: "Template, e.g. \"{piece} ({cell}) became a {type}\"." },
+        values: { kind: "literal", schema: { type: "object", additionalProperties: { "x-expression": "any" }, "x-free-expressions": true }, description: "Name → expression for each {name} in the template." },
+      },
+      result: () => T.string,
+      evaluate: (api) => {
+        const vals: Record<string, unknown> = {};
+        for (const [k, e] of Object.entries((api.literal("values") ?? {}) as Record<string, unknown>)) vals[k] = api.evalWith(e, {});
+        return String(api.literal("text") ?? "").replace(/\{([A-Za-z_][\w.]*)\}/g, (_m, path: string) => {
+          const [head, ...rest] = path.split(".");
+          let v: unknown = head! in vals ? vals[head!] : api.bindings[head!];
+          for (const f of rest) v = isRef(v) ? api.host.getField(v as Ref, f) : v && typeof v === "object" ? (v as Record<string, unknown>)[f] : undefined;
+          return describeValue(api.host, v);
+        });
+      },
+      example: { op: "format", text: "{piece} ({cell}) transformed into a {type}", values: { piece: "$piece", cell: "$piece.cell", type: "standard:piece/knight" } },
+    },
+    {
+      op: "describe", category: "text", purity: "pure",
+      description: "A value as text for people (a piece reads \"White Queen\", a cell \"a4\", a piece type \"Knight\", a player \"White\").",
+      params: { value: { kind: "expr", type: ANY, required: true, description: "Any value." } },
+      result: () => T.string,
+      evaluate: (api) => describeValue(api.host, api.arg("value")),
+      example: { op: "describe", value: "$piece" },
+    },
+  ];
 }

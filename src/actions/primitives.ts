@@ -8,6 +8,7 @@ import { modifyVariable, MODIFY_OPERATIONS, type ModifyOperation } from "../vari
 import type { VariableScope } from "../variables/catalog.js";
 import type { Relationship } from "../state/types.js";
 import { capturePiece, changeOwner, reserveTypeResolver, createPieceAt, dropFromReserve, movePieceTo, moveTogether, removePiece, resolvePlacement, transformPiece, type OccupiedPolicy } from "./piece-ops.js";
+import { VISUAL_SPEC_PROPS } from "../content/schema/rules-kinds.js";
 import { ActionError, type ActionPrimitive, type ActionRunContext, type EffectTarget } from "./types.js";
 import type { ActionRegistry } from "./executor.js";
 import { takeOffBoard } from "../state/mutations.js";
@@ -15,6 +16,12 @@ import { takeOffBoard } from "../state/mutations.js";
 // ───────────────────────────── schema helpers ─────────────────────────────
 
 const E = (type: string, description: string) => ({ "x-expression": type, description });
+/** The look of a visual, as plain values (overrides of a visual definition; see VISUAL_SPEC_PROPS). */
+const VISUAL_OVERRIDES: Record<string, unknown> = Object.fromEntries(
+  Object.entries(VISUAL_SPEC_PROPS)
+    .filter(([k]) => k !== "text" && k !== "title")
+    .map(([k, v]) => [k, (v as { anyOf?: unknown[] }).anyOf ? v : v]),
+);
 /** A capture's reserve type: "current", "original" or a computed piece type (see movement capture.reserveAs). */
 const RESERVE_AS = {
   "x-expression": "pieceType|string|null",
@@ -284,6 +291,16 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
         stacks: n.stacks === undefined ? 1 : num(ctx, n.stacks, "stacks"),
         source: refId(ctx.bindings.piece) ?? null,
       });
+      // The effect's own visual, shown on its target.
+      const eff = ctx.host.world.snapshot.definitions[String(n.effect)] as { visual?: unknown; name?: string } | undefined;
+      if (eff?.visual !== undefined && !ctx.host.writer.inSimulation && ctx.host.presentation) {
+        const spec = typeof eff.visual === "string" ? (ctx.host.world.snapshot.definitions[eff.visual] as Record<string, unknown> | undefined) : (eff.visual as Record<string, unknown>);
+        if (spec) {
+          const st = ctx.host.state;
+          const cell = target.kind === "piece" ? st.pieces[target.id!]?.cell : target.kind === "cell" ? target.id : null;
+          ctx.host.presentation.push({ kind: "visual", data: { style: "highlight", ...spec, cells: cell ? [cell] : [], pieces: target.kind === "piece" ? [target.id] : [] } });
+        }
+      }
     },
   },
   {
@@ -479,6 +496,67 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
     },
   },
   // ── interaction ──
+  {
+    type: "showVisual", category: "interaction",
+    description: "Shows a visual (particles, highlight, projectile, image, floating text, pop-up, coin flip, ripple) for something that happened. It never changes the game, does not run while moves are simulated or searched by engines, and players who may not see the targets (hidden information) do not get it.",
+    schema: S("showVisual", {
+      visual: { type: "string", "x-ref": { kind: "visual" }, description: "A visual definition to use (the fields below override it)." },
+      ...VISUAL_OVERRIDES,
+      at: E("any", "Targets: a piece, a cell, or a list of them (pieces are shown where they stand)."),
+      from: E("any", "Start of a projectile (a piece or a cell)."),
+      to: E("any", "End of a projectile (a piece or a cell)."),
+      text: E("string", "Text (may be computed, e.g. with format)."),
+      title: E("string", "Title (pop-ups, coin flips)."),
+      result: E("any", "The face a coin flip lands on (matched against the faces' values)."),
+      players: E("any", "Who sees it: a player or a list of players (default everyone allowed to see the targets)."),
+    }),
+    example: { type: "showVisual", style: "burst", at: "$cell", colors: ["#ff9800", "#ffd54f", "#e53935"], count: 24 },
+    execute(n, ctx) {
+      if (ctx.host.writer.inSimulation) return;
+      const def = typeof n.visual === "string" ? (ctx.host.world.snapshot.definitions[n.visual] as Record<string, unknown> | undefined) : undefined;
+      if (typeof n.visual === "string" && !def) ctx.fail(`unknown visual "${n.visual}"`);
+      const data: Record<string, unknown> = {};
+      for (const k of Object.keys(VISUAL_OVERRIDES)) {
+        const v = n[k] !== undefined ? n[k] : def?.[k];
+        if (v !== undefined) data[k] = v;
+      }
+      data.style ??= "highlight";
+      const st = ctx.host.state;
+      const targets = (v: unknown) => {
+        const cells: string[] = [];
+        const pieces: string[] = [];
+        const walk = (x: unknown) => {
+          if (Array.isArray(x)) return x.forEach(walk);
+          if (isRef(x, "piece")) {
+            const p = st.pieces[x.id];
+            if (p) pieces.push(p.id);
+            if (p?.cell) cells.push(p.cell);
+          } else if (isRef(x, "cell")) cells.push(x.id);
+          else if (typeof x === "string" && st.board.cells[x]) cells.push(x);
+        };
+        walk(v === undefined ? undefined : ctx.eval(v));
+        return { cells, pieces };
+      };
+      const at = targets(n.at);
+      data.cells = at.cells;
+      data.pieces = at.pieces;
+      if (n.from !== undefined) data.from = targets(n.from).cells[0] ?? null;
+      if (n.to !== undefined) data.to = targets(n.to).cells[0] ?? null;
+      for (const k of ["text", "title"]) {
+        const v = n[k] !== undefined ? ctx.eval(n[k]) : def?.[k];
+        if (v !== undefined && v !== null) data[k] = String(v);
+      }
+      if (n.result !== undefined) {
+        const r = ctx.eval(n.result);
+        data.result = isRef(r) ? r.id : (r as unknown);
+      }
+      if (n.players !== undefined) {
+        const p = ctx.eval(n.players);
+        data.players = (Array.isArray(p) ? p : [p]).map((x) => refId(x) ?? String(x));
+      }
+      api(ctx, "presentation").push({ kind: "visual", data });
+    },
+  },
   ...(
     [
       ["showMessage", "message", "Shows a message to players."],
