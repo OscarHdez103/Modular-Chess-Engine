@@ -6,6 +6,7 @@
  * Built-in packs are read-only: they can be opened, inspected and duplicated into a custom pack.
  * Writes go to the pack's file system (the platform persists custom content to disk or storage).
  */
+import { strToU8, zipSync } from "fflate";
 import { findInJson, type SearchHit, type SearchOptions } from "./search.js";
 import { KIND_FOLDERS, type DefinitionKind } from "../../core/ids.js";
 import type { Diagnostic } from "../../core/diagnostics.js";
@@ -13,7 +14,8 @@ import type { JsonObject } from "../../core/json.js";
 import { OverlayFileSystem, type ContentFileSystem } from "../../content/fs.js";
 import { DEFINITION_SCHEMAS } from "../../content/schema/definitions.js";
 import { generateId, type ContentSource } from "../../content/loader.js";
-import { createArchive, planInstall, readArchive, type InstallPlan } from "../../persistence/archive.js";
+import { readPackInput } from "../../authoring/bundle.js";
+import { createArchive, planInstall, type InstallPlan } from "../../persistence/archive.js";
 import { safeRelativePath } from "../../content/fs.js";
 import type { ContentRegistry, DefinitionEntry, PackInfo } from "../../content/registry.js";
 import { Runtime } from "../../runtime/bootstrap.js";
@@ -85,7 +87,7 @@ export interface DeepSearchResult {
 export class EditorWorkspace {
   readonly docs = new Map<string, EditorDoc>();
   /** UI state kept while the editor is closed (e.g. during a test game). */
-  view: { active: string | null; mode: Record<string, "visual" | "json">; open: Record<string, boolean>; scroll: Record<string, number>; collapsed: Record<string, boolean> } = { active: null, mode: {}, open: {}, scroll: {}, collapsed: {} };
+  view: { active: string | null; mode: Record<string, "visual" | "json">; open: Record<string, boolean>; scroll: Record<string, number>; collapsed: Record<string, boolean>; /** The AI panel is open. */ aiOpen?: boolean } = { active: null, mode: {}, open: {}, scroll: {}, collapsed: {} };
   registry: ContentRegistry;
   /** All files of each pack (definitions, assets, folders' contents), refreshed on reload. */
   files = new Map<string, string[]>();
@@ -772,6 +774,17 @@ export class EditorWorkspace {
   }
 
   /**
+   * The pack's folder as a plain zip (`<pack>/manifest.json`, `<pack>/pieces/…`): to keep, edit
+   * with other tools, put under version control or give to an AI; importable again.
+   */
+  async exportZip(packId: string): Promise<Uint8Array> {
+    const files = await this.exportPack(packId);
+    const entries: Record<string, Uint8Array> = {};
+    for (const [f, t] of Object.entries(files)) entries[`${packId}/${f}`] = strToU8(t);
+    return zipSync(entries, { level: 6 });
+  }
+
+  /**
    * A portable archive of a pack with the custom packs it depends on (built-in dependencies are
    * present everywhere and are not included).
    */
@@ -793,9 +806,10 @@ export class EditorWorkspace {
    * Installs an archive's packs into custom content: new packs are added; existing custom packs are
    * replaced only with `update`; built-in packs are never written. Returns what was done.
    */
-  async importArchive(data: Uint8Array, opts: { update?: boolean } = {}): Promise<InstallPlan & { problems: string[] }> {
+  async importArchive(data: Uint8Array, opts: { update?: boolean; name?: string } = {}): Promise<InstallPlan & { problems: string[] }> {
     if (!this.custom) throw new Error("Custom content is not available here");
-    const { packs } = readArchive(data);
+    // .mcpack archives, plain zips with a manifest.json, and JSON bundles (AI-authored packs).
+    const packs = readPackInput(opts.name ?? "pack.mcpack", data);
     const existing = new Map([...this.registry.packs.values()].map((p) => [p.id, { builtin: p.builtin }]));
     const plan = planInstall(packs, existing, { allowUpdate: !!opts.update });
     for (const id of [...plan.install, ...plan.update]) {

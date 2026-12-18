@@ -7,6 +7,7 @@
 import { pieceTypeValue } from "../rules/engine.js";
 import { log } from "../core/log.js";
 import type { JsonObject } from "../core/json.js";
+import { cardDuration, type NoticeInput, type NoticeTiming } from "./notices.js";
 import type { PresentationItem } from "../actions/types.js";
 import { interactionOf } from "./interactions.js";
 import { AnalysisService } from "../engines/analysis.js";
@@ -37,7 +38,9 @@ export interface ControllerOptions {
   autoQueen: boolean;
   lowTimeMs: number;
   onSound?: (cue: SoundCue) => void;
-  onNotice?: (text: string) => void;
+  onNotice?: (text: string, opts?: Omit<NoticeInput, "text">) => void;
+  /** Reading-time settings for pop-ups over the board (messages use them in the panel). */
+  noticeTiming?: () => NoticeTiming;
   /** Whether a visual may be shown on this screen (hidden information, recipients, settings). */
   visualFilter?: (data: VisualData) => boolean;
   /** Watching a game played elsewhere (engine matches): no moves or takebacks, only browsing and analysis lines. */
@@ -106,7 +109,7 @@ export class GameController {
       },
       onError: (p, m) => {
         log("bot", "warn", `${this.playerName(p)}: ${m}`);
-        this.options.onNotice?.(`${this.playerName(p)}: ${m}`);
+        this.options.onNotice?.(`${this.playerName(p)}: ${m}`, { kind: "error" });
       },
     });
     this.bots = runner;
@@ -632,7 +635,7 @@ export class GameController {
 
   /** A legal move failed while running (content error) and was undone: tell the player why. */
   private reportFailure(error: string): void {
-    this.options.onNotice?.(`⚠ That move failed and was undone — ${error} (details: logs, and the test mode's Why? tab)`);
+    this.options.onNotice?.(`⚠ That move failed and was undone — ${error} (details: logs, and the test mode's Why? tab)`, { kind: "error" });
   }
 
   resolveChoice(value: unknown): SubmitResult {
@@ -815,7 +818,15 @@ export class GameController {
     const out = this.session.outputs.splice(0);
     for (const o of out) {
       const text = typeof o.data.text === "string" ? o.data.text : null;
-      if ((o.kind === "message" || o.kind === "notification") && text) this.options.onNotice?.(text);
+      if ((o.kind === "message" || o.kind === "notification") && text) {
+        const important = o.data.importance === "important" || (o.kind === "notification" && o.data.importance !== "info");
+        this.options.onNotice?.(text, {
+          kind: important ? "important" : "message",
+          ...(typeof o.data.title === "string" && o.data.title ? { title: o.data.title } : {}),
+          ...(typeof o.data.durationMs === "number" ? { durationMs: o.data.durationMs } : {}),
+          ...(o.data.untilDismissed === true ? { sticky: true } : {}),
+        });
+      }
       if (o.kind === "sound" || o.kind === "notification") this.options.onSound?.("notify");
       if (o.kind === "visual") this.playVisual(o);
     }
@@ -829,18 +840,30 @@ export class GameController {
 
   /** Shows a visual: it is dropped for this screen's viewer when it touches something they may not see. */
   playVisual(item: PresentationItem): void {
-    const d = item.data as VisualData;
+    let d = item.data as VisualData;
     if (this.options.visualFilter && !this.options.visualFilter(d)) return;
+    // Cards with text stay long enough to read (the player's settings scale it); effects keep their own time.
+    const card = d.style === "popup" || d.style === "flip";
+    const timing = this.options.noticeTiming?.();
+    const sticky = card && (d.untilDismissed === true || !!timing?.noticeKeep);
+    if (card) d = { ...d, durationMs: Math.round(cardDuration([d.title, d.text].filter(Boolean).join(" "), Math.max(50, Number(d.durationMs ?? 900)), timing ?? { noticeScale: 1 })), ...(sticky ? { untilDismissed: true } : {}) };
     const ms = Math.max(50, Number(d.durationMs ?? 900)) + Math.max(0, Number(d.delayMs ?? 0));
     const v: ActiveVisual = { id: ++this.visualSeq, startedAt: Date.now(), data: d };
-    this.activeVisuals = [...this.activeVisuals.slice(-24), v];
+    this.activeVisuals = [...this.activeVisuals.filter((x, i, a) => x.data.untilDismissed === true || i >= a.length - 24), v];
     if (typeof d.sound === "string" && d.sound) this.options.onSound?.(d.sound as never);
     // Pop-ups and coin flips also leave a line in the messages (for players who missed them).
-    if ((d.style === "popup" || d.style === "flip") && (d.text || d.title)) this.options.onNotice?.([d.title, d.text].filter(Boolean).join(": "));
-    setTimeout(() => {
-      this.activeVisuals = this.activeVisuals.filter((x) => x.id !== v.id);
-      this.changed();
-    }, ms + 60);
+    if (card && (d.text || d.title)) this.options.onNotice?.([d.title, d.text].filter(Boolean).join(": "), { kind: "event" });
+    if (!sticky)
+      setTimeout(() => {
+        this.activeVisuals = this.activeVisuals.filter((x) => x.id !== v.id);
+        this.changed();
+      }, ms + 60);
+    this.changed();
+  }
+
+  /** Closes a visual (pop-ups that stay until dismissed, or any card the player closes). */
+  dismissVisual(id: number): void {
+    this.activeVisuals = this.activeVisuals.filter((x) => x.id !== id);
     this.changed();
   }
 

@@ -129,7 +129,55 @@ Abilities of pieces come from piece definitions (`abilities`) or from a gamemode
 `abilityGrants` with `pieces`; the control's phase must permit `ability`
 (`challenges:control/moves_and_abilities`).
 
-## 4. Related additions
+## 4. Cell appearances
+
+A `cell_appearance` definition says how cells look while they match; it follows the game state,
+so replays, board previews, the editor's board and online guests all show the same:
+
+```json
+{ "schemaVersion": 1, "id": "challenges:cell_appearance/crumbled", "name": "Crumbled cell",
+  "match": { "inaccessible": true }, "color": "#3e2723", "opacity": 0.92, "pattern": "rubble",
+  "patternColor": "#a1887f", "icon": "⛔", "border": { "color": "#d84315", "width": 0.05, "dashed": true },
+  "intensity": { "op": "add", "args": [0.3, { "op": "multiply", "args": [0.7, "$cell.inaccessibleFraction"] }] },
+  "label": { "op": "format", "text": "Crumbled: no piece may land on or pass through this cell for {n} more moves", "values": { "n": "$cell.inaccessibleFor" } },
+  "transition": { "appearMs": 350, "disappearMs": 1600, "changeMs": 900 }, "priority": 5 }
+```
+
+* **Which cells**: `match` — `terrain`, cell `tags`, `effects` on the cell, `inaccessible`
+  (setCellInaccessible), `blocked`, `cells` — and/or `when` (a condition; bindings `$cell`,
+  `$state`, `$params`, `$viewer`). Effects can also name one with `cellAppearance`.
+* **Where it applies**: list it in a gamemode's, ruleset's or board's `cellAppearances`.
+* **Look**: `layer` (`base` replaces the square, `overlay` is drawn over it), `color`, `opacity`,
+  `pattern` (cracks, rubble, water, reeds, mud, dots, stripes, hatch, grid, ice, lava, glow) and
+  `patternColor`, `asset` (image, SVG or animated GIF), `border`, `icon`, a looping `animation`
+  (pulse, shimmer, flow), and a `label` shown on hover and read by screen readers.
+* **Over time**: `intensity` (0–1, recomputed after every action: fainter, and fewer rubble stones,
+  as it falls) and `transition` (fade in, fade out when the cell stops matching, smoothing of
+  intensity changes). New cell facts help: `$cell.inaccessible`, `$cell.inaccessibleFor` (plies
+  left) and `$cell.inaccessibleFraction` (1 → 0).
+* A board's own `cells[].color` is honoured as the square's colour.
+* The editor shows a preview (full, medium and low intensity) and draws matching appearances on
+  the board editor's cells.
+
+Built-in examples: `challenges:cell_appearance/swamp` (terrain swamp), `…/crumbled` (crumbling
+board), `…/portal` (portal cells, labelled with their destination).
+
+## 5. Messages and pop-ups stay readable
+
+* Messages in the game panel stay at least their reading time (about 15 characters a second plus a
+  moment to notice), at least the "Messages stay at least" setting, longer when important; a move
+  never removes them. When several arrive at once they queue (three on screen, "+N more"), each
+  timed from when it appears; each has ✕, and "Dismiss all".
+* Pop-ups and coin flips over the board also stay long enough to read; they never block clicks
+  and turn see-through while the pointer is over the board; several at one position stack.
+* Content: `showMessage` / `notify` take `title`, `importance` (`info` / `important`),
+  `durationMs` and `untilDismissed` (both may be computed); visuals take `durationMs` and
+  `untilDismissed` (pop-ups and coin flips). Particles, projectiles and other effects keep exactly
+  their own `durationMs`.
+* Players: Settings → Accessibility → "Messages and pop-ups stay longer" (1–4×) and "Keep messages
+  until I close them".
+
+## 6. Related additions
 
 * **`notNull`**: a value known not to be null here (e.g. `$piece.cell` of a piece on the board) —
   removes the "may be null" warning; if it is null after all, the action stops with an error.

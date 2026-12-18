@@ -74,6 +74,7 @@ export function createRegistries(): Registries {
   extensions.registerContext({ name: "condition", description: "a game condition", purity: "pure", bindings: gameBindings });
   extensions.registerContext({ name: "action", description: "an action (evaluated when it runs)", purity: "effectful", bindings: gameBindings });
   // Only what is really bound where these are evaluated (session end conditions, draw claims, engine objectives).
+  extensions.registerContext({ name: "cellAppearance", description: "how a cell looks (cell appearances; evaluated after every action)", purity: "pure", bindings: { state: T.state, params: T.object, cell: T.cell, viewer: T.nullable(T.player) } });
   extensions.registerContext({ name: "pieceAppearance", description: "how a piece is drawn (indicators; evaluated after every action)", purity: "pure", bindings: { state: T.state, params: T.object, piece: T.piece, owner: T.nullable(T.player), player: T.nullable(T.player) } });
   extensions.registerContext({ name: "endCondition", description: "an end condition or draw claim", purity: "pure", bindings: { state: T.state, params: T.object, player: T.player, lastPlayer: T.nullable(T.player), opponents: T.list(T.player) } });
   // Triggers bind their event's payload (added per trigger) on top of these.

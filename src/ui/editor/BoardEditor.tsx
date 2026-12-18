@@ -10,6 +10,7 @@ import { fileIndex, fileLabel } from "../../board/topology.js";
 import { ObjectFields, type FormContext } from "./form.js";
 import { boardRegions, playersAssigning, regionUsers } from "./RegionsPanel.js";
 import { DEFINITION_SCHEMAS } from "../../content/schema/definitions.js";
+import { CellLayerShape, customCellColor, staticCellLayers } from "../cell-appearance.js";
 
 type Tool = "select" | "cells" | "region" | "terrain" | "blocked" | "color" | "portal";
 type CellRef = string | [number, number];
@@ -211,6 +212,7 @@ export function BoardEditor({ value, onChange, ctx }: { value: JsonObject; onCha
   for (const c of cells) if (!parse(c.at) || !exists.has(keyOf(...parse(c.at)!))) problems.push(`Cell properties at ${JSON.stringify(c.at)} refer to a cell that does not exist.`);
 
   const S = 40;
+  const appearanceDefs = ((value.cellAppearances ?? []) as string[]).map((id) => ctx.lookup(id) as JsonObject | undefined);
   const pts = (x: number, y: number) => [x * S, (H - 1 - y) * S] as const;
   const selCell = sel ? cellAt.get(keyOf(...sel)) : undefined;
   return (
@@ -284,7 +286,10 @@ export function BoardEditor({ value, onChange, ctx }: { value: JsonObject; onCha
                 onPointerEnter={(e) => e.buttons === 1 && painting !== null && apply(x, y, false)}
               >
                 <title>{`${name(x, y)}  [${x}, ${y}]${c?.terrain ? ` · ${String(c.terrain)}` : ""}${c?.blocked ? " · blocked" : ""}${c?.portal ? ` · portal → ${JSON.stringify(c.portal)}` : ""}`}</title>
-                <rect x={px} y={py} width={S} height={S} fill={on ? (typeof c?.color === "string" ? c.color : value.cellColors === "none" ? "#c8c2b4" : light ? "#eeeed2" : "#769656") : "transparent"} stroke={on ? "none" : "rgba(255,255,255,.12)"} strokeDasharray={on ? undefined : "3 3"} />
+                <rect x={px} y={py} width={S} height={S} fill={on ? (customCellColor(typeof c?.color === "string" ? c.color : null) ?? (value.cellColors === "none" ? "#c8c2b4" : light ? "#eeeed2" : "#769656")) : "transparent"} stroke={on ? "none" : "rgba(255,255,255,.12)"} strokeDasharray={on ? undefined : "3 3"} />
+                {on && staticCellLayers(appearanceDefs, { id: name(x, y), terrain: c?.terrain, tags: c?.tags, blocked: c?.blocked }).map((l) => (
+                  <g key={l.key} transform={`translate(${px} ${py}) scale(${S / 100})`}><CellLayerShape layer={l} x={0} y={0} cell={name(x, y)} animationsOn={false} /></g>
+                ))}
                 {on && shownRegion.has(k) && tool === "region" && <rect x={px + 2} y={py + 2} width={S - 4} height={S - 4} fill="#4aa3ff" opacity={0.42} />}
                 {on && c?.terrain ? <text x={px + S / 2} y={py + S / 2 + 5} textAnchor="middle" fontSize={14}>{terrainIcon(String(c.terrain))}</text> : null}
                 {on && c?.blocked ? <path d={`M${px + 8} ${py + 8}L${px + S - 8} ${py + S - 8}M${px + S - 8} ${py + 8}L${px + 8} ${py + S - 8}`} stroke="#8a1c1c" strokeWidth={4} /> : null}

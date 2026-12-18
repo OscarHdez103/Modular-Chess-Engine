@@ -87,7 +87,10 @@ function OneVisual({ v, center, asset, mode }: { v: ActiveVisual; center(id: str
         <g {...tag} data-visual-from={d.from} data-visual-to={d.to}>
           <path d={path} fill="none" stroke={col[0]} strokeWidth={S * 0.03} strokeDasharray={`${S * 0.08} ${S * 0.08}`} opacity={0.6} style={anim("vis-fade", d)} />
           {href ? <image href={href} x={-size * 0.25} y={-size * 0.25} width={size * 0.5} height={size * 0.5} style={st} /> : <g style={st}><circle r={size * 0.12} fill={col[0]} /><circle r={size * 0.22} fill={col[0]} opacity={0.3} /></g>}
-          <circle cx={x2} cy={y2} r={size * 0.4} fill={col[0]} opacity={0} style={{ ...anim("vis-flash", d), animationDelay: `${delay(d) + dur(d) * 0.85}ms` }} />
+          {/* Impact flash: scaled around the target (an SVG transform's origin is the board's corner otherwise). */}
+          <g transform={`translate(${x2} ${y2})`}>
+            <circle className="vis-impact" r={size * 0.4} fill={col[0]} opacity={0} style={{ ...anim("vis-flash", d), animationDelay: `${delay(d) + dur(d) * 0.85}ms`, transformOrigin: "0px 0px", transformBox: "view-box" } as CSSProperties} />
+          </g>
         </g>
       );
     }
@@ -155,14 +158,17 @@ export function FogOverlay({ cells, rect, color, opacity, texture }: { cells: st
 }
 
 /** Pop-ups and coin flips over the board (HTML, so text wraps and images keep their size). */
-export function VisualCards({ visuals, asset, mode, playerName }: { visuals: ActiveVisual[]; asset(id: string | undefined): string | null; mode: VisualMode; playerName(id: string): string }) {
+export function VisualCards({ visuals, asset, mode, playerName, onDismiss }: { visuals: ActiveVisual[]; asset(id: string | undefined): string | null; mode: VisualMode; playerName(id: string): string; onDismiss?: (id: number) => void }) {
   const cards = visuals.filter((v) => v.data.style === "popup" || v.data.style === "flip");
   if (mode === "off" || !cards.length) return null;
+  // Cards at one position stack (newest last) instead of covering each other; at most 3 per position.
+  const groups = (["top", "center", "bottom"] as const).map((pos) => [pos, cards.filter((v) => String(v.data.position ?? "center") === pos).slice(-3)] as const).filter(([, l]) => l.length);
   return (
     <div className="visual-cards" aria-live="polite">
-      {cards.map((v) => {
+      {groups.map(([pos, list]) => <div key={pos} className={`visual-stack pos-${pos}`}>{list.map((v) => {
         const d = v.data;
-        const pos = String(d.position ?? "center");
+        const sticky = d.untilDismissed === true;
+        const close = onDismiss ? <button className="visual-x" aria-label="Close" title="Close" onClick={() => onDismiss(v.id)} data-testid="visual-dismiss">✕</button> : null;
         const st = { animationDuration: `${dur(d)}ms`, animationDelay: `${delay(d)}ms`, ["--vis-color" as string]: String(d.color ?? "#2f7fd1") } as CSSProperties;
         if (d.style === "flip") {
           const faces = (Array.isArray(d.faces) && d.faces.length ? d.faces : [{ value: "white", label: "White", color: "#f5f5f5", textColor: "#222" }, { value: "black", label: "Black", color: "#222", textColor: "#f5f5f5" }]) as { value: unknown; label?: string; color?: string; textColor?: string; asset?: string }[];
@@ -176,7 +182,8 @@ export function VisualCards({ visuals, asset, mode, playerName }: { visuals: Act
             </div>
           );
           return (
-            <div key={v.id} className={`visual-card flip pos-${pos}${mode === "calm" ? " calm" : ""}`} style={st} data-testid="visual-flip" data-result={String(face.label ?? face.value)} role="status">
+            <div key={v.id} className={`visual-card flip${mode === "calm" ? " calm" : ""}${sticky ? " sticky" : ""}`} style={st} data-testid="visual-flip" data-result={String(face.label ?? face.value)} data-duration={dur(d)} role="status">
+              {close}
               {d.title ? <div className="visual-title">{d.title}</div> : null}
               <div className="coin" style={{ animationDuration: `${Math.round(dur(d) * 0.6)}ms`, animationDelay: `${delay(d)}ms` }}>
                 {faceEl(face, "front")}
@@ -188,7 +195,8 @@ export function VisualCards({ visuals, asset, mode, playerName }: { visuals: Act
         }
         const img = asset(d.asset as string | undefined);
         return (
-          <div key={v.id} className={`visual-card popup pos-${pos}${mode === "calm" ? " calm" : ""}`} style={st} data-testid="visual-popup" role="status">
+          <div key={v.id} className={`visual-card popup${mode === "calm" ? " calm" : ""}${sticky ? " sticky" : ""}`} style={st} data-testid="visual-popup" data-duration={dur(d)} role="status">
+            {close}
             {img ? <img className="visual-img" src={img} alt="" /> : null}
             <div>
               {d.title ? <div className="visual-title">{d.title}</div> : null}
@@ -196,7 +204,7 @@ export function VisualCards({ visuals, asset, mode, playerName }: { visuals: Act
             </div>
           </div>
         );
-      })}
+      })}</div>)}
     </div>
   );
 }

@@ -281,6 +281,7 @@ export const boardSchema = definitionSchema(
     ),
     cellVariables: Type.Optional(Type.Array(VariableDeclaration, { description: "Variables every cell has (scope cell)." })),
     regions: Type.Optional(Type.Record(Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]*$" }), Primitive("region"), { description: "Named regions. rank_N, file_X, all, corners, light, dark are automatic." })),
+    cellAppearances: Type.Optional(Type.Array(DefinitionRef("cell_appearance"), { description: "How this board's special cells look (e.g. by terrain or cell tags)." })),
   },
   [
     {
@@ -454,6 +455,7 @@ export const DEFINITION_SCHEMAS: Record<DefinitionKind, TObject> = {
   asset: RK.assetSchema,
   glyph: RK.glyphSchema,
   visual: RK.visualSchema,
+  cell_appearance: RK.cellAppearanceSchema,
   tag_group: RK.tagGroupSchema,
   opening_book: RK.openingBookSchema,
 };
@@ -461,7 +463,7 @@ export const DEFINITION_SCHEMAS: Record<DefinitionKind, TObject> = {
 /** Kinds whose content the engine already interprets. */
 export const IMPLEMENTED_KINDS: readonly DefinitionKind[] = [
   "piece", "board", "starting_board", "player", "variable", "expression",
-  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "glyph", "visual", "engine", "bot_profile", "tag_group", "opening_book",
+  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "glyph", "visual", "cell_appearance", "engine", "bot_profile", "tag_group", "opening_book",
 ];
 
 export { Coordinate };

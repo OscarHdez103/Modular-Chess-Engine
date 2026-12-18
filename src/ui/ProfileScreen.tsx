@@ -5,7 +5,7 @@
  */
 import { BackButton, ScreenHeader } from "./BackButton.js";
 import { useCallback, useEffect, useState } from "react";
-import type { GameLibrary, Profile, ProfileStore } from "../persistence/store.js";
+import type { GameLibrary, OpponentKind, Profile, ProfileStats, ProfileStore, Tally } from "../persistence/store.js";
 import type { SaveMeta } from "../persistence/save.js";
 import { pickFile } from "./download.js";
 
@@ -58,11 +58,18 @@ export function ProfileScreen({ profiles, library, onBack, backLabel, onOpenGame
   const [all, setAll] = useState<Profile[]>([]);
   const [games, setGames] = useState<SaveMeta[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(0);
+  const [confirm, setConfirm] = useState<"games" | "profile" | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const refresh = useCallback(async () => {
     const p = await profiles.active();
+    await library.adoptUnowned(p.id);
     setProfile({ ...p });
     setAll(await profiles.list());
-    setGames((await library.list()).filter((m) => m.result && m.kind !== "imported").slice(0, 30));
+    // Each profile has its own saved games (switching profiles shows the other's).
+    const mine = await library.list(p.id);
+    setSaved(mine.length);
+    setGames(mine.filter((m) => m.result && m.kind !== "imported").slice(0, 30));
     onChanged?.(p);
   }, [profiles, library]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => void refresh(), [refresh]);
@@ -116,7 +123,9 @@ export function ProfileScreen({ profiles, library, onBack, backLabel, onOpenGame
           <div className="pf-colors">
             {COLORS.map((c) => <button key={c} className={c === profile.color ? "sel" : ""} style={{ background: c }} aria-label={`Colour ${c}`} onClick={() => void act(() => profiles.update(profile.id, { color: c }))} />)}
           </div>
-          {all.length > 1 && <button className="btn-danger btn-sm" onClick={() => void act(() => profiles.remove(profile.id))}>Delete this profile</button>}
+          {all.length > 1 && (confirm === "profile" ? (
+            <div className="confirm" role="alertdialog">Delete “{profile.name}”, its statistics and its {saved} saved games? <button className="btn-danger btn-sm" onClick={() => void act(async () => { await library.removeAllOf(profile.id); await profiles.remove(profile.id); setConfirm(null); })} data-testid="pf-delete-profile-yes">Delete</button> <button className="btn-ghost btn-sm" onClick={() => setConfirm(null)}>Cancel</button></div>
+          ) : <button className="btn-danger btn-sm" onClick={() => setConfirm("profile")} data-testid="pf-delete-profile">Delete this profile</button>)}
         </section>
         <section className="lb-card">
           <h3>Statistics</h3>
@@ -140,10 +149,19 @@ export function ProfileScreen({ profiles, library, onBack, backLabel, onOpenGame
             </table>
           )}
           {!s.games && <p className="muted small">Finished games with one player on this device (against bots, local or online opponents) count here.</p>}
+          {s.games > 0 && <DetailedStats s={s} />}
         </section>
         <section className="lb-card">
           <h3>Recent games</h3>
           {games.length === 0 && <p className="muted small">No finished games yet.</p>}
+          {note && <p className="muted small" role="status">{note}</p>}
+          {saved > 0 && (confirm === "games" ? (
+            <div className="confirm" role="alertdialog" data-testid="pf-clear-confirm">
+              Delete all {saved} saved games of {profile.name} (autosaves, saves, history and imports)? Statistics are kept and other profiles are not affected.{" "}
+              <button className="btn-danger btn-sm" data-testid="pf-clear-yes" onClick={() => void act(async () => { const n = await library.removeAllOf(profile.id); setConfirm(null); setNote(`Deleted ${n} saved games.`); })}>Delete all</button>{" "}
+              <button className="btn-ghost btn-sm" onClick={() => setConfirm(null)}>Cancel</button>
+            </div>
+          ) : <button className="btn-ghost btn-sm" onClick={() => setConfirm("games")} data-testid="pf-clear">🗑 Delete all saved games ({saved})…</button>)}
           <ul className="pf-games" data-testid="pf-games">
             {games.map((g) => (
               <li key={g.id}>
@@ -157,6 +175,43 @@ export function ProfileScreen({ profiles, library, onBack, backLabel, onOpenGame
           </ul>
         </section>
       </div>
+    </div>
+  );
+}
+
+const fmtDuration = (ms: number) => {
+  const m = Math.round(ms / 60000);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+};
+const KIND_LABEL: Record<OpponentKind, string> = { bot: "🤖 Against bots", local: "👤 On this device", online: "👥 Online" };
+
+/** The detailed statistics under the main tiles (only what was recorded; nothing assumes standard chess). */
+function DetailedStats({ s }: { s: ProfileStats }) {
+  const tally = (t: Tally | undefined) => (t ? `${t.games} games · ${t.wins} W · ${t.draws} D · ${t.losses} L` : "–");
+  const most = Object.values(s.byGamemode).sort((a, b) => b.games - a.games)[0];
+  const rows: [string, string][] = [
+    ["Current winning streak", String(s.streak?.current ?? 0)],
+    ["Longest winning streak", String(s.streak?.longest ?? 0)],
+    ...(s.playMs !== undefined ? [["Time played", fmtDuration(s.playMs)] as [string, string]] : []),
+    ...(s.moves !== undefined ? [["Moves played", String(s.moves)] as [string, string]] : []),
+    ...(s.captures !== undefined ? [["Captures", String(s.captures)] as [string, string]] : []),
+    ...(s.promotions !== undefined ? [["Promotions and piece changes", String(s.promotions)] as [string, string]] : []),
+    ...(most ? [["Most played", `${most.name} (${most.games})`] as [string, string]] : []),
+    ...(s.bestBotWin ? [["Strongest bot beaten", `${s.bestBotWin.name}${s.bestBotWin.elo !== undefined ? ` (${s.bestBotWin.elo} Elo)` : ""} · ${s.bestBotWin.gamemode}`] as [string, string]] : []),
+    ...(["bot", "local", "online"] as OpponentKind[]).filter((k) => s.byKind?.[k]).map((k) => [KIND_LABEL[k], tally(s.byKind![k])] as [string, string]),
+  ];
+  const modes = Object.entries(s.byGamemode).filter(([, m]) => m.kinds && Object.keys(m.kinds).length).sort((a, b) => b[1].games - a[1].games);
+  return (
+    <div className="pf-details" data-testid="pf-details">
+      <h4>More statistics</h4>
+      <dl className="pf-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {modes.length > 0 && (
+        <table className="pf-table">
+          <thead><tr><th>Game mode by opponent</th><th>🤖 W/D/L</th><th>👤 W/D/L</th><th>👥 W/D/L</th></tr></thead>
+          <tbody>{modes.map(([id, m]) => <tr key={id}><td>{m.name}</td>{(["bot", "local", "online"] as OpponentKind[]).map((k) => <td key={k}>{m.kinds?.[k] ? `${m.kinds[k]!.wins}/${m.kinds[k]!.draws}/${m.kinds[k]!.losses}` : "–"}</td>)}</tr>)}</tbody>
+        </table>
+      )}
+      {s.playMs === undefined && <p className="muted tiny">Games finished before these statistics existed only count in the totals above.</p>}
     </div>
   );
 }

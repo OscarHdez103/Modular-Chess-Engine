@@ -334,6 +334,7 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
     execute(n, ctx) {
       const c = ctx.host.state.board.cells[cellId(ctx, n.cell)]!;
       ctx.host.writer.set(c, "inaccessibleUntilPly", ctx.host.state.control.ply + num(ctx, n.plies, "plies"));
+      ctx.host.writer.set(c, "inaccessibleFromPly", ctx.host.state.control.ply);
     },
   },
   { type: "setTerrain", category: "board", description: "Changes a cell's terrain.", schema: S("setTerrain", { cell: E("cell", "Cell."), terrain: E("string|null", "Terrain.") }, ["cell", "terrain"]), execute: (n, ctx) => ctx.host.writer.set(ctx.host.state.board.cells[cellId(ctx, n.cell)]!, "terrain", ctx.eval(n.terrain) as string | null) },
@@ -509,6 +510,8 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
       title: E("string", "Title (pop-ups, coin flips)."),
       result: E("any", "The face a coin flip lands on (matched against the faces' values)."),
       players: E("any", "Who sees it: a player or a list of players (default everyone allowed to see the targets)."),
+      durationMs: { ...E("integer", "How long it shows, in milliseconds (may be computed). Pop-ups and coin flips stay at least long enough to read."), minimum: 50, maximum: 60000, examples: [1500] },
+      untilDismissed: E("boolean", "Pop-ups and coin flips stay until the player closes them (may be computed)."),
     }),
     example: { type: "showVisual", style: "burst", at: "$cell", colors: ["#ff9800", "#ffd54f", "#e53935"], count: 24 },
     execute(n, ctx) {
@@ -517,8 +520,8 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
       if (typeof n.visual === "string" && !def) ctx.fail(`unknown visual "${n.visual}"`);
       const data: Record<string, unknown> = {};
       for (const k of Object.keys(VISUAL_OVERRIDES)) {
-        const v = n[k] !== undefined ? n[k] : def?.[k];
-        if (v !== undefined) data[k] = v;
+        const v = n[k] !== undefined ? (k === "durationMs" || k === "untilDismissed" ? ctx.eval(n[k]) : n[k]) : def?.[k];
+        if (v !== undefined && v !== null) data[k] = v;
       }
       data.style ??= "highlight";
       const st = ctx.host.state;
@@ -569,11 +572,22 @@ export const ACTION_PRIMITIVES: ActionPrimitive[] = [
   ).map(
     ([type, kind, description]): ActionPrimitive => ({
       type, category: "interaction", description,
-      schema: S(type, { text: E("string", "Text."), sound: { type: "string" }, animation: { type: "string" }, cell: E("cell|null", "Cell."), target: E("any", "Target."), color: { type: "string" }, players: E("any", "Recipients (default all)."), durationMs: { type: "integer" } }),
+      schema: S(type, {
+        text: E("string", "Text."), sound: { type: "string" }, animation: { type: "string" }, cell: E("cell|null", "Cell."), target: E("any", "Target."), color: { type: "string" }, players: E("any", "Recipients (default all)."),
+        ...(kind === "message" || kind === "notification"
+          ? {
+              title: E("string", "A title shown above the text."),
+              importance: { enum: ["info", "important"], default: kind === "notification" ? "important" : "info", description: "Important messages are highlighted and shown longer." },
+              durationMs: { ...E("integer", "How long it stays, in milliseconds (may be computed). Default: long enough to read, scaled by the player's settings."), examples: [8000] },
+              untilDismissed: E("boolean", "It stays until the player closes it (may be computed). Play is never blocked."),
+            }
+          : { durationMs: { type: "integer" } }),
+      }),
       execute(n, ctx) {
         const data: Record<string, unknown> = {};
-        for (const k of ["text", "cell", "target", "players"]) if (n[k] !== undefined) data[k] = ctx.eval(n[k]);
-        for (const k of ["sound", "animation", "color", "durationMs"]) if (n[k] !== undefined) data[k] = n[k];
+        for (const k of ["text", "cell", "target", "players", "title"]) if (n[k] !== undefined) data[k] = ctx.eval(n[k]);
+        for (const k of ["durationMs", "untilDismissed"]) if (n[k] !== undefined) data[k] = kind === "message" || kind === "notification" ? ctx.eval(n[k]) : n[k];
+        for (const k of ["sound", "animation", "color", "importance"]) if (n[k] !== undefined) data[k] = n[k];
         if (!ctx.host.writer.inSimulation) api(ctx, "presentation").push({ kind, data });
       },
     }),

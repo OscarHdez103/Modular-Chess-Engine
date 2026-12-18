@@ -24,10 +24,10 @@ export function AppearancePreview({ pieceId, lookup, players }: { pieceId: strin
         return (
           <figure key={String(p.id)} title={String(p.name ?? "")}>
             <div className="sq light">
-              <PieceIcon world={worldWithPlayer(world, p)} look={look as never} set="vector" size={54} />
+              <PieceIcon world={worldWithPlayer(world, p)} look={look as never} size={54} />
             </div>
             <div className="sq dark">
-              <PieceIcon world={worldWithPlayer(world, p)} look={look as never} set="vector" size={54} />
+              <PieceIcon world={worldWithPlayer(world, p)} look={look as never} size={54} />
             </div>
             <figcaption>{String(p.name ?? p.playerId)}</figcaption>
           </figure>
@@ -198,7 +198,7 @@ export function MovementTester({ runtime, registry, pieceId, gamemodes }: { runt
           const idx = order.indexOf(p.owner ?? "");
           return (
             <g key={p.id} transform={`translate(${x} ${y})`} pointerEvents="none" opacity={p.type === s.state.pieces[s.state.occupancy[here]!]?.type && p.cell === here ? 1 : 0.92}>
-              <PieceShape world={world} look={{ type: p.type, color: idx === 0 ? "#f5f5f5" : "#2b2b2b", outline: "#262421", label: "", owner: p.owner } as never} set="vector" />
+              <PieceShape world={world} look={{ type: p.type, color: idx === 0 ? "#f5f5f5" : "#2b2b2b", outline: "#262421", label: "", owner: p.owner } as never} />
             </g>
           );
         })}

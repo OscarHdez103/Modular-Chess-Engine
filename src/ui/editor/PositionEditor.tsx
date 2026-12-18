@@ -206,7 +206,7 @@ export function PositionEditor({ value, onChange, ctx, saved }: { value: JsonObj
               title={`${String(e.raw.name ?? e.id)} — drag onto the board or click, then click squares`}
               data-palette={e.id}
             >
-              <svg viewBox="0 0 100 100" width={34} height={34}><PieceShape world={world} look={{ type: e.id, color: colorOf(owner), outline: "#262421", label: symbolOf(e.id), owner, player: defOf(owner) } as never} set="vector" /></svg>
+              <svg viewBox="0 0 100 100" width={34} height={34}><PieceShape world={world} look={{ type: e.id, color: colorOf(owner), outline: "#262421", label: symbolOf(e.id), owner, player: defOf(owner) } as never} /></svg>
               <span>{String(e.raw.name ?? e.id)}</span>
             </button>
           ))}
@@ -246,7 +246,7 @@ export function PositionEditor({ value, onChange, ctx, saved }: { value: JsonObj
                   <foreignObject x={x} y={y} width={S} height={S}>
                     <div draggable={!ro} onDragStart={(e) => e.dataTransfer.setData("text/plain", `cell:${c.id}`)} style={{ width: S, height: S, cursor: ro ? "default" : "grab" }} data-piece={p.type}>
                       <svg viewBox="0 0 100 100" width={S} height={S}>
-                        <PieceShape world={world} look={{ type: p.type, color: typeof p.color === "string" ? p.color : colorOf(p.owner), outline: "#262421", label: symbolOf(p.type), owner: p.owner, player: defOf(p.owner) } as never} set="vector" />
+                        <PieceShape world={world} look={{ type: p.type, color: typeof p.color === "string" ? p.color : colorOf(p.owner), outline: "#262421", label: symbolOf(p.type), owner: p.owner, player: defOf(p.owner) } as never} />
                       </svg>
                     </div>
                   </foreignObject>

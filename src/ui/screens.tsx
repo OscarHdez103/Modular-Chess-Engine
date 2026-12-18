@@ -9,12 +9,13 @@ import { availableBooks, botAvailability, botLabel, botProfiles, strengthControl
 import { botSettings } from "../engines/bots.js";
 import { useEffect, useMemo, useState } from "react";
 import type { ContentRegistry } from "../content/registry.js";
+import { pieceSets } from "./pieces.js";
 import type { Runtime } from "../runtime/bootstrap.js";
 import type { JsonObject, JsonValue } from "../core/json.js";
 import { DEFAULT_SETTINGS, type Settings } from "./settings.js";
 import { SOUND_SETS } from "./sound.js";
 import { listThemes } from "./theme.js";
-import { glyphMarkup, PieceShape, type Glyph } from "./pieces.js";
+import { glyphMarkup, PieceShape, roleMarkup, type Glyph } from "./pieces.js";
 import type { BoardTheme } from "./Board.js";
 
 /** Decorative board for the menu (a game position drawn with the built-in piece set). */
@@ -31,17 +32,19 @@ function MenuHero({ light, dark }: { light: string; dark: string }) {
       {pos.map(([cell, g, white]) => {
         const x = (cell.charCodeAt(0) - 97) * 100;
         const y = (8 - Number(cell[1])) * 100;
-        return <svg key={cell} x={x} y={y} width={100} height={100} viewBox="0 0 45 45" dangerouslySetInnerHTML={{ __html: glyphMarkup(g, white ? "#ffffff" : "#000000", "#000000") }} />;
+        const m = roleMarkup(g, white);
+        return <svg key={cell} x={x} y={y} width={100} height={100} viewBox={m.viewBox} dangerouslySetInnerHTML={{ __html: m.markup }} />;
       })}
     </svg>
   );
 }
 
-export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEditor, onExit, onLibrary, onFriends, onProfile, resume, board }: { onFriends?: () => void; onProfile?: () => void; onPlay: () => void; onSettings: () => void; onPacks: () => void; onDocs: () => void; onMatches?: () => void; onEditor?: () => void; onExit?: () => void; onLibrary?: () => void; resume?: { label: string; detail: string; onResume: () => void } | null; board: { light: string; dark: string } }) {
+export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEditor, onExit, onLibrary, onFriends, onProfile, resume, board, hero }: { onFriends?: () => void; onProfile?: () => void; onPlay: () => void; onSettings: () => void; onPacks: () => void; onDocs: () => void; onMatches?: () => void; onEditor?: () => void; onExit?: () => void; onLibrary?: () => void; resume?: { label: string; detail: string; onResume: () => void } | null; board: { light: string; dark: string }; /** The animated board (falls back to the static picture given to it). */ hero?: (fallback: React.ReactNode) => React.ReactNode }) {
+  const still = <MenuHero light={board.light} dark={board.dark} />;
   return (
     <div className="menu" data-testid="main-menu">
       <div className="hero">
-        <MenuHero light={board.light} dark={board.dark} />
+        {hero ? hero(still) : still}
       </div>
       <div>
         <h1>Modular Chess</h1>
@@ -302,7 +305,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
         {params.length > 0 && (
           <div className="section">
             <h3>Rules</h3>
-            <RulesEditor params={params} values={values} onChange={setValues} />
+            <RulesEditor params={params} values={values} onChange={setValues} pieceTypes={registry.list("piece").filter((e) => e.status === "valid").map((e) => ({ id: e.id, name: String(e.resolved?.name ?? e.id) }))} />
           </div>
         )}
         <div className="section">
@@ -401,7 +404,7 @@ export function SettingsPanel({ registry, settings, onChange, onBack, inGame }: 
               ))}
             </div>
             <div className="grid2">
-              {select("Piece set", settings.pieceSet, [{ value: "vector", label: "Classic (Cburnett)" }, { value: "letters", label: "Letters (high legibility)" }], (v) => set({ pieceSet: v }))}
+              {select("Piece set", settings.pieceSet, pieceSets(Object.fromEntries(registry.list("glyph").map((e) => [e.id, e.raw]))), (v) => set({ pieceSet: v, pieceSetChosen: true }))}
               {range("uiScale", "Interface scale", 0.75, 1.5, 0.05, "×")}
               {range("boardSize", "Maximum board size", 320, 1400, 20, " px")}
             </div>
@@ -439,16 +442,19 @@ export function SettingsPanel({ registry, settings, onChange, onBack, inGame }: 
             {range("soundVolume", "Effects volume", 0, 1, 0.05)}
             {range("musicVolume", "Music volume", 0, 1, 0.05)}
             {range("lowTimeSeconds", "Low-time warning", 0, 60, 1, " s")}
-            {range("noticeSeconds", "Messages disappear after (0 = at the next move)", 0, 30, 1, " s")}
+            {range("noticeSeconds", "Messages stay at least", 2, 30, 1, " s")}
           </div>
         )}
         {tab === "access" && (
           <div className="grid2">
             {toggle("reducedMotion", "Reduced motion")}
+            {toggle("menuAnimation", "Animated main-screen board", "slow engine games from middlegame positions")}
+            {range("noticeScale", "Messages and pop-ups stay longer", 1, 4, 0.5, "×")}
+            {toggle("noticeKeep", "Keep messages until I close them", "pop-ups and the messages in the game panel")}
             {range("animationMs", "Animation speed", 0, 600, 20, " ms")}
             {select("Game visuals (particles, pop-ups, coin flips…)", settings.visualEffects, [{ value: "full", label: "All" }, { value: "calm", label: "Calm (no particles or motion)" }, { value: "off", label: "Off (messages only)" }], (v) => set({ visualEffects: v as Settings["visualEffects"] }))}
             <button className="btn-secondary" onClick={() => set({ theme: "standard:theme/high_contrast" })}>Use high-contrast theme</button>
-            <button className="btn-secondary" onClick={() => set({ pieceSet: "letters" })}>Use letter pieces</button>
+            <button className="btn-secondary" onClick={() => set({ pieceSet: "letters", pieceSetChosen: true })}>Use letter pieces</button>
           </div>
         )}
         {tab === "network" && (
@@ -480,7 +486,7 @@ export function SettingsPanel({ registry, settings, onChange, onBack, inGame }: 
   );
 }
 
-export function PacksScreen({ registry, onBack, onToggle, onExportArchive, onImportArchive }: { registry: ContentRegistry; onBack: () => void; onToggle?: (packId: string, enabled: boolean) => Promise<void>; onExportArchive?: (packId: string) => Promise<void>; onImportArchive?: (update: boolean) => Promise<string | null> }) {
+export function PacksScreen({ registry, onBack, onToggle, onExportArchive, onImportArchive, onAi }: { registry: ContentRegistry; onBack: () => void; onToggle?: (packId: string, enabled: boolean) => Promise<void>; onExportArchive?: (packId: string) => Promise<void>; onImportArchive?: (update: boolean) => Promise<string | null>; /** Opens AI pack creation (local AI, files for other AIs). */ onAi?: () => void }) {
   const [archiveMsg, setArchiveMsg] = useState<{ text: string; error?: boolean } | null>(null);
   const [allowUpdate, setAllowUpdate] = useState(false);
   const [confirm, setConfirm] = useState<{ id: string; dependents: string[] } | null>(null);
@@ -507,7 +513,9 @@ export function PacksScreen({ registry, onBack, onToggle, onExportArchive, onImp
   };
   return (
     <div className="settings" data-testid="packs">
-      <ScreenHeader back={<BackButton onClick={onBack} testId="packs-back" />} title="Content packs" />
+      <ScreenHeader back={<BackButton onClick={onBack} testId="packs-back" />} title="Content packs">
+        {onAi && <button className="btn-primary btn-sm" onClick={onAi} data-testid="packs-ai">✨ AI pack creation</button>}
+      </ScreenHeader>
       <p className="muted small">Switch packs on or off; the choice is remembered. A pack that needs a switched-off pack is switched off with it. Standard Chess is required and always on.</p>
       <table className="packs">
         <thead><tr><th>On</th><th>Pack</th><th>Version</th><th>Status</th><th>Needs</th><th>Definitions</th><th>Problems</th>{onExportArchive ? <th>Share</th> : null}</tr></thead>
@@ -547,7 +555,7 @@ export function PacksScreen({ registry, onBack, onToggle, onExportArchive, onImp
       </table>
       {onImportArchive && (
         <div className="archive-row">
-          <button className="btn-secondary btn-sm" data-testid="pack-import" onClick={() => void onImportArchive(allowUpdate).then((t) => t && setArchiveMsg({ text: t })).catch((e) => setArchiveMsg({ text: (e as Error).message, error: true }))}>⤒ Import pack archive (.mcpack)…</button>
+          <button className="btn-secondary btn-sm" data-testid="pack-import" onClick={() => void onImportArchive(allowUpdate).then((t) => t && setArchiveMsg({ text: t })).catch((e) => setArchiveMsg({ text: (e as Error).message, error: true }))}>⤒ Import pack (.mcpack, .zip or JSON bundle)…</button>
           <label className="small"><input type="checkbox" checked={allowUpdate} onChange={(e) => setAllowUpdate(e.target.checked)} /> Replace custom packs with the same id (update)</label>
           <p className="muted small">Archives contain content files and assets only (no code). Built-in packs are never overwritten.</p>
         </div>

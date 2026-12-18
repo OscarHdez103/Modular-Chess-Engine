@@ -21,7 +21,16 @@ export type TreeAction =
   | { kind: "delete"; packId: string; path: string; folder: boolean; entry?: DefinitionEntry }
   | { kind: "newFolder"; packId: string; folder: string }
   | { kind: "newDefinition"; packId: string; folder: string }
-  | { kind: "pack"; action: "rename" | "duplicate" | "delete" | "settings"; packId: string };
+  | { kind: "pack"; action: "rename" | "duplicate" | "delete" | "settings"; packId: string }
+  | { kind: "export"; format: ExportFormat; packId: string };
+
+/** Ways to export a pack (pack context menu). */
+export type ExportFormat = "mcpack" | "json" | "zip";
+export const EXPORT_FORMATS: { id: ExportFormat; label: string; detail: string; custom?: boolean }[] = [
+  { id: "mcpack", label: "Shareable pack (.mcpack)", detail: "For other players: with the custom packs it needs; install it in Content Packs → Import.", custom: true },
+  { id: "zip", label: "Pack folder (.zip)", detail: "The pack's files as folders: keep a copy, edit with other tools, use Git, give it to an AI." },
+  { id: "json", label: "JSON bundle (.pack.json)", detail: "One text file with every file of the pack: editor import (⤒), the AI validator, pasting into a chat." },
+];
 
 interface Menu {
   x: number;
@@ -176,9 +185,10 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
   const m = menu;
   const mp = m ? ws.registry.packs.get(m.packId) : undefined;
   const canWrite = !!mp && writable(mp);
-  const item = (label: string, f: () => void, opts: { disabled?: boolean; danger?: boolean; hint?: string; testid?: string } = {}) => (
-    <button role="menuitem" className={opts.danger ? "danger" : ""} disabled={opts.disabled} title={opts.hint} data-testid={opts.testid} onClick={(e) => { e.stopPropagation(); setMenu(null); f(); }}>
+  const item = (label: string, f: () => void, opts: { disabled?: boolean; danger?: boolean; hint?: string; testid?: string; sub?: string } = {}) => (
+    <button role="menuitem" className={`${opts.danger ? "danger" : ""}${opts.sub ? " with-sub" : ""}`} disabled={opts.disabled} title={opts.hint} data-testid={opts.testid} onClick={(e) => { e.stopPropagation(); setMenu(null); f(); }}>
       {label}
+      {opts.sub && <span className="menu-sub">{opts.sub}</span>}
     </button>
   );
   const parentOf = (path: string, folder: boolean) => (folder ? path : path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
@@ -228,7 +238,20 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
         </button>
       )}
       {m && (
-        <div className="ed-menu" role="menu" style={{ left: m.x, top: m.y }} onClick={(e) => e.stopPropagation()} data-testid="tree-menu">
+        <div
+          className="ed-menu"
+          role="menu"
+          style={{ left: m.x, top: m.y }}
+          ref={(el) => {
+            // Keep the whole menu on screen (the pack menu is tall).
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            if (r.bottom > window.innerHeight - 8) el.style.top = `${Math.max(8, window.innerHeight - r.height - 8)}px`;
+            if (r.right > window.innerWidth - 8) el.style.left = `${Math.max(8, window.innerWidth - r.width - 8)}px`;
+          }}
+          onClick={(e) => e.stopPropagation()}
+          data-testid="tree-menu"
+        >
           {!m.folder && m.path.endsWith(".json") && item("Open", () => onAction({ kind: "open", packId: m.packId, file: m.path }))}
           {reveal && item("Show in file explorer", () => reveal(!!mp?.builtin, `${m.packId}/${m.path}`))}
           {!reveal && item("Show in file explorer", () => undefined, { disabled: true, hint: "Available in the desktop app" })}
@@ -238,6 +261,17 @@ export function ContentTree({ ws, query, kindFilter, active, onAction, lookup, n
           {!m.path && item("Rename pack…", () => onAction({ kind: "pack", action: "rename", packId: m.packId }), { disabled: !canWrite, hint: canWrite ? "Change the pack's id and name; references follow" : "Built-in packs are read-only (see the editor guide to change them in the source files)", testid: "menu-pack-rename" })}
           {!m.path && item("Duplicate pack…", () => onAction({ kind: "pack", action: "duplicate", packId: m.packId }), { testid: "menu-pack-duplicate" })}
           {!m.path && item("Delete pack…", () => onAction({ kind: "pack", action: "delete", packId: m.packId }), { disabled: !canWrite, danger: true, testid: "menu-pack-delete" })}
+          {!m.path && <hr />}
+          {!m.path && <div className="ed-menu-label">⤓ Export</div>}
+          {!m.path &&
+            EXPORT_FORMATS.map((x) =>
+              item(x.label, () => onAction({ kind: "export", format: x.id, packId: m.packId }), {
+                sub: x.detail,
+                disabled: !!x.custom && !!mp?.builtin,
+                ...(x.custom && mp?.builtin ? { hint: "Built-in packs are already in every copy of the game" } : {}),
+                testid: `menu-export-${x.id}`,
+              }),
+            )}
           {!m.path && <hr />}
           {m.folder && item("New definition here…", () => onAction({ kind: "newDefinition", packId: m.packId, folder: m.path }), { disabled: !canWrite })}
           {m.folder && item("New folder…", () => onAction({ kind: "newFolder", packId: m.packId, folder: m.path }), { disabled: !canWrite })}

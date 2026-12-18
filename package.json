@@ -28,7 +28,8 @@
     "content:protect": "tsx tools/protect-builtin.ts",
     "match": "tsx tools/match.ts",
     "relay": "tsx tools/signal-server.ts",
-    "audit:settings": "tsx tools/settings-audit.ts --md docs/audit/settings.md"
+    "audit:settings": "tsx tools/settings-audit.ts --md docs/audit/settings.md",
+    "ai:kit": "tsx tools/ai-kit.ts"
   },
   "dependencies": {
     "@noble/hashes": "^1.8.0",

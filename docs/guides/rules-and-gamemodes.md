@@ -181,6 +181,12 @@ Control: `initialPlayer` (may be random from the seed), `turnOrder`, `orderMode`
 `phases` (`permits`, `simultaneous` + `conflict`, `automatic`, `entryActions`/`exitActions`,
 `transitions` with `when` and `at`). The turn never advances while a choice is pending.
 
+When a turn has several actions, the game shows how many are allocated for the turn and how many
+are left, updated after every action (`$state.actionsAllowed`, `$state.actionsLeft` in
+expressions). A gamemode's `display.turnActions` sets `show` (`auto` — only when a turn has more
+than one action —, `always`, `never`) and the `label` (default "Moves this turn"); Progressive
+Chess shows it always.
+
 Clocks: `type` (`none`, `countdown`, `fischer`, `delay`, `bronstein`, `hourglass`),
 `initialSeconds`, `initialSecondsByPlayer`, `incrementSeconds`, `delaySeconds`,
 `moveLimitSeconds`, `stages`, `shared: "team"`, `pauseDuring`, `displayPrecision`. What happens on

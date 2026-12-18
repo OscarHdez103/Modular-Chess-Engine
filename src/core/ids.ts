@@ -25,6 +25,7 @@ export const DEFINITION_KINDS = [
   "asset",
   "glyph",
   "visual",
+  "cell_appearance",
   "tag_group",
   "opening_book",
 ] as const;
@@ -55,6 +56,7 @@ export const KIND_FOLDERS: Record<DefinitionKind, string> = {
   asset: "assets",
   glyph: "glyphs",
   visual: "visuals",
+  cell_appearance: "cell_appearances",
   tag_group: "tag_groups",
   opening_book: "opening_books",
 };

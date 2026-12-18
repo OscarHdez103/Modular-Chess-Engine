@@ -12,17 +12,28 @@ import { DEFAULT_GAME_OPTIONS, type GameOptions } from "../session/options.js";
 import type { BoardTheme } from "./Board.js";
 import { DefIcon } from "./DefIcon.js";
 import { PieceShape } from "./pieces.js";
+import { CellLayerShape, cellLayers, customCellColor, type CellLayer } from "./cell-appearance.js";
 
 export interface Param {
   key: string;
   label: string;
   description?: string;
-  type: "integer" | "number" | "boolean" | "string" | "choice";
+  type: "integer" | "number" | "boolean" | "string" | "choice" | "pieceType";
   default: JsonValue;
   min?: number;
   max?: number;
   step?: number;
-  options?: { value: JsonValue; label: string }[];
+  options?: { value: JsonValue; label: string; description?: string }[];
+  showWhen?: { param: string; values: JsonValue[] };
+}
+
+/** Parameters offered now: those whose showWhen matches the current values. */
+export function shownParams(params: Param[], values: Record<string, JsonValue>): Param[] {
+  const valueOf = (k: string) => {
+    const p = params.find((x) => x.key === k);
+    return k in values ? values[k] : p?.default;
+  };
+  return params.filter((p) => !p.showWhen || p.showWhen.values.some((v) => JSON.stringify(v) === JSON.stringify(valueOf(p.showWhen!.param))));
 }
 
 /** Generated fallback when a gamemode declares no `icon`: the first letter of its name. */
@@ -50,6 +61,7 @@ export function MiniBoard({ runtime, gamemode, startingBoard, theme, make }: { r
       return null;
     }
   }, [runtime, gamemode, startingBoard, make]);
+  const looks = useMemo(() => (session ? cellLayers(session.world, session.state) : new Map<string, CellLayer[]>()), [session]);
   if (!session) return null;
   const st = session.state;
   const topo = session.world.topology;
@@ -63,7 +75,12 @@ export function MiniBoard({ runtime, gamemode, startingBoard, theme, make }: { r
       {coords.map(([id, c]) => {
         if (!st.board.cells[id]!.exists) return null;
         const [x, y] = at(c);
-        return <rect key={id} x={x} y={y} width={100} height={100} fill={(c[0] - minX + c[1] - minY) % 2 === 1 ? theme.light : theme.dark} />;
+        return (
+          <g key={id}>
+            <rect x={x} y={y} width={100} height={100} fill={customCellColor(st.board.cells[id]!.color) ?? ((c[0] - minX + c[1] - minY) % 2 === 1 ? theme.light : theme.dark)} />
+            {(looks.get(id) ?? []).map((l) => <CellLayerShape key={l.key} layer={l} x={x} y={y} cell={id} animationsOn={false} />)}
+          </g>
+        );
       })}
       {Object.values(st.pieces).filter((p) => p.location === "board" && p.cell).map((p) => {
         const [x, y] = at(topo.coordOf(p.cell!)!);
@@ -73,7 +90,7 @@ export function MiniBoard({ runtime, gamemode, startingBoard, theme, make }: { r
         const t = session.world.pieceType(p.type);
         return (
           <g key={p.id} transform={`translate(${x} ${y})`}>
-            <PieceShape world={session.world} look={{ type: p.type, color, outline: theme.outline, label: t.symbol || t.name[0]!, owner: p.owner }} set="vector" />
+            <PieceShape world={session.world} look={{ type: p.type, color, outline: theme.outline, label: t.symbol || t.name[0]!, owner: p.owner }} />
           </g>
         );
       })}
@@ -211,26 +228,36 @@ export function TimeControlPicker({ registry, clocks, value, onPick }: { registr
   );
 }
 
-/** The gamemode's own parameters ($params). */
-export function RulesEditor({ params, values, onChange }: { params: Param[]; values: Record<string, JsonValue>; onChange: (v: Record<string, JsonValue>) => void }) {
+/** The gamemode's own parameters ($params): options as selection lists, descriptions shown, showWhen respected. */
+export function RulesEditor({ params, values, onChange, pieceTypes }: { params: Param[]; values: Record<string, JsonValue>; onChange: (v: Record<string, JsonValue>) => void; pieceTypes?: { id: string; name: string }[] }) {
   if (!params.length) return null;
   return (
     <div className="rules-editor">
-      {params.map((p) => {
+      {shownParams(params, values).map((p) => {
         const v = p.key in values ? values[p.key] : p.default;
         const set = (x: JsonValue) => onChange({ ...values, [p.key]: x });
+        const options = p.options?.length ? p.options : p.type === "pieceType" && pieceTypes?.length ? pieceTypes.map((t) => ({ value: t.id as JsonValue, label: t.name })) : null;
+        const chosen = options?.find((o) => JSON.stringify(o.value) === JSON.stringify(v));
+        const help = (chosen as { description?: string } | undefined)?.description ?? p.description;
         return (
-          <label key={p.key} title={p.description} className={p.type === "boolean" ? "check" : ""} data-testid={`param-${p.key}`}>
-            {p.type === "boolean" && <input type="checkbox" checked={v === true} onChange={(e) => set(e.target.checked)} />}
-            {p.label}
-            {(p.type === "integer" || p.type === "number") && <input type="number" value={Number(v)} min={p.min} max={p.max} step={p.step ?? (p.type === "integer" ? 1 : "any")} onChange={(e) => set(Number(e.target.value))} />}
-            {p.type === "string" && <input value={String(v ?? "")} onChange={(e) => set(e.target.value)} />}
-            {p.type === "choice" && (
-              <select value={JSON.stringify(v)} onChange={(e) => set(JSON.parse(e.target.value) as JsonValue)}>
-                {(p.options ?? []).map((o) => <option key={JSON.stringify(o.value)} value={JSON.stringify(o.value)}>{o.label}</option>)}
-              </select>
-            )}
-          </label>
+          <div key={p.key} className="rule-param" data-testid={`param-${p.key}`}>
+            <label title={p.description} className={p.type === "boolean" && !options ? "check" : ""}>
+              {p.type === "boolean" && !options && <input type="checkbox" checked={v === true} onChange={(e) => set(e.target.checked)} />}
+              {p.label}
+              {options ? (
+                <select value={JSON.stringify(v)} onChange={(e) => set(JSON.parse(e.target.value) as JsonValue)} data-testid={`param-${p.key}-select`}>
+                  {!chosen && <option value={JSON.stringify(v)}>{String(v)}</option>}
+                  {options.map((o) => <option key={JSON.stringify(o.value)} value={JSON.stringify(o.value)}>{o.label}</option>)}
+                </select>
+              ) : (
+                <>
+                  {(p.type === "integer" || p.type === "number") && <input type="number" value={Number(v)} min={p.min} max={p.max} step={p.step ?? (p.type === "integer" ? 1 : "any")} onChange={(e) => set(Number(e.target.value))} />}
+                  {(p.type === "string" || p.type === "pieceType" || p.type === "choice") && <input value={String(v ?? "")} onChange={(e) => set(e.target.value)} />}
+                </>
+              )}
+            </label>
+            {help && <div className="muted tiny param-help">{help}</div>}
+          </div>
         );
       })}
     </div>

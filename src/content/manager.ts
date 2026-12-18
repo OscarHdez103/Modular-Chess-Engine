@@ -35,12 +35,13 @@ export class ContentManager {
   }
 
   /** (Re)loads all content. Running games are unaffected: they hold their own snapshots. */
-  async reload(): Promise<ContentRegistry> {
+  async reload(onProgress?: LoadOptions["onProgress"]): Promise<ContentRegistry> {
     this.current = await loadContent({
       ...this.options,
       sources: this.options.sources,
       safeMode: this.safeMode,
       disabledPacks: [...this.disabled],
+      ...(onProgress ? { onProgress } : {}),
     });
     for (const l of this.listeners) l(this.current);
     return this.current;

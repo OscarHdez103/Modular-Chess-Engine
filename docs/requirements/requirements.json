@@ -17324,83 +17324,383 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "AI-assisted pack authoring without token costs for the project, by exactly one of two options; decision (2026-12-12): option 1, shareable files, because a local model able to write complete, valid packs is not runnable on most devices in reasonable time.",
-    "hash": "410268a432bc"
+    "text": "AI-assisted pack authoring without token costs for the project, by two systems that share one knowledge. Decision 2026-12-12 chose only the shareable files; revised 2026-12-16 at the user's request: both systems are required.",
+    "hash": "b753a99562f5"
   },
   {
     "id": "R42.87",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "Option 1 (chosen): the app offers two downloadable files to give to any AI provider: a complete pack-authoring reference (\"wiki\") and a validator script the AI runs itself on a pack.",
-    "hash": "42def7b4a92c"
+    "text": "Shared knowledge: the reference and the validation of both systems are generated from the application itself — definition schemas, primitive registries, conditions, expression operators, bindings per context, object facts, events, the loaded packs and example definitions — so they reflect new features, schema changes and updated packs automatically and cannot silently go stale (a test fails when the shipped reference differs from a fresh generation); there are no two hand-written knowledge systems.",
+    "hash": "0454f0f99d2a"
   },
   {
     "id": "R42.88",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "The reference describes 100% of what packs can do and how they are defined — every definition kind, field, primitive, condition, action, expression operator, binding per context, event, naming and style conventions, and worked examples — with nothing missing, optimised for an AI reading it.",
-    "hash": "a63809023f54"
+    "text": "Option 1, shareable files: the app offers downloadable files for any AI provider: a complete pack-authoring reference (everything packs can do, optimised for an AI), a standalone validator that checks a pack exactly as the app does (schemas, ids, references, dependencies, inheritance, expressions, conditions, primitives, semantic checks, and playing every gamemode briefly) and runs with only a common runtime (Node.js), and instructions for generating, modifying, validating and importing packs. Packs can be given as folders, zips or one JSON bundle; the app imports the same forms.",
+    "hash": "20215304f0b0"
   },
   {
     "id": "R42.89",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "The reference and the validator are generated from the application's own schemas, catalogues and validation code, so they cannot drift: the build (or the app at start-up) regenerates them, and a test fails if the shipped copies are out of date.",
-    "hash": "061630905c22"
+    "text": "The reference can include chosen installed custom packs (listed in the reference, embedded in the validator so packs depending on them validate); the files name the app version and the reference fingerprint (version compatibility).",
+    "hash": "52e86ba7b551"
   },
   {
     "id": "R42.90",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "The validator runs standalone (no installation beyond a common runtime), checks a pack exactly as the app does (schemas, references, expressions, conditions and loading), and reports actionable errors; an AI given only the two files and a prompt such as \"make a pack with a piece X that moves like Y\" can write, validate and fix a pack.",
-    "hash": "9202181190d8"
+    "text": "An AI given only these files and a description of a gamemode can write, validate and fix a pack without the application's source code.",
+    "hash": "6bc4e76315c2"
   },
   {
     "id": "R42.91",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "Option 2 (not chosen, recorded for completeness): a local AI inside the app with the same reference and validator, retrying until the pack validates; it must be smart enough to write whole packs yet run on ordinary devices in reasonable time.",
-    "hash": "4d825306799e"
+    "text": "Option 2, local AI: an assistant inside the application, running locally with an existing open model and inference runtime (no paid APIs, accounts or external AI services): users describe a gamemode, piece, ability, rule or whole pack, create a new pack or change an editable (custom) pack, continue the conversation to refine, review the proposed changes (files and diffs) before applying, apply, reject or undo them, open the result in the editor and play it immediately.",
+    "hash": "0f26c26d30b1"
   },
   {
     "id": "R42.92",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "The main screen's board plays a slow, self-running engine game (Stockfish or the built-in engine) for visual interest, starting from interesting middlegame positions (never the standard initial position).",
-    "hash": "8bd789facce4"
+    "text": "The local AI retrieves the relevant parts of the shared knowledge and of the installed definitions (dependencies, reusable examples) for each request, validates every proposal with the application's own validation, corrects errors automatically through iterative attempts (deterministic fixes plus the model shown the validator's errors), and presents a proposal as valid only when the real validation passed. It may not use unsupported operations, fields or bindings (they fail validation).",
+    "hash": "3fbb1f906857"
   },
   {
     "id": "R42.93",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
-    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (not started; planned 2026-12-12):",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
     "kind": "bullet",
-    "text": "When that game becomes decided (large advantage or few pieces left) it fades out and a new middlegame position fades in, endlessly; it looks exactly like the current main-screen board apart from the moves, is not interactive and must not cause lag.",
-    "hash": "675d181c36ad"
+    "text": "Local AI runtime and models: optional downloads (runtime installed on request into the user's data folder, models resumable), clear hardware requirements, configurable resources (GPU layers, CPU threads, context size, answer length, attempts), generation progress and cancellation; generation runs outside the interface (a separate process) and never freezes the application. A local OpenAI-compatible server (Ollama, LM Studio, llama.cpp server) can be used instead, also in the browser build. Hardware limits and quality are stated honestly.",
+    "hash": "d1696cf8c463"
   },
   {
     "id": "R42.94",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Built-in content stays protected (never a target), and AI changes never silently overwrite user content (reviewed diffs; refused when the pack changed elsewhere meanwhile).",
+    "hash": "ae1418c5ac44"
+  },
+  {
+    "id": "R42.95",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "The main screen's board plays a slow, self-running engine game (Stockfish or the built-in engine) for visual interest, starting from interesting middlegame positions (never the standard initial position).",
+    "hash": "8bd789facce4"
+  },
+  {
+    "id": "R42.96",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "When that game becomes decided (large advantage, mate in sight, few pieces left, a result) it fades out and a new middlegame position fades in, endlessly; it looks exactly like the current main-screen board apart from the moves, is not interactive, must not cause lag and stops using resources when the main screen is not visible.",
+    "hash": "9e83843964b4"
+  },
+  {
+    "id": "R42.97",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Cell appearances: content defines how cells look (colours, patterns, textures, images, overlays, icons, borders, labels) by terrain, cell tags, effects on the cell, temporarily inaccessible cells or any condition, with an intensity and fade-in/out/change transitions; they follow the game state throughout (gameplay, board previews, the editor, replays, multiplayer). Crumbled cells stay visibly crumbled while unavailable and dissipate gradually as they restore; Swamps' cells look like swamps; custom cell colours of boards are honoured.",
+    "hash": "2994e5f3cf17"
+  },
+  {
+    "id": "R42.98",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Board pointer handling: releasing the button outside the board, losing window focus or a cancelled pointer always ends an arrow drawing or drag, without breaking annotations, custom right-click interactions or touch controls.",
+    "hash": "ac9833fc3e4f"
+  },
+  {
+    "id": "R42.99",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Gamemode parameters with a predefined set of values are offered as selection lists with understandable names and descriptions; parameters can be shown only when another parameter has certain values (e.g. Fog of war's sight distance only for distance sight, with an explanation of how it is measured).",
+    "hash": "bcfc86b5734b"
+  },
+  {
+    "id": "R42.100",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Saved games are specific to each profile: saves, autosaves, game history and Continue belong to the active profile, switching profiles shows its games, existing saves are kept (adopted once), and a profile's saved games can all be deleted (with confirmation) without touching its statistics or other profiles.",
+    "hash": "e514555c323d"
+  },
+  {
+    "id": "R42.101",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Profile statistics: the main totals stay as they were, with detailed statistics below them (results by gamemode and by opponent type, winning streaks, playing time, moves, captures, promotions, most played gamemodes, online and engine results, the strongest bot beaten), recorded once per game (reconnecting, reviewing or reopening never counts twice) and without standard-chess assumptions.",
+    "hash": "9c9b76ad838e"
+  },
+  {
+    "id": "R42.102",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Projectile visuals keep their start, path, impact and clean-up correct for any origin, target, board orientation, board shape, replays and online games (no stray movement after the shot).",
+    "hash": "be3d7f430d34"
+  },
+  {
+    "id": "R42.103",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B — AI-assisted pack authoring and an animated main screen (planned 2026-12-12; revised 2026-12-16: both AI systems):",
+    "kind": "bullet",
+    "text": "Notifications and visual feedback stay long enough to read: per-type defaults based on reading time, durations configurable in content (also by expression), a personal setting to lengthen them, optional \"until dismissed\", never removed just because a move happened, several at once queued without hiding each other, independent of purely visual effects, and never blocking play.",
+    "hash": "590c3d169cf4"
+  },
+  {
+    "id": "R42.104",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "Turn actions for multi-move gamemodes: the actions allocated for the current turn, those used and those left are available as data (`$state.actionsAllowed`, `$state.actionsLeft`) and shown beside the game status, updating after every action; a gamemode's `display.turnActions` (show auto / always / never, label) controls it, so any gamemode with several actions per turn reuses it (Progressive Chess shows \"Moves this turn\").",
+    "hash": "416f5b23621f"
+  },
+  {
+    "id": "R42.105",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "Dependency warnings of optional components are investigated rather than hidden or overridden with incompatible packages: the CUDA runtime installation's npm deprecation warning (`@tinyhttp/content-disposition`, through node-llama-cpp's own downloader `ipull`) has no compatible replacement, is harmless, and is explained in the installation log; the CUDA installation and inference were verified.",
+    "hash": "e42ba9b107a0"
+  },
+  {
+    "id": "R42.106",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "AI pack creation interface: compact, icon-led, with progressive disclosure — tabs Create / Model / Other AIs; a pack selector and a model chip instead of long forms; advanced settings collapsed; little explanatory text.",
+    "hash": "162e77debe70"
+  },
+  {
+    "id": "R42.107",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "An optional, collapsible AI panel in the content editor continues the pack's conversation beside the editor: it knows the current pack and file (unsaved changes included), can reference definitions, files and folders (built-in ones read-only), answers questions, proposes changes reviewed as diffs with per-file accept / reject, applies them into the pack (open documents follow), undoes them (also restoring unsaved text they replaced), and validates and tests without leaving the editor.",
+    "hash": "44f48fdbfba5"
+  },
+  {
+    "id": "R42.108",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "AI work survives navigation: requests, streaming progress, validation attempts, pending proposals, cancellations, errors and results live outside the screens; leaving the AI screen or the editor never cancels, duplicates or loses them; a compact global indicator shows running or unseen AI work and returns to it; a cancelled request frees the conversation at once and a new request waits until the model has stopped.",
+    "hash": "8e1c6a1cdd0f"
+  },
+  {
+    "id": "R42.109",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "What each platform can do with AI is stated honestly in the app and the guide: the website can use a local AI server on the user's computer (localhost) and the files for other AIs; the desktop app also installs and runs models itself (CPU / GPU). No control is shown that cannot work on the current platform.",
+    "hash": "dd350d001e85"
+  },
+  {
+    "id": "R42.110",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "Content placement is validated: a definition outside the folder of its kind (a misspelt folder such as `abilitys/`, another kind's folder, or the pack root) gets an actionable warning naming the right folder; subfolders inside a kind's folder stay allowed; the same check runs in the editor, the app and the standalone validator (`--strict` makes warnings fail). The reference and instructions require AIs to run the validator, fix everything and validate again before delivering a pack; the local AI validates every proposal itself.",
+    "hash": "f61a7747c0ec"
+  },
+  {
+    "id": "R42.111",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "The main-screen animation plays about one move per second, smoothly and without overlapping moves, keeping its fades between games.",
+    "hash": "68484ff39cc4"
+  },
+  {
+    "id": "R42.112",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "Fog of War hides exactly what the rules say after every action (no stale overlay): what each player sees is recomputed from the current position for pieces, the overlay, hidden information and online games, with regression tests for sliders (open and blocked), knights, pawns and promotions.",
+    "hash": "75c46606d013"
+  },
+  {
+    "id": "R42.113",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes and improvements (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "The content editor's panels are resizable — content tree, properties, bottom tools and the AI panel — with draggable (and keyboard) dividers, minimum and maximum sizes, sizes kept between sessions, double-click to restore one panel and a \"Reset layout\" button; defaults adapt to the window and the document area always keeps room.",
+    "hash": "08ee256ee8cc"
+  },
+  {
+    "id": "R42.114",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "The AI panel keeps its conversation when hidden and shown again: the panel's choice of pack lives with the AI conversations (not in the panel), a sent request pins the panel to its pack, and the request, progress, proposals and errors stay visible and cancellable while generation goes on.",
+    "hash": "b43e1cdbd13d"
+  },
+  {
+    "id": "R42.115",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "The model process is stopped on purpose when the app closes, the model is unloaded or the runtime is reinstalled: running requests end as stopped (no error), an unexpected end is reported as a crash, a window that goes away cancels its request, and no model process is left running. The built-in model serves one request at a time (others wait or are refused with the busy pack's name); a request after a cancel always works.",
+    "hash": "8ec9078329a8"
+  },
+  {
+    "id": "R42.116",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "GPU acceleration is verified rather than assumed: the backend that was installed (CUDA, Vulkan) is asked for by name; when it cannot start, inference falls back to the CPU and the app says why; the Model tab shows the detected NVIDIA GPU (driver, memory, load), the runtime, the backend in use, the layers on the GPU, GPU memory, and has a \"Test acceleration\" button (speed and where it ran); a request running on the CPU because the GPU failed says so.",
+    "hash": "3b9e2b92aaeb"
+  },
+  {
+    "id": "R42.117",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "The CUDA backend gets the NVIDIA libraries it links (cuBLAS; on Linux also the CUDA runtime): downloaded on request (and with a CUDA runtime installation) from NVIDIA's pinned PyPI packages, checked by SHA-256, only the libraries kept; a CUDA Toolkit already present is used instead; the Acceleration card shows their state (2026-12-18).",
+    "hash": "608a5bae673b"
+  },
+  {
+    "id": "R42.118",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "Every editor panel (file tree, properties, bottom panel, AI) can be hidden and shown again from the toolbar or its own button; hidden panels keep their contents, size and any work; visibility is kept between sessions; Reset layout restores the default layout.",
+    "hash": "2c79c02a593a"
+  },
+  {
+    "id": "R42.119",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "Pack exports are in the pack's context menu (no permanent buttons in the tree): Shareable pack (.mcpack, with the custom packs it needs — the Content Packs format), Pack folder (.zip) and JSON bundle (.pack.json), each with a one-line explanation; built-in packs can be copied but not shared as .mcpack.",
+    "hash": "5d7830fa9063"
+  },
+  {
+    "id": "R42.120",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "New default piece look: the Modern piece set (glyph definitions tagged piece-set:modern in the standard pack, with their own white and black) for new and existing installations; the Classic (Cburnett) and Letters sets stay selectable; explicit choices are kept; players' colours, piece colours and effect tints still apply; the chosen set is used in games, previews, reserves, captured pieces, analysis, menu boards and the editor. Content packs can add piece sets the same way.",
+    "hash": "129f59ae7778"
+  },
+  {
+    "id": "R42.121",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Phase 7B fixes, second round (2026-12-17, user request):",
+    "kind": "bullet",
+    "text": "The editor AI panel's pack list leaves out packs hidden in the editor; hidden packs still load and the AI's validation still knows their definitions.",
+    "hash": "7fbe11de851c"
+  },
+  {
+    "id": "R42.122",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Startup screen and evaluation chart (2026-12-18, user request):",
+    "kind": "bullet",
+    "text": "A startup screen appears as soon as the app opens — plain HTML and CSS in the page, painted before any script loads (no extra resources): the name, a small board with a jumping knight (a transform animation that keeps moving while the app is busy) and the real current stage — loading the interface, loading settings, reading content packs, validating content (with the count of definitions checked), restoring the profile, preparing the main menu. The bar advances by completed stages and counted work only; no invented percentages. It fades into the main menu when everything is ready. If starting fails, a recovery screen names the stage and the error and offers Try again, Start without custom packs (safe mode for one start, announced in the app) and Copy details; if the code never runs, the screen says after a while how to reload.",
+    "hash": "0eb7525c68c5"
+  },
+  {
+    "id": "R42.123",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Startup screen and evaluation chart (2026-12-18, user request):",
+    "kind": "bullet",
+    "text": "Game review shows an interactive evaluation chart of the whole game under the move list, from the existing analysis (same numbers as the evaluation bar and lines, no duplicate searches): the advantage of each side, mates at the edges, progressive filling as positions are analysed, blank pending or unavailable positions; only important moments marked (brilliant, great, blunder, clear mistakes, the decisive moment; few and spaced); click/tap/keys to navigate; hover for move, evaluation and mark; the current position highlighted and synchronised with the board, move list, evaluation bar, lines and explanations; variations never change the game's curve; collapsible (remembered). Games with more than two players get one curve per player at the positions where that player acts.",
+    "hash": "3b7bbe64f477"
+  },
+  {
+    "id": "R42.124",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
@@ -17410,7 +17710,7 @@
     "hash": "cec8d23c2e97"
   },
   {
-    "id": "R42.95",
+    "id": "R42.125",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",

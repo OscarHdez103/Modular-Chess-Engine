@@ -18,6 +18,19 @@ const piece = (id: string, extra: Record<string, unknown> = {}) => ({
 const codes = (diags: readonly { code: string }[]) => diags.map((d) => d.code);
 
 describe("content loading (spec §3)", () => {
+  it("reports real progress for the startup screen: packs read, then definitions validated", async () => {
+    const rt = new Runtime({ sources: [builtinSource()] });
+    const seen: [string, number, number][] = [];
+    const reg = await rt.content.reload((stage, done, total) => seen.push([stage, done, total]));
+    const reading = seen.filter((x) => x[0] === "reading");
+    const validating = seen.filter((x) => x[0] === "validating");
+    expect(reading.length).toBe(reg.packs.size);
+    expect(reading.every((x) => x[2] === reg.packs.size)).toBe(true);
+    expect(validating.at(-1)).toEqual(["validating", validating.at(-1)![2], validating.at(-1)![2]]);
+    expect(validating.at(-1)![2]).toBe(reg.list().length);
+    for (let k = 1; k < validating.length; k++) expect(validating[k]![1]).toBeGreaterThanOrEqual(validating[k - 1]![1]);
+  });
+
   it("loads the built-in packs without errors", async () => {
     const { registry } = await runtimeWith();
     expect(registry.errors()).toEqual([]);
@@ -35,8 +48,9 @@ describe("content loading (spec §3)", () => {
     expect(registry.has("fantasy:piece/dragon")).toBe(true);
     expect(registry.has("fantasy:piece/teleporter")).toBe(true);
     expect(registry.has("fantasy:piece/wyvern")).toBe(true);
-    // Stored outside a "pieces" folder: allowed, informational only.
-    expect(registry.entry("fantasy:piece/wyvern")!.diagnostics.some((d) => d.code === "content.folder-hint" && d.severity === "info")).toBe(true);
+    // Nested subfolders inside the kind folder are fine; outside any kind folder it still loads but warns.
+    expect(registry.entry("fantasy:piece/teleporter")!.diagnostics.some((d) => d.code.startsWith("content.folder-"))).toBe(false);
+    expect(registry.entry("fantasy:piece/wyvern")!.diagnostics.some((d) => d.code === "content.folder-unknown" && d.severity === "warning")).toBe(true);
   });
 
   it("identifiers are independent of file names: moving/renaming files does not break references", async () => {

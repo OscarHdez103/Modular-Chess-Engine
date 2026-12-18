@@ -2,8 +2,10 @@
  * Piece rendering. The built-in vector set is the BSD-licensed "Cburnett" set (see
  * docs/licenses/THIRD_PARTY.md), recoloured per player colour. Resolution order for a piece:
  * content asset (appearance.assetsByColor / asset) → built-in glyph by standard role tag/type →
- * a lettered token (the fallback for any custom piece, spec §9 R9.16). The "letters" piece set
- * renders tokens for every piece (an accessibility option: shapes plus text).
+ * a lettered token (the fallback for any custom piece, spec §9 R9.16). The default "modern" set
+ * (and any set from content) replaces the built-in roles' drawings with its glyph definitions;
+ * "vector" keeps the Classic drawings; "letters" renders tokens for every piece (an
+ * accessibility option: shapes plus text).
  */
 import { previewIndicators, type ShownIndicator } from "./indicators.js";
 import type { JsonObject } from "../core/json.js";
@@ -11,7 +13,102 @@ import type { ReactElement } from "react";
 import type { GameWorld } from "../state/world.js";
 import { CBURNETT } from "./art/cburnett.js";
 
-export type PieceSet = "vector" | "letters";
+/**
+ * A piece set: "modern" (the default; glyph definitions tagged piece-set:modern), "vector" (the
+ * Classic Cburnett drawings), "letters" (tokens), or any other set id whose glyph definitions are
+ * tagged piece-set:<id> and glyph:<role> in a content pack.
+ */
+export type PieceSet = string;
+export const DEFAULT_PIECE_SET = "modern";
+
+/** The set chosen in Settings, for drawings that are not given one (editor previews, icons). */
+let appPieceSet: PieceSet = DEFAULT_PIECE_SET;
+export function setAppPieceSet(s: PieceSet): void {
+  appPieceSet = s || DEFAULT_PIECE_SET;
+}
+export function appPieceSetNow(): PieceSet {
+  return appPieceSet;
+}
+
+/** Glyph definitions of the loaded content (piece sets), also for drawings made without a game. */
+let appGlyphs: { snapshot: { definitions: Record<string, unknown> } } = { snapshot: { definitions: {} } };
+export function setAppGlyphs(definitions: Record<string, unknown>): void {
+  appGlyphs = { snapshot: { definitions } };
+}
+
+type SetGlyph = GlyphDef & { palette?: { white?: Colors; black?: Colors; outline?: string } };
+const setIndex = new WeakMap<object, Map<string, SetGlyph>>();
+/** The drawing of a set for a role (king…pawn), from the loaded content. */
+function setGlyph(world: GameWorld, set: PieceSet, role: string): SetGlyph | null {
+  // A game's snapshot holds only what its gamemode uses: piece sets come from the loaded content.
+  return setGlyphIn(world.snapshot.definitions, set, role) ?? (world.snapshot.definitions !== appGlyphs.snapshot.definitions ? setGlyphIn(appGlyphs.snapshot.definitions, set, role) : null);
+}
+function setGlyphIn(definitions: Record<string, unknown>, set: PieceSet, role: string): SetGlyph | null {
+  const defs = definitions as Record<string, { kind?: string; tags?: string[] } & Partial<SetGlyph>>;
+  let idx = setIndex.get(defs);
+  if (!idx) {
+    idx = new Map();
+    for (const [id, d] of Object.entries(defs)) {
+      if (!id.includes(":glyph/") || !d.light) continue;
+      const tags = d.tags ?? [];
+      const sets = tags.filter((t) => t.startsWith("piece-set:")).map((t) => t.slice(10));
+      const roles = tags.filter((t) => t.startsWith("glyph:")).map((t) => t.slice(6));
+      for (const st of sets) for (const r of roles) if (!idx.has(`${st}/${r}`)) idx.set(`${st}/${r}`, d as SetGlyph);
+    }
+    setIndex.set(defs, idx);
+  }
+  return idx.get(`${set}/${role}`) ?? null;
+}
+
+
+/**
+ * A standard piece in the chosen set as SVG markup and viewBox, in the set's own white or black
+ * (Classic drawings when the set has no such piece) — for boards drawn without a game.
+ */
+export function roleMarkup(role: Glyph, white: boolean, set: PieceSet = appPieceSet): { markup: string; viewBox: string } {
+  const sg = set !== "vector" && set !== "letters" ? setGlyphIn(appGlyphs.snapshot.definitions, set, role) : null;
+  if (sg) {
+    const p = (white ? sg.palette?.white : sg.palette?.black) ?? {};
+    const fill = p.fill ?? (white ? "#ffffff" : "#000000");
+    const outline = p.outline ?? "#000000";
+    return { markup: shapeMarkup(sg, fill, outline, p.detail ?? outline, white ? "light" : "dark"), viewBox: sg.viewBox ?? "0 0 45 45" };
+  }
+  return { markup: glyphMarkup(role, white ? "#ffffff" : "#000000", "#000000"), viewBox: "0 0 45 45" };
+}
+
+/**
+ * A standard piece of the chosen set in resolved colours (editor previews), drawn like on a board:
+ * the set's palette replaces only colours that came from the theme.
+ */
+export function roleMarkupIn(role: Glyph, c: ResolvedColors, set: PieceSet = appPieceSet): { markup: string; viewBox: string } {
+  const sg = set !== "vector" && set !== "letters" ? setGlyphIn(appGlyphs.snapshot.definitions, set, role) : null;
+  if (!sg) return { markup: glyphMarkup(role, c.fill, c.outline, c.detail, c.style), viewBox: "0 0 45 45" };
+  let { fill, outline, detail } = c;
+  const lum = luminance(fill);
+  const p = c.fillFrom === "theme" ? (lum >= 0.92 ? sg.palette?.white : lum <= 0.08 ? sg.palette?.black : null) : null;
+  if (p) {
+    fill = p.fill ?? fill;
+    if (c.outlineFrom === "theme") outline = p.outline ?? outline;
+    if (c.detailFrom === "default") detail = p.detail ?? outline;
+  } else if (c.outlineFrom === "theme" && sg.palette?.outline) {
+    outline = sg.palette.outline;
+    if (c.detailFrom === "default" && c.style === "light") detail = outline;
+  }
+  return { markup: shapeMarkup(sg, fill, outline, detail, c.style), viewBox: sg.viewBox ?? "0 0 45 45" };
+}
+
+/** Piece sets offered in Settings: the built-in ones and any found in the loaded content. */
+export function pieceSets(definitions: Record<string, { tags?: string[] } | unknown>): { value: PieceSet; label: string }[] {
+  const out = [
+    { value: "modern", label: "Modern (default)" },
+    { value: "vector", label: "Classic (Cburnett)" },
+    { value: "letters", label: "Letters (high legibility)" },
+  ];
+  const found = new Set<string>();
+  for (const [id, d] of Object.entries(definitions)) if (id.includes(":glyph/")) for (const t of (d as { tags?: string[] }).tags ?? []) if (t.startsWith("piece-set:")) found.add(t.slice(10));
+  for (const f of found) if (!out.some((o) => o.value === f)) out.push({ value: f, label: f.replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase()) });
+  return out;
+}
 export type Glyph = "king" | "queen" | "rook" | "bishop" | "knight" | "pawn";
 
 /** A built-in shape name, or the id of a piece shape definition (kind glyph). */
@@ -64,13 +161,33 @@ export interface PieceLook {
 }
 
 /** A piece drawn into a 100×100 box. */
-export function PieceShape({ world, look, set }: { world: GameWorld; look: PieceLook; set: PieceSet }) {
+export function PieceShape({ world, look, set: setProp }: { world: GameWorld; look: PieceLook; set?: PieceSet }) {
+  const set = setProp ?? appPieceSet;
   const def = world.snapshot.definitions[look.type] as { appearance?: { asset?: string; assetsByColor?: Record<string, string>; scale?: number; tint?: string; colors?: Record<string, Colors>; overlays?: string[] } } | undefined;
   const app = def?.appearance ?? {};
   const scale = app.scale ?? 1;
   const c0 = pieceColors(world, look, app);
-  const { outline, detail, style } = c0;
-  const fill = look.tint ?? c0.fill;
+  let { outline, detail } = c0;
+  const { style } = c0;
+  let fill = look.tint ?? c0.fill;
+  // A piece set's own drawing for this piece (built-in roles), with its colours for the default
+  // white and black; colours chosen by players, pieces or effects are kept.
+  const g0 = set !== "vector" && set !== "letters" ? glyphFor(world, look.type) : null;
+  const role = typeof g0 === "string" ? g0.replace(/^standard:glyph\//, "") : null;
+  const sg = role && BUILTIN_GLYPHS.includes(role) ? setGlyph(world, set, role) : null;
+  if (sg?.palette) {
+    const themed = c0.fillFrom === "theme" && !look.tint;
+    const lum = luminance(fill);
+    const p = themed ? (lum >= 0.92 ? sg.palette.white : lum <= 0.08 ? sg.palette.black : null) : null;
+    if (p) {
+      fill = p.fill ?? fill;
+      if (c0.outlineFrom === "theme") outline = p.outline ?? outline;
+      if (c0.detailFrom === "default") detail = p.detail ?? outline;
+    } else if (c0.outlineFrom === "theme" && sg.palette.outline) {
+      outline = sg.palette.outline;
+      if (c0.detailFrom === "default" && style === "light") detail = outline;
+    }
+  }
   // Overlays (badges, attachments) are drawn on top of the piece, in its colours.
   const overlays = (app.overlays ?? []).map((id, i) => <g key={`o${i}`}>{assetElement(world, id, fill, outline, detail)}</g>);
   const shownIndicators = look.indicators ?? previewIndicators(def as JsonObject | undefined);
@@ -81,10 +198,11 @@ export function PieceShape({ world, look, set }: { world: GameWorld; look: Piece
     if (!indicatorEls.length && look.opacity === undefined) return scaled;
     return <g opacity={look.opacity} data-indicators={indicatorEls.length || undefined}>{scaled}{indicatorEls}</g>;
   };
-  if (set === "vector") {
+  if (set !== "letters") {
     const colorName = String(playerDef(world, look.owner)?.color ?? "");
     const asset = assetElement(world, (look.owner && (app.assetsByColor?.[look.owner] ?? app.assetsByColor?.[colorName])) || app.asset, fill, outline, detail);
     if (asset) return wrap(asset);
+    if (sg) return wrap(<svg viewBox={sg.viewBox ?? "0 0 45 45"} width={100} height={100} dangerouslySetInnerHTML={{ __html: shapeMarkup(sg, fill, outline, detail, style) }} />);
     const g = glyphFor(world, look.type);
     if (g && BUILTIN_GLYPHS.includes(g)) {
       return wrap(<svg viewBox="0 0 45 45" width={100} height={100} dangerouslySetInnerHTML={{ __html: glyphMarkup(g as Glyph, fill, outline, detail, style) }} />);
@@ -156,19 +274,37 @@ export const resolveStyle = (style: PieceStyle | undefined, fill: string): "ligh
  * the player's pieceColors → the theme (look). Details default to a colour contrasting with the
  * fill, so dark pieces keep visible inner lines (SVG art should draw details with var(--detail)).
  */
-export function pieceColors(world: GameWorld, look: PieceLook, app: { tint?: string; colors?: Record<string, Colors> }): { fill: string; outline: string; detail: string; style: "light" | "dark" } {
+export function pieceColors(world: GameWorld, look: PieceLook, app: { tint?: string; colors?: Record<string, Colors> }): ResolvedColors {
   const own = (look.owner && app.colors?.[look.owner]) || app.colors?.default || {};
   const player = (playerDef(world, look.owner, look.player)?.pieceColors as Colors | undefined) ?? {};
   return resolvePieceColors(own, player, app.tint, look);
 }
 
 /** The colour resolution shared by the game and the editor's previews. */
-export function resolvePieceColors(own: Colors, player: Colors, tint: string | undefined, look: { color: string; outline: string; detail?: string }): { fill: string; outline: string; detail: string; style: "light" | "dark" } {
+export interface ResolvedColors {
+  fill: string;
+  outline: string;
+  detail: string;
+  style: "light" | "dark";
+  /** Where each colour came from: a piece set's palette only replaces the theme's defaults. */
+  fillFrom: "piece" | "player" | "theme";
+  outlineFrom: "piece" | "player" | "theme";
+  detailFrom: "piece" | "player" | "theme" | "default";
+}
+export function resolvePieceColors(own: Colors, player: Colors, tint: string | undefined, look: { color: string; outline: string; detail?: string }): ResolvedColors {
   const fill = own.fill ?? tint ?? player.fill ?? look.color;
   const outline = own.outline ?? player.outline ?? look.outline;
   const style = resolveStyle(own.style ?? player.style, fill);
   const detail = own.detail ?? player.detail ?? look.detail ?? (style === "dark" ? "#ececec" : outline);
-  return { fill, outline, detail, style };
+  return {
+    fill,
+    outline,
+    detail,
+    style,
+    fillFrom: own.fill || tint ? "piece" : player.fill ? "player" : "theme",
+    outlineFrom: own.outline ? "piece" : player.outline ? "player" : "theme",
+    detailFrom: own.detail ? "piece" : player.detail ? "player" : look.detail ? "theme" : "default",
+  };
 }
 
 /**
@@ -232,7 +368,7 @@ export function contrast(color: string): string {
 }
 
 /** Small standalone icon (captured pieces, choices, reserves). */
-export function PieceIcon({ world, look, set, size = 28 }: { world: GameWorld; look: PieceLook; set: PieceSet; size?: number }) {
+export function PieceIcon({ world, look, set, size = 28 }: { world: GameWorld; look: PieceLook; set?: PieceSet; size?: number }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={look.label}>
       <PieceShape world={world} look={look} set={set} />

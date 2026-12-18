@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import * as path from "node:path";
+import { pathToFileURL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
@@ -40,7 +41,7 @@ function bundledContent(): Plugin {
       }
       if (id === "\0docs") {
         const docs: Record<string, string> = {};
-        for (const f of ["README.md", "docs/guides/content-basics.md", "docs/guides/rules-and-gamemodes.md", "docs/guides/extending.md", "docs/guides/engines-and-bots.md", "docs/guides/editor.md", "docs/guides/saves-and-sharing.md", "docs/ARCHITECTURE.md"]) {
+        for (const f of ["README.md", "docs/guides/content-basics.md", "docs/guides/rules-and-gamemodes.md", "docs/guides/extending.md", "docs/guides/engines-and-bots.md", "docs/guides/editor.md", "docs/guides/saves-and-sharing.md", "docs/guides/visuals-and-interactions.md", "docs/guides/ai-authoring.md", "docs/ARCHITECTURE.md"]) {
           try {
             docs[f] = readFileSync(path.join(ROOT, f), "utf8");
           } catch {
@@ -50,6 +51,19 @@ function bundledContent(): Plugin {
         return `export default ${JSON.stringify(docs)};`;
       }
       return null;
+    },
+  };
+}
+
+/** The standalone pack validator for the AI-authoring kit, built from the current sources (a lazily loaded chunk). */
+function aiValidator(): Plugin {
+  return {
+    name: "modular-chess-ai-validator",
+    resolveId: (id) => (id === "virtual:ai-validator" ? "\0ai-validator" : undefined),
+    async load(id) {
+      if (id !== "\0ai-validator") return null;
+      const { buildValidatorSource } = (await import(pathToFileURL(path.join(ROOT, "tools/validator-build.mjs")).href)) as { buildValidatorSource(): Promise<string> };
+      return `export default ${JSON.stringify(await buildValidatorSource())};`;
     },
   };
 }
@@ -100,7 +114,7 @@ export default defineConfig({
   root: path.join(ROOT, "src/platform/web"),
   define: { __MC_ONLINE_SERVICE__: JSON.stringify(ONLINE) },
   base: "./",
-  plugins: [react(), bundledContent(), engineBinaries()],
+  plugins: [react(), bundledContent(), engineBinaries(), aiValidator()],
   build: { outDir: path.join(ROOT, "dist/renderer"), emptyOutDir: true, chunkSizeWarningLimit: 4000 },
   server: { port: 5173, strictPort: true, headers: ISOLATION },
   preview: { headers: ISOLATION },

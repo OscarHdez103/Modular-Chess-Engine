@@ -10,36 +10,35 @@
       "terrain": "swamp",
       "tags": [
         "hazard"
-      ],
-      "color": "#6d8b5a"
+      ]
     },
     {
       "at": "f4",
       "terrain": "swamp",
       "tags": [
         "hazard"
-      ],
-      "color": "#6d8b5a"
+      ]
     },
     {
       "at": "c5",
       "terrain": "swamp",
       "tags": [
         "hazard"
-      ],
-      "color": "#6d8b5a"
+      ]
     },
     {
       "at": "f5",
       "terrain": "swamp",
       "tags": [
         "hazard"
-      ],
-      "color": "#6d8b5a"
+      ]
     }
   ],
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
+  ],
+  "cellAppearances": [
+    "challenges:cell_appearance/swamp"
   ]
 }

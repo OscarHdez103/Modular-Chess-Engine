@@ -35,28 +35,36 @@
     {
       "key": "fogSight",
       "label": "What pieces see",
-      "description": "moves: the cells each piece could move to or capture on; distance: every cell within the distance.",
-      "type": "string",
+      "description": "Which cells each of your pieces reveals.",
+      "type": "choice",
       "default": "moves",
       "options": [
         {
           "value": "moves",
-          "label": "Their moves and captures"
+          "label": "Their moves and captures",
+          "description": "Each piece reveals the cells it could move to or capture on this turn: a rook or bishop sees along open lines up to the first piece, a knight its jumps, a pawn its pushes and both capture cells. Classic dark chess."
         },
         {
           "value": "distance",
-          "label": "Everything within a distance"
+          "label": "Everything within a distance",
+          "description": "Each piece reveals every cell within the sight distance around it, whatever is in the way."
         }
       ]
     },
     {
       "key": "fogDistance",
       "label": "Sight distance",
-      "description": "For distance sight.",
+      "description": "How far each piece sees, counted in king steps from the piece: 1 = the cells touching it (a 3×3 square), 2 = a 5×5 square, and so on. Pieces and walls do not block it; cells missing from the board are skipped.",
       "type": "integer",
       "default": 2,
       "min": 1,
-      "max": 6
+      "max": 6,
+      "showWhen": {
+        "param": "fogSight",
+        "values": [
+          "distance"
+        ]
+      }
     },
     {
       "key": "fogOverlay",

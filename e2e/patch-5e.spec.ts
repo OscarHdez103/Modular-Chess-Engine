@@ -85,7 +85,7 @@ test("starting-board editor draws pieces with the owner's piece drawing style", 
   const preview = await page.getByTestId("player-pieces-preview").locator(".ed-ppv-row").first().locator("svg").first().innerHTML();
   // … is drawn identically on a starting board.
   await openEntry(page, "kind:starting_board four player", "examples:starting_board/four_player_demo");
-  const onBoard = await page.locator('[data-testid="position-editor"] [data-cell="h1"] svg[viewBox="0 0 45 45"]').innerHTML();
+  const onBoard = await page.locator('[data-testid="position-editor"] [data-cell="h1"] svg[viewBox]:not([viewBox="0 0 100 100"])').innerHTML();
   expect(onBoard).toBe(preview);
 });
 

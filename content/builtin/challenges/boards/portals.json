@@ -41,5 +41,8 @@
   "author": "Modular Chess Platform",
   "tags": [
     "challenge"
+  ],
+  "cellAppearances": [
+    "challenges:cell_appearance/portal"
   ]
 }

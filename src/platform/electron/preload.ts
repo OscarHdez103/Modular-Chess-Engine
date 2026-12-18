@@ -21,4 +21,22 @@ contextBridge.exposeInMainWorld("modularChess", {
   lanClose: (conn: string, reason: string) => ipcRenderer.send("lan:close", conn, reason),
   lanDiscover: (id: string, ms: number) => ipcRenderer.invoke("lan:discover", id, ms),
   onLanEvent: (fn: (e: unknown) => void) => ipcRenderer.on("lan:event", (_e, ev) => fn(ev)),
+  // Local AI (pack creator): runtime, models and generation run outside the renderer.
+  localAi: {
+    status: () => ipcRenderer.invoke("ai:status"),
+    installRuntime: (accel: string) => ipcRenderer.invoke("ai:install", accel),
+    cancelInstall: () => ipcRenderer.invoke("ai:install-cancel"),
+    removeRuntime: () => ipcRenderer.invoke("ai:remove-runtime"),
+    downloadModel: (m: { id: string; url: string; file: string }) => ipcRenderer.invoke("ai:download", m),
+    cancelDownload: (id: string) => ipcRenderer.invoke("ai:download-cancel", id),
+    deleteModel: (file: string) => ipcRenderer.invoke("ai:delete-model", file),
+    addModel: () => ipcRenderer.invoke("ai:add-model"),
+    load: (o: unknown) => ipcRenderer.invoke("ai:load", o),
+    unload: () => ipcRenderer.invoke("ai:unload"),
+    generate: (id: string, req: unknown) => ipcRenderer.invoke("ai:generate", id, req),
+    cancel: (id: string) => ipcRenderer.invoke("ai:cancel", id),
+    testAcceleration: (o: unknown) => ipcRenderer.invoke("ai:test-acceleration", o),
+    installCudaLibs: () => ipcRenderer.invoke("ai:cuda-libs"),
+    onEvent: (fn: (e: unknown) => void) => ipcRenderer.on("ai:event", (_e, ev) => fn(ev)),
+  },
 });

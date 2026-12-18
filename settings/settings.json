@@ -1,6 +1,7 @@
 {
   "theme": "standard:theme/green",
-  "pieceSet": "vector",
+  "pieceSet": "modern",
+  "pieceSetChosen": false,
   "soundVolume": 0.6,
   "muted": false,
   "soundSet": "classic",
@@ -17,11 +18,7 @@
     "premoves": true,
     "premoveCostMs": 1000,
     "takebacks": true,
-    "assistance": {
-      "evaluation": true,
-      "moveQuality": true,
-      "suggestions": false
-    },
+    "assistance": null,
     "spectatorAids": {
       "evaluation": true,
       "moveQuality": true,
@@ -44,12 +41,28 @@
   "showMoveQuality": true,
   "bestMoveArrows": 1,
   "autosave": true,
-  "debug": false,
+  "debug": true,
   "lowTimeSeconds": 10,
   "noticeSeconds": 6,
+  "noticeScale": 1,
+  "noticeKeep": true,
+  "menuAnimation": true,
+  "localAi": {
+    "backend": "builtin",
+    "model": "C:\\Users\\cedoo\\Downloads\\Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+    "gpuLayers": "max",
+    "threads": 0,
+    "contextSize": 8192,
+    "maxTokens": 4096,
+    "attempts": 4,
+    "temperature": 0.2,
+    "plan": true,
+    "serverUrl": "http://localhost:11434/v1",
+    "serverModel": "qwen2.5-coder:7b"
+  },
   "iceServers": "",
   "relayUrl": "",
-  "analysisEngine": "standard:engine/generic",
+  "analysisEngine": "standard:engine/stockfish",
   "onlineService": true,
   "disabledPacks": []
 }

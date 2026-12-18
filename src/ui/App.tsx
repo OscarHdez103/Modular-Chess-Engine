@@ -11,6 +11,9 @@ import { MatchScreen } from "./MatchScreen.js";
 import { DocsScreen, MainMenu, PacksScreen, PlaySetup, rematchConfig, SettingsPanel, type PlayConfig } from "./screens.js";
 import { effectiveAssistance, gameOptionsOf, normalizeGameOptions } from "../session/options.js";
 import { DEFAULT_SETTINGS, normaliseSettings, type PlatformServices, type Settings } from "./settings.js";
+import { setAppGlyphs, setAppPieceSet } from "./pieces.js";
+import { splashDone, splashFailed, splashStage, takeSafeStart, type StartupStage } from "./splash.js";
+import { StartupError } from "./StartupError.js";
 import { SoundPlayer } from "./sound.js";
 import { boardTheme, cssVariables, resolveTheme, themeSounds } from "./theme.js";
 import { assetUrlById } from "./assets.js";
@@ -19,7 +22,12 @@ import type { GameSession } from "../session/session.js";
 import { EditorScreen } from "./editor/EditorScreen.js";
 import { EditorWorkspace } from "./editor/workspace.js";
 import { LibraryScreen } from "./LibraryScreen.js";
-import type { Notice } from "./GameScreen.js";
+import type { Notice, NoticeInput } from "./notices.js";
+import type { GameStatsDetail } from "../persistence/store.js";
+import { MenuBoard } from "./MenuBoard.js";
+import { AiScreen, aiSettingsOf } from "./AiScreen.js";
+import { AiActivity } from "./AiChat.js";
+import { aiStore } from "./ai-store.js";
 import { downloadBlob, downloadText, fileStem, pickFile } from "./download.js";
 import { exportPgn } from "../persistence/pgn.js";
 import type { SaveMeta } from "../persistence/save.js";
@@ -47,7 +55,7 @@ function hasEngineRules(session: GameSession): boolean {
   return /"type":"(requestEvaluation|requestRankedMoves|requestBotMove)"|"op":"engine|evaluation_updated|move_quality|lastMoveQuality|\.evaluation"/.test(JSON.stringify(session.world.snapshot.definitions));
 }
 
-type Screen = "menu" | "setup" | "game" | "settings" | "packs" | "docs" | "matches" | "editor" | "library" | "friends" | "lobby" | "profile";
+type Screen = "menu" | "setup" | "game" | "settings" | "packs" | "docs" | "matches" | "editor" | "library" | "friends" | "lobby" | "profile" | "ai";
 
 function randomSeed(): string {
   const a = new Uint32Array(2);
@@ -61,6 +69,8 @@ const analysisArgs = new WeakMap<GameController, { reg: ContentRegistry; session
 export function App({ platform }: { platform: PlatformServices }) {
   const [runtime, setRuntime] = useState<Runtime | null>(null);
   const [registry, setRegistry] = useState<ContentRegistry | null>(null);
+  const registryRef = useRef<ContentRegistry | null>(null);
+  registryRef.current = registry;
   const rt0 = runtime;
   const reg0 = registry;
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -70,15 +80,26 @@ export function App({ platform }: { platform: PlatformServices }) {
   const [config, setConfig] = useState<PlayConfig | undefined>();
   const [docs, setDocs] = useState<Record<string, string>>({});
   const [noticeList, setNoticeList] = useState<Notice[]>([]);
-  /** Adds notices (each disappears after a move or a few seconds, spec §30). */
+  /** Adds notices (each stays for its reading time once shown; see notices.ts, spec §30). */
   const setNotices = useCallback((f: string[] | ((n: string[]) => string[])) => {
     setNoticeList((cur) => {
       const texts = typeof f === "function" ? f(cur.map((x) => x.text)) : f;
       // Appends keep the existing entries (same text in the same place); anything else replaces.
       const keep = texts.length >= cur.length && cur.every((c, i) => texts[i] === c.text) ? cur : [];
-      return [...keep, ...texts.slice(keep.length).map((text) => ({ id: ++noticeSeq.current, text, at: Date.now() }))].slice(-10);
+      return [...keep, ...texts.slice(keep.length).map((text) => ({ id: ++noticeSeq.current, text, at: Date.now() }))].slice(-40);
     });
   }, []);
+  /** Adds one notice with its kind and timing (game messages, notifications, errors). */
+  const pushNotice = useCallback((n: NoticeInput) => setNoticeList((cur) => [...cur, { ...n, id: ++noticeSeq.current, at: Date.now() }].slice(-40)), []);
+  const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
+  const glyphsOf = useRef<unknown>(null);
+  settingsRef.current = settings;
+  // Drawings without their own set (editor previews, icons) follow the chosen piece set.
+  setAppPieceSet(settings.pieceSet);
+  if (registry && glyphsOf.current !== registry) {
+    glyphsOf.current = registry;
+    setAppGlyphs(Object.fromEntries(registry.list("glyph").map((e) => [e.id, e.raw])));
+  }
   const noticeSeq = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [gameId, setGameId] = useState(0);
@@ -88,23 +109,44 @@ export function App({ platform }: { platform: PlatformServices }) {
   const seedRef = useRef("");
   /** Editor workspace (kept while the app runs, so open documents survive a test game). */
   const [workspace, setWorkspace] = useState<EditorWorkspace | null>(null);
+  const workspaceRef = useRef<EditorWorkspace | null>(null);
+  const [aiTab, setAiTab] = useState<"create" | "model" | "kit">("create");
+  workspaceRef.current = workspace ?? workspaceRef.current;
   /** A test game started from the editor returns there; its sandbox content is used for the game. */
   const [testing, setTesting] = useState<{ runtime: Runtime; registry: ContentRegistry } | null>(null);
 
+  // Startup: each stage is reported on the startup screen (splash.ts) as it really happens.
+  const [startupError, setStartupError] = useState<{ message: string; stage: StartupStage; detail: string } | null>(null);
+  const [safeStart, setSafeStart] = useState(false);
   useEffect(() => {
+    let stage: StartupStage = "Loading settings";
+    const at = (st: StartupStage, done?: number, total?: number) => {
+      stage = st;
+      splashStage(st, done, total);
+    };
     void (async () => {
       try {
+        at("Loading settings");
         const loaded = normaliseSettings(await platform.loadSettings());
         setSettings(loaded);
+        at("Reading content packs");
+        const safe = takeSafeStart();
         const rt = new Runtime({ sources: await platform.contentSources(), disabledPacks: loaded.disabledPacks });
-        setRegistry(await rt.content.reload());
+        if (safe) rt.content.setSafeMode(true);
+        setSafeStart(safe);
+        setRegistry(await rt.content.reload((st, done, total) => at(st === "reading" ? "Reading content packs" : "Validating content", done, total)));
         setRuntime(rt);
+        at("Restoring your profile");
+        const p = await profiles.active();
+        setMe({ name: p.name, avatar: p.avatar, color: p.color });
+        at("Preparing the main menu");
         setDocs(await platform.documentation());
       } catch (e) {
-        setError((e as Error).message);
+        splashFailed();
+        setStartupError({ message: (e as Error).message, stage, detail: String((e as Error).stack ?? e) });
       }
     })();
-  }, [platform]);
+  }, [platform]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const sp = sound.current;
@@ -123,7 +165,7 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [platform]);
 
   /** The game being played: where it autosaves and how it was set up (saving, statistics). */
-  const gameRef = useRef<{ id: string; createdAt: number; kind: SaveKind; initial: GameState; controllers: Record<string, JsonValue>; seed: string; clock: string | null; fen: string | null; autosave: boolean; counted: boolean; tags?: string[]; opponent?: string } | null>(null);
+  const gameRef = useRef<{ id: string; createdAt: number; kind: SaveKind; initial: GameState; controllers: Record<string, JsonValue>; seed: string; clock: string | null; fen: string | null; autosave: boolean; counted: boolean; tags?: string[]; opponent?: string; profile?: string | null; playMs?: number; lastActive?: number } | null>(null);
   const library = useMemo(() => new GameLibrary(platform.storage ?? new MemoryStore()), [platform]);
   const profiles = useMemo(() => new ProfileStore(platform.storage ?? new MemoryStore()), [platform]);
 
@@ -206,7 +248,8 @@ export function App({ platform }: { platform: PlatformServices }) {
       autoQueen: settings.autoQueen,
       lowTimeMs: settings.lowTimeSeconds * 1000,
       onSound: (cue) => sound.current.play(cue),
-      onNotice: (t) => setNotices((n) => [...n.slice(-9), t]),
+      onNotice: (t, o) => pushNotice({ text: t, ...o }),
+      noticeTiming: () => settingsRef.current,
     });
     controller.undoEnabled = false;
     controller.assistance = effectiveAssistance(session.state, session.world.gamemode);
@@ -225,7 +268,7 @@ export function App({ platform }: { platform: PlatformServices }) {
     const prev = gameRef.current?.id === id ? gameRef.current : null;
     const others = session.state.playerOrder.filter((p) => !mine.includes(p) && session.state.players[p]?.controller !== "automation");
     const opponent = others.length === 1 ? (bots[others[0]!] ? `bot:${bots[others[0]!]!.profile}` : `human:${session.state.players[others[0]!]!.name}`) : "human:online";
-    gameRef.current = { id, createdAt: prev?.createdAt ?? Date.now(), kind: "autosave", initial: prev?.initial ?? structuredClone(session.state), controllers: bots as unknown as Record<string, JsonValue>, seed: "", clock: null, fen: null, autosave: settings.autosave, counted: prev?.counted ?? !!session.state.result, tags: view ? ["online", "view"] : ["online"], opponent };
+    gameRef.current = { id, createdAt: prev?.createdAt ?? Date.now(), kind: "autosave", initial: prev?.initial ?? structuredClone(session.state), controllers: bots as unknown as Record<string, JsonValue>, seed: "", clock: null, fen: null, autosave: settings.autosave, counted: prev?.counted ?? !!session.state.result, tags: view ? ["online", "view"] : ["online"], opponent, profile: prev?.profile ?? profiles.activeId, playMs: prev?.playMs ?? 0 };
     replayRef.current = null;
     netCtl.current = controller;
     setCtl(controller);
@@ -308,11 +351,12 @@ export function App({ platform }: { platform: PlatformServices }) {
 
   const [lastGame, setLastGame] = useState<SaveMeta | null>(null);
   useEffect(() => {
-    if (screen === "menu") void library.lastUnfinished().then(setLastGame).catch(() => setLastGame(null));
-  }, [screen, library]);
+    // Continue belongs to the active profile (older saves are adopted by it once).
+    if (screen === "menu") void profiles.active().then(async (p) => { await library.adoptUnowned(p.id); setLastGame(await library.lastUnfinished(p.id)); }).catch(() => setLastGame(null));
+  }, [screen, library, profiles]);
 
   /** Shared by new, loaded and test games: controller, bots, analysis, autosave. */
-  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string; reviewOnly?: boolean; tags?: string[]; seed?: string }) => {
+  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind; profile?: string; playMs?: number }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string; reviewOnly?: boolean; tags?: string[]; seed?: string }) => {
     const reg = o.registry;
     const resources = { threads: settings.engineThreads, hashMb: settings.engineMemoryMb };
     const seats = createSeats(reg, session, o.controllers, platform, resources, o.config?.openingBook);
@@ -323,7 +367,8 @@ export function App({ platform }: { platform: PlatformServices }) {
       autoQueen: settings.autoQueen,
       lowTimeMs: settings.lowTimeSeconds * 1000,
       onSound: (cue) => sound.current.play(cue),
-      onNotice: (t) => setNotices((n) => [...n.slice(-9), t]),
+      onNotice: (t, o) => pushNotice({ text: t, ...o }),
+      noticeTiming: () => settingsRef.current,
     });
     if (o.history) controller.seedHistory(o.history);
     for (const [k, v] of Object.entries(o.annotations ?? {})) controller.annotations.set(Number(k), String(v));
@@ -334,7 +379,7 @@ export function App({ platform }: { platform: PlatformServices }) {
     analysisArgs.set(controller, { reg, session, books: applicableBooks(reg, session, o.config?.openingBook), ...(o.replay ? { replay: o.replay } : {}), wanted: settings.engineAnalysis || hasEngineRules(session), engineRules: hasEngineRules(session) });
     attachAnalysisTo(controller, settings.analysisEngine);
     replayRef.current = o.replay;
-    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.seed ?? o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly, counted: !!session.state.result, ...(o.tags ? { tags: o.tags } : {}) };
+    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.seed ?? o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly, counted: !!session.state.result, ...(o.tags ? { tags: o.tags } : {}), profile: o.save.profile ?? profiles.activeId, playMs: o.save.playMs ?? 0 };
     seedRef.current = gameRef.current.seed;
     setNotices(o.notice ? [o.notice] : []);
     if (o.config) setConfig(o.config);
@@ -346,7 +391,7 @@ export function App({ platform }: { platform: PlatformServices }) {
   /** Serializes the current game (autosave slot, a named save, or an export). */
   const serializeCurrent = useCallback((c: GameController, extra: { id?: string; name?: string; kind?: SaveKind } = {}) => {
     const g = gameRef.current!;
-    return serializeGame(c.session, g.initial, { id: extra.id ?? g.id, name: extra.name, kind: extra.kind ?? (g.kind === "imported" ? "imported" : c.session.state.result ? "finished" : g.kind), createdAt: g.createdAt, controllers: g.controllers, seed: g.seed, clock: g.clock, fen: g.fen, annotations: c.annotations, ...(g.tags ? { tags: g.tags } : {}), ...(g.tags?.includes("view") ? { views: c.snapshots.slice(-300) } : {}) });
+    return serializeGame(c.session, g.initial, { ...(g.profile ? { profile: g.profile } : {}), ...(g.playMs ? { playMs: g.playMs } : {}), id: extra.id ?? g.id, name: extra.name, kind: extra.kind ?? (g.kind === "imported" ? "imported" : c.session.state.result ? "finished" : g.kind), createdAt: g.createdAt, controllers: g.controllers, seed: g.seed, clock: g.clock, fen: g.fen, annotations: c.annotations, ...(g.tags ? { tags: g.tags } : {}), ...(g.tags?.includes("view") ? { views: c.snapshots.slice(-300) } : {}) });
   }, []);
 
   // Autosave after every move (and the result); finished games stay in the history; statistics.
@@ -356,7 +401,14 @@ export function App({ platform }: { platform: PlatformServices }) {
     let last = -1;
     const run = () => {
       const g = gameRef.current;
-      if (!g || !g.autosave) return;
+      if (!g) return;
+      // Playing time: gaps between moves count up to 5 minutes (longer pauses are idle time).
+      const now = Date.now();
+      if (!ctl.session.state.result || !g.counted) {
+        if (g.lastActive) g.playMs = (g.playMs ?? 0) + Math.min(5 * 60_000, now - g.lastActive);
+        g.lastActive = ctl.session.state.result ? undefined : now;
+      }
+      if (!g.autosave) return;
       const n = ctl.session.state.history.actions.length + (ctl.session.state.result ? 0.5 : 0) + ctl.annotations.size * 1e-3;
       if (n === last || (ctl.session.state.history.actions.length === 0 && !ctl.session.state.result)) return;
       last = n;
@@ -371,7 +423,18 @@ export function App({ platform }: { platform: PlatformServices }) {
             const me = humans[0]!;
             const outcome = res.status === "won" ? (res.winners.includes(me) ? "win" : "loss") : "draw";
             const opp = g.opponent ?? Object.entries(g.controllers).map(([, v]) => `bot:${String((v as { profile?: string }).profile ?? "")}`)[0] ?? "human";
-            void profiles.active().then((p) => profiles.record(p.id, g.id, { id: String(ctl.session.world.gamemode?.id ?? ""), name: String(ctl.session.world.gamemode?.name ?? "") }, outcome, opp));
+            const mine = ctl.session.state.history.actions.filter((a) => a.player === me);
+            const botChoice = Object.values(g.controllers)[0] as { profile?: string; elo?: number } | undefined;
+            const detail: GameStatsDetail = {
+              kind: g.tags?.includes("online") ? "online" : opp.startsWith("bot:") ? "bot" : "local",
+              playMs: g.playMs ?? 0,
+              moves: mine.length,
+              captures: mine.reduce((n, a) => n + (Array.isArray(a.data.captures) ? a.data.captures.length : 0), 0),
+              promotions: mine.filter((a) => (Array.isArray(a.data.tags) && (a.data.tags as string[]).includes("promotion")) || Object.values((a.data.choices ?? {}) as Record<string, unknown>).some((v) => typeof v === "string" && v.includes(":piece/"))).length,
+              bot: opp.startsWith("bot:") && botChoice?.profile ? { name: String(reg0?.get(botChoice.profile)?.name ?? botChoice.profile), ...(typeof botChoice.elo === "number" ? { elo: botChoice.elo } : {}) } : null,
+            };
+            const owner = g.profile;
+            void profiles.active().then((p) => profiles.record(owner ?? p.id, g.id, { id: String(ctl.session.world.gamemode?.id ?? ""), name: String(ctl.session.world.gamemode?.name ?? "") }, outcome, opp, detail));
           }
         }
       }, 600);
@@ -381,7 +444,7 @@ export function App({ platform }: { platform: PlatformServices }) {
       un();
       if (timer) clearTimeout(timer);
     };
-  }, [ctl, library, profiles, serializeCurrent]);
+  }, [ctl, library, profiles, serializeCurrent, reg0]);
 
   /** Opens a saved game or replay with its own rule snapshot (works without its packs). */
   const openSaved = useCallback((g: SavedGame, asCopy = false) => {
@@ -397,7 +460,7 @@ export function App({ platform }: { platform: PlatformServices }) {
       const view = !!g.meta.tags?.includes("view");
       const online = !!g.meta.tags?.includes("online");
       const note = view ? "Your view of an online game with hidden information: review only." : online && !r.session.state.result ? "This online game continues here as a local game." : undefined;
-      openGame(r.session, { seed: g.setup.seed, registry: reg0, controllers, replay: r.replay, initial: g.initial, save: { id, createdAt: g.meta.createdAt, kind: fresh ? "autosave" : (g.meta.kind ?? "autosave") }, autosave: true, history: r.history, annotations: g.annotations, reviewOnly: view, ...(online ? { tags: g.meta.tags } : {}), notice: problems ?? note ?? `Loaded “${g.meta.name}”${r.session.state.result ? " (finished: review mode)" : ""}` });
+      openGame(r.session, { seed: g.setup.seed, registry: reg0, controllers, replay: r.replay, initial: g.initial, save: { id, createdAt: g.meta.createdAt, kind: fresh ? "autosave" : (g.meta.kind ?? "autosave"), ...(!fresh && g.meta.profile ? { profile: g.meta.profile } : {}), ...(!fresh && g.meta.playMs ? { playMs: g.meta.playMs } : {}) }, autosave: true, history: r.history, annotations: g.annotations, reviewOnly: view, ...(online ? { tags: g.meta.tags } : {}), notice: problems ?? note ?? `Loaded “${g.meta.name}”${r.session.state.result ? " (finished: review mode)" : ""}` });
     } catch (e) {
       setError(`Could not open the saved game: ${(e as Error).message}`);
     }
@@ -489,22 +552,35 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [theme, registry, settings.muted, settings.musicVolume]);
 
 
+  // Ready: the startup screen fades into the main menu.
+  const ready = !!(runtime && registry && theme && bTheme);
+  useEffect(() => {
+    if (ready) splashDone();
+  }, [ready]);
+
+  if (startupError) return <StartupError {...startupError} />;
   if (error) return <div className="app" style={style}><div className="error" role="alert">Error: {error}<button onClick={() => setError(null)}>Dismiss</button></div></div>;
-  if (!runtime || !registry || !theme || !bTheme) return <div className="app" style={style}><div className="menu">Loading content…</div></div>;
+  // Still starting: the startup screen (index.html) covers this.
+  if (!runtime || !registry || !theme || !bTheme) return <div className="app" style={style} aria-busy="true" />;
   const ensureWorkspace = () => {
-    const w = workspace ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null);
-    if (!workspace) setWorkspace(w);
+    const w = workspaceRef.current ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null);
+    if (!workspaceRef.current) {
+      workspaceRef.current = w;
+      setWorkspace(w);
+    }
     return w;
   };
+  // The AI store works for every screen (requests continue and stay visible when screens change).
+  aiStore.deps = { runtime, registry: () => registryRef.current ?? registry, workspace: ensureWorkspace, bridge: platform.localAi ?? null, settings: () => aiSettingsOf(settingsRef.current, !!platform.localAi), onRegistry: (r) => setRegistry(r) };
   const exportArchive = async (packId: string) => {
     const data = await ensureWorkspace().exportArchive(packId);
     downloadBlob(`${packId}.mcpack`, data as BlobPart, "application/zip");
   };
   const importArchive = async (update: boolean): Promise<string | null> => {
-    const f = await pickFile(".mcpack,.zip");
+    const f = await pickFile(".mcpack,.zip,.json");
     if (!f) return null;
     const w = ensureWorkspace();
-    const r = await w.importArchive(f.data, { update });
+    const r = await w.importArchive(f.data, { update, name: f.name });
     setRegistry(w.registry);
     const parts = [r.install.length ? `Installed: ${r.install.join(", ")}.` : "", r.update.length ? `Updated: ${r.update.join(", ")}.` : "", r.refused.length ? `Not installed: ${r.refused.map((x) => `${x.id} (${x.reason})`).join("; ")}.` : "", r.problems.length ? `Problems: ${r.problems.join("; ")}` : ""];
     return parts.filter(Boolean).join(" ") || "Nothing to install.";
@@ -520,6 +596,13 @@ export function App({ platform }: { platform: PlatformServices }) {
 
   return (
     <div className={`app${settings.reducedMotion ? " reduced-motion" : ""}${screen === "game" ? " in-game" : ""}`} style={style}>
+      {safeStart && (
+        <div className="safe-start" role="status" data-testid="safe-start">
+          Started without your custom content packs (safe mode), after a failed start.
+          <button className="btn-link" onClick={() => globalThis.location.reload()}>Restart normally</button>
+          <button className="btn-link" aria-label="Dismiss" onClick={() => setSafeStart(false)}>✕</button>
+        </div>
+      )}
       <ErrorBoundary label="This screen" resetKey={screen} actions={<button className="btn-secondary btn-sm" onClick={() => setScreen("menu")}>Main menu</button>}>
       {screen === "editor" && workspace && (
         <EditorScreen
@@ -531,6 +614,8 @@ export function App({ platform }: { platform: PlatformServices }) {
           onBack={() => setScreen("menu")}
           onSaved={(r) => setRegistry(r)}
           onEnablePack={(packId) => togglePack(packId, true)}
+          settings={settings}
+          onAiSetup={() => { setAiTab("model"); setScreen("ai"); }}
           onTest={(rt, reg, t) => {
             setTesting({ runtime: rt, registry: reg });
             const g = reg.get(t.gamemode)!;
@@ -562,7 +647,7 @@ export function App({ platform }: { platform: PlatformServices }) {
       )}
       {screen === "profile" && <ProfileScreen profiles={profiles} library={library} backLabel={profileBack === "lobby" ? "Lobby" : "Menu"} onBack={() => { shareProfile(); setScreen(profileBack); }} onChanged={() => shareProfile()} onOpenGame={(id) => void library.load(id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message))} />}
       {screen === "library" && <LibraryScreen runtime={runtime} library={library} profiles={profiles} onOpen={(g, copy) => openSaved(g, copy)} onBack={() => setScreen("menu")} />}
-      {screen === "menu" && <MainMenu onFriends={() => (peer ? setScreen("lobby") : setScreen("friends"))} onProfile={() => { setProfileBack("menu"); setScreen("profile"); }} onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} />}
+      {screen === "menu" && <MainMenu onFriends={() => (peer ? setScreen("lobby") : setScreen("friends"))} onProfile={() => { setProfileBack("menu"); setScreen("profile"); }} onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} hero={(still) => <MenuBoard runtime={runtime} registry={registry} platform={platform} light={theme.board.light} dark={theme.board.dark} animate={settings.menuAnimation} reducedMotion={settings.reducedMotion} fallback={still} />} />}
       {screen === "matches" && (
         <MatchScreen
           runtime={runtime}
@@ -630,6 +715,25 @@ export function App({ platform }: { platform: PlatformServices }) {
           onToggle={togglePack}
           onExportArchive={platform.customContent ? exportArchive : undefined}
           onImportArchive={platform.customContent ? importArchive : undefined}
+          {...(platform.customContent ? { onAi: () => { ensureWorkspace(); setScreen("ai"); } } : {})}
+        />
+      )}
+      {screen === "ai" && (
+        <AiScreen
+          runtime={runtime}
+          registry={registry}
+          workspace={ensureWorkspace()}
+          platform={platform}
+          settings={settings}
+          onSettings={updateSettings}
+          initialTab={aiTab}
+          onBack={() => { setAiTab("create"); setScreen("packs"); }}
+          onOpenEditor={(packId, file) => void (async () => { const w = ensureWorkspace(); await w.reload(); await w.open(packId, file); w.view.active = `${packId}/${file}`; setScreen("editor"); })().catch((e) => setError((e as Error).message))}
+          onPlay={(gamemode) => {
+            const gm = registry.get(gamemode) as { startingBoards?: string[] } | undefined;
+            setConfig({ gamemode, startingBoard: gm?.startingBoards?.[0] ?? "", clock: null, params: {}, seed: "", names: {} });
+            setScreen("setup");
+          }}
         />
       )}
       {screen === "docs" && <DocsScreen docs={docs} onBack={() => setScreen("menu")} />}
@@ -723,6 +827,19 @@ export function App({ platform }: { platform: PlatformServices }) {
         />
       )}
       </ErrorBoundary>
+      <AiActivity
+        hiddenFor={(c) => (c.origin === "ai" ? screen === "ai" : screen === "editor" && !!workspaceRef.current?.view.aiOpen)}
+        onOpen={(c) => {
+          if (c.origin === "editor") {
+            const w = ensureWorkspace();
+            w.view.aiOpen = true;
+            setScreen("editor");
+          } else {
+            aiStore.focus = c.packId;
+            setScreen("ai");
+          }
+        }}
+      />
       {(screen === "game" || screen === "matches") && settingsOverlay && (
         <div className="modal" role="dialog" aria-label="Settings" onPointerDown={(e) => e.target === e.currentTarget && setSettingsOverlay(false)}>
           <SettingsPanel registry={registry} settings={settings} onChange={updateSettings} onBack={() => setSettingsOverlay(false)} inGame />

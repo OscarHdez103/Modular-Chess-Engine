@@ -5,6 +5,7 @@ import { DefIcon } from "./DefIcon.js";
 import { eloBadge, strengthLabel } from "../engines/bots.js";
 import { explainQuality, qualityInfo } from "../engines/quality.js";
 import type { PositionLines } from "../engines/analysis.js";
+import { EvalChart } from "./EvalChart.js";
 import type { MoveAnalysis } from "../state/types.js";
 import { clearLog, logRecords, logVersion, onLog, type LogLevel } from "../core/log.js";
 import { DevPanel, type DevHooks } from "./DevPanel.js";
@@ -19,6 +20,8 @@ import type { Settings } from "./settings.js";
 import type { BoardTheme } from "./Board.js";
 import { effectVisibleTo, visualVisibleTo } from "../networking/view.js";
 import { VisualCards } from "./Visuals.js";
+import { noticeQueue, type Notice, type NoticeTiming } from "./notices.js";
+import { turnActions } from "../state/host.js";
 import { hintText, type InteractionHint } from "./interactions.js";
 
 interface DisplayVar {
@@ -75,32 +78,30 @@ type Modal =
   | { kind: "confirmResign"; player: string }
   | null;
 
-/** A message shown in the game panel; it fades after the next move or after a few seconds. */
-export interface Notice {
-  id: number;
-  text: string;
-  at: number;
-}
+export type { Notice } from "./notices.js";
 
-/** Notices still shown: removed after the next action, or after `seconds` (0 = only on a move). */
-function useVisibleNotices(notices: Notice[], ply: number, seconds: number): Notice[] {
-  const seen = useRef(new Map<number, number>());
+/** The notice queue on screen: each stays for its reading time from when it appears; nothing is dropped by moves. */
+function useNoticeQueue(notices: Notice[], timing: NoticeTiming) {
+  const shownAt = useRef(new Map<number, number>());
+  const dismissed = useRef(new Set<number>());
   const [, tick] = useState(0);
-  for (const n of notices) if (!seen.current.has(n.id)) seen.current.set(n.id, ply);
-  const now = Date.now();
-  const visible = notices.filter((n) => seen.current.get(n.id) === ply && (seconds <= 0 || now - n.at < seconds * 1000));
+  const q = noticeQueue(notices, shownAt.current, Date.now(), timing, dismissed.current);
   useEffect(() => {
-    if (seconds <= 0 || !visible.length) return;
-    const next = Math.min(...visible.map((n) => n.at + seconds * 1000)) - Date.now();
-    const t = setTimeout(() => tick((x) => x + 1), Math.max(50, next + 20));
+    if (q.nextChange === null) return;
+    const t = setTimeout(() => tick((x) => x + 1), Math.max(50, q.nextChange - Date.now() + 20));
     return () => clearTimeout(t);
   });
-  return visible;
+  const dismiss = (ids: number[]) => {
+    for (const id of ids) dismissed.current.add(id);
+    tick((x) => x + 1);
+  };
+  return { ...q, dismiss };
 }
 
 export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, onNewGame, rematchAnytime, rematchLabel, seed, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
   const [saving, setSaving] = useState<string | null>(null);
-  const shownNotices = useVisibleNotices(notices, ctl.session.state.history.actions.length, settings.noticeSeconds);
+  const noticeQ = useNoticeQueue(notices, settings);
+  const [allNotices, setAllNotices] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const [devShown, setDevShown] = useState(!!devOpen);
   useSyncExternalStore(useCallback((f) => ctl.subscribe(f), [ctl]), () => ctl.version);
@@ -123,7 +124,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
   const [tick, setTick] = useState(0);
   /** Board targeting for an ability whose options each point at one cell or piece. */
   const [targeting, setTargeting] = useState<{ name: string; byCell: Map<string, GameAction> } | null>(null);
-  const gm = world.gamemode as { display?: { variables?: DisplayVar[]; showPhase?: boolean; showReserves?: boolean }; name?: string } | null;
+  const gm = world.gamemode as { display?: { variables?: DisplayVar[]; showPhase?: boolean; showReserves?: boolean; turnActions?: { show?: "auto" | "always" | "never"; label?: string } }; name?: string } | null;
 
   // Move list follows the live move, or the move being reviewed, without manual scrolling.
   const movesRef = useRef<HTMLOListElement>(null);
@@ -165,7 +166,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
     const w = Math.max(...xs) - Math.min(...xs) + 1;
     const h = Math.max(...ys) - Math.min(...ys) + 1;
     return rotation % 180 !== 0 && w !== h ? h / w : w / h;
-  }, [st.board.cells, world, rotation]);
+  }, [st.board.cells, Object.keys(st.board.cells).length, world, rotation]); // eslint-disable-line react-hooks/exhaustive-deps
   // Hidden players (display.hidden) get no player bar.
   const shown = ctl.shownPlayers;
   const top = shown.filter((p) => p !== viewer);
@@ -235,7 +236,9 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
     const cells = new Set(Object.keys(st.board.cells).filter((c) => !vis.has(c)));
     const hidden = new Set(Object.values(st.pieces).filter((p) => p.location === "board" && p.cell && p.owner !== fogFor && cells.has(p.cell)).map((p) => p.id));
     return { cells, hidden, overlay: fogRule.overlay, color: fogRule.color, opacity: fogRule.opacity, texture: fogRule.texture ? assetUrlById((x) => world.snapshot.definitions[x] ?? asset(x), fogRule.texture) : null };
-  }, [st, fogFor, fogRule?.sight, fogRule?.distance, fogRule?.overlay]); // eslint-disable-line react-hooks/exhaustive-deps
+    // The live state is one object changed in place: the ply and the number of actions mark each
+    // new position (keyed on the object alone, the fog stayed as it was at the start — the bug).
+  }, [st, st.control.ply, st.history.actions.length, st.control.actionsThisTurn, fogFor, fogRule?.sight, fogRule?.distance, fogRule?.overlay]); // eslint-disable-line react-hooks/exhaustive-deps
   // Moves another player made with a piece this viewer cannot see now are not spelled out.
   const maskedMove = (i: number) => {
     if (!fog) return false;
@@ -526,7 +529,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
               ))}
             </div>
           )}
-          <VisualCards visuals={ctl.activeVisuals} asset={visualAsset} mode={settings.visualEffects === "off" ? "off" : settings.reducedMotion || settings.visualEffects === "calm" ? "calm" : "full"} playerName={(id) => String(st.players[id]?.name ?? id)} />
+          <VisualCards visuals={ctl.activeVisuals} asset={visualAsset} mode={settings.visualEffects === "off" ? "off" : settings.reducedMotion || settings.visualEffects === "calm" ? "calm" : "full"} playerName={(id) => String(st.players[id]?.name ?? id)} onDismiss={(id) => ctl.dismissVisual(id)} />
           {rdrag?.moved && (
             <div className="drag-ghost" style={{ left: rdrag.x, top: rdrag.y }} aria-hidden>
               <PieceIcon world={world} look={look(Object.values(st.pieces).find((p) => p.location === "reserve" && (p.heldBy ?? p.owner) === rdrag.player && p.type === rdrag.type)!.id)} set={settings.pieceSet} size={64} />
@@ -544,8 +547,37 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             {gm?.display?.showPhase !== false && !s.state.result && <span className="muted"> · {s.state.control.phase}</span>}
             {ctl.modifications.length > 0 && <span className="badge warn" title={`Changed in test mode (not a regular game):\n${ctl.modifications.join("\n")}`}> modified</span>}
           </div>
+          {(() => {
+            // Actions of the current turn (control bookkeeping; display.turnActions): Progressive chess and any turn with several actions.
+            const cfg = gm?.display?.turnActions;
+            const t = turnActions(st);
+            const show = cfg?.show ?? "auto";
+            if (st.result || !st.control.currentPlayer || show === "never" || (show === "auto" && t.allowed < 2)) return null;
+            return (
+              <div className="turn-actions" data-testid="turn-actions" data-allowed={t.allowed} data-left={t.left} aria-live="polite" title={`${t.used} used, ${t.left} left`}>
+                <span className="muted">{cfg?.label ?? "Moves this turn"}</span>
+                <span className="pips" aria-hidden>{Array.from({ length: Math.min(t.allowed, 24) }, (_, i) => <i key={i} className={i < t.used ? "used" : ""} />)}</span>
+                <b>{t.left}</b><span className="muted"> of {t.allowed} left</span>
+              </div>
+            );
+          })()}
         </header>
-        {shownNotices.length > 0 && <div className="notices" role="status" data-testid="notices">{shownNotices.slice(-2).map((n) => <div key={n.id}>{n.text}</div>)}</div>}
+        {noticeQ.shown.length > 0 && (
+          <div className="notices" role="status" aria-live="polite" data-testid="notices">
+            {[...noticeQ.shown, ...(allNotices ? noticeQ.waiting : [])].map((n) => (
+              <div key={n.id} className={`notice ${n.kind ?? "info"}`} data-testid="notice" data-kind={n.kind ?? "info"}>
+                <span>{n.title ? <b>{n.title}: </b> : null}{n.text}</span>
+                <button className="notice-x" aria-label="Dismiss" title="Dismiss" onClick={() => noticeQ.dismiss([n.id])} data-testid="notice-dismiss">✕</button>
+              </div>
+            ))}
+            {noticeQ.waiting.length > 0 && (
+              <div className="notice-more">
+                <button className="link small" onClick={() => setAllNotices(!allNotices)} data-testid="notice-more">{allNotices ? "Show fewer" : `+${noticeQ.waiting.length} more`}</button>
+                <button className="link small" onClick={() => noticeQ.dismiss([...noticeQ.shown, ...noticeQ.waiting].map((n) => n.id))}>Dismiss all</button>
+              </div>
+            )}
+          </div>
+        )}
 
         <ol ref={movesRef} className={`moves ${order.length === 2 ? "two" : "multi"}`} data-testid="move-list">
           {moves.length === 0 && !ctl.branch && <li className="muted small empty">No moves yet</li>}
@@ -574,6 +606,21 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
           </div>
         ) : (
           !ctl.live && settings.debug && <div className="viewing" role="status">Viewing an earlier position — the game is unchanged.{ctl.exploring ? " Move a piece to explore a variation." : ""} <button className="btn-link" onClick={() => ctl.view(null)}>Back to {s.state.result || ctl.analysisMode ? "the end" : "live"}</button></div>
+        )}
+        {ctl.analysisMode && ctl.analysis && settings.showEvaluation && moves.length > 0 && (
+          <EvalChart
+            ctl={ctl}
+            firstAtBottom={((rotation % 360) + 360) % 360 < 90 || ((rotation % 360) + 360) % 360 >= 270}
+            showQuality={showQuality}
+            moveLabel={(i) => {
+              const m = moves[i - 1];
+              if (!m) return null;
+              const san = maskedMove(i - 1) ? "?" : m.san;
+              if (order.length === 2) return `${Math.floor((i - 1) / 2) + 1}${(i - 1) % 2 === 0 ? "." : "…"} ${san}`;
+              const who = s.state.history.actions[i - 1]?.player;
+              return `${i}. ${who ? `${ctl.playerName(who)}: ` : ""}${san}`;
+            }}
+          />
         )}
         {(ctl.analysisMode || (ctl.assistance.suggestions && analysisOn)) && an && settings.showEvaluation && <EngineLines ctl={ctl} lines={shownLines} shownRec={showQuality ? shownRec : undefined} engines={analysisEngines} />}
         <div className="toolbar">

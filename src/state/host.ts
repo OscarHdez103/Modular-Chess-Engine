@@ -164,6 +164,13 @@ export class GameHost implements ExpressionHost {
       case "owner": return c?.owner ? makeRef("player", c.owner) : null;
       case "color": return c?.color ?? "none";
       case "portal": return c?.portal ? makeRef("cell", c.portal) : null;
+      case "inaccessible": return !!c && c.inaccessibleUntilPly !== null && this.state.control.ply < c.inaccessibleUntilPly;
+      case "inaccessibleFor": return c && c.inaccessibleUntilPly !== null ? Math.max(0, c.inaccessibleUntilPly - this.state.control.ply) : 0;
+      case "inaccessibleFraction": {
+        if (!c || c.inaccessibleUntilPly === null || this.state.control.ply >= c.inaccessibleUntilPly) return 0;
+        const total = c.inaccessibleUntilPly - (c.inaccessibleFromPly ?? this.state.control.ply);
+        return total > 0 ? Math.min(1, (c.inaccessibleUntilPly - this.state.control.ply) / total) : 1;
+      }
       case "effects": return (c?.effects ?? []).map((e) => e.effect);
       case "vars": return this.varsView("cell", id, c?.vars ?? {});
     }
@@ -205,6 +212,8 @@ export class GameHost implements ExpressionHost {
       case "currentPlayer": return s.control.currentPlayer ? makeRef("player", s.control.currentPlayer) : null;
       case "phase": return s.control.phase;
       case "actionsThisTurn": return s.control.actionsThisTurn;
+      case "actionsAllowed": return turnActions(s).allowed;
+      case "actionsLeft": return turnActions(s).left;
       case "lastMove": return actions.length ? (actions[actions.length - 1] as unknown as JsonValue) : null;
       case "lastCapture": {
         for (let i = actions.length - 1; i >= 0; i--) if ((actions[i]!.data.captures as unknown[] | undefined)?.length) return actions[i] as unknown as JsonValue;
@@ -338,4 +347,11 @@ export class GameHost implements ExpressionHost {
     if (!this.writer) throw new ExpressionError("Memoised values can only be stored in effectful contexts");
     this.writer.set(this.state.memo, key, value as JsonValue);
   }
+}
+
+/** Actions allowed in the current turn and those left (from the control's bookkeeping). */
+export function turnActions(s: GameState): { allowed: number; used: number; left: number } {
+  const allowed = Math.max(1, Number((s.control.machine as { allowed?: unknown } | null | undefined)?.allowed ?? 1) || 1);
+  const used = s.control.actionsThisTurn;
+  return { allowed, used, left: Math.max(0, allowed - used) };
 }

@@ -39,8 +39,10 @@ export interface SaveMeta {
   /** "1-0", "½-½", "Black won (checkmate)"… or null while the game goes on. */
   result: string | null;
   plies: number;
-  /** Local profile that played (statistics). */
+  /** Local profile the game belongs to (each profile has its own saves, history and Continue). */
   profile?: string;
+  /** Time spent playing so far (statistics; pauses are not counted). */
+  playMs?: number;
   /** Short position text for previews (FEN where the gamemode has one). */
   preview?: string;
   tags?: string[];
@@ -70,6 +72,7 @@ export interface SerializeOptions {
   kind?: SaveKind;
   createdAt?: number;
   profile?: string;
+  playMs?: number;
   controllers?: SeatConfig;
   seed?: string;
   clock?: string | null;
@@ -144,6 +147,7 @@ export function serializeGame(session: GameSession, initial: GameState, o: Seria
       result: resultText(state),
       plies: state.history.actions.length,
       ...(o.profile ? { profile: o.profile } : {}),
+      ...(o.playMs ? { playMs: Math.round(o.playMs) } : {}),
       ...(preview ? { preview } : {}),
       ...(o.tags ? { tags: o.tags } : {}),
     },

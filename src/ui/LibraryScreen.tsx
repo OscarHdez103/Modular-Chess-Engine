@@ -70,9 +70,13 @@ export function LibraryScreen({ runtime, library, profiles, onOpen, onBack }: { 
   const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
   const [editProfile, setEditProfile] = useState(false);
 
+  const [confirmClear, setConfirmClear] = useState<boolean | "profile">(false);
   const refresh = useCallback(async () => {
-    setList(await library.list());
-    setProfile(await profiles.active());
+    const p = await profiles.active();
+    await library.adoptUnowned(p.id);
+    // Each profile has its own saved games, autosaves and history.
+    setList(await library.list(p.id));
+    setProfile(p);
     setAllProfiles(await profiles.list());
   }, [library, profiles]);
   useEffect(() => void refresh(), [refresh]);
@@ -104,6 +108,8 @@ export function LibraryScreen({ runtime, library, profiles, onOpen, onBack }: { 
   const importText = (text: string, name?: string) =>
     act(async () => {
       const r = importGameText(runtime, text, name);
+      const owner = profile?.id ?? profiles.activeId;
+      if (owner) r.game.meta.profile = owner;
       await library.put(r.game);
       setMessage(r.warning ? { text: r.warning, error: true } : { text: `Imported “${r.game.meta.name}”.` });
       setFilter("all");
@@ -164,10 +170,25 @@ export function LibraryScreen({ runtime, library, profiles, onOpen, onBack }: { 
                   await profiles.update(profile.id, { avatar: await imageToAvatar(f.data, f.type) });
                 })}>Image…</button>
               </div>
-              {allProfiles.length > 1 && <button className="btn-danger btn-sm" onClick={() => void act(() => profiles.remove(profile.id))}>Delete profile</button>}
+              {allProfiles.length > 1 && (confirmClear === "profile" ? (
+                <span className="confirm" role="alertdialog">Delete “{profile.name}” with its statistics and its {list?.length ?? 0} saved games? <button className="btn-danger btn-sm" onClick={() => void act(async () => { await library.removeAllOf(profile.id); await profiles.remove(profile.id); setConfirmClear(false); })}>Delete</button> <button className="btn-ghost btn-sm" onClick={() => setConfirmClear(false)}>Cancel</button></span>
+              ) : <button className="btn-danger btn-sm" onClick={() => setConfirmClear("profile")}>Delete profile</button>)}
             </div>
           )}
         </section>
+      )}
+      {profile && (list?.length ?? 0) > 0 && (
+        <div className="library-clear">
+          {confirmClear === true ? (
+            <span className="confirm" role="alertdialog" aria-label="Confirm deleting saved games" data-testid="library-clear-confirm">
+              Delete all {list!.length} saved games of {profile.name} (autosaves, saves, history and imports)? Statistics are kept.{" "}
+              <button className="btn-danger btn-sm" onClick={() => void act(async () => { const n = await library.removeAllOf(profile.id); setConfirmClear(false); setMessage({ text: `Deleted ${n} saved games of ${profile.name}.` }); })} data-testid="library-clear-yes">Delete all</button>{" "}
+              <button className="btn-ghost btn-sm" onClick={() => setConfirmClear(false)}>Cancel</button>
+            </span>
+          ) : (
+            <button className="btn-ghost btn-sm" onClick={() => setConfirmClear(true)} data-testid="library-clear">🗑 Delete all saved games of {profile.name}…</button>
+          )}
+        </div>
       )}
 
       {pasting !== null && (

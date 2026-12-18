@@ -30,7 +30,7 @@ export function DefIcon({ icon, lookup, size = 20, fallback = null, className }:
     const owner = Object.keys(app.assetsByColor ?? {})[0] ?? Object.keys(app.colors ?? {}).find((k) => k !== "default") ?? "white";
     return (
       <span className={className ?? "def-icon"} style={{ display: "inline-flex", width: size, height: size }}>
-        <PieceIcon world={lookupWorld(lookup)} look={{ type: icon, color: "#f5f5f5", outline: "#262421", label: String((def as { symbol?: string }).symbol ?? ""), owner } as never} set="vector" size={size} />
+        <PieceIcon world={lookupWorld(lookup)} look={{ type: icon, color: "#f5f5f5", outline: "#262421", label: String((def as { symbol?: string }).symbol ?? ""), owner } as never} size={size} />
       </span>
     );
   }

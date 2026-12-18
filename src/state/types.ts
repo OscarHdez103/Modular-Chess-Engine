@@ -26,6 +26,8 @@ export interface CellState {
   blocked: boolean;
   /** Temporarily inaccessible until this ply (exclusive); null = accessible. */
   inaccessibleUntilPly: number | null;
+  /** Ply at which the current inaccessible period began (for gradual restoration looks). */
+  inaccessibleFromPly?: number | null;
   terrain: string | null;
   tags: string[];
   owner: PlayerId | null;

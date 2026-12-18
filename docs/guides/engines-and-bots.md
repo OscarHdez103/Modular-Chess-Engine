@@ -119,6 +119,19 @@ external help, so:
 * Your settings always apply (Settings → Moves): *Engine analysis* (background evaluation),
   *Evaluation bar*, *Move-quality marks*.
 
+**Evaluation chart.** Under the move list, the review shows how the advantage moved through the
+game: the light area is the first player's (e.g. White's) side, the dark area the second's, the
+dashed line equality; mates reach the top or bottom. It fills in as positions are analysed (the
+header says *analysing 12/34*) and uses the same numbers as the evaluation bar and engine lines — no
+extra analysis. Only the moments that matter are marked — brilliant and great moves, blunders, clear
+mistakes and ◆ the moment the game was decided — at most a handful, never crowded together. Click
+or tap anywhere to go to that position (arrow keys, Home and End work when the chart has focus);
+hover to see the move, evaluation and its mark. The green line is the position shown; while you
+explore a variation it stays where the variation starts, and the game's curve is not changed by
+it. Positions without an evaluation stay blank. With more than two players, each player has a
+line of their own, drawn where they are to act (the engine scores the player to act). ▾ Evaluation
+hides or shows the chart (remembered).
+
 **Game review.** After a game (or with *Analyse game*), click any move: the board shows that
 position and the panel under the move list shows the analysis engine's **three best lines** with
 their evaluations and predicted continuations. Lines appear quickly and deepen progressively

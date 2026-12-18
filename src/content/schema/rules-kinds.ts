@@ -29,7 +29,8 @@ export const Parameter = Type.Object(
     min: Type.Optional(Type.Number()),
     max: Type.Optional(Type.Number()),
     step: Type.Optional(Type.Number()),
-    options: Type.Optional(Type.Array(Type.Object({ value: Type.Unsafe<unknown>({}), label: Type.String() }, { additionalProperties: false }))),
+    options: Type.Optional(Type.Array(Type.Object({ value: Type.Unsafe<unknown>({}), label: Type.String(), description: Type.Optional(Type.String({ description: "Shown under the control when this option is selected." })) }, { additionalProperties: false }), { description: "The allowed values: the play screen shows a selection list (whatever the type)." })),
+    showWhen: Type.Optional(Type.Object({ param: Type.String({ description: "Key of another parameter." }), values: Type.Array(Type.Unsafe<unknown>({}), { minItems: 1, description: "This parameter is offered only while that one has one of these values." }) }, { additionalProperties: false, description: "Only offer this parameter when another parameter has certain values (e.g. a distance only for distance-based sight)." })),
   },
   { additionalProperties: false, title: "Gamemode parameter" },
 );
@@ -64,6 +65,7 @@ export const gamemodeSchema = definitionSchema(
     maxPlayers: Type.Optional(Type.Integer({ minimum: 1 })),
     startingBoards: Type.Array(DefinitionRef("starting_board"), { minItems: 1, description: "Compatible starting boards; the first is the default." }),
     rulesets: Type.Array(DefinitionRef("ruleset"), { description: "Rulesets in order; later rule entries with the same key replace earlier ones." }),
+    cellAppearances: Type.Optional(Ids("cell_appearance", "How cells look in this gamemode (terrain, crumbled cells, effects on cells…), besides those of its rulesets and board.")),
     control: DefinitionRef("control"),
     clocks: Type.Optional(Ids("clock", "Compatible clocks.")),
     defaultClock: Type.Optional(Type.Union([DefinitionRef("clock"), Type.Null()])),
@@ -107,6 +109,15 @@ export const gamemodeSchema = definitionSchema(
           ),
           showReserves: Type.Optional(Type.Boolean()),
           showPhase: Type.Optional(Type.Boolean()),
+          turnActions: Type.Optional(
+            Type.Object(
+              {
+                show: Type.Optional(Type.Union([Type.Literal("auto", { title: "When a turn has several", description: "Shown whenever the player to act has more than one action this turn." }), Type.Literal("always"), Type.Literal("never")], { default: "auto" })),
+                label: Type.Optional(Type.String({ default: "Moves this turn" })),
+              },
+              { additionalProperties: false, description: "The actions of the current turn (allowed, used, left — $state.actionsAllowed / actionsLeft), shown beside the status; updated after every action. Any gamemode with several actions per turn gets it automatically." },
+            ),
+          ),
         },
         { additionalProperties: false, description: "Which custom values the play screen shows." },
       ),
@@ -169,6 +180,7 @@ export const rulesetSchema = definitionSchema(
     includes: Type.Optional(Type.Array(CompositionRef("ruleset"), { description: "Rulesets merged before this one." })),
     rules: Type.Array(Primitive("rule"), { description: "Rule entries. Same key = replace; type \"disable\" = remove." }),
     tagGroups: Type.Optional(Ids("tag_group", "Tag groups (derived tags) this ruleset relies on.")),
+    cellAppearances: Type.Optional(Ids("cell_appearance", "How cells look in games using this ruleset (terrain, crumbled cells…).")),
   },
 );
 
@@ -269,7 +281,8 @@ export const VISUAL_SPEC_PROPS = {
   colors: Type.Optional(Type.Array(Type.String({ "x-color": true }), { description: "Several colours (particles pick among them)." })),
   asset: Type.Optional(DefinitionRef("asset", { description: "Picture: an image, an SVG or an animated GIF (images, projectiles, pop-ups, particles)." })),
   size: Type.Optional(Type.Number({ minimum: 0.05, maximum: 8, default: 1, description: "Size in cells." })),
-  durationMs: Type.Optional(Type.Integer({ minimum: 50, maximum: 10000, default: 900, description: "How long it shows." })),
+  durationMs: Type.Optional(Type.Integer({ minimum: 50, maximum: 60000, default: 900, description: "How long it shows. Pop-ups and coin flips stay at least long enough to read their text (players can lengthen that in the settings); particles, projectiles and other effects use exactly this." })),
+  untilDismissed: Type.Optional(Type.Boolean({ default: false, description: "Pop-ups and coin flips stay until the player closes them (other visuals ignore it). Play is never blocked." })),
   delayMs: Type.Optional(Type.Integer({ minimum: 0, maximum: 10000, default: 0, description: "Wait before it starts (e.g. after the move animation)." })),
   count: Type.Optional(Type.Integer({ minimum: 1, maximum: 120, default: 18, description: "Number of particles (burst)." })),
   spread: Type.Optional(Type.Number({ minimum: 0.1, maximum: 6, default: 1.2, description: "How far particles fly, in cells (burst, ripple)." })),
@@ -300,6 +313,7 @@ export const effectSchema = definitionSchema("effect", "Effect", "A temporary or
   duration: Type.Optional(Type.Object({ unit: Type.Union(["permanent", "turns", "ownerTurns", "rounds", "plies", "activations", "ms", "counter"].map((x) => Type.Literal(x))), amount: Type.Optional(Expr("integer", { "x-context": "condition" })) }, { additionalProperties: false })),
   stacking: Type.Optional(Type.Union(["refresh", "stack", "ignore", "replace"].map((x) => Type.Literal(x)))),
   visual: Type.Optional(Type.Union([DefinitionRef("visual"), Type.Object(VISUAL_SPEC_PROPS, { additionalProperties: false })], { description: "Shown on the target when the effect is applied (a visual definition or one written here)." })),
+  cellAppearance: Type.Optional(DefinitionRef("cell_appearance", { description: "How a cell looks while this effect is on it." })),
   maxStacks: Type.Optional(Type.Integer({ minimum: 1 })),
   priority: Type.Optional(Type.Integer()),
   conditions: Type.Optional(Cond("Active only while true.")),
@@ -440,6 +454,16 @@ export const glyphSchema = definitionSchema(
     viewBox: Type.Optional(Type.String({ default: "0 0 45 45", description: "Coordinate box of the drawings (the built-in shapes use \"0 0 45 45\")." })),
     light: Type.String({ minLength: 1, "x-glyph-markup": true, description: "SVG markup used for light piece colours (e.g. White), with {B}, {L} and {D} where the colours go." }),
     dark: Type.Optional(Type.String({ minLength: 1, "x-glyph-markup": true, description: "SVG markup for dark piece colours (e.g. Black); absent: the light drawing with its outline lines drawn in the detail colour." })),
+    palette: Type.Optional(
+      Type.Object(
+        {
+          white: Type.Optional(Type.Object({ fill: Type.Optional(Color("Body.")), outline: Type.Optional(Color("Outline.")), detail: Type.Optional(Color("Inner lines.")) }, { additionalProperties: false, description: "Colours replacing the default white (a near-white piece colour from the theme)." })),
+          black: Type.Optional(Type.Object({ fill: Type.Optional(Color("Body.")), outline: Type.Optional(Color("Outline.")), detail: Type.Optional(Color("Inner lines.")) }, { additionalProperties: false, description: "Colours replacing the default black (a near-black piece colour from the theme)." })),
+          outline: Type.Optional(Color("Outline for other colours (players' own colours).")),
+        },
+        { additionalProperties: false, description: "The drawing's own colours for the default white and black (a piece set's look). Colours set by a player, a piece or an effect always win." },
+      ),
+    ),
     source: Type.Optional(
       Type.Object(
         {
@@ -459,6 +483,50 @@ export const visualSchema = definitionSchema(
   "Visual",
   "A reusable visual (particles, highlight, projectile, image, floating text, pop-up, coin flip, ripple). Shown with the showVisual action (from triggers, actions, movement rules' onExecute, abilities) or by effects (`visual`). Visuals show what happened; they never change the game.",
   VISUAL_SPEC_PROPS,
+);
+
+// ───────────────────────────── cell appearances ─────────────────────────────
+
+const CELL_PATTERNS = ["none", "cracks", "rubble", "water", "reeds", "mud", "dots", "stripes", "hatch", "grid", "ice", "lava", "glow"] as const;
+/** How a cell looks (shared by cell appearance definitions). */
+export const CELL_LOOK_PROPS = {
+  layer: Type.Optional(Type.Union([Type.Literal("base", { title: "Replace the square", description: "Drawn instead of the light/dark square colour." }), Type.Literal("overlay", { title: "Over the square", description: "Drawn over the square (and its terrain image), under the pieces." })], { default: "overlay", description: "Whether it replaces the square or is drawn over it." })),
+  color: Type.Optional(Type.String({ "x-color": true, description: "Fill colour (any CSS colour)." })),
+  opacity: Type.Optional(Type.Number({ minimum: 0, maximum: 1, default: 0.85, description: "Opacity of the fill and pattern (multiplied by the intensity)." })),
+  pattern: Type.Optional(Type.Union(CELL_PATTERNS.map((x) => Type.Literal(x)), { default: "none", description: "A drawn texture: cracks, rubble (fewer stones as the intensity falls), water, reeds, mud, dots, stripes, hatch, grid, ice, lava, glow." })),
+  patternColor: Type.Optional(Type.String({ "x-color": true, description: "Colour of the pattern (default: a darker shade of the fill)." })),
+  asset: Type.Optional(DefinitionRef("asset", { description: "An image, SVG or animated GIF drawn on the cell." })),
+  assetOpacity: Type.Optional(Type.Number({ minimum: 0, maximum: 1, default: 1 })),
+  border: Type.Optional(Type.Object({ color: Type.String({ "x-color": true }), width: Type.Optional(Type.Number({ minimum: 0, maximum: 0.5, default: 0.06, description: "In cells." })), dashed: Type.Optional(Type.Boolean()) }, { additionalProperties: false, description: "An outline inside the cell." })),
+  icon: Type.Optional(Type.String({ maxLength: 4, description: "A small symbol or emoji in the cell's corner (e.g. ⛔)." })),
+  animation: Type.Optional(Type.Union(["none", "pulse", "shimmer", "flow"].map((x) => Type.Literal(x)), { default: "none", description: "A gentle looping animation (none when players reduce motion)." })),
+};
+
+export const cellAppearanceSchema = definitionSchema(
+  "cell_appearance",
+  "Cell appearance",
+  "How cells look while they match: terrain (swamps, ice), cell tags, effects on the cell, temporarily inaccessible cells (crumbled), or any condition. List it in a gamemode's, ruleset's or board's cellAppearances, or as an effect's cellAppearance. It follows the game state (replays, previews and online games show the same), fades in and out, and can weaken with an intensity (e.g. a crumbled cell restoring). It never changes the rules.",
+  {
+    match: Type.Optional(
+      Type.Object(
+        {
+          terrain: Type.Optional(Type.Union([Type.String(), Type.Array(Type.String())], { description: "Cells with this terrain (or one of these)." })),
+          tags: Type.Optional(Type.Unsafe<unknown>({ ...TAG_MATCH_SCHEMA, description: "Cells whose tags match." })),
+          effects: Type.Optional(Type.Array(DefinitionRef("effect"), { description: "Cells with one of these effects active." })),
+          inaccessible: Type.Optional(Type.Boolean({ description: "Cells that are temporarily inaccessible (setCellInaccessible), or (false) the others." })),
+          blocked: Type.Optional(Type.Boolean({ description: "Blocked cells (or, false, unblocked ones)." })),
+          cells: Type.Optional(Type.Array(Type.String(), { description: "These cells (by id)." })),
+        },
+        { additionalProperties: false, description: "Which cells it applies to (all given filters must hold). Without match and when, it applies to no cell unless an effect on the cell names it." },
+      ),
+    ),
+    when: Type.Optional(Cond("Applies only while true (bindings: $cell, $state, $params, $viewer = the player looking or null).", "cellAppearance")),
+    intensity: Type.Optional(Expr("number", { "x-context": "cellAppearance", default: 1, description: "0–1, recomputed after every action: lower is fainter (and, for rubble, fewer stones), e.g. \"$cell.inaccessibleFraction\" for a crumbled cell restoring.", examples: ["$cell.inaccessibleFraction"] })),
+    label: Type.Optional(Expr("string", { "x-context": "cellAppearance", description: "Shown when pointing at the cell and read by screen readers (may be computed, e.g. with format).", examples: ["Swamp: a piece that stops here is stuck for a turn"] })),
+    ...CELL_LOOK_PROPS,
+    transition: Type.Optional(Type.Object({ appearMs: Type.Optional(Type.Integer({ minimum: 0, maximum: 10000, default: 500 })), disappearMs: Type.Optional(Type.Integer({ minimum: 0, maximum: 10000, default: 900, description: "Fade-out when the cell stops matching (e.g. restored)." })), changeMs: Type.Optional(Type.Integer({ minimum: 0, maximum: 10000, default: 600, description: "Smoothing when the intensity changes." })) }, { additionalProperties: false, description: "How it fades in, out and between intensities (instant when players turn animations off)." })),
+    priority: Type.Optional(Type.Integer({ default: 0, description: "Higher is drawn on top (and wins for base layers)." })),
+  },
 );
 
 const Limits = Type.Object(

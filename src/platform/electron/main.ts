@@ -3,7 +3,9 @@
  * build and provides real filesystem access through a narrow IPC surface: settings and the user's
  * custom content packs under the application folder. Built-in packs are bundled read-only.
  */
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, shell, utilityProcess } from "electron";
+import { LocalAiHost, ModelStoppedError, type LocalAiEvent } from "./local-ai.js";
+import type { Acceleration } from "../../authoring/models.js";
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { safeRelativePath } from "../../content/fs.js";
 import * as path from "node:path";
@@ -146,6 +148,54 @@ ipcMain.on("content:reveal", (_e, builtin: boolean, rel: string) => {
   if (!p.startsWith(base + path.sep)) return;
   shell.showItemInFolder(p);
 });
+
+// ───────────── local AI (optional runtime + models in the user's data folder, never the repository) ─────────────
+let aiHost: LocalAiHost | null = null;
+const ai = () =>
+  (aiHost ??= new LocalAiHost(
+    process.env.MODULAR_CHESS_AI_DIR ?? path.join(app.getPath("userData"), "local-ai"),
+    (ev: LocalAiEvent) => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send("ai:event", ev)),
+    (env) => {
+      const c = utilityProcess.fork(path.join(__dirname, "ai-worker.cjs"), [], { env: { ...process.env, ...env }, serviceName: "Modular Chess local AI", stdio: "ignore" });
+      return { postMessage: (m: unknown) => c.postMessage(m), on: (ev: string, fn: (x: never) => void) => void c.on(ev as "message", fn as never), kill: () => c.kill() } as never;
+    },
+  ));
+ipcMain.handle("ai:status", () => ai().status());
+ipcMain.handle("ai:install", (_e, accel: Acceleration) => ai().installRuntime(accel));
+ipcMain.handle("ai:install-cancel", () => ai().cancelInstall());
+ipcMain.handle("ai:cuda-libs", () => ai().installCudaLibs());
+ipcMain.handle("ai:remove-runtime", () => ai().removeRuntime());
+ipcMain.handle("ai:download", (_e, m: { id: string; url: string; file: string }) => ai().downloadModel(String(m.id), String(m.url), String(m.file)));
+ipcMain.handle("ai:download-cancel", (_e, id: string) => ai().cancelDownload(String(id)));
+ipcMain.handle("ai:delete-model", (_e, file: string) => ai().deleteModel(String(file)));
+ipcMain.handle("ai:add-model", async () => {
+  const r = await dialog.showOpenDialog({ title: "Choose a GGUF model", filters: [{ name: "GGUF models", extensions: ["gguf"] }], properties: ["openFile"] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  ai().addExternal(r.filePaths[0]);
+  return r.filePaths[0];
+});
+ipcMain.handle("ai:load", (_e, o: Parameters<LocalAiHost["load"]>[0]) => ai().load(o));
+ipcMain.handle("ai:unload", () => ai().unload());
+ipcMain.handle("ai:generate", async (e, id: string, req: Parameters<LocalAiHost["generate"]>[1]) => {
+  // A window that goes away (closed, reloaded) cancels its request: no model keeps working for nobody.
+  const gid = String(id);
+  const onGone = () => aiHost?.cancel(gid);
+  e.sender.once("destroyed", onGone);
+  try {
+    return await ai().generate(gid, req);
+  } catch (err) {
+    // Stopped on purpose (closing the app, unloading): an answer, not an error to log.
+    if (err instanceof ModelStoppedError) return { stopped: true, message: err.message };
+    throw err;
+  } finally {
+    if (!e.sender.isDestroyed()) e.sender.removeListener("destroyed", onGone);
+  }
+});
+ipcMain.handle("ai:cancel", (_e, id: string) => ai().cancel(String(id)));
+ipcMain.handle("ai:test-acceleration", (_e, o: Parameters<LocalAiHost["load"]>[0]) => ai().testAcceleration(o));
+// Closing the app stops the model process on purpose (and never leaves it running).
+app.on("before-quit", () => aiHost?.stopWorker("the app is closing"));
+process.on("exit", () => aiHost?.stopWorker("the app is closing"));
 
 function createWindow(): void {
   const win = new BrowserWindow({

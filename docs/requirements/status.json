@@ -93,12 +93,12 @@
   "R1.14": {
     "status": "partial",
     "hash": "89c772b262cb",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
   },
   "R1.15": {
     "status": "partial",
     "hash": "aa0ee7ed7794",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
   },
   "R1.16": {
     "status": "tested",
@@ -123,27 +123,27 @@
   "R1.18": {
     "status": "partial",
     "hash": "963114443a4d",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
   },
   "R1.19": {
     "status": "partial",
     "hash": "dd8294f7069c",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
   },
   "R1.20": {
     "status": "partial",
     "hash": "b586430df4e4",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
   },
   "R1.21": {
     "status": "partial",
     "hash": "4f77ba7652c2",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
   },
   "R1.22": {
     "status": "partial",
     "hash": "0bf699f174df",
-    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2–6."
+    "note": "No such assumption exists in the phase-1 code (no turn/clock/controller/visibility logic is hardcoded); the configurable systems that prove it arrive in phases 2\u20136."
   },
   "R1.23": {
     "status": "partial",
@@ -1266,7 +1266,7 @@
   "R8.9": {
     "status": "tested",
     "hash": "ddac42b2f46d",
-    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/…) embedded at load.",
+    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/\u2026) embedded at load.",
     "evidence": [
       "tests/integration/content-phase4.test.ts",
       "e2e/play.spec.ts"
@@ -1275,7 +1275,7 @@
   "R8.10": {
     "status": "tested",
     "hash": "14492bf43c57",
-    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/…) embedded at load.",
+    "note": "appearance.asset / assetsByColor (recolourable SVG: currentColor + var(--outline)); asset files (svg/png/\u2026) embedded at load.",
     "evidence": [
       "tests/integration/content-phase4.test.ts",
       "e2e/play.spec.ts"
@@ -1962,12 +1962,12 @@
   "R9.2": {
     "status": "implemented",
     "hash": "fc21dd91bf64",
-    "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
+    "note": "Theme fields board.texture, board.terrain (terrain \u2192 asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
   "R9.3": {
     "status": "implemented",
     "hash": "15588372f252",
-    "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
+    "note": "Theme fields board.texture, board.terrain (terrain \u2192 asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
   "R9.4": {
     "status": "implemented",
@@ -2047,7 +2047,7 @@
   "R9.15": {
     "status": "implemented",
     "hash": "8b19757fc959",
-    "note": "Theme fields board.texture, board.terrain (terrain → asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
+    "note": "Theme fields board.texture, board.terrain (terrain \u2192 asset) and ui.backgroundImage reference asset definitions (example: examples:theme/midnight)."
   },
   "R9.16": {
     "status": "tested",
@@ -7934,7 +7934,7 @@
       "tests/integration/engines.test.ts",
       "e2e/engines.spec.ts"
     ],
-    "note": "Offered 0–3600; native ranges (Stockfish 1320–3190, Fairy 500–2850) passed to the engine."
+    "note": "Offered 0\u20133600; native ranges (Stockfish 1320\u20133190, Fairy 500\u20132850) passed to the engine."
   },
   "R27.40": {
     "status": "tested",
@@ -7948,7 +7948,7 @@
   "R27.41": {
     "status": "tested",
     "hash": "f2d1d29ebdbc",
-    "note": "Labels: native / ≈ estimated / Maximum; never shown as measured ratings.",
+    "note": "Labels: native / \u2248 estimated / Maximum; never shown as measured ratings.",
     "evidence": [
       "tests/integration/engines.test.ts",
       "e2e/engines.spec.ts"
@@ -8170,22 +8170,22 @@
   "R28.21": {
     "status": "informational",
     "hash": "1c9128e9b66b",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
   },
   "R28.22": {
     "status": "informational",
     "hash": "52cc756cc15c",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
   },
   "R28.23": {
     "status": "informational",
     "hash": "3dca6947d8e0",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
   },
   "R28.24": {
     "status": "informational",
     "hash": "79a999139c40",
-    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec §28, ROADMAP 6B and ARCHITECTURE §12b/D14."
+    "note": "Heading/preamble of the permanent multiplayer decision; recorded in spec \u00a728, ROADMAP 6B and ARCHITECTURE \u00a712b/D14."
   },
   "R28.25": {
     "status": "tested",
@@ -8199,17 +8199,17 @@
   "R28.26": {
     "status": "implemented",
     "hash": "45a98f510e63",
-    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so."
+    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE \u00a712b) keeps it so."
   },
   "R28.27": {
     "status": "implemented",
     "hash": "31232ad67827",
-    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so."
+    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE \u00a712b) keeps it so."
   },
   "R28.28": {
     "status": "implemented",
     "hash": "02d8843e781b",
-    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE §12b) keeps it so."
+    "note": "No server, account, paid or third-party service exists or is required; the 6B design (ARCHITECTURE \u00a712b) keeps it so."
   },
   "R28.29": {
     "status": "tested",
@@ -8369,7 +8369,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.47": {
     "status": "implemented",
@@ -8378,7 +8378,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.48": {
     "status": "implemented",
@@ -8387,7 +8387,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.49": {
     "status": "implemented",
@@ -8396,7 +8396,7 @@
       "docs/guides/multiplayer.md",
       "src/ui/LobbyScreen.tsx"
     ],
-    "note": "Stated in the Friends screen, invitation panel, Settings → Friends and docs/guides/multiplayer.md; optional user ICE servers only."
+    "note": "Stated in the Friends screen, invitation panel, Settings \u2192 Friends and docs/guides/multiplayer.md; optional user ICE servers only."
   },
   "R28.50": {
     "status": "tested",
@@ -8444,7 +8444,7 @@
       "tests/integration/lobby-codes.test.ts",
       "e2e/multiplayer.spec.ts"
     ],
-    "note": "⋯ menu per player: profile, make host, kick (rejoin allowed), ban, remove offline; chat clear in lobby and in game."
+    "note": "\u22ef menu per player: profile, make host, kick (rejoin allowed), ban, remove offline; chat clear in lobby and in game."
   },
   "R28.55": {
     "status": "tested",
@@ -9361,7 +9361,7 @@
   "R30.4": {
     "status": "tested",
     "hash": "ab840d50ab04",
-    "note": "Main menu → Saved games & replays (one screen with filters for saved, finished and imported games).",
+    "note": "Main menu \u2192 Saved games & replays (one screen with filters for saved, finished and imported games).",
     "evidence": [
       "e2e/saves-6a.spec.ts"
     ]
@@ -9369,7 +9369,7 @@
   "R30.5": {
     "status": "tested",
     "hash": "91cff4f8fcdc",
-    "note": "Main menu → Saved games & replays (one screen with filters for saved, finished and imported games).",
+    "note": "Main menu \u2192 Saved games & replays (one screen with filters for saved, finished and imported games).",
     "evidence": [
       "e2e/saves-6a.spec.ts"
     ]
@@ -11778,7 +11778,7 @@
     "evidence": [
       "tests/integration/review.test.ts"
     ],
-    "note": "✎ explore from a shown position (sandbox branch), also in loaded games."
+    "note": "\u270e explore from a shown position (sandbox branch), also in loaded games."
   },
   "R33.37": {
     "status": "tested",
@@ -11839,13 +11839,8 @@
     ]
   },
   "R34.2": {
-    "status": "tested",
-    "hash": "165b5757fc79",
-    "evidence": [
-      "tests/integration/multiplayer.test.ts",
-      "tests/integration/challenges.test.ts",
-      "tests/integration/hidden-effects.test.ts"
-    ]
+    "status": "not_started",
+    "hash": "165b5757fc79"
   },
   "R34.3": {
     "status": "tested",
@@ -11871,17 +11866,12 @@
     ]
   },
   "R34.5": {
-    "status": "tested",
-    "hash": "ba3c24632792",
-    "evidence": [
-      "tests/integration/hidden-effects.test.ts"
-    ],
-    "note": "Effect definitions' visibility (all/owner/none) is applied to each participant's view and the inspector."
+    "status": "not_started",
+    "hash": "ba3c24632792"
   },
   "R34.6": {
     "status": "not_started",
-    "hash": "8f24436f6096",
-    "note": "Limitation (Phase 7A review): abilities are visible to every participant; only their effects can be hidden."
+    "hash": "8f24436f6096"
   },
   "R34.7": {
     "status": "tested",
@@ -12533,7 +12523,7 @@
       "tests/integration/standard-chess.test.ts",
       "tools/perft-suite.ts"
     ],
-    "note": "~150k–300k leaf nodes/s per core in perft with full generic legality (start position depth 5 in ~34 s on 2 cores). Worker offloading for engines is Phase 4."
+    "note": "~150k\u2013300k leaf nodes/s per core in perft with full generic legality (start position depth 5 in ~34 s on 2 cores). Worker offloading for engines is Phase 4."
   },
   "R37.2": {
     "status": "tested",
@@ -12649,7 +12639,7 @@
   "R37.15": {
     "status": "implemented",
     "hash": "49041b36ad36",
-    "note": "Limits for triggers, expressions, collections, ray length and engine search (Settings → Advanced).",
+    "note": "Limits for triggers, expressions, collections, ray length and engine search (Settings \u2192 Advanced).",
     "evidence": [
       "tests/integration/editor-workspace.test.ts"
     ]
@@ -12851,7 +12841,7 @@
   "R39.20": {
     "status": "implemented",
     "hash": "9a3b1ed123eb",
-    "note": "Settings → System: engine threads and hash for UCI engines; search limits (depth/time/nodes), table-size cap, timeouts."
+    "note": "Settings \u2192 System: engine threads and hash for UCI engines; search limits (depth/time/nodes), table-size cap, timeouts."
   },
   "R39.21": {
     "status": "tested",
@@ -13712,7 +13702,7 @@
   "R41.25": {
     "status": "implemented",
     "hash": "7b1d6a7f6142",
-    "note": "docs/guides/rules-and-gamemodes.md §8."
+    "note": "docs/guides/rules-and-gamemodes.md \u00a78."
   },
   "R41.26": {
     "status": "implemented",
@@ -13741,7 +13731,7 @@
   "R42.2": {
     "status": "implemented",
     "hash": "766ac6f16788",
-    "note": "ROADMAP.md follows this order; Phases 1–2 done in order."
+    "note": "ROADMAP.md follows this order; Phases 1\u20132 done in order."
   },
   "R42.3": {
     "status": "implemented",
@@ -14427,7 +14417,7 @@
       "docs/audit/performance.md",
       "tests/integration/challenges.test.ts"
     ],
-    "note": "Per-gamemode profile; wrapped boards: stepping attack test (20.6 → 4.3 ms/action)."
+    "note": "Per-gamemode profile; wrapped boards: stepping attack test (20.6 \u2192 4.3 ms/action)."
   },
   "R42.73": {
     "status": "tested",
@@ -14444,14 +14434,8 @@
     ]
   },
   "R42.75": {
-    "status": "implemented",
-    "hash": "7da070f7523a",
-    "evidence": [
-      "docs/guides/tutorials.md",
-      "docs/guides/content-basics.md",
-      "docs/guides/rules-and-gamemodes.md",
-      "docs/guides/extending.md"
-    ]
+    "status": "not_started",
+    "hash": "7da070f7523a"
   },
   "R42.76": {
     "status": "tested",
@@ -14534,62 +14518,341 @@
     ]
   },
   "R42.86": {
-    "status": "not_started",
-    "hash": "410268a432bc",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "tested",
+    "hash": "b753a99562f5",
+    "evidence": [
+      "tests/integration/ai-kit.test.ts",
+      "tests/integration/ai-assistant.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Both systems built on one knowledge (src/authoring); the 2026-12-12 choice of files only is superseded."
   },
   "R42.87": {
-    "status": "not_started",
-    "hash": "42def7b4a92c",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "tested",
+    "hash": "0454f0f99d2a",
+    "evidence": [
+      "tests/integration/ai-kit.test.ts"
+    ],
+    "note": "Generated from schemas, registries, contexts, facts, events, packs, examples; staleness test and new-registry-entry test."
   },
   "R42.88": {
-    "status": "not_started",
-    "hash": "a63809023f54",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "tested",
+    "hash": "20215304f0b0",
+    "evidence": [
+      "tests/integration/ai-kit.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Reference, instructions and mc-validate.mjs (app validation bundled + gamemode smoke play); folders, zips, .mcpack and JSON bundles; app import accepts the same."
   },
   "R42.89": {
-    "status": "not_started",
-    "hash": "061630905c22",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "tested",
+    "hash": "52e86ba7b551",
+    "evidence": [
+      "tests/integration/ai-kit.test.ts"
+    ],
+    "note": "Chosen custom packs listed and embedded; app version and reference fingerprint in every file."
   },
   "R42.90": {
-    "status": "not_started",
-    "hash": "9202181190d8",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "implemented",
+    "hash": "6bc4e76315c2",
+    "evidence": [
+      "docs/ai/AI-INSTRUCTIONS.md",
+      "tests/integration/ai-kit.test.ts"
+    ],
+    "note": "The files are self-sufficient (verified: the validator runs alone and gives the app's verdicts). Not verified with a third-party AI assistant (none available in the development environment)."
   },
   "R42.91": {
-    "status": "not_started",
-    "hash": "4d825306799e",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "tested",
+    "hash": "0f26c26d30b1",
+    "evidence": [
+      "e2e/phase7b.spec.ts",
+      "tests/integration/ai-assistant.test.ts"
+    ],
+    "note": "Create, refine, review with diffs, apply, reject, undo, open in the editor, play; existing custom packs as targets."
   },
   "R42.92": {
-    "status": "not_started",
-    "hash": "8bd789facce4",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "tested",
+    "hash": "3fbb1f906857",
+    "evidence": [
+      "tests/integration/ai-assistant.test.ts"
+    ],
+    "note": "Retrieval from the knowledge and installed definitions, deterministic fixes, real validation, repair attempts with the validator's errors; valid only when validation passed."
   },
   "R42.93": {
-    "status": "not_started",
-    "hash": "675d181c36ad",
-    "evidence": [],
-    "note": "Phase 7B (planned, not started)."
+    "status": "implemented",
+    "hash": "d1696cf8c463",
+    "evidence": [
+      "tests/integration/local-ai.test.ts",
+      "e2e/phase7b.spec.ts",
+      "src/platform/electron/local-ai.ts"
+    ],
+    "note": "Tested: resumable downloads with progress/cancel (local server), the utility process with a real llama.cpp and a test model (loading, streaming, cancel, unload, responsive UI in Electron), the OpenAI-compatible server backend. Not run here: the npm runtime installation and Hugging Face model downloads (no access), real-model speed/quality."
   },
   "R42.94": {
+    "status": "tested",
+    "hash": "ae1418c5ac44",
+    "evidence": [
+      "tests/integration/ai-kit.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Built-in packs are never targets (and their ids are refused); applying shows diffs first and is refused when the pack changed elsewhere."
+  },
+  "R42.95": {
+    "status": "tested",
+    "hash": "8bd789facce4",
+    "evidence": [
+      "e2e/phase7b.spec.ts",
+      "tests/integration/menu-board.test.ts"
+    ],
+    "note": "24 middlegame positions from well-known openings; Stockfish (or the best available engine)."
+  },
+  "R42.96": {
+    "status": "tested",
+    "hash": "9e83843964b4",
+    "evidence": [
+      "e2e/phase7b.spec.ts",
+      "tests/integration/menu-board.test.ts"
+    ],
+    "note": "Decided rule, fade between games, non-interactive, paused while hidden, stopped off the main screen. Frame rate not benchmarked (CSS transitions; a 180 ms search every 2.6 s off the UI thread)."
+  },
+  "R42.97": {
+    "status": "tested",
+    "hash": "2994e5f3cf17",
+    "evidence": [
+      "tests/integration/cell-appearances.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Kind cell_appearance; crumbled (intensity falls, fades out), swamp and portal cells; board previews, editor, replays (state-derived)."
+  },
+  "R42.98": {
+    "status": "tested",
+    "hash": "ac9833fc3e4f",
+    "evidence": [
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Pointer capture, cancel, lost capture, window blur, buttons released elsewhere."
+  },
+  "R42.99": {
+    "status": "tested",
+    "hash": "bcfc86b5734b",
+    "evidence": [
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Options as selects with descriptions, showWhen; audit: only Fog of war had a text field for a fixed set; pieceType parameters now get a list too."
+  },
+  "R42.100": {
+    "status": "tested",
+    "hash": "e514555c323d",
+    "evidence": [
+      "tests/unit/persistence-store.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "meta.profile, one-time adoption of older saves, per-profile list/Continue, delete-all with confirmation."
+  },
+  "R42.101": {
+    "status": "tested",
+    "hash": "9c9b76ad838e",
+    "evidence": [
+      "tests/unit/persistence-store.test.ts"
+    ],
+    "note": "Detailed statistics recorded once per game id; shown under the unchanged totals."
+  },
+  "R42.102": {
+    "status": "tested",
+    "hash": "be3d7f430d34",
+    "evidence": [
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "The impact flash scaled around the board origin (the stray movement); now scaled around the target in local coordinates."
+  },
+  "R42.103": {
+    "status": "tested",
+    "hash": "590c3d169cf4",
+    "evidence": [
+      "tests/unit/ui/notices.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Reading-time durations, kinds, accessibility scale, until dismissed, queue, content durations (expressions)."
+  },
+  "R42.104": {
+    "status": "tested",
+    "hash": "416f5b23621f",
+    "evidence": [
+      "tests/integration/turn-actions.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "turnActions(), $state facts, display.turnActions; Progressive shows allowed/left after every move."
+  },
+  "R42.105": {
+    "status": "implemented",
+    "hash": "e42ba9b107a0",
+    "evidence": [
+      "docs/guides/ai-authoring.md",
+      "docs/progress/notes.md"
+    ],
+    "note": "Chain traced (node-llama-cpp\u2192ipull\u2192@tinyhttp/content-disposition); no compatible replacement; CUDA install + inference verified; log annotates the warning."
+  },
+  "R42.106": {
+    "status": "tested",
+    "hash": "162e77debe70",
+    "evidence": [
+      "src/ui/AiScreen.tsx",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Tabs, pack selector, model chip, folded settings."
+  },
+  "R42.107": {
+    "status": "tested",
+    "hash": "44f48fdbfba5",
+    "evidence": [
+      "src/ui/editor/EditorAi.tsx",
+      "tests/integration/ai-store.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Current file with unsaved text, \uff20 references, answers, per-file apply, undo, validate, test."
+  },
+  "R42.108": {
+    "status": "tested",
+    "hash": "8e1c6a1cdd0f",
+    "evidence": [
+      "src/ui/ai-store.ts",
+      "tests/integration/ai-store.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Store outside screens, global indicator, no duplicates, immediate cancel."
+  },
+  "R42.109": {
+    "status": "implemented",
+    "hash": "dd350d001e85",
+    "evidence": [
+      "src/ui/AiScreen.tsx",
+      "docs/guides/ai-authoring.md"
+    ],
+    "note": "Browser card and guide table; builtin controls only on desktop."
+  },
+  "R42.110": {
+    "status": "tested",
+    "hash": "f61a7747c0ec",
+    "evidence": [
+      "src/content/loader.ts",
+      "tests/integration/ai-kit.test.ts",
+      "tests/unit/content/loader.test.ts"
+    ],
+    "note": "folder-unknown/-kind/-missing warnings, nested ok, --strict; instructions require validate\u2192fix\u2192re-validate."
+  },
+  "R42.111": {
+    "status": "tested",
+    "hash": "68484ff39cc4",
+    "evidence": [
+      "src/ui/MenuBoard.tsx",
+      "tests/unit/ui/menu-timing.test.ts"
+    ],
+    "note": "\u22481 move/s, slides shorter than the move interval."
+  },
+  "R42.112": {
+    "status": "tested",
+    "hash": "75c46606d013",
+    "evidence": [
+      "tests/integration/fog-of-war.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Stale memo on mutated state fixed; engine visibility tests."
+  },
+  "R42.113": {
+    "status": "tested",
+    "hash": "08ee256ee8cc",
+    "evidence": [
+      "src/ui/editor/layout.tsx",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Drag, persist across reload, reset."
+  },
+  "R42.114": {
+    "status": "tested",
+    "hash": "b43e1cdbd13d",
+    "evidence": [
+      "src/ui/editor/EditorAi.tsx",
+      "e2e/phase7b-fixes2.spec.ts"
+    ],
+    "note": "Panel pack choice in the AI store; regression e2e (hide/show during generation)."
+  },
+  "R42.115": {
+    "status": "tested",
+    "hash": "8ec9078329a8",
+    "evidence": [
+      "src/platform/electron/local-ai.ts",
+      "tests/integration/local-ai.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Intentional stop vs crash, closing during generation (no handler error, no process), queue, fresh context after cancel."
+  },
+  "R42.116": {
+    "status": "tested",
+    "hash": "3b9e2b92aaeb",
+    "evidence": [
+      "src/platform/electron/llama-engine.ts",
+      "tests/integration/local-ai.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Backend by name, fallback reason, diagnostics, test button; verified with real CUDA binaries on a machine without a GPU (fallback). GPU offload itself not measurable here."
+  },
+  "R42.117": {
+    "status": "tested",
+    "hash": "608a5bae673b",
+    "evidence": [
+      "src/platform/electron/local-ai.ts",
+      "src/platform/electron/zip-extract.ts",
+      "tests/integration/cuda-libs.test.ts",
+      "e2e/phase7b.spec.ts"
+    ],
+    "note": "Real wheels verified: Linux ldd resolves cuBLAS/cudart; Windows DLL import chain satisfied. GPU confirmation needs the user's machine."
+  },
+  "R42.118": {
+    "status": "tested",
+    "hash": "2c79c02a593a",
+    "evidence": [
+      "src/ui/editor/layout.tsx",
+      "e2e/phase7b-fixes2.spec.ts"
+    ],
+    "note": "Hide/show, contents and size kept, persisted, Reset layout."
+  },
+  "R42.119": {
+    "status": "tested",
+    "hash": "5d7830fa9063",
+    "evidence": [
+      "src/ui/editor/ContentTree.tsx",
+      "e2e/phase7b-fixes2.spec.ts"
+    ],
+    "note": "Three formats in the pack menu with explanations."
+  },
+  "R42.120": {
+    "status": "tested",
+    "hash": "129f59ae7778",
+    "evidence": [
+      "content/builtin/standard/glyphs/modern",
+      "tools/art/trace-piece-set.py",
+      "tests/unit/ui/piece-sets.test.tsx",
+      "tests/unit/ui/standard-pieces-look.test.tsx"
+    ],
+    "note": "Traced from the owner's picture (same drawing for both colours, one scale/baseline, sizing test); Modern default, Classic/Letters selectable, palette only for theme defaults, migration."
+  },
+  "R42.121": {
+    "status": "tested",
+    "hash": "7fbe11de851c",
+    "evidence": [
+      "src/ui/editor/EditorAi.tsx",
+      "e2e/phase7b-fixes2.spec.ts"
+    ],
+    "note": "Hidden packs filtered from the AI pack list and \uff20 suggestions."
+  },
+  "R42.124": {
     "status": "implemented",
     "hash": "cec8d23c2e97",
     "note": "`npm run check`, `npm run demo`."
   },
-  "R42.95": {
-    "status": "implemented",
-    "hash": "3358addf811c",
-    "note": "Statuses in PROGRESS.md count only verified functionality."
+  "R42.125": {
+    "status": "not_started",
+    "hash": "3358addf811c"
   },
   "R43.1": {
     "status": "tested",
@@ -14924,17 +15187,17 @@
   "R44.13": {
     "status": "implemented",
     "hash": "46ef3cb2e95f",
-    "note": "docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem)."
+    "note": "docs/ARCHITECTURE.md \u00a71 (Electron + root-scoped ContentFileSystem)."
   },
   "R44.14": {
     "status": "implemented",
     "hash": "bd43ccce8e80",
-    "note": "docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem)."
+    "note": "docs/ARCHITECTURE.md \u00a71 (Electron + root-scoped ContentFileSystem)."
   },
   "R44.15": {
     "status": "implemented",
     "hash": "00f4cf8eeb16",
-    "note": "docs/ARCHITECTURE.md §1 (Electron + root-scoped ContentFileSystem)."
+    "note": "docs/ARCHITECTURE.md \u00a71 (Electron + root-scoped ContentFileSystem)."
   },
   "R44.16": {
     "status": "partial",
@@ -14943,5 +15206,28 @@
   "R44.17": {
     "status": "partial",
     "hash": "c4b5fc024fd7"
+  },
+  "R42.122": {
+    "status": "tested",
+    "hash": "0eb7525c68c5",
+    "evidence": [
+      "src/platform/web/index.html",
+      "src/ui/splash.ts",
+      "src/ui/StartupError.tsx",
+      "tests/unit/content/loader.test.ts",
+      "e2e/review-chart.spec.ts"
+    ],
+    "note": "Static splash before scripts; real stages/counts; safe start; desktop checked."
+  },
+  "R42.123": {
+    "status": "tested",
+    "hash": "3b7bbe64f477",
+    "evidence": [
+      "src/engines/eval-timeline.ts",
+      "src/ui/EvalChart.tsx",
+      "tests/integration/eval-timeline.test.ts",
+      "e2e/review-chart.spec.ts"
+    ],
+    "note": "From existing analysis; key moments; navigation/sync; branch-safe; multiplayer curves; browser + desktop e2e."
   }
 }

@@ -169,6 +169,21 @@ export class AnalysisService {
     return e.toMove === player ? e.score : -e.score;
   }
 
+  /** Player to act in position `index` as analysed (null until analysed). */
+  toMoveAt(index: number): string | null {
+    return this.evals.get(index)?.toMove || null;
+  }
+
+  /** Why position `index` has no evaluation (null when it has one or is not analysed yet). */
+  unavailableAt(index: number): string | null {
+    return this.evals.get(index)?.unavailable ?? null;
+  }
+
+  /** Whether position `index` has been evaluated (or found unavailable / game over). */
+  analysed(index: number): boolean {
+    return this.evals.has(index);
+  }
+
   /** Latest evaluation of the current position from a player's view (null until analysed). */
   evaluationFor(player: string): number | null {
     return this.evaluationAt(this.session.state.history.actions.length, player);

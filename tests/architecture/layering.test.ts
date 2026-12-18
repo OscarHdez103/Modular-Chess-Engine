@@ -32,6 +32,7 @@ const LAYER: Record<string, number> = {
   runtime: 5,
   ui: 6,
   editor: 6,
+  authoring: 6, // AI pack authoring: knowledge, reference, validation, assistant (used by the UI and the validator)
   platform: 7, // adapters: may import anything below; nothing below may import them
   cli: 8,
 };

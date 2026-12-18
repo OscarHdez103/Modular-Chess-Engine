@@ -1,6 +1,19 @@
 /* ───────────── Content editor (spec §31) ───────────── */
 .app:has(.editor) { padding: 0; }
-.editor { height: 100vh; display: grid; grid-template-columns: 270px minmax(0, 1fr) 290px; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "bar bar bar" "tree main side" "bottom bottom bottom"; background: var(--bg); color: var(--text); font-size: 0.92em; }
+.editor { height: 100vh; display: grid; grid-template-columns: clamp(160px, var(--ed-tree-w, 270px), 32vw) minmax(320px, 1fr) clamp(180px, var(--ed-side-w, 290px), 34vw); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "bar bar bar" "tree main side" "bottom bottom bottom"; background: var(--bg); color: var(--text); font-size: 0.92em; }
+/* With the AI panel: a fourth column beside everything below the toolbar. */
+.editor.with-ai { grid-template-columns: clamp(160px, var(--ed-tree-w, 240px), 28vw) minmax(300px, 1fr) clamp(180px, var(--ed-side-w, 260px), 26vw) clamp(260px, var(--ed-ai-w, 360px), 40vw); grid-template-areas: "bar bar bar bar" "tree main side ai" "bottom bottom bottom ai"; }
+.ed-ai-dock { grid-area: ai; position: relative; min-height: 0; display: flex; border-left: 1px solid rgba(0,0,0,.35); background: var(--panel); }
+/* Draggable dividers (layout.tsx). */
+.ed-tree, .ed-side, .ed-bottom { position: relative; }
+.ed-split { position: absolute; z-index: 20; touch-action: none; }
+.ed-split-right { top: 0; bottom: 0; right: -3px; width: 6px; cursor: col-resize; }
+.ed-split-left { top: 0; bottom: 0; left: -3px; width: 6px; cursor: col-resize; }
+.ed-split-top { left: 0; right: 0; top: -3px; height: 6px; cursor: row-resize; }
+.ed-split:hover, .ed-split.dragging, .ed-split:focus-visible { background: var(--accent, #81b64c); opacity: .55; outline: none; }
+body.resizing { user-select: none; }
+body.resizing iframe { pointer-events: none; }
+.ed-bottom.open.sized { max-height: none; height: min(var(--ed-bottom-h), 75vh); }
 .editor code, .editor .mono { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.88em; }
 .editor .count { margin-left: auto; color: var(--muted); font-size: 0.8em; font-variant-numeric: tabular-nums; background: rgba(255,255,255,.06); border-radius: 8px; padding: 0 6px; }
 .editor .tiny { font-size: 0.78em; }
@@ -276,8 +289,9 @@
 .ed-entry.cut { opacity: .5; }
 .ed-entry-more { background: transparent; color: var(--muted); padding: 2px 8px; visibility: hidden; }
 .ed-entry:hover .ed-entry-more, .ed-entry.on .ed-entry-more { visibility: visible; }
-.ed-tree-foot { padding: 6px 10px; border-top: 1px solid rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 2px; }
-.ed-tree-foot .link { color: var(--muted); font-size: 0.82em; }
+.ed-menu button.with-sub { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 330px; white-space: normal; }
+.ed-menu .menu-sub { font-size: .78em; color: var(--muted); line-height: 1.25; }
+.ed-menu-label { font-size: .75em; color: var(--muted); padding: 4px 12px 2px; text-transform: uppercase; letter-spacing: .04em; }
 .ed-menu { position: fixed; z-index: 80; min-width: 220px; background: var(--panel); border: 1px solid var(--panel-alt); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.5); padding: 5px; display: flex; flex-direction: column; }
 .ed-menu button { background: transparent; text-align: left; padding: 6px 10px; border-radius: 6px; font-size: 0.9em; }
 .ed-menu button:hover:not(:disabled) { background: var(--panel-alt); }
@@ -619,3 +633,27 @@
 .ed-tuple { display: inline-flex; gap: 6px; align-items: center; }
 .ed-tuple input.num { width: 5em; }
 .ed-patch-custom { display: inline-flex; gap: 6px; margin-top: 6px; }
+
+/* Editor AI panel */
+.ed-ai { display: flex; flex-direction: column; min-width: 0; flex: 1; min-height: 0; }
+.ed-ai-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,.3); }
+.ed-ai-head select { max-width: 52%; font-size: .85em; padding: 2px 4px; }
+.ed-ai-head .grow { flex: 1; }
+.ed-ai-id { width: 90px; font-size: .85em; }
+.ed-ai .ai-chat { flex: 1; min-height: 0; padding: 6px 8px; }
+.ed-ai-attach { display: flex; flex-wrap: wrap; gap: 4px; position: relative; margin: 4px 0; }
+.ed-ai-picker { position: absolute; bottom: 100%; left: 0; right: 0; background: var(--panel-2, #2b2a27); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 6px; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.ed-ai-picker input { width: 100%; box-sizing: border-box; }
+.ed-ai-options { max-height: 220px; overflow: auto; display: flex; flex-direction: column; margin-top: 4px; }
+.ed-ai-options button { text-align: left; background: none; border: 0; padding: 4px 6px; border-radius: 4px; display: flex; justify-content: space-between; gap: 8px; color: inherit; font-size: .85em; }
+.ed-ai-options button:hover { background: rgba(255,255,255,.07); }
+
+.ed-menu { max-height: calc(100vh - 16px); overflow-y: auto; }
+.editor .ed-hidden { display: none !important; }
+.ed-hide-btn { position: absolute; top: 4px; z-index: 21; background: transparent; border: 0; color: var(--muted); font-size: .9em; padding: 1px 5px; border-radius: 4px; opacity: .55; cursor: pointer; }
+.ed-hide-btn:hover, .ed-hide-btn:focus-visible { opacity: 1; background: rgba(255,255,255,.08); color: var(--text); }
+.ed-tree > .ed-hide-btn { right: 6px; top: auto; bottom: 4px; }
+.ed-side > .ed-hide-btn { right: 6px; }
+.ed-hide-btn.inline { position: static; margin-left: 4px; }
+.ed-view-toggles { display: inline-flex; gap: 2px; }
+.ed-tool.on { background: rgba(129,182,76,.16); }

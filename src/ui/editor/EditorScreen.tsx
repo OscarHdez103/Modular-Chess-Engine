@@ -6,13 +6,17 @@
  */
 import { GlyphMaker } from "./GlyphEditor.js";
 import { VisualPreview } from "../Visuals.js";
+import { EditorAi } from "./EditorAi.js";
+import { downloadBlob } from "../download.js";
+import { Splitter, useEditorLayout, type HideablePanel } from "./layout.js";
+import { CellAppearancePreview } from "../cell-appearance.js";
 import { assetUrlById } from "../assets.js";
 import { hiddenPacks, hiddenPacksVersion, onHiddenPacks, suggestable } from "./hidden-packs.js";
 import { BackButton } from "../BackButton.js";
 import { closeAllPopovers } from "./Popover.js";
 import { ErrorBoundary } from "../ErrorBoundary.js";
 import { PlayerRegions } from "./RegionsPanel.js";
-import { glyphMarkup, resolvePieceColors, type PieceStyle } from "../pieces.js";
+import { glyphMarkup, resolvePieceColors, roleMarkupIn, type PieceStyle } from "../pieces.js";
 import { bindingsFor, describeDefinition, type BindingInfo } from "./logic.js";
 import { preferredRef, setExampleContexts, setExampleRefs } from "./examples.js";
 import { SearchBar } from "./SearchBar.js";
@@ -42,7 +46,7 @@ import { BoardEditor } from "./BoardEditor.js";
 import { PositionEditor } from "./PositionEditor.js";
 import { ClockPreview, ConditionBuilder, ConditionPreview, ControlDiagram, TriggerFlow } from "./LogicEditors.js";
 import { BotTester } from "./BotTester.js";
-import type { PlatformServices } from "../settings.js";
+import type { PlatformServices, Settings } from "../settings.js";
 
 type Schema = Record<string, unknown> & { properties?: Record<string, Record<string, unknown>>; required?: string[]; description?: string; title?: string };
 
@@ -63,6 +67,10 @@ export interface EditorProps {
   platform: PlatformServices;
   /** Switches a pack on for play (the same as the Content Packs screen). */
   onEnablePack?(packId: string): Promise<void>;
+  /** App settings (the AI panel reads the model settings). */
+  settings?: Settings;
+  /** Opens the AI model setup. */
+  onAiSetup?(): void;
 }
 
 const VIEW_KEY = "modular-chess.editor-view";
@@ -82,7 +90,7 @@ function saveOpenState(s: Record<string, boolean>): void {
   }
 }
 
-export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, platform, onEnablePack }: EditorProps) {
+export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, platform, onEnablePack, settings, onAiSetup }: EditorProps) {
   useSyncExternalStore((f) => ws.subscribe(f), () => ws.version);
   // Examples name real definitions and the bindings of the place they go.
   setExampleRefs((k) => preferredRef(ws.registry.list(k as never)));
@@ -108,13 +116,34 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
     setOpenStateRaw(n);
   };
   const [bottom, setBottom] = useState<"problems" | "log" | "find" | null>("problems");
+  // Resizable, hideable panels and the AI panel (sizes and visibility kept between sessions;
+  // Reset layout restores the defaults). Hidden panels stay mounted, so nothing they hold is lost.
+  const lay = useEditorLayout();
+  const aiOpen = lay.aiOpen;
+  const setAiOpen = (v: boolean) => {
+    ws.view.aiOpen = v;
+    lay.setAiOpen(v);
+  };
+  useEffect(() => {
+    // The global AI indicator asks for the panel through the workspace view.
+    if (ws.view.aiOpen && !lay.aiOpen) lay.setAiOpen(true);
+    else ws.view.aiOpen = lay.aiOpen;
+  });
+  const [aiMounted, setAiMounted] = useState(aiOpen);
+  if (aiOpen && !aiMounted) setAiMounted(true);
+  const togglePanel = (p: HideablePanel) => lay.setHidden(p, !lay.hidden[p]);
+  /** Opens a bottom tab on request (validate, deep search): a hidden bottom panel comes back. */
+  const showBottom = (tab: "problems" | "log" | "find") => {
+    setBottom(tab);
+    if (lay.hidden.bottom) lay.setHidden("bottom", false);
+  };
   /** A deep-search hit to show in the opened definition (its find bar opens on that match). */
   const [findReq, setFindReq] = useState<FindRequest | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
-        setBottom("find");
+        showBottom("find");
         setTimeout(() => (document.querySelector('[data-testid="ed-deep-input"]') as HTMLInputElement | null)?.focus(), 0);
       }
     };
@@ -285,7 +314,7 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
   });
 
   return (
-    <div className="editor" data-testid="editor">
+    <div className={`editor${aiOpen && settings ? " with-ai" : ""}${bottom ? " bottom-open" : ""}`} style={lay.style} data-testid="editor">
       <header className="ed-toolbar">
         <BackButton onClick={() => (dirtyCount ? setDialog({ kind: "leave" }) : onBack())} testId="editor-back" />
         <div className="ed-title">
@@ -300,12 +329,22 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
           <ToolBtn icon="↶" label="Undo" disabled={!doc?.undo.length} onClick={() => active && ws.undo(active)} testid="ed-undo" />
           <ToolBtn icon="↷" label="Redo" disabled={!doc?.redo.length} onClick={() => active && ws.redo(active)} testid="ed-redo" />
           <span className="sep" />
-          <ToolBtn icon="✔" label="Validate" onClick={() => guard(async () => { const p = await ws.validate(); setBottom("problems"); note(`${p.filter((d) => d.severity === "error").length} error(s), ${p.filter((d) => d.severity === "warning").length} warning(s).`); })} testid="ed-validate" />
+          <ToolBtn icon="✔" label="Validate" onClick={() => guard(async () => { const p = await ws.validate(); showBottom("problems"); note(`${p.filter((d) => d.severity === "error").length} error(s), ${p.filter((d) => d.severity === "warning").length} warning(s).`); })} testid="ed-validate" />
           <TestRunner registry={sandbox?.registry ?? ws.registry} current={gamemodeForTest} run={(c) => void test(c)} />
+          <span className="sep" />
+          <span className="ed-view-toggles" role="group" aria-label="Panels">
+            <ToolBtn icon="◧" label="Files" pressed={!lay.hidden.tree} onClick={() => togglePanel("tree")} testid="ed-toggle-tree" />
+            <ToolBtn icon="◨" label="Properties" pressed={!lay.hidden.side} onClick={() => togglePanel("side")} testid="ed-toggle-side" />
+            <ToolBtn icon="⬓" label="Panel" pressed={!lay.hidden.bottom} onClick={() => togglePanel("bottom")} testid="ed-toggle-bottom" />
+            {settings && <ToolBtn icon="✨" label="AI" pressed={aiOpen} onClick={() => setAiOpen(!aiOpen)} testid="ed-ai-toggle" />}
+          </span>
+          <ToolBtn icon="⊞" label="Reset layout" disabled={!lay.custom} onClick={() => { lay.reset(); ws.view.aiOpen = false; }} testid="ed-reset-layout" />
         </div>
       </header>
 
-      <aside className="ed-tree" aria-label="Content">
+      <aside className={`ed-tree${lay.hidden.tree ? " ed-hidden" : ""}`} aria-label="Content" aria-hidden={lay.hidden.tree || undefined}>
+        <button className="ed-hide-btn" title="Hide the file tree (◧ Files in the toolbar shows it again)" aria-label="Hide the file tree" onClick={() => togglePanel("tree")} data-testid="ed-hide-tree">⟨</button>
+        <Splitter edge="right" panel="tree" label="the content tree" onSize={(v) => lay.set("tree", v)} onReset={() => lay.set("tree", undefined)} />
         <div className="ed-tree-head">
           <input type="search" placeholder="Search name, id, kind:piece, tag:x…" value={query} onChange={(e) => setQuery(e.target.value)} data-testid="ed-search" />
           <div className="ed-tree-actions">
@@ -342,17 +381,18 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
             else if (a.kind === "delete") setDialog(a.entry && !a.folder ? { kind: "delete", entry: a.entry } : { kind: "deletePath", packId: a.packId, path: a.path, folder: a.folder });
             else if (a.kind === "newFolder") setDialog({ kind: "newFolder", packId: a.packId, folder: a.folder });
             else if (a.kind === "newDefinition") setDialog({ kind: "new", packId: a.packId, folder: a.folder });
-            else if (a.kind === "pack") {
+            else if (a.kind === "export") {
+              // The same exports as elsewhere: Content Packs' .mcpack archive, the editor's JSON bundle, a plain zip.
+              const id = a.packId;
+              if (a.format === "json") guard(async () => downloadJson(`${id}.pack.json`, await ws.exportPack(id)), "Pack exported (JSON bundle).");
+              else if (a.format === "zip") guard(async () => downloadBlob(`${id}.zip`, (await ws.exportZip(id)) as BlobPart, "application/zip"), "Pack exported (.zip).");
+              else guard(async () => downloadBlob(`${id}.mcpack`, (await ws.exportArchive(id)) as BlobPart, "application/zip"), "Pack exported (.mcpack).");
+            } else if (a.kind === "pack") {
               if (a.action === "settings") void open(a.packId, "manifest.json");
               else void ws.packDependents(a.packId).then((dependents) => setDialog({ kind: "packOp", action: a.action as "rename" | "duplicate" | "delete", packId: a.packId, dependents }));
             }
           }}
         />
-        <div className="ed-tree-foot">
-          {ws.editablePacks().map((p) => (
-            <button key={p.id} className="link small" onClick={() => guard(async () => downloadJson(`${p.id}.pack.json`, await ws.exportPack(p.id)), "Pack exported.")} data-testid={`ed-export-${p.id}`}>⤓ Export {p.id}</button>
-          ))}
-        </div>
       </aside>
 
       <main className="ed-main">
@@ -415,11 +455,14 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
         )}
       </main>
 
-      <aside className="ed-side" aria-label="Properties">
+      <aside className={`ed-side${lay.hidden.side ? " ed-hidden" : ""}`} aria-label="Properties" aria-hidden={lay.hidden.side || undefined}>
+        <button className="ed-hide-btn" title="Hide the properties (◨ Properties in the toolbar shows them again)" aria-label="Hide the properties" onClick={() => togglePanel("side")} data-testid="ed-hide-side">⟩</button>
+        <Splitter edge="left" panel="side" label="the properties" onSize={(v) => lay.set("side", v)} onReset={() => lay.set("side", undefined)} />
         {doc ? <Inspector ws={ws} doc={doc} openDefinition={openDefinition} lookup={lookup} onRename={() => setDialog({ kind: "rename", key: doc.key })} onChangeId={() => doc.id && setDialog({ kind: "changeId", entry: ws.registry.entry(doc.id)! })} note={note} /> : <div className="muted small pad">Select a definition to see its properties, references and documentation.</div>}
       </aside>
 
-      <footer className={`ed-bottom${bottom ? " open" : ""}`}>
+      <footer className={`ed-bottom${bottom ? " open" : ""}${lay.layout.bottom ? " sized" : ""}${lay.hidden.bottom ? " ed-hidden" : ""}`} aria-hidden={lay.hidden.bottom || undefined}>
+        {bottom && <Splitter edge="top" panel="bottom" label="the bottom panel" onSize={(v) => lay.set("bottom", v)} onReset={() => lay.set("bottom", undefined)} />}
         <div className="ed-bottom-tabs" role="tablist">
           <button role="tab" aria-selected={bottom === "problems"} onClick={() => setBottom(bottom === "problems" ? null : "problems")} data-testid="ed-problems-tab">
             Problems {errors ? <span className="badge err">{errors}</span> : null}
@@ -428,6 +471,7 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
           <button role="tab" aria-selected={bottom === "find"} onClick={() => setBottom(bottom === "find" ? null : "find")} title="Deep search: any text inside every definition (Ctrl+Shift+F)" data-testid="ed-deep-tab">🔎 Find in all files</button>
           <button role="tab" aria-selected={bottom === "log"} onClick={() => setBottom(bottom === "log" ? null : "log")}>Log</button>
           <span className="ed-status muted small">{dirtyCount ? `${dirtyCount} unsaved` : "All saved"} · {ws.registry.list().length} definitions</span>
+          <button className="ed-hide-btn inline" title="Hide the bottom panel (⬓ Panel in the toolbar shows it again)" aria-label="Hide the bottom panel" onClick={() => togglePanel("bottom")} data-testid="ed-hide-bottom">⌄</button>
         </div>
         {bottom === "problems" && <Problems problems={problems} ws={ws} onGo={async (d) => { if (d.packId && d.file) { await open(d.packId, d.file); const line = lineOfPointer(ws.docs.get(`${d.packId}/${d.file}`)?.text ?? "", d.pointer); if (line) { setMode((m) => ({ ...m, [`${d.packId}/${d.file}`]: "json" })); setJump({ line, column: 1, at: Date.now() }); } } }} />}
         {bottom === "log" && <LogView />}
@@ -451,15 +495,31 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
         )}
       </footer>
 
+      {aiMounted && settings && (
+        <div className={`ed-ai-dock${aiOpen ? "" : " ed-hidden"}`}>
+          <Splitter edge="left" panel="ai" label="the AI panel" onSize={(v) => lay.set("ai", v)} onReset={() => lay.set("ai", undefined)} />
+          <EditorAi
+            ws={ws}
+            doc={doc ?? null}
+            platform={platform}
+            settings={settings}
+            onClose={() => setAiOpen(false)}
+            onOpen={(packId, file) => void open(packId, file)}
+            onTest={(gamemode) => void test({ gamemode })}
+            onValidate={() => guard(async () => { const p = await ws.validate(); showBottom("problems"); note(`${p.filter((d) => d.severity === "error").length} error(s), ${p.filter((d) => d.severity === "warning").length} warning(s).`); })}
+            {...(onAiSetup ? { onSetup: onAiSetup } : {})}
+          />
+        </div>
+      )}
       {toast && <div className="ed-toast" role="status">{toast}</div>}
       {dialog && <DialogView dialog={dialog} ws={ws} close={() => setDialog(null)} onBack={onBack} note={note} open={open} setActive={setActive} onSaved={() => onSaved(ws.registry)} />}
     </div>
   );
 }
 
-function ToolBtn({ icon, label, onClick, disabled, testid }: { icon: string; label: string; onClick(): void; disabled?: boolean; testid?: string }) {
+function ToolBtn({ icon, label, onClick, disabled, testid, pressed }: { icon: string; label: string; onClick(): void; disabled?: boolean; testid?: string; pressed?: boolean }) {
   return (
-    <button className="ed-tool" disabled={disabled} onClick={onClick} title={label} data-testid={testid}>
+    <button className={`ed-tool${pressed ? " on" : ""}`} disabled={disabled} onClick={onClick} title={pressed === undefined ? label : `${pressed ? "Hide" : "Show"} ${label === "Panel" ? "the bottom panel" : label === "Files" ? "the file tree" : label === "AI" ? "the AI assistant" : "the properties"}`} aria-pressed={pressed} data-testid={testid}>
       <span aria-hidden>{icon}</span>
       <span className="lbl">{label}</span>
     </button>
@@ -703,6 +763,7 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
   /** Kind-specific visual editors: they replace the generic card of the fields they handle. */
   const special: Record<string, ReactNode> = {};
   if (v && kind === "visual") special.visualPreview = card("visualPreview", "Preview", "✨", <VisualPreview spec={v as Record<string, unknown>} asset={(id) => (id ? assetUrlById((x) => ws.registry.get(x), id) : null)} />, "How this visual looks on the board (replays every few seconds).");
+  if (v && kind === "cell_appearance") special.cellPreview = card("cellPreview", "Preview", "🟫", <CellAppearancePreview spec={v as Record<string, unknown>} asset={(id) => (id ? assetUrlById((x) => ws.registry.get(x), id) : null)} />, "How matching cells look at full, medium and low intensity.");
   if (v && kind === "glyph") special.glyphMaker = card("glyphMaker", "Make from pictures", "🖼", <GlyphMaker value={v} onChange={set} ctx={ctx} />, "Trace a white and a black picture (or one) into a recolourable shape.");
   if (v && kind === "piece") special.movementRules = card("movementRules", "Movement", "♞", <MovementEditor value={(v.movementRules ?? []) as JsonValue[]} onChange={(n) => set({ ...v, movementRules: n })} ctx={ctx} schema={schema!} />, "How the piece moves and captures.");
   if (v && kind === "board") special.dimensions = card("board", "Board", "▦", <BoardEditor value={v} onChange={set} ctx={ctx} />, "Paint cells, regions, terrain and portals.");
@@ -944,7 +1005,10 @@ function PlayerPiecesPreview({ value, onChange }: { value: JsonObject; onChange?
     const c = resolvePieceColors({}, { ...pc, style }, undefined, { color: base.startsWith("#") ? base : base === "white" ? "#ffffff" : base === "black" ? "#000000" : base, outline: "#262421" });
     return (
       <div className="ed-ppv-row" key={style}>
-        {GLYPHS.map((g) => <svg key={g} viewBox="0 0 45 45" width={40} height={40} dangerouslySetInnerHTML={{ __html: glyphMarkup(g, c.fill, c.outline, c.detail, c.style) }} />)}
+        {GLYPHS.map((g) => {
+          const m = roleMarkupIn(g, c);
+          return <svg key={g} viewBox={m.viewBox} width={40} height={40} dangerouslySetInnerHTML={{ __html: m.markup }} />;
+        })}
         <span className="muted small">{style === "auto" ? `Automatic → ${c.style === "light" ? "white-piece" : "black-piece"} drawing` : style === "light" ? "White-piece drawing" : "Black-piece drawing"}</span>
       </div>
     );

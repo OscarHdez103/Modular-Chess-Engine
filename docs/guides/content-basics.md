@@ -23,8 +23,11 @@ switched-off pack are switched off with it (shown as "off: needs pack …", not 
 
 * `id` is the pack's **namespace**: every definition in the pack must have an ID starting with
   `mypack:`. A pack can never define or overwrite another pack's IDs.
-* Any `*.json` file anywhere inside the pack (any depth) is a definition. Folder names are only
-  for organisation; moving or renaming files never breaks references.
+* Any `*.json` file anywhere inside the pack (any depth) is a definition. Moving or renaming files
+  never breaks references. Keep each definition in the folder of its kind (`pieces/`,
+  `abilities/`, `gamemodes/`, …; subfolders inside it are fine): a definition in a misspelt folder
+  (`abilitys/`), another kind's folder or the pack root still loads but gets a **warning** naming
+  the right folder (`content.folder-unknown`, `content.folder-kind`, `content.folder-missing`).
 * Referencing another pack's definitions (`standard:piece/rook`) requires declaring that pack in
   `dependencies`.
 * Run `npm run validate-content` to see every error, warning and hint with file and JSON pointer.
@@ -433,9 +436,18 @@ them by id. Three steps:
 | player | `avatar` | asset id |
 | theme | `texture`, `backgroundImage`, `terrain`, `sounds`, `music` | asset ids |
 
-Without these properties, generated fallbacks are used: the built-in piece set (chosen by the
-standard role tags/symbol) or a lettered disc for pieces, a generated icon and mini-board for
+Without these properties, generated fallbacks are used: the player's piece set (Modern by default,
+Classic or Letters in Settings → Board; chosen by the standard role tags/symbol) or a lettered disc
+for pieces, a generated icon and mini-board for
 gamemodes, the engine's icon for bots, a ✦ for abilities.
+
+**Piece sets.** A piece set is a group of piece shape definitions (kind `glyph`) tagged
+`piece-set:<set id>` and `glyph:<role>` (king, queen, rook, bishop, knight, pawn) — see the
+standard pack's `glyphs/modern/` folder (the default set: one drawing for every colour, traced
+from a picture with `tools/art/trace-piece-set.py`; all six pieces share one scale and baseline). An optional `palette` gives the set its own white and
+black (`palette.white`, `palette.black`: fill, outline, detail) and an outline for other colours;
+it only replaces the theme's default white and black, never colours chosen by a player, a piece or
+an effect. Sets found in the loaded content appear in Settings → Board → Piece set.
 
 **Recolourable pieces.** An SVG used as piece art is recoloured per player: `currentColor` becomes
 the fill colour, `var(--outline)` the outline and `var(--detail)` the details (eyes, inner lines),

@@ -48,7 +48,13 @@ export class GameLibrary {
   private index: SaveMeta[] | null = null;
   constructor(private readonly kv: KeyValueStore) {}
 
-  async list(): Promise<SaveMeta[]> {
+  /** Summaries, newest first; with `profile`, only that profile's games (each profile has its own saves). */
+  async list(profile?: string | null): Promise<SaveMeta[]> {
+    const all = await this.all();
+    return profile ? all.filter((m) => m.profile === profile) : all;
+  }
+
+  private async all(): Promise<SaveMeta[]> {
     if (!this.index) {
       try {
         const raw = await this.kv.get("games-index");
@@ -63,12 +69,18 @@ export class GameLibrary {
   async load(id: string): Promise<SavedGame> {
     const text = await this.kv.get(`games/${safeKey(id)}`);
     if (!text) throw new Error("This saved game no longer exists");
-    return parseSavedGame(text);
+    const g = parseSavedGame(text);
+    // Owner from the index (older files were written before saves belonged to profiles).
+    const owner = (await this.all()).find((m) => m.id === id)?.profile;
+    if (owner && !g.meta.profile) g.meta.profile = owner;
+    return g;
   }
 
-  /** Stores (or replaces) a game; returns its summary. */
+  /** Stores (or replaces) a game; returns its summary. A game keeps the profile it was first saved for. */
   async put(g: SavedGame): Promise<SaveMeta> {
-    const list = await this.list();
+    const list = await this.all();
+    const owner = list.find((m) => m.id === g.meta.id)?.profile;
+    if (owner && g.meta.profile !== owner) g.meta = { ...g.meta, profile: owner };
     await this.kv.set(`games/${safeKey(g.meta.id)}`, JSON.stringify(g));
     const next = [g.meta, ...list.filter((m) => m.id !== g.meta.id)];
     // Bound each kind.
@@ -85,10 +97,37 @@ export class GameLibrary {
   }
 
   async remove(id: string): Promise<void> {
-    const list = await this.list();
+    const list = await this.all();
     await this.kv.remove(`games/${safeKey(id)}`);
     this.index = list.filter((m) => m.id !== id);
     await this.kv.set("games-index", JSON.stringify(this.index));
+  }
+
+  /** Deletes every saved game of a profile (autosaves, saves, history, imports); returns how many. Statistics are kept. */
+  async removeAllOf(profile: string): Promise<number> {
+    const list = await this.all();
+    const mine = list.filter((m) => m.profile === profile);
+    for (const m of mine) await this.kv.remove(`games/${safeKey(m.id)}`);
+    this.index = list.filter((m) => m.profile !== profile);
+    await this.kv.set("games-index", JSON.stringify(this.index));
+    return mine.length;
+  }
+
+  /**
+   * Migration: saves made before games belonged to profiles go to `profile` (the profile active
+   * when this runs — the one that was playing them). Runs once per store; returns how many moved.
+   */
+  async adoptUnowned(profile: string): Promise<number> {
+    if ((await this.kv.get("games-owner-migrated")) === "1") return 0;
+    const list = await this.all();
+    let n = 0;
+    for (const m of list) if (!m.profile) {
+      m.profile = profile;
+      n++;
+    }
+    if (n) await this.kv.set("games-index", JSON.stringify(list));
+    await this.kv.set("games-owner-migrated", "1");
+    return n;
   }
 
   async rename(id: string, name: string): Promise<void> {
@@ -98,23 +137,52 @@ export class GameLibrary {
     await this.put(g);
   }
 
-  /** The unfinished game played most recently (autosave or manual save). */
-  async lastUnfinished(): Promise<SaveMeta | null> {
-    return (await this.list()).find((m) => m.result === null && (m.kind === "autosave" || m.kind === "manual")) ?? null;
+  /** The unfinished game played most recently (autosave or manual save), of `profile` when given. */
+  async lastUnfinished(profile?: string | null): Promise<SaveMeta | null> {
+    return (await this.list(profile)).find((m) => m.result === null && (m.kind === "autosave" || m.kind === "manual")) ?? null;
   }
 }
 
 // ───────────────────────── profiles ─────────────────────────
 
-export interface ProfileStats {
+export interface Tally {
   games: number;
   wins: number;
   losses: number;
   draws: number;
-  /** Per gamemode id. */
-  byGamemode: Record<string, { name: string; games: number; wins: number; losses: number; draws: number }>;
-  /** Per opponent kind ("human", "bot:<profile>"…). */
-  byOpponent: Record<string, { games: number; wins: number; losses: number; draws: number }>;
+}
+
+/** Who the profile played: bots, people on this device, people online. */
+export type OpponentKind = "bot" | "local" | "online";
+
+export interface ProfileStats extends Tally {
+  /** Per gamemode id (with results per opponent kind). */
+  byGamemode: Record<string, Tally & { name: string; kinds?: Partial<Record<OpponentKind, Tally>> }>;
+  /** Per opponent ("human", "bot:<profile>"…). */
+  byOpponent: Record<string, Tally>;
+  // Detailed statistics (2026-12-16; absent in older profiles until their next game).
+  byKind?: Partial<Record<OpponentKind, Tally>>;
+  /** Winning streaks (draws and losses end a streak). */
+  streak?: { current: number; longest: number };
+  /** Time spent playing counted games (pauses longer than a few minutes between moves are not counted). */
+  playMs?: number;
+  /** Actions this profile played, captures it made and promotions (or other piece changes chosen with a move). */
+  moves?: number;
+  captures?: number;
+  promotions?: number;
+  /** Strongest bot beaten: by Elo when known, else the latest. */
+  bestBotWin?: { name: string; elo?: number; gamemode: string } | null;
+  lastPlayed?: number;
+}
+
+/** Details of a finished game for the statistics (all optional; standard-chess assumptions are avoided). */
+export interface GameStatsDetail {
+  kind?: OpponentKind;
+  playMs?: number;
+  moves?: number;
+  captures?: number;
+  promotions?: number;
+  bot?: { name: string; elo?: number } | null;
 }
 
 export interface Profile {
@@ -214,20 +282,48 @@ export class ProfileStore {
    * Counts a finished game for a profile that played `seat` (once per game id). `outcome` is from
    * that seat's view.
    */
-  async record(profileId: string, gameId: string, gamemode: { id: string; name: string }, outcome: "win" | "loss" | "draw", opponent: string): Promise<void> {
+  async record(profileId: string, gameId: string, gamemode: { id: string; name: string }, outcome: "win" | "loss" | "draw", opponent: string, detail: GameStatsDetail = {}): Promise<void> {
     const p = (await this.all()).profiles.find((x) => x.id === profileId);
     if (!p || p.counted.includes(gameId)) return;
-    const bump = (o: { games: number; wins: number; losses: number; draws: number }) => {
+    const empty = (): Tally => ({ games: 0, wins: 0, losses: 0, draws: 0 });
+    const bump = (o: Tally) => {
       o.games++;
       if (outcome === "win") o.wins++;
       else if (outcome === "loss") o.losses++;
       else o.draws++;
     };
-    bump(p.stats);
-    bump((p.stats.byGamemode[gamemode.id] ??= { name: gamemode.name, games: 0, wins: 0, losses: 0, draws: 0 }));
-    bump((p.stats.byOpponent[opponent] ??= { games: 0, wins: 0, losses: 0, draws: 0 }));
-    p.counted = [...p.counted.slice(-999), gameId];
+    const st = p.stats;
+    bump(st);
+    const gm = (st.byGamemode[gamemode.id] ??= { name: gamemode.name, ...empty() });
+    gm.name = gamemode.name || gm.name;
+    bump(gm);
+    bump((st.byOpponent[opponent] ??= empty()));
+    const kind: OpponentKind = detail.kind ?? (opponent.startsWith("bot:") ? "bot" : opponent.startsWith("human:") ? "online" : "local");
+    bump(((st.byKind ??= {})[kind] ??= empty()));
+    bump(((gm.kinds ??= {})[kind] ??= empty()));
+    const streak = (st.streak ??= { current: 0, longest: 0 });
+    streak.current = outcome === "win" ? streak.current + 1 : 0;
+    streak.longest = Math.max(streak.longest, streak.current);
+    const add = (k: "playMs" | "moves" | "captures" | "promotions") => {
+      const v = detail[k];
+      st[k] = (st[k] ?? 0) + (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
+    };
+    add("playMs");
+    add("moves");
+    add("captures");
+    add("promotions");
+    if (outcome === "win" && detail.bot) {
+      const b = st.bestBotWin;
+      if (!b || (detail.bot.elo ?? -1) >= (b.elo ?? -1)) st.bestBotWin = { name: detail.bot.name, ...(detail.bot.elo !== undefined ? { elo: detail.bot.elo } : {}), gamemode: gamemode.name };
+    }
+    st.lastPlayed = Date.now();
+    p.counted = [...p.counted.slice(-1999), gameId];
     await this.persist();
+  }
+
+  /** Id of the active profile without loading (null before the store was first read). */
+  get activeId(): string | null {
+    return this.data?.active ?? null;
   }
 }
 

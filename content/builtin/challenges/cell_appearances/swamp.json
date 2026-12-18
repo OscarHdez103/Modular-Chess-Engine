@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:cell_appearance/swamp",
+  "name": "Swamp",
+  "description": "Murky water with reeds on swamp terrain.",
+  "match": {
+    "terrain": "swamp"
+  },
+  "color": "#3f5f2a",
+  "opacity": 0.8,
+  "pattern": "reeds",
+  "patternColor": "#a5c46b",
+  "animation": "shimmer",
+  "border": {
+    "color": "#26401a",
+    "width": 0.04
+  },
+  "label": "Swamp: a piece (other than a king) that stops here is stuck for its owner's next turn",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

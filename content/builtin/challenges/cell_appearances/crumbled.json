@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:cell_appearance/crumbled",
+  "name": "Crumbled cell",
+  "description": "Rubble while a cell is inaccessible; the stones clear away as it restores, and the rest fades out when it is usable again.",
+  "match": {
+    "inaccessible": true
+  },
+  "color": "#3e2723",
+  "opacity": 0.92,
+  "pattern": "rubble",
+  "patternColor": "#a1887f",
+  "icon": "⛔",
+  "border": {
+    "color": "#d84315",
+    "width": 0.05,
+    "dashed": true
+  },
+  "intensity": {
+    "op": "add",
+    "args": [
+      0.3,
+      {
+        "op": "multiply",
+        "args": [
+          0.7,
+          "$cell.inaccessibleFraction"
+        ]
+      }
+    ]
+  },
+  "label": {
+    "op": "format",
+    "text": "Crumbled: no piece may land on or pass through this cell for {n} more moves",
+    "values": {
+      "n": "$cell.inaccessibleFor"
+    }
+  },
+  "transition": {
+    "appearMs": 350,
+    "disappearMs": 1600,
+    "changeMs": 900
+  },
+  "priority": 5,
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

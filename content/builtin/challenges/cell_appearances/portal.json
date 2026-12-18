@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:cell_appearance/portal",
+  "name": "Portal",
+  "description": "A swirling ring on portal cells (in the cell's own colour).",
+  "match": {
+    "tags": [
+      "portal"
+    ]
+  },
+  "pattern": "glow",
+  "patternColor": "#ffffff",
+  "border": {
+    "color": "#ffffff",
+    "width": 0.05,
+    "dashed": true
+  },
+  "opacity": 0.55,
+  "animation": "pulse",
+  "label": {
+    "op": "format",
+    "text": "Portal to {to}",
+    "values": {
+      "to": "$cell.portal"
+    }
+  },
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ]
+}

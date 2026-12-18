@@ -537,7 +537,7 @@ function HostSetup({ host, runtime, registry, theme, onClose, onError }: { host:
           {((def?.parameters ?? []) as Param[]).length > 0 && (
             <>
               <h3>Rules</h3>
-              <RulesEditor params={(def?.parameters ?? []) as Param[]} values={st.params as Record<string, JsonValue>} onChange={(v) => cfg({ params: v })} />
+              <RulesEditor params={(def?.parameters ?? []) as Param[]} values={st.params as Record<string, JsonValue>} onChange={(v) => cfg({ params: v })} {...(registry ? { pieceTypes: registry.list("piece").filter((e) => e.status === "valid").map((e) => ({ id: e.id, name: String(e.resolved?.name ?? e.id) })) } : {})} />
             </>
           )}
           <h3>Game options</h3>

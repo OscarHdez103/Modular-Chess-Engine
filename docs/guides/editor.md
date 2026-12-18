@@ -13,6 +13,23 @@ here without writing JSON, and every change can be tried at once with **▶ Test
 | **Document** (centre) | Tabs of open definitions. **Visual** (forms) or **JSON** (code editor) — both edit the same document. Each tab keeps its scroll position, cursor and Visual/JSON mode. |
 | **Properties** (right) | Identifier (copy; explicit or generated), pack and file, *Rename / move…*, *Change id…*, **Used by** and **Uses** (click to open), documentation of the kind and its fields, diagnostics. |
 | **Problems / Log** (bottom) | Errors and warnings of saved content *and unsaved changes* (checked as you type); click one to jump to the place in the JSON. |
+| **✨ AI** (right, optional) | The AI assistant for the open pack and file — see [Making packs with AI](ai-authoring.md#1b-the-ai-panel-in-the-content-editor). |
+
+**Hiding panels:** the toolbar's ◧ Files, ◨ Properties, ⬓ Panel and ✨ AI buttons hide and show
+each area (each panel also has a small ⟨ ⟩ ⌄ hide button). A hidden panel keeps its contents and
+size, and validating or a deep search brings the bottom panel back. Visibility is remembered.
+
+**Exporting a pack:** right-click the pack → Export: *Shareable pack (.mcpack)* for other players
+(with the custom packs it needs; Content Packs → Import installs it), *Pack folder (.zip)* for a
+copy to edit with other tools, Git or an AI, *JSON bundle (.pack.json)* for the editor's ⤒ import,
+the AI validator or pasting into a chat. Built-in packs can be copied (zip, JSON) but are not
+shared as .mcpack.
+
+**Resizing:** drag the edge between two areas (the content tree, properties, bottom panel and AI
+panel) — or focus it and use the arrow keys (Shift = larger steps). Double-click an edge to give
+that area its automatic size again; **⊞ Reset layout** in the toolbar restores all of them (and
+shows every panel again, AI panel closed). Sizes
+are kept between sessions; the document area always keeps room, also in small windows.
 
 ## Built-in content
 
@@ -34,6 +51,10 @@ Forms are generated from each kind's schema, so every field of every kind is edi
   the field at the copy, ↗ opens it. Lists of references are chips you can reorder.
 * **Icons**: an emoji, an image asset, or **a piece** (drawn with that piece's own appearance).
 * **Colours** have a colour picker and accept any CSS colour.
+* **Cell appearances** (`cell_appearance`) have a preview at full, medium and low intensity; the
+  board editor draws the appearances a board lists on its matching cells (terrain, tags, cells).
+* **Gamemode parameters** with `options` become selection lists in the play setup (each option may
+  have a `description`); `showWhen` offers a parameter only while another has certain values.
 * **Primitives** (movement rules, conditions, actions, rule entries, …): the type button opens a
   **searchable, categorised picker** — type what you want ("extra turn", "remove"), browse by
   category, and see for the highlighted type its description, every parameter with its type, an

@@ -7,6 +7,7 @@ import { BoardVisuals, FogOverlay, type VisualMode } from "./Visuals.js";
 import type { ActiveVisual } from "./controller.js";
 import { interactionOf, type InteractionHint } from "./interactions.js";
 import { buildPieceLook } from "./indicators.js";
+import { CellLayerShape, cellLayers, customCellColor, useCellLayers, type CellLayer } from "./cell-appearance.js";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type KeyboardEvent as RKeyboardEvent } from "react";
 import { jumpKeyframes, pieceAnimations, ruleAnimation, ruleKeyOfAction } from "./piece-animation.js";
 import type { GameAction } from "../rules/types.js";
@@ -107,6 +108,8 @@ export function Board(p: BoardProps) {
   const [hoverCell, setHoverCell] = useState<string | null>(null);
   const [notes, setNotes] = useState<Annotation>({ arrows: [], marks: new Map() });
   const rightStart = useRef<{ cell: string; color: string; interact?: boolean } | null>(null);
+  /** A pointer gesture (drag or annotation) is in progress: cancelling it is meaningful. */
+  const gesture = useRef(false);
   const [rightPreview, setRightPreview] = useState<{ from: string; to: string; color: string } | null>(null);
 
   // Geometry ---------------------------------------------------------------------------------
@@ -312,12 +315,21 @@ export function Board(p: BoardProps) {
   };
 
   const onPointerDown = (e: RPointerEvent<SVGSVGElement>) => {
+    gesture.current = true;
     const cell = cellAt(e);
     if (e.button === 2 || (p.annotateTouch && e.pointerType !== "mouse")) {
       // A plain right-click on a secondary target or a piece with its own action uses it
       // (released on the same cell); with a modifier key, or when dragged, it draws as usual.
       const plain = !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && e.button === 2;
-      if (cell) rightStart.current = { cell, color: markerColor(e), interact: plain && ((!!selected && secondaryCells.has(cell)) || selfActions(cell).length > 0) };
+      if (cell) {
+        rightStart.current = { cell, color: markerColor(e), interact: plain && ((!!selected && secondaryCells.has(cell)) || selfActions(cell).length > 0) };
+        // Captured, so a release outside the board still ends the drawing.
+        try {
+          svgRef.current?.setPointerCapture(e.pointerId);
+        } catch {
+          /* pointer already gone */
+        }
+      }
       return;
     }
     if (cell && e.pointerType !== "mouse" && e.button === 0) {
@@ -356,8 +368,11 @@ export function Board(p: BoardProps) {
       longPress.current = null;
     }
     if (rightStart.current) {
+      // The button was released where the board did not hear it (another window, a lost capture).
+      if (e.pointerType === "mouse" && (e.buttons & 2) === 0) return cancelPointer();
       const cell = cellAt(e);
       if (cell && cell !== rightStart.current.cell) setRightPreview({ from: rightStart.current.cell, to: cell, color: rightStart.current.color });
+      else if (!cell) setRightPreview(null);
       return;
     }
     if (!drag) return;
@@ -366,6 +381,7 @@ export function Board(p: BoardProps) {
     setDrag({ ...drag, x, y, moved: drag.moved || Math.hypot(x - center(drag.cell)[0], y - center(drag.cell)[1]) > S * 0.2 });
   };
   const onPointerUp = (e: RPointerEvent<SVGSVGElement>) => {
+    gesture.current = false;
     if (longPress.current) {
       const lp = longPress.current;
       clearTimeout(lp.timer);
@@ -404,6 +420,47 @@ export function Board(p: BoardProps) {
       perform(d.cell, cell);
     } else setSelected(d.cell); // invalid drop: piece slides back, stays selected
   };
+
+  /** Ends any pointer gesture without acting (released outside, cancelled, window lost focus). */
+  const cancelPointer = () => {
+    gesture.current = false;
+    if (longPress.current) {
+      clearTimeout(longPress.current.timer);
+      longPress.current = null;
+    }
+    if (rightStart.current) {
+      rightStart.current = null;
+      setRightPreview(null);
+    }
+    if (drag) {
+      const d = drag;
+      setDrag(null);
+      if (d.moved) setSelected(d.cell);
+    }
+  };
+  useEffect(() => {
+    const end = () => gesture.current && cancelPointer();
+    const onVisibility = () => document.visibilityState === "hidden" && end();
+    window.addEventListener("blur", end);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("blur", end);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  });
+
+  // Cell appearances (terrain, crumbled cells…) from the state this viewer sees; fading in and out.
+  const cellLooks = useMemo(() => cellLayers(world, state, p.viewer ?? null), [world, state, state.control.ply, state.history.actions.length, p.viewer]); // eslint-disable-line react-hooks/exhaustive-deps
+  const layered = useCellLayers(cellLooks, p.animationMs > 0);
+  const layersOf = useMemo(() => {
+    const m = new Map<string, { layer: CellLayer; leaving: boolean }[]>();
+    for (const l of layered) {
+      const list = m.get(l.cell) ?? [];
+      list.push(l);
+      m.set(l.cell, list);
+    }
+    return m;
+  }, [layered]);
 
   const onKey = (e: RKeyboardEvent<SVGSVGElement>) => {
     const vRows = geo.visual % 180 === 0 ? geo.rows : geo.cols;
@@ -516,6 +573,8 @@ export function Board(p: BoardProps) {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onPointerCancel={cancelPointer}
+      onLostPointerCapture={() => gesture.current && cancelPointer()}
       onContextMenu={(e) => e.preventDefault()}
       onKeyDown={onKey}
     >
@@ -535,10 +594,15 @@ export function Board(p: BoardProps) {
         if (premoveCells.has(id)) fills.push(t.premove);
         const mark = notes.marks.get(id);
         const hover = (drag?.moved && hoverCell === id && targetCells.has(id)) || (p.externalHover === id && !!p.extraTargets?.cells.has(id));
+        const looks = layersOf.get(id) ?? [];
+        const label = looks.filter((l) => !l.leaving && l.layer.label).map((l) => l.layer.label).join(" · ");
         return (
-          <g key={id} data-cell={id} role="gridcell" aria-label={`${id}${p.fog?.cells.has(id) ? " fog" : ""}${state.occupancy[id] && !lookOf(state.occupancy[id]!).hidden && !p.hiddenPieces?.has(state.occupancy[id]!) ? ` ${lookOf(state.occupancy[id]!).name ?? lookOf(state.occupancy[id]!).label}` : ""}`}>
-            <rect x={c * S} y={r * S} width={S} height={S} fill={light ? t.light : t.dark} />
+          <g key={id} data-cell={id} role="gridcell" aria-label={`${id}${label ? ` ${label}` : ""}${p.fog?.cells.has(id) ? " fog" : ""}${state.occupancy[id] && !lookOf(state.occupancy[id]!).hidden && !p.hiddenPieces?.has(state.occupancy[id]!) ? ` ${lookOf(state.occupancy[id]!).name ?? lookOf(state.occupancy[id]!).label}` : ""}`}>
+            {label && <title>{label}</title>}
+            <rect x={c * S} y={r * S} width={S} height={S} fill={customCellColor(cs.color) ?? (light ? t.light : t.dark)} />
+            {looks.filter((l) => l.layer.layer === "base").map((l) => <CellLayerShape key={l.layer.key} layer={l.layer} leaving={l.leaving} x={c * S} y={r * S} cell={id} {...(p.visualAsset ? { asset: p.visualAsset } : {})} animationsOn={p.animationMs > 0} />)}
             {cs.terrain && t.terrain?.[cs.terrain] && <image href={t.terrain[cs.terrain]} x={c * S} y={r * S} width={S} height={S} preserveAspectRatio="xMidYMid slice" />}
+            {looks.filter((l) => l.layer.layer !== "base").map((l) => <CellLayerShape key={l.layer.key} layer={l.layer} leaving={l.leaving} x={c * S} y={r * S} cell={id} {...(p.visualAsset ? { asset: p.visualAsset } : {})} animationsOn={p.animationMs > 0} />)}
             {cs.blocked && <path d={`M${c * S + 15} ${r * S + 15}l70 70M${c * S + 85} ${r * S + 15}l-70 70`} stroke={t.blocked} strokeWidth={10} />}
             {fills.map((f, i) => <rect key={i} x={c * S} y={r * S} width={S} height={S} fill={f} />)}
             {checkCells.has(id) && <circle cx={c * S + S / 2} cy={r * S + S / 2} r={S * 0.5} fill={`url(#check)`} />}

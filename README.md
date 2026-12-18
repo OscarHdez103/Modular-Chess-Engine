@@ -3,11 +3,18 @@
 A data-driven chess engine, variant system and gamemode editor. Standard chess and every variant
 are described by JSON content interpreted by generic primitives.
 
-Content packs can also show **visuals** (particles, pop-ups, projectiles, coin flips), play
-in **fog of war**, and offer **right-click / long-press interactions** on pieces and squares
-(`docs/guides/visuals-and-interactions.md`).
+Content packs can also show **visuals** (particles, pop-ups, projectiles, coin flips), give cells
+their own **appearance** (swamps, crumbled cells, portals), play in **fog of war**, and offer
+**right-click / long-press interactions** on pieces and squares
+(`docs/guides/visuals-and-interactions.md`). **AI pack creation** (Content packs → ✨): a local AI
+writes, validates and fixes packs inside the app — also from an AI panel in the content editor,
+and it keeps working when you leave the screen — or download a generated reference and validator
+for any AI assistant (`docs/guides/ai-authoring.md`; the website uses a local AI server, the
+desktop app can also run models itself, on the GPU when available — the Model tab shows what is
+really used and can test it). The editor's panels are resizable and can be hidden (⊞ Reset layout).
+Pieces use the **Modern** set by default; the Classic (Cburnett) and Letters sets are in Settings.
 
-**Current state: Phases 1–6 and 7A complete** (Phase 7B planned). Standard Chess, King Capture,
+**Current state: all phases complete (1–6, 7A, 7B).** Standard Chess, King Capture,
 Chess960, Crazyhouse, Loop Crazyhouse, Cannons & Horses, a reserves/abilities demo and 27
 challenge-inspired variants (*Challenges* category: four-player chess, fog of war, portals, horde,
 shrinking boards, dice chess, progressive chess, …) are playable in a desktop app (Electron) or browser
@@ -21,9 +28,9 @@ saved automatically and by name, resumed with **Continue**, replayed, commented,
 imported/exported (game files, PGN, FEN) and content packs are shared as `.mcpack` archives, with
 local profiles and statistics (Phase 6A; `docs/guides/saves-and-sharing.md`). **Play with
 friends** hosts a private lobby on your computer that friends join with the lobby code — no
-server or account (Phase 6; `docs/guides/multiplayer.md`). **Phase 7A** (verification and polish)
-is in progress; Phase 7B (AI pack authoring with a generated reference and validator, animated
-main-screen games) is planned. See `PROGRESS.md` and `ROADMAP.md`.
+server or account (Phase 6; `docs/guides/multiplayer.md`). Each profile has its own saved games and
+detailed statistics. The main screen's board plays slow engine games from middlegame positions.
+See `PROGRESS.md` and `ROADMAP.md`.
 
 ## Playing against the computer
 
@@ -43,7 +50,8 @@ versus engine):
 
 In the game: the evaluation bar (left of the board) and move-quality icons (on the moved piece)
 are external help — shown live only where the gamemode allows it (not in Standard Chess), always
-in analysis mode after the game (**🔍 Analyse game**), and subject to your settings;
+in analysis mode after the game (**🔍 Analyse game**; with an interactive evaluation chart of the
+whole game), and subject to your settings;
 ⏸ pause / ⏯ step / speed for engine games. **⚔ Engine matches** (main menu) or `npm run match`
 run series of games with statistics. Details: `docs/guides/engines-and-bots.md`. Stockfish and
 Fairy-Stockfish are GPL-3 (see `docs/licenses/THIRD_PARTY.md`).

@@ -1,3 +1,5 @@
+import { DEFAULT_LOCAL_AI, type LocalAiSettings } from "../authoring/models.js";
+import type { LocalAiBridge } from "../authoring/backends.js";
 /** Persistent interface settings (spec §39) and the platform services the UI relies on. */
 import type { KeyValueStore } from "../persistence/store.js";
 import type { LanBridge } from "../networking/routes.js";
@@ -12,6 +14,8 @@ import { DEFAULT_GAME_OPTIONS, type GameOptions } from "../session/options.js";
 export interface Settings {
   theme: string;
   pieceSet: PieceSet;
+  /** The player chose the piece set (so a later change of the default does not replace it). */
+  pieceSetChosen: boolean;
   soundVolume: number;
   muted: boolean;
   soundSet: SoundSet;
@@ -49,8 +53,16 @@ export interface Settings {
   autosave: boolean;
   debug: boolean;
   lowTimeSeconds: number;
-  /** Game-panel messages disappear after the next move or after this many seconds (0 = only on a move). */
+  /** Game-panel messages stay at least this many seconds (longer texts stay longer; moves never remove them). */
   noticeSeconds: number;
+  /** Accessibility: every message and pop-up stays this many times longer (1–4). */
+  noticeScale: number;
+  /** Accessibility: messages stay until dismissed. */
+  noticeKeep: boolean;
+  /** The main screen's board plays slow engine games. */
+  menuAnimation: boolean;
+  /** AI pack creator: model runtime, model and resources (see authoring/models.ts). */
+  localAi: LocalAiSettings;
   /**
    * Connection helpers for games with friends (STUN/TURN servers), one per line:
    * "stun:host:port" or "turn:host:port username password". Empty by default: none is used.
@@ -68,7 +80,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "standard:theme/green",
-  pieceSet: "vector",
+  pieceSet: "modern",
+  pieceSetChosen: false,
   soundVolume: 0.6,
   muted: false,
   soundSet: "classic",
@@ -100,7 +113,11 @@ export const DEFAULT_SETTINGS: Settings = {
   autosave: true,
   debug: false,
   lowTimeSeconds: 10,
-  noticeSeconds: 6,
+  noticeSeconds: 7,
+  noticeScale: 1,
+  noticeKeep: false,
+  menuAnimation: true,
+  localAi: DEFAULT_LOCAL_AI,
   iceServers: "",
   relayUrl: "",
   analysisEngine: "",
@@ -116,6 +133,13 @@ export function normaliseSettings(raw: unknown): Settings {
       if (v !== undefined && typeof v === typeof DEFAULT_SETTINGS[k] && Array.isArray(v) === Array.isArray(DEFAULT_SETTINGS[k])) (out as unknown as Record<string, unknown>)[k] = v;
     }
   }
+  // The Modern piece set became the default (2026-12-17): "vector" saved before that was the old
+  // default, not a choice, unless the player picked it (pieceSetChosen). Explicit choices stay.
+  if (raw && typeof raw === "object" && (raw as { pieceSet?: unknown }).pieceSet === "vector" && !(raw as { pieceSetChosen?: unknown }).pieceSetChosen) out.pieceSet = "modern";
+  // 0 meant "until the next move", which hid messages during fast play (2026-12-16).
+  if (!(out.noticeSeconds >= 2)) out.noticeSeconds = DEFAULT_SETTINGS.noticeSeconds;
+  out.noticeScale = Math.min(4, Math.max(1, out.noticeScale));
+  out.localAi = { ...DEFAULT_LOCAL_AI, ...(out.localAi && typeof out.localAi === "object" && !Array.isArray(out.localAi) ? out.localAi : {}) };
   return out;
 }
 
@@ -146,4 +170,6 @@ export interface PlatformServices {
   lan?: LanBridge;
   /** Exit the application, where applicable. */
   exit?: () => void;
+  /** The local AI of the desktop app (runtime, models, generation in a separate process). */
+  localAi?: LocalAiBridge;
 }

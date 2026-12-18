@@ -97,6 +97,21 @@ counted as "human"): wins, losses, draws, per gamemode and per opponent. Each ga
 Profiles and games are stored on this device only: in the desktop app under the app's data
 folder (`data/`), in the browser in IndexedDB.
 
+
+**Saves belong to profiles (Phase 7B).** Saved games, autosaves, the history of finished games
+and **Continue** belong to the active profile; switching profiles shows that profile's games.
+Saves made before this existed are adopted once by the profile active at the first start.
+**Profile → Recent games → 🗑 Delete all saved games** (or the same button in Saved games) deletes
+that profile's saves after a confirmation; its statistics and the other profiles are untouched.
+Deleting a profile deletes its saves too (after a confirmation).
+
+**Detailed statistics** appear under the totals: winning streaks, time played (pauses of more than
+five minutes between moves are not counted), moves, captures and promotions (or other piece changes
+chosen with a move), the most played gamemode, the strongest bot beaten (by Elo when known), results
+against bots, on this device and online, and results per gamemode by opponent type. A game counts
+once (by its id): reconnecting, reviewing, reopening or replaying it never counts again. Games
+finished before these statistics existed count only in the totals.
+
 ## Multiplayer (Phase 6B — direction)
 
 Multiplayer will be private and player-hosted: one player hosts, friends join with an invitation

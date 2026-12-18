@@ -19,6 +19,12 @@
   "tags": [
     "challenge"
   ],
+  "display": {
+    "turnActions": {
+      "show": "always",
+      "label": "Moves this turn"
+    }
+  },
   "parameters": [
     {
       "key": "autoClaimDraws",

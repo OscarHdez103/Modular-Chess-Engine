@@ -5,6 +5,7 @@
  */
 import { createRoot } from "react-dom/client";
 import builtin from "virtual:builtin-content";
+import type { LocalAiBridge } from "../../authoring/backends.js";
 import docs from "virtual:docs";
 import { ReadOnlyFileSystem } from "../../content/fs.js";
 import type { ContentSource } from "../../content/loader.js";
@@ -16,8 +17,13 @@ import { workerUciTransport } from "./uci-worker.js";
 import { RemoteGenericEngine, type Port } from "../engine-host.js";
 import { MemoryStore, safeKey, type KeyValueStore } from "../../persistence/store.js";
 import { IpcLanBridge, type LanIpc } from "./ipc-lan.js";
+import { splashStage } from "../../ui/splash.js";
+
+// The code has loaded and runs: the startup screen moves on from "Starting…".
+splashStage("Loading the interface");
 
 interface DesktopBridge {
+  localAi?: LocalAiBridge;
   loadSettings(): Promise<unknown>;
   saveSettings(s: unknown): Promise<void>;
   customContent(): Promise<Record<string, string>>;
@@ -94,6 +100,7 @@ const platform: PlatformServices = {
   genericEngine: (id, def) => new RemoteGenericEngine(id, def, new Worker(new URL("./engine-worker.ts", import.meta.url), { type: "module" }) as unknown as Port & { terminate(): void }),
   storage: desktop ? { get: (k) => desktop.kvGet(k), set: (k, v) => desktop.kvSet(k, v), remove: (k) => desktop.kvRemove(k), list: (p) => desktop.kvList(p) } : browserStore(),
   ...(desktop ? { exit: () => desktop.exit() } : {}),
+  ...(desktop?.localAi ? { localAi: desktop.localAi } : {}),
   ...((desktop as DesktopLan | undefined)?.lanListen ? { lan: new IpcLanBridge(desktop as unknown as LanIpc) } : {}),
 };
 

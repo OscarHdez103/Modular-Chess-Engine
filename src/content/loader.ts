@@ -41,7 +41,15 @@ export interface LoadOptions {
   migrations: MigrationRegistry;
   maxFilesPerPack?: number;
   maxDepth?: number;
+  /**
+   * Progress for a startup screen (what is done of what is known): reading packs, then validating
+   * definitions. With it, loading pauses briefly now and then so the screen can update.
+   */
+  onProgress?(stage: "reading" | "validating", done: number, total: number): void;
 }
+
+/** Lets the page repaint during long loading (only when progress is reported). */
+const yieldToUi = () => new Promise<void>((r) => setTimeout(r, 0));
 
 const validator = new SchemaValidator();
 
@@ -112,8 +120,14 @@ export async function loadContent(options: LoadOptions): Promise<ContentRegistry
 
   // ── 3. discover, parse, migrate, register ────────────────────────────
   const byId = new Map<string, DefinitionEntry[]>();
+  const loadedPacks = [...packs.values()].filter((p) => p.status === "loaded").length;
+  let packsRead = 0;
   for (const pack of packs.values()) {
     if (pack.status !== "loaded") continue;
+    if (options.onProgress) {
+      options.onProgress("reading", packsRead++, loadedPacks);
+      await yieldToUi();
+    }
     const roots = pack.manifest?.include?.length ? pack.manifest.include : [""];
     const files: string[] = [];
     for (const r of roots) await discover(pack.fs, r, 0, files, options, diags, pack.id);
@@ -150,10 +164,17 @@ export async function loadContent(options: LoadOptions): Promise<ContentRegistry
     if (e.kind !== "gamemode" || !e.resolved || !Array.isArray(e.resolved.customEvents)) continue;
     for (const ce of e.resolved.customEvents as { type?: unknown; payload?: Record<string, string> }[]) if (typeof ce?.type === "string") customEvents.set(ce.type, ce.payload ?? {});
   }
+  let validated = 0;
   for (const e of entries.values()) {
+    if (options.onProgress && validated % 40 === 0) {
+      options.onProgress("validating", validated, entries.size);
+      await yieldToUi();
+    }
+    validated++;
     if (!e.resolved) continue;
     validateEntry(e, options, signature, packs, customEvents);
   }
+  options.onProgress?.("validating", entries.size, entries.size);
 
   // ── 6. composition cycles ────────────────────────────────────────────
   detectCompositionCycles(entries);
@@ -370,9 +391,10 @@ async function parseDefinition(pack: PackInfo, file: string, migrations: Migrati
   const expectedFolder = KIND_FOLDERS[pid.kind];
   const entryDiags: Diagnostic[] = [];
   if (generated) entryDiags.push({ severity: "info", code: "content.generated-id", message: `No "id" given; using the generated identifier "${id}" (from the pack, folder and file name). Give an explicit id if the file may be renamed or moved.` });
-  if (!file.split("/").includes(expectedFolder)) {
-    entryDiags.push({ severity: "info", code: "content.folder-hint", message: `${pid.kind} "${id}" is stored outside a "${expectedFolder}" folder. This is allowed; folders are only for organisation.` });
-  }
+  // Folders: any nesting inside the kind's folder is fine ("pieces/fairy/x.json"); a definition
+  // in another kind's folder or in an unknown folder is almost always a mistake (e.g. "abilitys/").
+  const folderIssue = folderProblem(file, pid.kind);
+  if (folderIssue) entryDiags.push({ severity: "warning", code: folderIssue.code, message: folderIssue.message });
   if (pid.kind === "asset" && typeof raw.file === "string" && raw.data === undefined) {
     // Image files inside the pack become data URLs (SVG as markup), so every platform can show them.
     const loaded = await loadAssetFile(pack, file, raw.file);
@@ -579,6 +601,18 @@ function validateEntry(
     },
   });
 
+  // Gamemode parameters: defaults within their options, showWhen naming a parameter.
+  if (e.kind === "gamemode" && Array.isArray(data.parameters)) {
+    const params = data.parameters as { key?: string; type?: string; default?: unknown; options?: { value: unknown }[]; showWhen?: { param?: string } }[];
+    const keys = new Set(params.map((p) => p.key));
+    params.forEach((p, i) => {
+      const at = `/parameters/${i}`;
+      if (p.type === "choice" && !p.options?.length) e.diagnostics.push({ severity: "warning", code: "gamemode.parameter-options", message: `Parameter "${p.key}" is a choice without options.`, pointer: at });
+      if (p.options?.length && p.default !== undefined && !p.options.some((o) => JSON.stringify(o.value) === JSON.stringify(p.default))) e.diagnostics.push({ severity: "warning", code: "gamemode.parameter-default", message: `Parameter "${p.key}": the default ${JSON.stringify(p.default)} is not one of its options.`, pointer: `${at}/default` });
+      if (p.showWhen?.param !== undefined && !keys.has(p.showWhen.param)) e.diagnostics.push({ severity: "warning", code: "gamemode.parameter-showwhen", message: `Parameter "${p.key}": showWhen names an unknown parameter "${p.showWhen.param}".`, pointer: `${at}/showWhen/param` });
+    });
+  }
+
   // Reusable expression bodies are checked with their parameters in scope.
   if (e.kind === "expression" && data.body !== undefined) {
     const sig = expressionSignature(e);
@@ -665,6 +699,33 @@ const FOLDER_KINDS: Record<string, DefinitionKind> = (() => {
   }
   return m;
 })();
+
+/** Edit distance (small strings: folder names). */
+function distance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0]![j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length]![b.length]!;
+}
+
+/**
+ * Where a definition is stored, checked against its kind: inside its kind's folder (at any depth,
+ * e.g. "abilities/combat/x.json") is right; another kind's folder, a misspelt or unknown folder,
+ * or the pack root is reported with the folder to use. (Ids decide the kind, so such files still
+ * load — which is why the mistake went unnoticed before.)
+ */
+export function folderProblem(file: string, kind: DefinitionKind): { code: string; message: string } | null {
+  const parts = file.replace(/\\/g, "/").split("/").slice(0, -1);
+  const want = KIND_FOLDERS[kind];
+  const kinds = parts.map((p) => FOLDER_KINDS[p]);
+  if (kinds.includes(kind)) return null;
+  const other = parts.find((p) => FOLDER_KINDS[p] && FOLDER_KINDS[p] !== kind);
+  if (other) return { code: "content.folder-kind", message: `This ${kind} is stored in "${other}/", the folder of ${FOLDER_KINDS[other]} definitions. Move it to "${want}/" (subfolders inside it are fine).` };
+  if (!parts.length) return { code: "content.folder-missing", message: `This ${kind} is stored at the top of the pack. Move it to "${want}/" (subfolders inside it are fine).` };
+  const top = parts[0]!;
+  const near = Object.values(KIND_FOLDERS).filter((f) => distance(top.toLowerCase(), f) <= Math.max(2, Math.floor(f.length / 4))).sort((a, b) => distance(top, a) - distance(top, b))[0];
+  return { code: "content.folder-unknown", message: `"${top}/" is not a content folder${near ? ` (did you mean "${near}/"?)` : ""}. This ${kind} belongs in "${want}/" (subfolders inside it are fine).` };
+}
 
 /**
  * Generated identifier for a definition without an explicit id (predictable: same file → same id).
