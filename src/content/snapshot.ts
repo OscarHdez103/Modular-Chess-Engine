@@ -8,6 +8,7 @@ import { hashJson } from "../core/hash.js";
 import { deepClone, deepFreeze, type JsonObject } from "../core/json.js";
 import { ENGINE_VERSION } from "../core/version.js";
 import type { ContentRegistry } from "./registry.js";
+import { extendGamemode } from "./gamemode-extensions.js";
 
 export interface RuleSnapshot {
   readonly formatVersion: 1;
@@ -18,8 +19,13 @@ export interface RuleSnapshot {
   readonly hash: string;
 }
 
-export function compileSnapshot(registry: ContentRegistry, roots: string[]): { snapshot: RuleSnapshot } | { diagnostics: Diagnostic[] } {
+/**
+ * `extend`: gamemode id → gamemode_extension ids merged into that gamemode's definition (the
+ * extensions and everything they reference join the snapshot).
+ */
+export function compileSnapshot(registry: ContentRegistry, roots: string[], extend: Record<string, string[]> = {}): { snapshot: RuleSnapshot } | { diagnostics: Diagnostic[] } {
   const diagnostics: Diagnostic[] = [];
+  roots = [...roots, ...Object.values(extend).flat().filter((x) => !roots.includes(x))];
   const definitions: Record<string, JsonObject> = {};
   const queue = [...roots];
   const seen = new Set<string>();
@@ -40,6 +46,10 @@ export function compileSnapshot(registry: ContentRegistry, roots: string[]): { s
     for (const r of entry.references) queue.push(r.id);
   }
   if (diagnostics.length) return { diagnostics };
+  for (const [gm, ids] of Object.entries(extend)) {
+    if (!ids.length || !definitions[gm]) continue;
+    definitions[gm] = extendGamemode(definitions[gm]!, ids.map((id) => ({ ...definitions[id]!, id })));
+  }
   const packs: Record<string, { version: string; builtin: boolean }> = {};
   for (const id of Object.keys(definitions)) {
     const e = registry.entry(id)!;

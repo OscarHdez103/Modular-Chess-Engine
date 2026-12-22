@@ -255,10 +255,11 @@ export class Runtime {
     return this.createSession(gamemodeId, { ...opts, setup: (s) => applyFen(s.world, s.state, s.writer, fen) });
   }
 
-  createSession(gamemodeId: string, opts: { startingBoard?: string; seed?: string; params?: Record<string, JsonValue>; snapshot?: RuleSnapshot; start?: boolean; options?: GameOptions } & SessionOptions = {}): GameSession {
+  createSession(gamemodeId: string, opts: { startingBoard?: string; seed?: string; params?: Record<string, JsonValue>; snapshot?: RuleSnapshot; start?: boolean; options?: GameOptions; extensions?: string[] | null } & SessionOptions = {}): GameSession {
     let snapshot = opts.snapshot;
     if (!snapshot) {
-      const r = this.content.snapshot([gamemodeId]);
+      // Gamemode extensions of enabled packs: additions always, options / rule changes as chosen.
+      const r = this.content.snapshot([gamemodeId], { extensions: opts.extensions ?? null });
       if ("diagnostics" in r) throw new Error(`Cannot start "${gamemodeId}": ${r.diagnostics.map((d) => d.message).join("; ")}`);
       snapshot = r.snapshot;
     }

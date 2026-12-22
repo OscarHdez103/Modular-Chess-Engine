@@ -132,9 +132,15 @@ export class GameController {
   private analysisWanted = false;
   private reviewing = false;
 
-  /** Analysis mode: the game is over (or the player chose to review it). Assistance is always permitted there. */
+  /**
+   * Analysis playground: free play for every side with live analysis, no clocks or statistics;
+   * moves played at an earlier position start a new line there (the study tree keeps the others).
+   */
+  playground = false;
+
+  /** Analysis mode: the game is over (or the player chose to review it, or it is the playground). Assistance is always permitted there. */
   get analysisMode(): boolean {
-    return !!this.session.state.result || this.reviewing;
+    return !!this.session.state.result || this.reviewing || this.playground;
   }
 
   private analysisUnsub: (() => void) | null = null;
@@ -192,7 +198,7 @@ export class GameController {
 
   /** Moves on the board explore variations (analysis mode with a way to rebuild positions). */
   get exploring(): boolean {
-    return this.analysisMode && !!this.replayFn;
+    return this.analysisMode && !!this.replayFn && !this.playground;
   }
 
   /** The analysis service for what is displayed (the branch's own while a branch is shown). */
@@ -215,11 +221,19 @@ export class GameController {
   /** The game rebuilt after `index` main-line actions and then `extra` keys (a fresh session). */
   private rebuild(index: number, extra: string[] = []): GameSession | null {
     if (!this.replayFn) return null;
-    const r = this.replayFn();
-    const acts = this.session.state.history.actions;
-    for (let i = 0; i < index; i++) {
-      const rec = acts[i]!;
-      if (!r.replayRecord(rec).ok) return null;
+    // From the saved position (cheap: browsing a review must stay instant); replaying the game is
+    // the fallback when there is none.
+    let r: GameSession;
+    const snap = this.snapshots[index];
+    if (snap) {
+      r = this.session.forkWith(snap);
+    } else {
+      r = this.replayFn();
+      const acts = this.session.state.history.actions;
+      for (let i = 0; i < index; i++) {
+        const rec = acts[i]!;
+        if (!r.replayRecord(rec).ok) return null;
+      }
     }
     for (const k of extra) {
       const p = r.actingPlayers()[0];
@@ -617,6 +631,8 @@ export class GameController {
     if (this.exploring) return this.explore(input, opts);
     if (this.options.spectator) return { ok: false, error: "You are watching this game." };
     const s = this.session;
+    // Playground: a move at an earlier position continues from there (a new line).
+    if (this.playground && this.viewIndex !== null) this.jumpTo(this.viewIndex);
     const before = s.state.history.actions.length;
     const r = s.submit(input, opts.player ? { player: opts.player } : {});
     if (!r.ok) {
@@ -715,6 +731,63 @@ export class GameController {
     this.session.restoreState(seg[seg.length - 1]!);
     this.afterRestore(base - 1);
     return true;
+  }
+
+  private positionCache: { key: string; session: GameSession } | null = null;
+
+  /**
+   * A session at the displayed position (the variation's, or the game's at the shown index): for
+   * reading the position (opening explorer, legal moves). Never the live session unless it is the
+   * live position; do not play moves on it.
+   */
+  get shownPosition(): GameSession | null {
+    if (this.branch) return this.exploreTarget();
+    const i = this.displayedIndex;
+    if (i >= this.session.state.history.actions.length) return this.session;
+    const key = `${i}|${this.session.writer.version}`;
+    if (this.positionCache?.key === key) return this.positionCache.session;
+    const snap = this.snapshots[i];
+    if (!snap) return null;
+    const f = this.session.forkWith(snap);
+    this.positionCache = { key, session: f };
+    return f;
+  }
+
+  /** Action keys of the game so far (the current line). */
+  get lineKeys(): string[] {
+    return this.session.state.history.actions.map((a) => String((a.data as { key?: string }).key ?? ""));
+  }
+
+  /**
+   * Playground navigation: makes `keys` the current line (moves shared with the current line are
+   * kept with their analysis; the rest is played again) and shows position `viewAt` of it.
+   */
+  followLine(keys: string[], viewAt: number | null = null): boolean {
+    const cur = this.lineKeys;
+    let same = 0;
+    while (same < cur.length && same < keys.length && cur[same] === keys[same]) same++;
+    if (same < cur.length) this.jumpTo(same);
+    const s = this.session;
+    let ok = true;
+    for (const k of keys.slice(same)) {
+      const player = s.actingPlayers()[0];
+      const r = s.submit(k, player ? { player } : {});
+      if (!r.ok) {
+        ok = false;
+        break;
+      }
+      if (s.pendingChoice) {
+        const v = this.autoChoice() ?? (s.pendingChoice as { options?: { value: unknown }[] }).options?.[0]?.value;
+        if (v !== undefined) s.resolveChoice(v);
+      }
+      this.snapshots.push(structuredClone(s.state));
+    }
+    this.redoStack = [];
+    this.lastResult = s.state.result ? JSON.stringify(s.state.result) : null;
+    this.viewIndex = viewAt !== null && viewAt < s.state.history.actions.length ? viewAt : null;
+    if (this.analysis) this.analysis.focus(this.viewIndex);
+    this.changed();
+    return ok;
   }
 
   /** Restores the position after `index` actions and forgets later ones. */

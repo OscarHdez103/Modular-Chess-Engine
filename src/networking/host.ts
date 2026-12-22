@@ -304,7 +304,7 @@ export class LobbyHost {
     let gdef = (reg?.get(gm) as JsonObject | undefined) ?? undefined;
     let snap: RuleSnapshot | null = null;
     if (gdef && (changingMode || !this.snapshot || c.startingBoard)) {
-      const r = this.o.runtime.content.snapshot([gm]);
+      const r = this.o.runtime.content.snapshot([gm], { extensions: [] }); // extension additions apply; options are local-only
       if ("diagnostics" in r) throw new Error(`Cannot use "${gm}": ${r.diagnostics.map((d) => d.message).join("; ")}`);
       snap = r.snapshot;
     } else if (this.snapshot?.definitions[gm]) {
@@ -312,6 +312,8 @@ export class LobbyHost {
       gdef = this.snapshot.definitions[gm] as JsonObject;
     }
     if (!gdef || !snap) throw new Error(`Unknown gamemode ${gm}`);
+    // The snapshot's gamemode includes extension additions (extra clocks, boards).
+    if (snap.definitions[gm]) gdef = snap.definitions[gm] as JsonObject;
     const boards = (gdef.startingBoards as string[] | undefined) ?? [];
     const sb = c.startingBoard && boards.includes(c.startingBoard) ? c.startingBoard : changingMode ? boards[0]! : (this.settings?.startingBoard ?? boards[0]!);
     const clocks = (gdef.clocks as string[] | undefined) ?? [];

@@ -373,6 +373,22 @@ screen** painted before any script (real stages and counts, recovery screen, saf
 **interactive evaluation chart** in the game review (from the existing analysis, key moments only,
 click/hover/keys, synchronised, variation-safe, multiplayer curves, collapsible).
 
+**2026-12-22 (second request):** analysis panel uses the free width on computers (two columns),
+resizing grows only to the left, fewer cards (engine choice back in the engine card, one chart
+header), automatic overlap checks for every screen at three computer sizes, instant review
+browsing (← → ↑ ↓; no board cursor), short explanations without move sequences, rule-found mate
+threats / prophylaxis / zugzwang, x-rays, pawn breaks, built-in extension and review-concept
+examples, new main menu. ✅
+
+**2026-12-22:** undo fix (positions restored in place kept a stale piece index — pieces captured
+by undone moves could not move); consistent move-quality marks (classification from the lines
+shown, provisional cross-search errors verified by deeper searches, re-classification on better
+evidence); a move-analysis system for review explanations (tactical, positional and endgame
+concepts, highlights, arrows, clickable lines; review_concept for packs); the **analysis board**
+(any position, both sides, study trees, position editor, engines for chosen players, studies);
+adjustable analysis panels; opening explorer and book information in the review; **gamemode
+extensions** (gamemode_extension: additions, options, overrides; example pack clock_extras).
+
 ---
 
 ## Re-planning log
@@ -398,4 +414,6 @@ click/hover/keys, synchronised, variation-safe, multiplayer curves, collapsible)
 | 2026-12-17 | Phase 7B fixes and improvements (see the Phase 7B section). | User request; nothing removed. |
 | 2026-12-17 | Phase 7B fixes, second round (see the Phase 7B section). | User request; nothing removed. |
 | 2026-12-18 | CUDA libraries, startup screen, review evaluation chart (see the Phase 7B section). | User request; nothing removed. |
+| 2026-12-22 (2) | Analysis layout, overlap checks, instant browsing, shorter explanations, new concepts, built-in examples, main menu (see the Phase 7B section). | User request; the multi-section panel stack replaced by fewer cards at the user's request. |
+| 2026-12-22 | Undo fix, review accuracy and explanations, analysis board, adjustable panels, opening explorer, gamemode extensions (see the Phase 7B section). | User request; nothing removed. |
 | 2026-12-09 | Phase 6 split into 6A (persistence, history, sharing) and 6B (private player-hosted multiplayer); "authoritative server" replaced by the host's game session; no dedicated servers, accounts or mandatory services. | User decision (spec §28 subsection, change log 2026-12-09). |

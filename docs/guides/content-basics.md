@@ -529,6 +529,12 @@ copy (`npm run validate-content` reports any difference).
 
 ## 11. Where the examples are
 
+The Examples pack also holds locked examples of gamemode extensions (two clocks and an optional
+rule for Standard Chess, `gamemode_extensions/`) and review concepts (`review_concepts/`) — see
+`docs/guides/rules-and-gamemodes.md` §9 for making your own in a custom pack.
+Definition kinds `gamemode_extension` and `review_concept` are described there and in the engines
+guide (review explanations).
+
 Everything below lives in `content/builtin/examples/` (pack id `examples`):
 
 | Feature | Files |

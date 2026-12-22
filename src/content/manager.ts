@@ -4,6 +4,7 @@
  */
 import { loadContent, type ContentSource, type LoadOptions } from "./loader.js";
 import type { ContentRegistry } from "./registry.js";
+import { resolveExtensions } from "./gamemode-extensions.js";
 import { compileSnapshot, type RuleSnapshot } from "./snapshot.js";
 import type { Diagnostic } from "../core/diagnostics.js";
 
@@ -63,7 +64,19 @@ export class ContentManager {
     return () => this.listeners.delete(listener);
   }
 
-  snapshot(roots: string[]): { snapshot: RuleSnapshot } | { diagnostics: Diagnostic[] } {
-    return compileSnapshot(this.registry, roots);
+  /**
+   * Rule snapshot of `roots`. Gamemodes among them are extended by the packs' gamemode extensions:
+   * every addition, plus `extensions` (options / rule changes chosen at setup; null = their
+   * defaults). Problems with chosen extensions (missing pack, conflicts) are errors.
+   */
+  snapshot(roots: string[], opts: { extensions?: string[] | null } = {}): { snapshot: RuleSnapshot } | { diagnostics: Diagnostic[] } {
+    const extend: Record<string, string[]> = {};
+    for (const id of roots) {
+      if (!id.includes(":gamemode/")) continue;
+      const r = resolveExtensions(this.registry, id, opts.extensions ?? null);
+      if (r.problems.length && opts.extensions) return { diagnostics: r.problems.map((message) => ({ severity: "error" as const, code: "extension.unavailable", message, definitionId: id })) };
+      if (r.applied.length) extend[id] = r.applied;
+    }
+    return compileSnapshot(this.registry, roots, extend);
   }
 }

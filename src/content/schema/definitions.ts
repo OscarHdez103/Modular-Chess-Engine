@@ -458,12 +458,14 @@ export const DEFINITION_SCHEMAS: Record<DefinitionKind, TObject> = {
   cell_appearance: RK.cellAppearanceSchema,
   tag_group: RK.tagGroupSchema,
   opening_book: RK.openingBookSchema,
+  review_concept: RK.reviewConceptSchema,
+  gamemode_extension: RK.gamemodeExtensionSchema,
 };
 
 /** Kinds whose content the engine already interprets. */
 export const IMPLEMENTED_KINDS: readonly DefinitionKind[] = [
   "piece", "board", "starting_board", "player", "variable", "expression",
-  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "glyph", "visual", "cell_appearance", "engine", "bot_profile", "tag_group", "opening_book",
+  "gamemode", "condition", "trigger", "action", "control", "clock", "ruleset", "effect", "ability", "notation", "theme", "asset", "glyph", "visual", "cell_appearance", "engine", "bot_profile", "tag_group", "opening_book", "review_concept", "gamemode_extension",
 ];
 
 export { Coordinate };

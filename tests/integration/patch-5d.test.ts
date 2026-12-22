@@ -53,7 +53,8 @@ describe("review analysis of historical positions", () => {
     ctl.attachAnalysis(await stockfish(), { limits: { depth: 12 }, deepLimits: { depth: 13 }, replay: mk, wanted: true, info: { engine: "sf", level: "full", approximations: [] } });
     expect(await until(() => s.state.history.actions.every((a) => a.analysis))).toBe(true);
     expect(s.state.history.actions[2]!.analysis!.quality).toBe("blunder");
-    expect(s.state.history.actions[2]!.analysis!.notes?.join()).toMatch(/allows mate in 1/);
+    expect(await until(() => !!s.state.history.actions[2]!.analysis?.notes)).toBe(true);
+    expect(s.state.history.actions[2]!.analysis!.notes?.join()).toMatch(/allows mate in one/);
     expect(ctl.activeAnalysis!.linesAt(4)!.terminal).toBe("checkmate");
     ctl.dispose();
   }, 30000);
@@ -87,10 +88,11 @@ describe("review analysis of historical positions", () => {
     ctl.play("exd5");
     ctl.resign("white");
     ctl.attachAnalysis(await stockfish(), { limits: { depth: 10 }, replay: mk, wanted: true, info: { engine: "sf", level: "full", approximations: [] } });
-    expect(await until(() => !!s.state.history.actions[0]!.analysis)).toBe(true);
+    // The explanation follows the mark (made when nobody is stepping through positions).
+    expect(await until(() => !!s.state.history.actions[0]!.analysis?.summary)).toBe(true);
     const an = s.state.history.actions[0]!.analysis!;
     expect(an.quality).toBe("blunder");
-    expect(explainQuality(an, "Qd5")).toMatch(/queen it moved can simply be taken: exd5/);
+    expect(explainQuality(an, "Qd5")).toMatch(/the queen can simply be taken/);
     ctl.dispose();
   }, 30000);
 });

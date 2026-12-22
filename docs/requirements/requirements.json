@@ -17704,13 +17704,143 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Undo, review accuracy and explanations, analysis board, opening explorer, gamemode extensions (2026-12-22, user request):",
+    "kind": "bullet",
+    "text": "Undo restores a fully playable position: after taking back moves (one, or a human move with the engines' replies), every own piece can be selected and moved — including pieces captured, dropped or transformed by the undone moves — for ordinary moves, captures, promotions, castling, abilities and games against engines; no rules-engine cache, selection, premove, pending choice, engine search or historical view of the undone position survives it. Covered by regression tests reproducing the original fault.",
+    "hash": "31a5d3c023f8"
+  },
+  {
+    "id": "R42.125",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Undo, review accuracy and explanations, analysis board, opening explorer, gamemode extensions (2026-12-22, user request):",
+    "kind": "bullet",
+    "text": "Move-quality marks are consistent with the engine's lines: a move is classified from the lines shown for the position before it (the finished deeper search, else the classification search; same engine and side's view); the move ranked first there is never an Inaccuracy, Mistake or Blunder; an error judged across two different searches is provisional (shown as such) until a deeper search of both positions confirms or corrects it; finished deeper searches re-classify the moves into and out of their position; winning-chance scaling stays; failed, incomplete or unavailable analysis never produces a mark.",
+    "hash": "1dedafd60370"
+  },
+  {
+    "id": "R42.126",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Undo, review accuracy and explanations, analysis board, opening explorer, gamemode extensions (2026-12-22, user request):",
+    "kind": "bullet",
+    "text": "Review explanations come from a reusable move-analysis system: what the move does, what it allows (the opponent's best line), what the better move would have done and why, the opponent's punishing reply, and what to notice — concise summary plus expandable findings with highlighted squares, arrows and clickable lines (exploring them as variations). Concepts cover tactics (hanging and undefended pieces, exchanges, delayed material loss, forks and double attacks, pins, skewers, discovered attacks and checks, double check, deflection, decoy, removing the defender, overloaded defenders, interference, in-between moves, trapped pieces, sacrifices, clearance, desperado, perpetual check, forcing sequences, missed tactics, mates allowed and missed, faster mates, back-rank and smothered mates, stalemate tricks, promotion and underpromotion), strategy (development, centre, castling, king cover and escape squares, pawn weaknesses, passed/protected/connected pawns, outposts, open and half-open files, connected rooks, the bishop pair, piece activity, simplification when ahead) and endgames (king activity, opposition, rule of the square, passed-pawn pushes, rooks behind passed pawns, throwing away a win, saving a lost position, missed draws, repetition). Only what the position or the engine's lines show is claimed; concepts that need royal pieces, pawns, a grid or two players are skipped where they do not apply; gamemodes can disable concepts and packs can add explanations (definition kind review_concept, gamemode review settings). No generative AI is needed.",
+    "hash": "a30df8068201"
+  },
+  {
+    "id": "R42.127",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Undo, review accuracy and explanations, analysis board, opening explorer, gamemode extensions (2026-12-22, user request):",
+    "kind": "bullet",
+    "text": "Analysis board (main menu): a playground separate from the developer test mode — any gamemode and starting board, the start, a FEN or position text, a saved game or study, or a position edited by hand (place, move, remove pieces, player to move); every side moved by the user, optional engines for chosen players; back/forward, a tree of lines (variations, main line, deletion, comments per move), reset, Copy FEN; no clocks, resignation, draw offers or statistics; play continues to be explorable after a position ends the game; live evaluation bar and chart, several engine lines, arrows, move marks and explanations, configurable search depth and number of lines; studies saved and reopened (library filter Studies).",
+    "hash": "bdb22c654923"
+  },
+  {
+    "id": "R42.128",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Undo, review accuracy and explanations, analysis board, opening explorer, gamemode extensions (2026-12-22, user request):",
+    "kind": "bullet",
+    "text": "Review and analysis board panels (moves and variations, evaluation chart, engine lines and explanation, opening, playground sections) are collapsible and resizable, the side panel's width too; the layout is remembered per screen kind and Reset layout restores it; the navigation stays in place while panel contents change.",
+    "hash": "5ae58082c9be"
+  },
+  {
+    "id": "R42.129",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Undo, review accuracy and explanations, analysis board, opening explorer, gamemode extensions (2026-12-22, user request):",
+    "kind": "bullet",
+    "text": "Opening books in the review: book moves marked, opening and variation names, where the game left the book, the book's continuations from the shown position with the book's own weights, the engine's view of each, alternatives to the move played, optional book arrows; book moves and engine lines stay distinguishable. In the analysis board an opening explorer: search by name, browsing by moves, continuations and variations, arrows (switchable), comparison with the engine, typical ideas where a book line carries them (book lines may have eco and ideas), practice against the book, studies. Any gamemode with SAN notation and books works (custom books too); no statistics are invented.",
+    "hash": "4b034db8fae7"
+  },
+  {
+    "id": "R42.130",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Undo, review accuracy and explanations, analysis board, opening explorer, gamemode extensions (2026-12-22, user request):",
+    "kind": "bullet",
+    "text": "Gamemode extensions (definition kind gamemode_extension): a pack extends gamemodes of other packs without changing them — additions (compatible options: clocks, starting boards, bots, opening books, review concepts), optional extensions the player switches on at setup (rulesets, triggers, effects, abilities, parameters) and rule overrides (marked as rule changes); requires/conflicts, dependency validation, unavailable extensions (disabled, deleted or invalid packs) reported and never applied; the extended gamemode is merged into the game's rule snapshot so saved games keep their rules. Worked examples are built into the Examples pack (locked): two clocks for Standard Chess, an optional King of the Hill rule and review concepts; making one's own in a custom pack is documented field by field for JSON and the visual editor.",
+    "hash": "db166bec6129"
+  },
+  {
+    "id": "R42.131",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Analysis layout, navigation and explanation polish (2026-12-22, second request):",
+    "kind": "bullet",
+    "text": "On computers the game screen uses the window's width: in the review and the analysis board the side panel takes the free space (two columns on wide screens) instead of leaving empty margins; the board stays where the user expects it. Resizing the panel by its left edge grows or shrinks it towards the left only — its right edge never moves. Few cards: moves with the evaluation chart (one header, not nested), the engine card (the engine choice is always visible, then the shown move's explanation, then the lines), the opening, and the analysis board's tools; no overlapping elements at any window size.",
+    "hash": "8558a57c9c19"
+  },
+  {
+    "id": "R42.132",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Analysis layout, navigation and explanation polish (2026-12-22, second request):",
+    "kind": "bullet",
+    "text": "Every screen is checked automatically at common computer window sizes (1920×1080, 1366×768, 1280×800): visible controls and texts must never overlap and nothing may stick out at the sides.",
+    "hash": "cd33dc559c0a"
+  },
+  {
+    "id": "R42.133",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Analysis layout, navigation and explanation polish (2026-12-22, second request):",
+    "kind": "bullet",
+    "text": "Browsing a review is instant: holding the arrow keys updates the board at every step; engine searches, explanations and other background work wait until stepping stops. ← / → step, ↑ / ↓ jump to the first / last position; the arrow keys never move a cursor or a selection on the board.",
+    "hash": "9455402fa4fc"
+  },
+  {
+    "id": "R42.134",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Analysis layout, navigation and explanation polish (2026-12-22, second request):",
+    "kind": "bullet",
+    "text": "Explanations are short and correct: one or two sentences, no move sequences in the text; the better move is named, and explained only when it was a miss or a big threat; the line behind an explanation is played on the board on request. Detected additionally: x-rays (batteries, x-ray defence), mate threats, prophylaxis against the opponent's threat, zugzwang and pawn breaks — found by the rules themselves (the turn passed on a copy), not only from engine lines, in two-player games with one action per turn.",
+    "hash": "53b08c980b8a"
+  },
+  {
+    "id": "R42.135",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Analysis layout, navigation and explanation polish (2026-12-22, second request):",
+    "kind": "bullet",
+    "text": "Locked built-in examples of gamemode extensions (clocks and an optional rule for Standard Chess) and review concepts (Reserve Freeze, King of the Hill) in the Examples pack.",
+    "hash": "9ceeaa11a810"
+  },
+  {
+    "id": "R42.136",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Analysis layout, navigation and explanation polish (2026-12-22, second request):",
+    "kind": "bullet",
+    "text": "Main menu: an unfinished game appears as a distinct \"Continue your game\" banner; four main destinations as distinct tiles (Play, Analysis board, Play with friends, Editor); everything else in one row of small links.",
+    "hash": "5a4977c7105e"
+  },
+  {
+    "id": "R42.137",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
     "leadIn": null,
     "kind": "paragraph",
     "text": "Keep the application runnable at every major milestone.",
     "hash": "cec8d23c2e97"
   },
   {
-    "id": "R42.125",
+    "id": "R42.138",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",

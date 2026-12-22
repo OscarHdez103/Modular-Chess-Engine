@@ -1,6 +1,7 @@
 /** Main menu, play setup, settings, content packs and documentation screens (spec §30, §39). */
 import { BackButton, ScreenHeader } from "./BackButton.js";
 import { DefIcon } from "./DefIcon.js";
+import { effectiveGamemode, extensionsFor, resolveExtensions, type ExtensionInfo } from "../content/gamemode-extensions.js";
 import { BoardPicker, GamemodePicker, GameOptionsEditor, RulesEditor, TimeControlPicker, type Param } from "./setup.js";
 import { DEFAULT_GAME_OPTIONS, normalizeGameOptions, type GameOptions } from "../session/options.js";
 import { randomSeed, seatRulesFromContent } from "../session/seats.js";
@@ -39,49 +40,50 @@ function MenuHero({ light, dark }: { light: string; dark: string }) {
   );
 }
 
-export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEditor, onExit, onLibrary, onFriends, onProfile, resume, board, hero }: { onFriends?: () => void; onProfile?: () => void; onPlay: () => void; onSettings: () => void; onPacks: () => void; onDocs: () => void; onMatches?: () => void; onEditor?: () => void; onExit?: () => void; onLibrary?: () => void; resume?: { label: string; detail: string; onResume: () => void } | null; board: { light: string; dark: string }; /** The animated board (falls back to the static picture given to it). */ hero?: (fallback: React.ReactNode) => React.ReactNode }) {
+export function MainMenu({ onPlay, onSettings, onPacks, onDocs, onMatches, onEditor, onExit, onLibrary, onFriends, onProfile, onAnalysis, resume, board, hero }: { onAnalysis?: () => void; onFriends?: () => void; onProfile?: () => void; onPlay: () => void; onSettings: () => void; onPacks: () => void; onDocs: () => void; onMatches?: () => void; onEditor?: () => void; onExit?: () => void; onLibrary?: () => void; resume?: { label: string; detail: string; onResume: () => void } | null; board: { light: string; dark: string }; /** The animated board (falls back to the static picture given to it). */ hero?: (fallback: React.ReactNode) => React.ReactNode }) {
   const still = <MenuHero light={board.light} dark={board.dark} />;
   return (
     <div className="menu" data-testid="main-menu">
       <div className="hero">
         {hero ? hero(still) : still}
       </div>
-      <div>
+      <div className="menu-main">
         <h1>Modular Chess</h1>
         <p className="tag">Classic chess and every variant you can describe.</p>
-        <div className="menu-items">
-          {resume && (
-            <button className="menu-card continue" data-testid="menu-continue" onClick={resume.onResume}>
-              <span className="ico">⏵</span>
-              <span><div className="t">Continue: {resume.label}</div><div className="d">{resume.detail}</div></span>
+        {resume && (
+          <button className="menu-resume" data-testid="menu-continue" onClick={resume.onResume}>
+            <span className="mr-ico" aria-hidden>⏵</span>
+            <span className="mr-text"><span className="mr-k">Continue your game</span><span className="mr-t">{resume.label}</span><span className="mr-d">{resume.detail}</span></span>
+            <span className="mr-go" aria-hidden>Resume</span>
+          </button>
+        )}
+        <div className="menu-tiles">
+          <button className="menu-tile tile-play" data-testid="menu-play" onClick={onPlay}>
+            <span className="ico" aria-hidden>♟</span><span className="t">Play</span><span className="d">Against the engine or on one device</span>
+          </button>
+          {onAnalysis && (
+            <button className="menu-tile tile-analysis" data-testid="menu-analysis" onClick={onAnalysis}>
+              <span className="ico" aria-hidden>🔬</span><span className="t">Analysis board</span><span className="d">Any position, both sides, openings</span>
             </button>
           )}
-          <button className="menu-card play" data-testid="menu-play" onClick={onPlay}>
-            <span className="ico">♟</span>
-            <span><div className="t">Play</div><div className="d">Standard, King Capture, Chess960 and more</div></span>
-          </button>
           {onFriends && (
-            <button className="menu-card" data-testid="menu-friends" onClick={onFriends}>
-              <span className="ico">👥</span>
-              <span><div className="t">Play with friends</div><div className="d">Host a private lobby or join one with its code — no accounts, no servers</div></span>
+            <button className="menu-tile tile-friends" data-testid="menu-friends" onClick={onFriends}>
+              <span className="ico" aria-hidden>👥</span><span className="t">Play with friends</span><span className="d">Private lobby, no accounts</span>
             </button>
           )}
-          <button className="menu-card" data-testid="menu-editor" onClick={onEditor} disabled={!onEditor}>
-            <span className="ico">✎</span>
-            <span><div className="t">Open Editor</div><div className="d">Create pieces, boards, gamemodes and bots — visually</div></span>
+          <button className="menu-tile tile-editor" data-testid="menu-editor" onClick={onEditor} disabled={!onEditor}>
+            <span className="ico" aria-hidden>✎</span><span className="t">Editor</span><span className="d">Make pieces, boards, gamemodes</span>
           </button>
-          <div className="menu-row">
-            <button className="btn-secondary" onClick={onSettings} data-testid="menu-settings">⚙ Settings</button>
-            <button className="btn-secondary" onClick={onPacks} data-testid="menu-packs">▦ Content packs</button>
-            {onMatches && <button className="btn-secondary" onClick={onMatches} data-testid="menu-matches">⚔ Engine matches</button>}
-          </div>
-          <div className="menu-row">
-            {onProfile && <button className="btn-ghost" onClick={onProfile} data-testid="menu-profile">👤 Profile</button>}
-            <button className="btn-ghost" onClick={onLibrary} disabled={!onLibrary} data-testid="menu-library">Saved games &amp; replays</button>
-            <button className="btn-ghost" onClick={onDocs}>Docs</button>
-            {onExit && <button className="btn-ghost" onClick={onExit}>Exit</button>}
-          </div>
         </div>
+        <nav className="menu-links" aria-label="More">
+          <button className="menu-link" onClick={onLibrary} disabled={!onLibrary} data-testid="menu-library"><span aria-hidden>🗂</span> Saved games</button>
+          {onMatches && <button className="menu-link" onClick={onMatches} data-testid="menu-matches"><span aria-hidden>⚔</span> Engine matches</button>}
+          {onProfile && <button className="menu-link" onClick={onProfile} data-testid="menu-profile"><span aria-hidden>👤</span> Profile</button>}
+          <button className="menu-link" onClick={onPacks} data-testid="menu-packs"><span aria-hidden>▦</span> Content packs</button>
+          <button className="menu-link" onClick={onSettings} data-testid="menu-settings"><span aria-hidden>⚙</span> Settings</button>
+          <button className="menu-link" onClick={onDocs} data-testid="menu-docs"><span aria-hidden>?</span> Docs</button>
+          {onExit && <button className="menu-link" onClick={onExit} data-testid="menu-exit"><span aria-hidden>⏻</span> Exit</button>}
+        </nav>
       </div>
     </div>
   );
@@ -104,6 +106,8 @@ export interface PlayConfig {
   openingBook?: string;
   /** Game options (premoves, takebacks, training aids); absent = the last used. */
   options?: GameOptions;
+  /** Gamemode extensions switched on (options / rule changes; additions always apply). Absent = their defaults. */
+  extensions?: string[];
   /**
    * "Random sides": who controls which side is drawn again for every game (rematches too). `base`
    * holds the controllers as set up, `seats` the sides that take part, `sideNames` their own names.
@@ -127,10 +131,37 @@ export function rematchConfig(c: PlayConfig, registry: ContentRegistry, roll = r
   return { ...c, controllers, names };
 }
 
+/** Gamemode extensions offered at setup: additions (informative) and switchable options / rule changes. */
+export function ExtensionsPanel({ list, applied, problems, onChange }: { list: ExtensionInfo[]; applied: string[]; problems: string[]; onChange(ids: string[]): void }) {
+  const switchable = list.filter((x) => x.mode !== "addition");
+  const additions = list.filter((x) => x.mode === "addition");
+  const on = new Set(applied);
+  const toggle = (id: string, v: boolean) => onChange(switchable.filter((x) => (x.id === id ? v : on.has(x.id))).map((x) => x.id));
+  return (
+    <div className="panel" data-testid="extensions-panel">
+      <h3>🧩 Extensions</h3>
+      {additions.map((x) => (
+        <div key={x.id} className="muted small" data-testid={`extension-${x.id}`} title={x.description}>+ {x.name}{x.summary ? ` (${x.summary})` : ""} <span className="badge">{x.packId}</span></div>
+      ))}
+      {switchable.map((x) => (
+        <label key={x.id} className="row small" title={x.description} data-testid={`extension-${x.id}`}>
+          <input type="checkbox" checked={on.has(x.id)} onChange={(e) => toggle(x.id, e.target.checked)} data-testid={`extension-toggle-${x.id}`} />
+          <span>{x.name}{x.mode === "override" ? <span className="badge warn" title="Changes the gamemode's own rules"> rule change</span> : null}{x.summary ? <span className="muted"> — {x.summary}</span> : null} <span className="badge">{x.packId}</span></span>
+        </label>
+      ))}
+      {problems.map((p, i) => <div key={i} className="error small">{p}</div>)}
+    </div>
+  );
+}
+
 export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, platform, defaultOptions }: { runtime: Runtime; registry: ContentRegistry; initial?: PlayConfig; onStart: (c: PlayConfig) => void; onBack: () => void; theme: BoardTheme; platform: EnginePlatform; defaultOptions?: GameOptions }) {
   const firstMode = registry.list("gamemode").find((g) => g.id === "standard:gamemode/classic")?.id ?? registry.list("gamemode")[0]?.id ?? "";
   const [gm, setGm] = useState(initial?.gamemode ?? firstMode);
-  const def = registry.get(gm) as Record<string, unknown> | undefined;
+  // Gamemode extensions from other packs: additions (e.g. extra clocks) always, options as chosen.
+  const [exts, setExts] = useState<string[] | null>(initial?.extensions ?? null);
+  const extensionList = useMemo(() => extensionsFor(registry, gm), [registry, gm]);
+  const extState = useMemo(() => resolveExtensions(registry, gm, exts), [registry, gm, exts]);
+  const def = (useMemo(() => effectiveGamemode(registry, gm, exts), [registry, gm, exts]) ?? registry.get(gm)) as Record<string, unknown> | undefined;
   const boards = (def?.startingBoards ?? []) as string[];
   const clocks = (def?.clocks ?? []) as string[];
   const params = (def?.parameters ?? []) as Param[];
@@ -147,11 +178,11 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   const profiles = useMemo(() => botProfiles(registry), [registry]);
   const preview = useMemo(() => {
     try {
-      return gm ? runtime.createSession(gm, { startingBoard: board || boards[0], seed: "preview" }) : null;
+      return gm ? runtime.createSession(gm, { startingBoard: board || boards[0], seed: "preview", extensions: exts }) : null;
     } catch {
       return null;
     }
-  }, [runtime, gm, board, boards]);
+  }, [runtime, gm, board, boards, exts]);
   const availability = useMemo(() => new Map(profiles.map((p) => [p.id, botAvailability(registry, p.id, preview, platform)])), [registry, preview, platform, profiles]);
   const notation = registry.get(String(def?.notation ?? "")) as { fen?: unknown } | undefined;
   // Who may play each player: one rule for local games and lobbies (nobody-controlled and hidden players never get a person or bot).
@@ -169,15 +200,16 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   }, [players]);
   const compat = useMemo(() => {
     if (!gm) return ["No gamemode available."];
-    const r = runtime.content.snapshot([gm]);
+    const r = runtime.content.snapshot([gm], { extensions: exts });
     const issues = "diagnostics" in r ? r.diagnostics.filter((d) => d.severity === "error").map((d) => d.message) : [];
     const modes = (def?.playModes as string[] | undefined) ?? ["local"];
     if (!modes.includes("local")) issues.push("This gamemode does not support local play.");
     return issues;
-  }, [runtime, gm, def]);
+  }, [runtime, gm, def, exts]);
   const effClock = clock === undefined ? ((def?.defaultClock as string | null | undefined) ?? clocks[0] ?? null) : clock;
   const pick = (id: string) => {
     setGm(id);
+    setExts(null);
     setBoard("");
     setClock(undefined);
     setValues({});
@@ -204,7 +236,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
   // Bots are named after their profile; their Elo is shown next to the name in the game.
   const autoName = (pid: string, bots: Record<string, BotChoice>) => (bots[pid] ? String(registry.get(bots[pid]!.profile)?.name ?? bots[pid]!.profile) : (players.find((p) => p.player === pid)?.name ?? pid));
   const nameOf = (pid: string) => manualNames[pid] ?? autoName(pid, controllers);
-  const config = (activeBots: Record<string, BotChoice>): PlayConfig => ({ gamemode: gm, startingBoard: board || boards[0]!, clock: effClock, params: { ...Object.fromEntries(params.map((p) => [p.key, p.default])), ...values }, seed: seed.trim(), names: Object.fromEntries(players.map((p) => [p.player, manualNames[p.player] ?? autoName(p.player, activeBots)])), manualNames, controllers: activeBots, options, ...(fen.trim() ? { fen: fen.trim() } : {}), ...(book ? { openingBook: book } : {}) });
+  const config = (activeBots: Record<string, BotChoice>): PlayConfig => ({ gamemode: gm, startingBoard: board || boards[0]!, clock: effClock, params: { ...Object.fromEntries(params.map((p) => [p.key, p.default])), ...values }, seed: seed.trim(), names: Object.fromEntries(players.map((p) => [p.player, manualNames[p.player] ?? autoName(p.player, activeBots)])), manualNames, controllers: activeBots, options, ...(fen.trim() ? { fen: fen.trim() } : {}), ...(book ? { openingBook: book } : {}), ...(extensionList.some((x) => x.mode !== "addition") ? { extensions: extState.applied.filter((id) => extensionList.find((x) => x.id === id)?.mode !== "addition") } : {}) });
 
   return (
     <div className="setup" data-testid="play-setup">
@@ -224,6 +256,7 @@ export function PlaySetup({ runtime, registry, initial, onStart, onBack, theme, 
       </div>
 
       <div className="setup-side">
+      {extensionList.length > 0 && <ExtensionsPanel list={extensionList} applied={extState.applied} problems={extState.problems} onChange={setExts} />}
       <div className="panel time-panel">
         <h3>⏱ Time control</h3>
         <TimeControlPicker registry={registry} clocks={clocks} value={effClock} onPick={setClock} />

@@ -4,6 +4,12 @@ import { buildPieceLook } from "./indicators.js";
 import { DefIcon } from "./DefIcon.js";
 import { eloBadge, strengthLabel } from "../engines/bots.js";
 import { explainQuality, qualityInfo } from "../engines/quality.js";
+import { ReviewExplain, type Highlight } from "./ReviewExplain.js";
+import { OpeningCard, SideWidthHandle, usePanelLayout } from "./panels.js";
+import { computeLayout, useWindowSize } from "./game-layout.js";
+import { OpeningPanel, bookArrows, sansOf, useBookArrows } from "./OpeningPanel.js";
+import { OpeningTree } from "../engines/opening-tree.js";
+import type { JsonObject } from "../core/json.js";
 import type { PositionLines } from "../engines/analysis.js";
 import { EvalChart } from "./EvalChart.js";
 import type { MoveAnalysis } from "../state/types.js";
@@ -59,6 +65,12 @@ export interface GameScreenProps {
   seed?: string;
   /** Extra panel in the side bar (lobby chat in network games). */
   sidePanel?: React.ReactNode;
+  /** Analysis board: the study tree shown instead of the plain move list. */
+  studyView?: React.ReactNode;
+  /** Analysis board: its tools card (position, settings, study). */
+  analysisTools?: React.ReactNode;
+  /** Opening books for the opening panel (default: the analysis service's). */
+  books?: JsonObject[];
   notices: Notice[];
   /** Classifies every move of the game with the analysis engine (null when unavailable). */
   onAnalyseGame?: (() => void) | null;
@@ -98,11 +110,14 @@ function useNoticeQueue(notices: Notice[], timing: NoticeTiming) {
   return { ...q, dismiss };
 }
 
-export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, onNewGame, rematchAnytime, rematchLabel, seed, sidePanel, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
+export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, asset, onExit, exitLabel, personOf, analysisEngines, onRematch, onNewGame, rematchAnytime, rematchLabel, seed, sidePanel, studyView, analysisTools, books, notices, onAnalyseGame, dev, devOpen, onSave, onExport }: GameScreenProps) {
   const [saving, setSaving] = useState<string | null>(null);
   const noticeQ = useNoticeQueue(notices, settings);
   const [allNotices, setAllNotices] = useState(false);
   const [commenting, setCommenting] = useState(false);
+  /** Squares and arrows of the review finding pointed at (cleared when the position changes). */
+  const [insightHi, setInsightHi] = useState<Highlight | null>(null);
+  useEffect(() => setInsightHi(null), [ctl.activeIndex]);
   const [devShown, setDevShown] = useState(!!devOpen);
   useSyncExternalStore(useCallback((f) => ctl.subscribe(f), [ctl]), () => ctl.version);
   const s = ctl.session;
@@ -176,10 +191,25 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
   useEffect(() => {
     if (!settings.keyboardShortcuts) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.closest?.("svg.board")) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "f") setFlipped((v) => !v);
-      if (e.key === "ArrowLeft") ctl.step(-1);
-      if (e.key === "ArrowRight") ctl.step(1);
+      // Holding an arrow repeats: every step shows its position at once (analysis catches up).
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        ctl.step(-1);
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        ctl.step(1);
+      }
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const first = e.key === "ArrowUp";
+        if (ctl.branch) ctl.viewBranch(first ? 0 : null);
+        else ctl.view(first ? 0 : null);
+      }
       if (e.key === "Home") ctl.branch ? ctl.viewBranch(0) : ctl.view(0);
       if (e.key === "End") ctl.branch ? ctl.viewBranch(null) : ctl.view(null);
       if (e.key === "Escape" && ctl.branch) ctl.exitBranch();
@@ -271,7 +301,9 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
   };
 
   // Extra targets: drops and ability targets ----------------------------------------------------
-  const legal = ctl.legal();
+  // Exploring a review position: its legal actions are only needed to drop a reserve piece (moves
+  // are generated when a piece is picked up) — not computed on every step through the game.
+  const legal = ctl.exploring && !drop ? NO_ACTIONS : ctl.legal();
   /** Legal drop squares for a reserve piece type (same validated actions as any other move). */
   const dropTargets = (player: string, type: string) => {
     const cells = new Map<string, () => void>();
@@ -318,6 +350,30 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
     ? shownLines.lines.slice(0, shownLines.confident ? 1 : settings.bestMoveArrows).filter((x) => x.from && x.to).map((x, i) => ({ from: x.from!, to: x.to!, kind: shownLines.confident ? ("best" as const) : ("candidate" as const), label: `${i + 1}. ${x.san} (${fmtEval(x.score)}) · depth ${x.depth}` }))
     : [];
   const shownSession = ctl.branch ? ctl.branch.session : s;
+  /** Shows absolute position `t` (main line or the open variation). */
+  const gotoIndex = (t: number) => {
+    const b = ctl.branch;
+    if (b && t >= b.from) ctl.viewBranch(t - b.from);
+    else ctl.view(t >= ctl.snapshots.length - 1 ? null : t);
+  };
+  // Opening book panel and arrows (analysis mode).
+  const shownBooks = books ?? ctl.analysis?.books ?? EMPTY_BOOKS;
+  const openingTree = useMemo(() => OpeningTree.fromBooks(shownBooks), [shownBooks]);
+  const [bookArrowsOn, setBookArrowsOn] = useBookArrows();
+  const panels = usePanelLayout(ctl.playground ? "modular-chess.layout-playground" : "modular-chess.layout-review");
+  const shownPos = ctl.analysisMode && !openingTree.empty && bookArrowsOn ? ctl.shownPosition : null;
+  const bookArrowList = shownPos && !panels.layout.collapsed.opening ? bookArrows(shownPos, openingTree.continuations(sansOf(shownPos))) : [];
+  const playBook = (line: string[], from: "here" | "previous" | "start") => {
+    if (from === "previous") gotoIndex(ctl.activeIndex - 1);
+    if (from === "start") gotoIndex(0);
+    for (const m of line) if (!ctl.play(m).ok) break;
+  };
+  /** Explores a line of the review explanation, from the position before or after the shown move. */
+  const exploreLine = (from: "before" | "after", line: string[], upto: number) => {
+    setInsightHi(null);
+    gotoIndex(from === "before" ? ctl.activeIndex - 1 : ctl.activeIndex);
+    for (const m of line.slice(0, upto + 1)) if (!ctl.play(m).ok) break;
+  };
   const shownRec = shownSession.state.history.actions[ctl.activeIndex - 1];
   const shownQ = showQuality && shownRec?.analysis ? qInfo(shownRec.analysis.quality) : null;
   const badgeCell = typeof (shownRec?.data as { to?: unknown } | undefined)?.to === "string" ? String((shownRec!.data as { to: string }).to) : null;
@@ -463,8 +519,44 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
   const iconBtn = (label: string, glyph: string, onClick: () => void, extra: Record<string, unknown> = {}) => (
     <button className="btn-icon" aria-label={label} title={label} onClick={onClick} {...extra}>{glyph}</button>
   );
+  // Desktop layout: panel and board sizes from the window (wide screens use the free space).
+  const win = useWindowSize();
+  const devW = dev && devShown ? Math.min(440, Math.max(300, win.vw * 0.34)) + 14 : 0;
+  const layout = computeLayout({ vw: win.vw, vh: win.vh, aspect, boardMax: settings.boardSize, analysis: ctl.analysisMode, userSide: ctl.analysisMode ? panels.layout.width : null, devW, evalW: showEval ? 26 : 0 });
+  // Navigation and tools: under the move list in live games; above the panels in analysis (it
+  // stays in place while engine lines and explanations change size).
+  const toolbarEl = (
+        <div className="toolbar">
+          <div className="group">
+            {iconBtn("First position", "⏮", () => (ctl.branch ? ctl.viewBranch(0) : ctl.view(0)))}
+            {iconBtn("Previous move", "◀", () => ctl.step(-1))}
+            {iconBtn("Next move", "▶", () => ctl.step(1))}
+            {iconBtn(ctl.branch ? "Last move of the variation" : "Live position", "⏭", () => (ctl.branch ? ctl.viewBranch(null) : ctl.view(null)))}
+          </div>
+          <div className="group">
+            {iconBtn("Flip board", "⇅", () => setFlipped((v) => !v), { "data-testid": "flip" })}
+            {order.length > 2 && iconBtn("Rotate board 90°", "↻", () => setTurns((v) => (v + 1) % 4), { "data-testid": "rotate" })}
+            {iconBtn("Touch annotation mode", "✎", () => setAnnotate((v) => !v), { "aria-pressed": annotate })}
+            {dev && iconBtn("Test mode: inspector, event log, why, tools", "🛠", () => setDevShown((v) => !v), { "aria-pressed": devShown, "data-testid": "dev-toggle" })}
+            {iconBtn(settings.muted ? "Unmute" : "Mute", settings.muted ? "🔇" : "🔊", () => onSettings({ muted: !settings.muted }), { "aria-pressed": settings.muted })}
+            {ctl.bots && !s.state.result && iconBtn(ctl.bots.paused ? "Resume engines" : "Pause engines", ctl.bots.paused ? "▶︎" : "⏸", () => ctl.setBotsPaused(!ctl.bots!.paused), { "data-testid": "pause-bots", "aria-pressed": ctl.bots.paused })}
+            {ctl.bots?.paused && !s.state.result && iconBtn("Step: let the engine play one move", "⏯", () => ctl.stepBots(), { "data-testid": "step-bots" })}
+            {ctl.bots && humans.length === 0 && !s.state.result && (
+              <select className="speed" aria-label="Playback speed" data-testid="bot-speed" value={ctl.bots.minIntervalMs} onChange={(e) => ctl.setBotInterval(Number(e.target.value))}>
+                <option value={0}>Fast</option>
+                <option value={800}>Normal</option>
+                <option value={2000}>Slow</option>
+              </select>
+            )}
+            {s.state.result && onAnalyseGame && iconBtn("Analyse game: evaluate every position and mark every move's quality", "🔍", onAnalyseGame, { "data-testid": "analyse-game" })}
+            {ctl.analysisMode && (panels.layout.width !== null || Object.keys(panels.layout.collapsed).length > 0) && iconBtn("Reset panel layout (width and folded cards)", "⟲", panels.reset, { "data-testid": "reset-layout" })}
+            {iconBtn("Settings", "⚙", onOpenSettings, { "data-testid": "game-settings" })}
+            {iconBtn("Fullscreen", "⛶", () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()))}
+          </div>
+        </div>
+  );
   return (
-    <div className={`game${dev && devShown ? " dev-open" : ""}`} data-testid="game-screen" style={{ ["--board-max" as string]: `${settings.boardSize}px`, ["--aspect" as string]: String(aspect) }}>
+    <div className={`game${dev && devShown ? " dev-open" : ""}${layout ? " js-layout" : ""}${ctl.analysisMode ? " analysis" : ""}`} data-testid="game-screen" style={{ ["--board-max" as string]: `${settings.boardSize}px`, ["--aspect" as string]: String(aspect), ...(layout ? { ["--side-w" as string]: `${layout.side}px`, ["--board-w" as string]: `${layout.board}px`, paddingRight: layout.rightPad + devW } : {}) }}>
       <div className="game-nav"><BackButton label={exitLabel ?? "Menu"} onClick={onExit} testId="game-exit" /></div>
       <div className="board-col">
         {top.map(playerBar)}
@@ -472,6 +564,8 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
           {showEval && <EvalBar ctl={ctl} rotation={rotation} />}
           <Board
             suggestions={suggestionArrows}
+            insight={insightHi}
+            bookArrows={bookArrowList}
             badge={shownQ && badgeCell && shownQ.badge ? { cell: badgeCell, symbol: shownQ.badge, color: shownQ.color, quality: shownQ.name, title: `${shownQ.label}${shownRec!.analysis!.loss ? ` (−${(shownRec!.analysis!.loss / 100).toFixed(2)})` : ""}` } : null}
             controller={ctl}
             viewer={lookViewer}
@@ -539,7 +633,8 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
         {bottom.map(playerBar)}
       </div>
 
-      <aside className="side" aria-label="Game panel">
+      <aside className={`side${ctl.analysisMode ? " adjustable" : ""}`} aria-label="Game panel">
+        {ctl.analysisMode && <SideWidthHandle panels={panels} />}
         <header className="side-head">
           <div className="title">{gm?.name ?? "Game"}</div>
           <div className={`status-chip${s.state.result ? " over" : ""}`} data-testid="status">
@@ -579,6 +674,9 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
           </div>
         )}
 
+        {(() => {
+          const listEl = (
+            <>
         <ol ref={movesRef} className={`moves ${order.length === 2 ? "two" : "multi"}`} data-testid="move-list">
           {moves.length === 0 && !ctl.branch && <li className="muted small empty">No moves yet</li>}
           {ctl.branch && ctl.branch.from === 0 && <BranchLine ctl={ctl} showQuality={showQuality} two={order.length === 2} />}
@@ -600,6 +698,10 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             );
           })}
         </ol>
+            </>
+          );
+          const branchEl = (
+            <>
         {ctl.branch ? (
           <div className="viewing branch-status" role="status" data-testid="branch-status">
             Exploring a variation — the game is unchanged. <button className="btn-link" data-testid="exit-branch" onClick={() => ctl.exitBranch()}>Back to game</button>
@@ -607,6 +709,11 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
         ) : (
           !ctl.live && settings.debug && <div className="viewing" role="status">Viewing an earlier position — the game is unchanged.{ctl.exploring ? " Move a piece to explore a variation." : ""} <button className="btn-link" onClick={() => ctl.view(null)}>Back to {s.state.result || ctl.analysisMode ? "the end" : "live"}</button></div>
         )}
+            </>
+          );
+          const movesEl = <>{listEl}{branchEl}</>;
+          const chartEl = (
+            <>
         {ctl.analysisMode && ctl.analysis && settings.showEvaluation && moves.length > 0 && (
           <EvalChart
             ctl={ctl}
@@ -622,35 +729,46 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
             }}
           />
         )}
-        {(ctl.analysisMode || (ctl.assistance.suggestions && analysisOn)) && an && settings.showEvaluation && <EngineLines ctl={ctl} lines={shownLines} shownRec={showQuality ? shownRec : undefined} engines={analysisEngines} />}
-        <div className="toolbar">
-          <div className="group">
-            {iconBtn("First position", "⏮", () => (ctl.branch ? ctl.viewBranch(0) : ctl.view(0)))}
-            {iconBtn("Previous move", "◀", () => ctl.step(-1))}
-            {iconBtn("Next move", "▶", () => ctl.step(1))}
-            {iconBtn(ctl.branch ? "Last move of the variation" : "Live position", "⏭", () => (ctl.branch ? ctl.viewBranch(null) : ctl.view(null)))}
-          </div>
-          <div className="group">
-            {iconBtn("Flip board", "⇅", () => setFlipped((v) => !v), { "data-testid": "flip" })}
-            {order.length > 2 && iconBtn("Rotate board 90°", "↻", () => setTurns((v) => (v + 1) % 4), { "data-testid": "rotate" })}
-            {iconBtn("Touch annotation mode", "✎", () => setAnnotate((v) => !v), { "aria-pressed": annotate })}
-            {dev && iconBtn("Test mode: inspector, event log, why, tools", "🛠", () => setDevShown((v) => !v), { "aria-pressed": devShown, "data-testid": "dev-toggle" })}
-            {iconBtn(settings.muted ? "Unmute" : "Mute", settings.muted ? "🔇" : "🔊", () => onSettings({ muted: !settings.muted }), { "aria-pressed": settings.muted })}
-            {ctl.bots && !s.state.result && iconBtn(ctl.bots.paused ? "Resume engines" : "Pause engines", ctl.bots.paused ? "▶︎" : "⏸", () => ctl.setBotsPaused(!ctl.bots!.paused), { "data-testid": "pause-bots", "aria-pressed": ctl.bots.paused })}
-            {ctl.bots?.paused && !s.state.result && iconBtn("Step: let the engine play one move", "⏯", () => ctl.stepBots(), { "data-testid": "step-bots" })}
-            {ctl.bots && humans.length === 0 && !s.state.result && (
-              <select className="speed" aria-label="Playback speed" data-testid="bot-speed" value={ctl.bots.minIntervalMs} onChange={(e) => ctl.setBotInterval(Number(e.target.value))}>
-                <option value={0}>Fast</option>
-                <option value={800}>Normal</option>
-                <option value={2000}>Slow</option>
-              </select>
-            )}
-            {s.state.result && onAnalyseGame && iconBtn("Analyse game: evaluate every position and mark every move's quality", "🔍", onAnalyseGame, { "data-testid": "analyse-game" })}
-            {iconBtn("Settings", "⚙", onOpenSettings, { "data-testid": "game-settings" })}
-            {iconBtn("Fullscreen", "⛶", () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()))}
-          </div>
-        </div>
-
+            </>
+          );
+          const engineEl = (
+            <>
+        {(ctl.analysisMode || (ctl.assistance.suggestions && analysisOn)) && an && settings.showEvaluation && <EngineLines ctl={ctl} lines={shownLines} shownRec={showQuality ? shownRec : undefined} engines={analysisEngines} onHighlight={setInsightHi} onLine={exploreLine} />}
+            </>
+          );
+          if (!ctl.analysisMode) return <>{movesEl}{chartEl}{engineEl}</>;
+          // Analysis (review / playground): a few cards — moves with the chart, the engine with the
+          // shown move's explanation, the opening, playground tools; two columns on wide screens.
+          const movesCard = (
+            <section className="an-card an-moves" data-testid="panel-moves">
+              {studyView ?? listEl}
+              {branchEl}
+              {chartEl}
+            </section>
+          );
+          const engineCard = an && settings.showEvaluation ? <section className="an-card an-engine" data-testid="panel-engine">{engineEl}</section> : null;
+          const openingCard = !openingTree.empty ? (
+            <OpeningCard collapsed={!!panels.layout.collapsed.opening} onToggle={() => panels.toggle("opening", false)} title={ctl.playground ? "Opening explorer" : "Opening"}>
+              <OpeningPanel ctl={ctl} tree={openingTree} lines={shownLines} explorer={ctl.playground} arrowsOn={bookArrowsOn} onArrows={setBookArrowsOn} onPlay={playBook} />
+            </OpeningCard>
+          ) : null;
+          return (
+            <>
+              {toolbarEl}
+              <div className={`an-body${layout?.twoCol ? " two" : ""}`} data-testid="analysis-body">
+                {layout?.twoCol ? (
+                  <>
+                    <div className="an-col">{movesCard}{openingCard}{analysisTools}</div>
+                    <div className="an-col">{engineCard}</div>
+                  </>
+                ) : (
+                  <>{movesCard}{engineCard}{openingCard}{analysisTools}</>
+                )}
+              </div>
+            </>
+          );
+        })()}
+        {!ctl.analysisMode && toolbarEl}
         <form className="move-input" onSubmit={(e) => { e.preventDefault(); submitText(); }}>
           <input id="move-text" aria-label="Type a move" data-testid="move-input" value={moveText} onChange={(e) => setMoveText(e.target.value)} placeholder="Type a move: e4, Nf3, O-O…" autoComplete="off" />
           <button className="btn-icon" type="submit" aria-label="Play typed move">↵</button>
@@ -698,8 +816,8 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
         <div className="game-actions">
           {claim && <button className="btn-primary btn-sm" data-testid="claim-draw" onClick={() => ctl.claimDraw(actor!)}>Claim draw ({claim})</button>}
           {passAction && <button className="btn-secondary btn-sm" onClick={() => ctl.play(passAction.key, { player: passAction.player })}>Pass</button>}
-          {actor && !s.state.result && !drawOffer && world.gamemode?.drawOffers !== false && <button className="btn-secondary btn-sm" data-testid="offer-draw" onClick={() => ctl.offerDraw(actor)}>½ Offer draw</button>}
-          {actor && !s.state.result && <button className="btn-danger btn-sm" data-testid="resign" onClick={() => setModal({ kind: "confirmResign", player: actor })}>⚑ Resign</button>}
+          {actor && !ctl.playground && !s.state.result && !drawOffer && world.gamemode?.drawOffers !== false && <button className="btn-secondary btn-sm" data-testid="offer-draw" onClick={() => ctl.offerDraw(actor)}>½ Offer draw</button>}
+          {actor && !ctl.playground && !s.state.result && <button className="btn-danger btn-sm" data-testid="resign" onClick={() => setModal({ kind: "confirmResign", player: actor })}>⚑ Resign</button>}
           {ctl.premoves.length > 0 && <button className="btn-secondary btn-sm" data-testid="cancel-premoves" onClick={() => ctl.cancelPremoves()}>✕ Premoves ({ctl.premoves.length})</button>}
         </div>
 
@@ -746,7 +864,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
           {onExport && <button className="btn-secondary btn-sm" onClick={() => onExport("game")} data-testid="export-game" title="Download the game (replay file, works without the packs)">⤓ Export</button>}
           {onExport && s.currentFen() !== null && <button className="btn-secondary btn-sm" onClick={() => onExport("pgn")} data-testid="export-pgn">⤓ PGN</button>}
         </div>
-        {seed ? <div className="muted small game-seed" data-testid="game-seed" title="Random events of this game come from this seed. Enter it under New game → Advanced to replay them.">Seed: <span className="mono">{seed}</span></div> : null}
+        {seed && !ctl.analysisMode ? <div className="muted small game-seed" data-testid="game-seed" title="Random events of this game come from this seed. Enter it under New game → Advanced to replay them.">Seed: <span className="mono">{seed}</span></div> : null}
         {saving !== null && onSave && (
           <form className="save-box" onSubmit={(e) => { e.preventDefault(); void onSave(saving).then(() => setSaving(null)); }}>
             <input value={saving} onChange={(e) => setSaving(e.target.value)} aria-label="Save name" data-testid="save-name" autoFocus maxLength={120} />
@@ -790,7 +908,7 @@ export function GameScreen({ ctl, settings, theme, onSettings, onOpenSettings, a
       {modal?.kind === "confirmResign" && (
         <Chooser title="Resign this game?" options={[{ label: "Resign", value: true }]} onPick={(v) => { if (v) ctl.resign(modal.player); setModal(null); }} />
       )}
-      {st.result && ctl.live && !resultSeen && !devShown && (
+      {st.result && ctl.live && !resultSeen && !devShown && !ctl.playground && (
         <div className="modal" role="dialog" aria-label="Game over" data-testid="result-dialog">
           <div className="modal-box">
             <h2>{st.result.status === "drawn" ? "Draw" : st.result.status === "won" ? winnersText(ctl, st.result.winners) : "Game aborted"}</h2>
@@ -945,7 +1063,7 @@ export interface AnalysisEngines {
   onPick(id: string): void;
 }
 
-function EngineLines({ ctl, lines, shownRec, engines }: { ctl: GameController; lines: PositionLines | null; shownRec?: { player: string | null; data: unknown; analysis?: MoveAnalysis }; engines?: AnalysisEngines }) {
+function EngineLines({ ctl, lines, shownRec, engines, onHighlight, onLine }: { ctl: GameController; lines: PositionLines | null; shownRec?: { player: string | null; data: unknown; analysis?: MoveAnalysis }; engines?: AnalysisEngines; onHighlight?(h: Highlight | null): void; onLine?(from: "before" | "after", moves: string[], upto: number): void }) {
   const a = ctl.activeAnalysis!;
   const info = ctl.analysisInfo;
   const deepening = a.deepening(ctl.activeIndex);
@@ -972,6 +1090,7 @@ function EngineLines({ ctl, lines, shownRec, engines }: { ctl: GameController; l
           {deepening || (lines && !lines.final) ? <span className="spinner" aria-label="searching deeper" /> : null}
         </span>
       </header>
+      {shownRec?.analysis && <ReviewExplain analysis={shownRec.analysis} san={san} explained={explainQuality(shownRec.analysis, san)} onHighlight={onHighlight ?? (() => {})} onLine={onLine ?? (() => {})} />}
       {ctl.analysisError && <div className="muted small warn" title={ctl.analysisError}>Analysis problem — details in the debug log.</div>}
       {lines?.lines.length ? (
         <ol>
@@ -999,18 +1118,12 @@ function EngineLines({ ctl, lines, shownRec, engines }: { ctl: GameController; l
         <div className="muted small" data-testid="engine-lines-empty">{lines?.terminal ? `The game is over in this position (${lines.terminal}).` : lines?.unavailable ? `No evaluation: ${lines.unavailable}.` : lines ? "No moves to analyse." : "Waiting for the engine…"}</div>
       )}
       {lines && lines.toMove && lines.lines.length > 0 && <div className="muted tiny">Scores from {ctl.playerName(lines.toMove)}'s view{lines.approximate ? " · approximate" : ""}{lines.confident ? "" : " · no clearly best move yet"}</div>}
-      {shownRec?.analysis && (
-        <div className="explain" data-testid="quality-explain">
-          {(() => {
-            const q = qInfo(shownRec.analysis!.quality);
-            return q ? <span className="q-pill" style={{ background: q.color }}>{q.badge} {q.label}</span> : null;
-          })()}
-          <span>{explainQuality(shownRec.analysis, san)}</span>
-        </div>
-      )}
     </section>
   );
 }
+
+const EMPTY_BOOKS: JsonObject[] = [];
+const NO_ACTIONS: GameAction[] = [];
 
 function qInfo(name: string) {
   const q = qualityInfo(name);

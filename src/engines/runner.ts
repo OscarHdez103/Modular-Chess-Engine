@@ -117,7 +117,9 @@ export class BotRunner {
   /** Position identity for stale-result checks (clock ticks do not change it). */
   private positionKey(): string {
     const s = this.session.state;
-    return `${s.history.actions.length}|${s.control.ply}|${s.control.currentPlayer}|${s.control.pendingChoice ? "c" : ""}|${s.result ? "end" : ""}`;
+    // The placement is part of it: after an undo, a different move reaches the same ply count,
+    // and a search (or rejected actions) of the old position must not carry over.
+    return `${s.history.actions.length}|${s.control.ply}|${s.control.currentPlayer}|${s.control.pendingChoice ? "c" : ""}|${s.result ? "end" : ""}|${this.session.positionKey()}`;
   }
 
   /** Plays one bot action even while paused (engine-versus-engine stepping). */

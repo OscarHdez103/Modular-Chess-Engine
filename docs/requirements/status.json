@@ -14845,12 +14845,97 @@
     ],
     "note": "Hidden packs filtered from the AI pack list and \uff20 suggestions."
   },
+  "R42.122": {
+    "status": "tested",
+    "hash": "0eb7525c68c5",
+    "evidence": [
+      "src/platform/web/index.html",
+      "src/ui/splash.ts",
+      "src/ui/StartupError.tsx",
+      "tests/unit/content/loader.test.ts",
+      "e2e/review-chart.spec.ts"
+    ],
+    "note": "Static splash before scripts; real stages/counts; safe start; desktop checked."
+  },
+  "R42.123": {
+    "status": "tested",
+    "hash": "3b7bbe64f477",
+    "evidence": [
+      "src/engines/eval-timeline.ts",
+      "src/ui/EvalChart.tsx",
+      "tests/integration/eval-timeline.test.ts",
+      "e2e/review-chart.spec.ts"
+    ],
+    "note": "From existing analysis; key moments; navigation/sync; branch-safe; multiplayer curves; browser + desktop e2e."
+  },
   "R42.124": {
+    "status": "tested",
+    "hash": "31a5d3c023f8",
+    "evidence": [
+      "src/session/session.ts",
+      "src/state/writer.ts",
+      "tests/integration/undo.test.ts",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Cause: stale per-player piece index after in-place restore; regression tests fail without the fix."
+  },
+  "R42.125": {
+    "status": "tested",
+    "hash": "1dedafd60370",
+    "evidence": [
+      "src/engines/analysis.ts",
+      "tests/integration/review-accuracy.test.ts"
+    ],
+    "note": "Evidence from displayed lines; provisional + verification; re-classification; real Stockfish check."
+  },
+  "R42.126": {
+    "status": "tested",
+    "hash": "a30df8068201",
+    "evidence": [
+      "src/engines/insight/index.ts",
+      "src/ui/ReviewExplain.tsx",
+      "tests/integration/insight.test.ts",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Concept detectors, findings with highlights/lines, pack concepts; some advanced concepts not detected (see notes)."
+  },
+  "R42.127": {
+    "status": "tested",
+    "hash": "bdb22c654923",
+    "evidence": [
+      "src/ui/Playground.tsx",
+      "src/ui/study.ts",
+      "src/ui/controller.ts",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Setup, study tree, position editor, engines per side, studies saved/reopened."
+  },
+  "R42.128": {
+    "status": "tested",
+    "hash": "5ae58082c9be",
+    "evidence": [
+      "src/ui/panels.tsx",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Collapse/resize/width, persisted, Reset layout."
+  },
+  "R42.129": {
+    "status": "tested",
+    "hash": "4b034db8fae7",
+    "evidence": [
+      "src/engines/opening-tree.ts",
+      "src/ui/OpeningPanel.tsx",
+      "tests/unit/opening-tree.test.ts",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Names, status, continuations with book weights, arrows, search, ideas, practice."
+  },
+  "R42.137": {
     "status": "implemented",
     "hash": "cec8d23c2e97",
     "note": "`npm run check`, `npm run demo`."
   },
-  "R42.125": {
+  "R42.138": {
     "status": "not_started",
     "hash": "3358addf811c"
   },
@@ -15207,27 +15292,74 @@
     "status": "partial",
     "hash": "c4b5fc024fd7"
   },
-  "R42.122": {
+  "R42.130": {
     "status": "tested",
-    "hash": "0eb7525c68c5",
+    "hash": "db166bec6129",
     "evidence": [
-      "src/platform/web/index.html",
-      "src/ui/splash.ts",
-      "src/ui/StartupError.tsx",
-      "tests/unit/content/loader.test.ts",
-      "e2e/review-chart.spec.ts"
+      "src/content/gamemode-extensions.ts",
+      "content/builtin/examples/gamemode_extensions",
+      "tests/integration/gamemode-extensions.test.ts"
     ],
-    "note": "Static splash before scripts; real stages/counts; safe start; desktop checked."
+    "note": "Additions/options/overrides, conflicts, missing packs, snapshot kept; options local-only online. Examples built into the Examples pack."
   },
-  "R42.123": {
+  "R42.131": {
     "status": "tested",
-    "hash": "3b7bbe64f477",
+    "hash": "8558a57c9c19",
     "evidence": [
-      "src/engines/eval-timeline.ts",
-      "src/ui/EvalChart.tsx",
-      "tests/integration/eval-timeline.test.ts",
-      "e2e/review-chart.spec.ts"
+      "src/ui/game-layout.ts",
+      "src/ui/GameScreen.tsx",
+      "tests/unit/game-layout.test.ts",
+      "e2e/playground.spec.ts"
     ],
-    "note": "From existing analysis; key moments; navigation/sync; branch-safe; multiplayer curves; browser + desktop e2e."
+    "note": "Computed desktop layout; panel resize keeps the right edge (e2e \u00b12 px); two columns on wide screens."
+  },
+  "R42.132": {
+    "status": "tested",
+    "hash": "cd33dc559c0a",
+    "evidence": [
+      "e2e/layout-check.ts",
+      "e2e/layout.spec.ts"
+    ],
+    "note": "Menu (with and without a game to continue), setup and library screens, game, review, analysis board, editor at three sizes; detector self-test. Phone sizes are not checked."
+  },
+  "R42.133": {
+    "status": "tested",
+    "hash": "9455402fa4fc",
+    "evidence": [
+      "src/engines/analysis.ts",
+      "src/ui/controller.ts",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Measured 30\u201360 ms per step (was 100\u2013700 ms); e2e holds the arrow key through a review."
+  },
+  "R42.134": {
+    "status": "tested",
+    "hash": "53b08c980b8a",
+    "evidence": [
+      "src/engines/insight/threats.ts",
+      "src/engines/insight/index.ts",
+      "tests/integration/insight.test.ts",
+      "tests/integration/review-accuracy.test.ts"
+    ],
+    "note": "Zugzwang only when every opponent move loses at once; threat concepts for two players with one action per turn."
+  },
+  "R42.135": {
+    "status": "tested",
+    "hash": "9ceeaa11a810",
+    "evidence": [
+      "content/builtin/examples/gamemode_extensions",
+      "content/builtin/examples/review_concepts",
+      "tests/integration/gamemode-extensions.test.ts"
+    ],
+    "note": "Locked (built-in) examples."
+  },
+  "R42.136": {
+    "status": "tested",
+    "hash": "5a4977c7105e",
+    "evidence": [
+      "src/ui/screens.tsx",
+      "e2e/layout.spec.ts"
+    ],
+    "note": "Resume banner, four tiles, link row."
   }
 }

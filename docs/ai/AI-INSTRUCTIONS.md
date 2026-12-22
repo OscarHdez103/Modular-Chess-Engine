@@ -1,6 +1,6 @@
 # Making a Modular Chess content pack with an AI assistant
 
-These files come from Modular Chess 0.1.0 (reference fingerprint `4d542440db9fa492`).
+These files come from Modular Chess 0.1.0 (reference fingerprint `ff8fa67523a1d193`).
 
 ## Files
 

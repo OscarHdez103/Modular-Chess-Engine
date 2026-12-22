@@ -64,5 +64,15 @@
   "relayUrl": "",
   "analysisEngine": "standard:engine/stockfish",
   "onlineService": true,
-  "disabledPacks": []
+  "disabledPacks": [
+    "behind_the_mirror",
+    "checkers",
+    "custom_gr",
+    "duckchess",
+    "eval",
+    "p4_player_chess",
+    "shop_variant",
+    "sniper_bishops",
+    "tinyhouse"
+  ]
 }

@@ -13,24 +13,25 @@ import { exportPgn } from "../persistence/pgn.js";
 import { importGameText } from "../persistence/importers.js";
 import { downloadText, fileStem, pickFile } from "./download.js";
 
-type Filter = "all" | "playing" | "manual" | "finished" | "imported";
+type Filter = "all" | "playing" | "manual" | "finished" | "imported" | "study";
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "playing", label: "In progress" },
   { id: "manual", label: "Saved" },
   { id: "finished", label: "Finished" },
   { id: "imported", label: "Imported" },
+  { id: "study", label: "Studies" },
 ];
 const AVATARS = ["♟️", "♞", "♛", "♜", "🦉", "🐉", "🦊", "🐺", "🦁", "🐢", "🤖", "👑", "⭐", "🔥", "🌙", "🎲"];
 
 function matches(m: SaveMeta, f: Filter): boolean {
   if (f === "all") return true;
-  if (f === "playing") return !m.result;
+  if (f === "playing") return !m.result && m.kind !== "study";
   if (f === "finished") return !!m.result && m.kind !== "imported";
   return m.kind === f;
 }
 
-const KIND_LABEL: Record<SaveKind, string> = { autosave: "Autosave", manual: "Saved", finished: "Finished", imported: "Imported" };
+const KIND_LABEL: Record<SaveKind, string> = { autosave: "Autosave", manual: "Saved", finished: "Finished", imported: "Imported", study: "Study" };
 
 function when(t: number): string {
   const d = Date.now() - t;

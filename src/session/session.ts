@@ -247,6 +247,13 @@ export class GameSession {
     return copy;
   }
 
+  /** A copy of this game at another of its positions (a saved state, e.g. from its history). */
+  forkWith(state: GameState): GameSession {
+    const copy = new GameSession(this.world, structuredClone(state), this.registries, { ...this.options, keepEventLog: false, now: this.now });
+    copy.started = true;
+    return copy;
+  }
+
   start(): void {
     if (this.started) throw new EngineError("session.started", "The game has already started");
     this.started = true;
@@ -1021,7 +1028,11 @@ export class GameSession {
     const st = this.state as unknown as Record<string, unknown>;
     for (const k of Object.keys(st)) if (!(k in copy)) delete st[k];
     for (const [k, v] of Object.entries(copy)) st[k] = v;
-    this.writer.version++;
+    // Undo bug (2026-12-22): only the version moved on, so the rules engine's per-player piece
+    // index (state object + piece epoch) still described the undone position — a piece captured
+    // by the undone move had no moves until something else changed the piece set.
+    this.writer.replaced();
+    this.rules.invalidate();
     this.positionKeyCache = null;
     this.rebaseClocks();
   }
@@ -1051,13 +1062,17 @@ export class GameSession {
     this.writer.commit();
   }
 
-  /** Records engine analysis of a committed action (move quality, R26.9) and announces it. */
+  /**
+   * Records engine analysis of a committed action (move quality, R26.9) and announces it. A later
+   * call replaces it (better evidence: a deeper search); only the first one is announced.
+   */
   annotateAction(index: number, analysis: MoveAnalysis): void {
     const rec = this.state.history.actions[index];
-    if (!rec || rec.analysis) return;
+    if (!rec) return;
+    const first = !rec.analysis;
     this.writer.transaction(() => {
       this.writer.set(rec as unknown as JsonObject, "analysis", analysis as unknown as JsonValue);
-      if (rec.player) this.host.emit("engine.move_quality", "after", { player: makeRef("player", rec.player), quality: analysis.quality, loss: analysis.loss });
+      if (first && rec.player) this.host.emit("engine.move_quality", "after", { player: makeRef("player", rec.player), quality: analysis.quality, loss: analysis.loss });
     });
     this.writer.commit();
   }

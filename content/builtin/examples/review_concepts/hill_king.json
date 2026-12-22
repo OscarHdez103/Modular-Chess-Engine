@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:review_concept/hill_king",
+  "name": "King to the hill",
+  "description": "Explains king moves in games with the King of the Hill rule.",
+  "category": "rules",
+  "when": { "pieceTags": ["king"], "captures": false },
+  "text": "With the King of the Hill rule, every king step towards the centre matters: a king on d4, e4, d5 or e5 wins.",
+  "weight": 20
+}

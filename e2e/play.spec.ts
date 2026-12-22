@@ -59,7 +59,7 @@ test("right-click annotations: arrows and square highlights, cleared by a left c
   await expect(pieceOn(page, "e2")).toHaveCount(1); // annotations never move pieces
 });
 
-test("keyboard: typed moves and board cursor", async ({ page }) => {
+test("keyboard: typed moves; arrow keys browse moves, never a board cursor", async ({ page }) => {
   await newGame(page);
   await page.getByTestId("move-input").fill("e4");
   await page.getByTestId("move-input").press("Enter");
@@ -67,11 +67,16 @@ test("keyboard: typed moves and board cursor", async ({ page }) => {
   await page.getByTestId("move-input").fill("Ke2e3");
   await page.getByTestId("move-input").press("Enter");
   await expect(page.getByRole("alert")).toBeVisible();
-  // Board cursor (Black to move, White at the bottom): from a1 up to a8, right to b8, select the
-  // knight, then down twice and right to c6 — Nc6 played entirely from the keyboard.
-  await page.getByTestId("board").focus();
-  for (const k of ["ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowRight", "Enter", "ArrowDown", "ArrowDown", "ArrowRight", "Enter"]) await page.keyboard.press(k);
+  await page.getByTestId("move-input").fill("Nc6");
+  await page.getByTestId("move-input").press("Enter");
   await expect(page.getByTestId("move-list")).toContainText("Nc6");
+  // With the board focused the arrow keys step through the moves (the user asked for no cell cursor).
+  await page.getByTestId("board").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByTestId("move-list").locator("li.cur")).toContainText("e4");
+  await expect(page.locator('rect[stroke-dasharray="12 6"]')).toHaveCount(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("move-list").locator("li.cur")).toContainText("Nc6");
 });
 
 test("clocks count down for the player to move", async ({ page }) => {

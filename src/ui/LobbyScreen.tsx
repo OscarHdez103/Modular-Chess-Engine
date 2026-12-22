@@ -16,6 +16,7 @@ import type { AutofillConfig, LobbyView, ParticipantView, ProfileCard, SeatView 
 import { answerInvitation, createInvitation, parseIceServers, readInvitation, webrtcAvailable, type Invitation } from "../networking/webrtc.js";
 import { parseJoinInput, type JoinTarget } from "../networking/codes.js";
 import type { BoardTheme } from "./Board.js";
+import { effectiveGamemode } from "../content/gamemode-extensions.js";
 import { BoardPicker, GamemodePicker, GameOptionsEditor, MiniBoard, RulesEditor, TimeControlPicker, type Param } from "./setup.js";
 import type { Settings } from "./settings.js";
 import { ProfileAvatar } from "./ProfileScreen.js";
@@ -510,7 +511,9 @@ function GameSummary({ lobby, runtime, theme, snapshot, registry }: { lobby: Lob
 
 function HostSetup({ host, runtime, registry, theme, onClose, onError }: { host: LobbyHost; runtime: Runtime; registry: ContentRegistry; theme: BoardTheme; onClose(): void; onError(e: string): void }) {
   const st = host.settings;
-  const def = registry.get(st.gamemode) as Record<string, unknown> | undefined;
+  // Additions from gamemode extensions (e.g. a custom clock) are offered online too; optional
+  // extensions are local-only for now.
+  const def = (effectiveGamemode(registry, st.gamemode, []) ?? registry.get(st.gamemode)) as Record<string, unknown> | undefined;
   const cfg = (c: Parameters<LobbyHost["configure"]>[0]) => {
     try {
       host.configure(c);

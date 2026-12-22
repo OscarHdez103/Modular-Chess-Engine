@@ -31,7 +31,10 @@ import { aiStore } from "./ai-store.js";
 import { downloadBlob, downloadText, fileStem, pickFile } from "./download.js";
 import { exportPgn } from "../persistence/pgn.js";
 import type { SaveMeta } from "../persistence/save.js";
-import { newSaveId, restoreGame, serializeGame, type SaveKind, type SavedGame } from "../persistence/save.js";
+import { newSaveId, restoreGame, serializeGame, type SaveKind, type SavedGame, type StudyRecord } from "../persistence/save.js";
+import { PlaygroundSetup, PlaygroundTools, StudyBinder, StudyView, type PlaygroundConfig } from "./Playground.js";
+import { StudyTree } from "./study.js";
+import { applyPlacement, type Placement } from "../persistence/placement.js";
 import { GameLibrary, MemoryStore, ProfileStore } from "../persistence/store.js";
 import type { GameState } from "../state/types.js";
 import type { JsonObject, JsonValue } from "../core/json.js";
@@ -55,7 +58,7 @@ function hasEngineRules(session: GameSession): boolean {
   return /"type":"(requestEvaluation|requestRankedMoves|requestBotMove)"|"op":"engine|evaluation_updated|move_quality|lastMoveQuality|\.evaluation"/.test(JSON.stringify(session.world.snapshot.definitions));
 }
 
-type Screen = "menu" | "setup" | "game" | "settings" | "packs" | "docs" | "matches" | "editor" | "library" | "friends" | "lobby" | "profile" | "ai";
+type Screen = "menu" | "setup" | "game" | "settings" | "packs" | "docs" | "matches" | "editor" | "library" | "friends" | "lobby" | "profile" | "ai" | "playground";
 
 function randomSeed(): string {
   const a = new Uint32Array(2);
@@ -165,7 +168,13 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [platform]);
 
   /** The game being played: where it autosaves and how it was set up (saving, statistics). */
-  const gameRef = useRef<{ id: string; createdAt: number; kind: SaveKind; initial: GameState; controllers: Record<string, JsonValue>; seed: string; clock: string | null; fen: string | null; autosave: boolean; counted: boolean; tags?: string[]; opponent?: string; profile?: string | null; playMs?: number; lastActive?: number } | null>(null);
+  const gameRef = useRef<{ id: string; createdAt: number; kind: SaveKind; initial: GameState; controllers: Record<string, JsonValue>; seed: string; clock: string | null; fen: string | null; autosave: boolean; counted: boolean; tags?: string[]; opponent?: string; profile?: string | null; playMs?: number; lastActive?: number; playground?: boolean; name?: string } | null>(null);
+  // Analysis playground: its setup, the study tree of the open board, panel states.
+  const [pgConfig, setPgConfig] = useState<PlaygroundConfig | null>(null);
+  const [pgSaves, setPgSaves] = useState<SaveMeta[]>([]);
+  const [pgEditing, setPgEditing] = useState(false);
+  const [pgAnalysis, setPgAnalysis] = useState<{ depth: "fast" | "normal" | "deep"; lines: number }>({ depth: "normal", lines: 3 });
+  const studyRef = useRef<StudyTree | null>(null);
   const library = useMemo(() => new GameLibrary(platform.storage ?? new MemoryStore()), [platform]);
   const profiles = useMemo(() => new ProfileStore(platform.storage ?? new MemoryStore()), [platform]);
 
@@ -356,7 +365,7 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [screen, library, profiles]);
 
   /** Shared by new, loaded and test games: controller, bots, analysis, autosave. */
-  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind; profile?: string; playMs?: number }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string; reviewOnly?: boolean; tags?: string[]; seed?: string }) => {
+  const openGame = useCallback((session: GameSession, o: { registry: ContentRegistry; controllers: Record<string, BotChoice>; replay: () => GameSession; initial: GameState; config?: PlayConfig; save: { id: string; createdAt: number; kind: SaveKind; profile?: string; playMs?: number }; autosave: boolean; history?: GameState[]; annotations?: Record<string, string>; notice?: string; reviewOnly?: boolean; tags?: string[]; seed?: string; playground?: boolean; name?: string }): GameController => {
     const reg = o.registry;
     const resources = { threads: settings.engineThreads, hashMb: settings.engineMemoryMb };
     const seats = createSeats(reg, session, o.controllers, platform, resources, o.config?.openingBook);
@@ -373,19 +382,21 @@ export function App({ platform }: { platform: PlatformServices }) {
     if (o.history) controller.seedHistory(o.history);
     for (const [k, v] of Object.entries(o.annotations ?? {})) controller.annotations.set(Number(k), String(v));
     if (seats.size) controller.attachBots(seats);
+    controller.playground = !!o.playground;
     // Analysis uses the strongest compatible engine at full strength, independent of any bot's level.
     controller.assistance = effectiveAssistance(session.state, session.world.gamemode);
-    controller.undoEnabled = gameOptionsOf(session.state).takebacks;
+    controller.undoEnabled = o.playground ? true : gameOptionsOf(session.state).takebacks;
     analysisArgs.set(controller, { reg, session, books: applicableBooks(reg, session, o.config?.openingBook), ...(o.replay ? { replay: o.replay } : {}), wanted: settings.engineAnalysis || hasEngineRules(session), engineRules: hasEngineRules(session) });
     attachAnalysisTo(controller, settings.analysisEngine);
     replayRef.current = o.replay;
-    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.seed ?? o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly, counted: !!session.state.result, ...(o.tags ? { tags: o.tags } : {}), profile: o.save.profile ?? profiles.activeId, playMs: o.save.playMs ?? 0 };
+    gameRef.current = { id: o.save.id, createdAt: o.save.createdAt, kind: o.save.kind, initial: o.initial, controllers: o.controllers as unknown as Record<string, JsonValue>, seed: o.seed ?? o.config?.seed ?? "", clock: o.config?.clock ?? null, fen: o.config?.fen ?? null, autosave: o.autosave && settings.autosave && !o.reviewOnly && !o.playground, counted: !!session.state.result || !!o.playground, ...(o.tags ? { tags: o.tags } : {}), profile: o.save.profile ?? profiles.activeId, playMs: o.save.playMs ?? 0, ...(o.playground ? { playground: true } : {}), ...(o.name ? { name: o.name } : {}) };
     seedRef.current = gameRef.current.seed;
     setNotices(o.notice ? [o.notice] : []);
     if (o.config) setConfig(o.config);
     setCtl(controller);
     setGameId((g) => g + 1);
     setScreen("game");
+    return controller;
   }, [settings, ctl, platform]);
 
   /** Serializes the current game (autosave slot, a named save, or an export). */
@@ -447,8 +458,48 @@ export function App({ platform }: { platform: PlatformServices }) {
   }, [ctl, library, profiles, serializeCurrent, reg0]);
 
   /** Opens a saved game or replay with its own rule snapshot (works without its packs). */
+  /** Opens the analysis playground for a new position (start, FEN or an edited position). */
+  const startPlayground = useCallback((c: PlaygroundConfig, study?: StudyRecord) => {
+    if (!rt0 || !reg0) return;
+    try {
+      const seed = randomSeed();
+      const placement = c.placement;
+      const opts = { startingBoard: c.startingBoard, seed, params: c.params ?? {}, clock: null, start: false, options: normalizeGameOptions({ ...settings.lastGameOptions, takebacks: true }), extensions: c.extensions ?? null, ...(placement ? { setup: (x: GameSession) => applyPlacement(x.world, x.state, x.writer, placement) } : {}) };
+      const make = (snapshot?: GameSession["world"]["snapshot"]) => (c.fen ? rt0.createSessionFromFen(c.gamemode, c.fen, { ...opts, ...(snapshot ? { snapshot } : {}) }) : rt0.createSession(c.gamemode, { ...opts, ...(snapshot ? { snapshot } : {}) }));
+      const session = make();
+      const snapshot = session.world.snapshot;
+      session.start();
+      const initial = structuredClone(session.state);
+      studyRef.current = new StudyTree(study);
+      setPgEditing(false);
+      setPgConfig(c);
+      openGame(session, { registry: reg0, controllers: c.controllers, replay: () => { const r = make(snapshot); r.start(); return r; }, initial, save: { id: newSaveId(), createdAt: Date.now(), kind: "study" }, autosave: false, playground: true, notice: "Analysis board: move any side; moves at an earlier position start a new line." });
+    } catch (e) {
+      setError(`Could not open the analysis board: ${(e as Error).message}`);
+    }
+  }, [rt0, reg0, openGame, settings.lastGameOptions]);
+
+  /** Opens a saved study (its tree), or a saved game as a new study of its moves. */
+  const openPlaygroundSave = useCallback((g: SavedGame) => {
+    if (!rt0 || !reg0) return;
+    try {
+      const r = restoreGame(rt0, g);
+      const study = g.meta.kind === "study" ? g.study : undefined;
+      studyRef.current = new StudyTree(study);
+      setPgEditing(false);
+      setPgConfig({ gamemode: g.content.gamemode, startingBoard: g.content.startingBoard, controllers: {}, ...(g.setup.fen ? { fen: g.setup.fen } : {}) });
+      const controllers = (study?.engines ?? {}) as unknown as Record<string, BotChoice>;
+      const c = openGame(r.session, { registry: reg0, controllers, replay: r.replay, initial: g.initial, save: { id: study ? g.meta.id : newSaveId(), createdAt: study ? g.meta.createdAt : Date.now(), kind: "study" }, autosave: false, history: r.history, annotations: g.annotations, playground: true, name: study ? g.meta.name : `${g.meta.name} (study)`, notice: `Opened “${g.meta.name}” on the analysis board.` });
+      // A study reopens on the line it was saved with.
+      if (study?.current.length) c.followLine(studyRef.current.keysOf(study.current.at(-1)!));
+    } catch (e) {
+      setError(`Could not open it on the analysis board: ${(e as Error).message}`);
+    }
+  }, [rt0, reg0, openGame]);
+
   const openSaved = useCallback((g: SavedGame, asCopy = false) => {
     if (!rt0 || !reg0) return;
+    if (g.meta.kind === "study") return openPlaygroundSave(g);
     try {
       const r = restoreGame(rt0, g);
       // Opening a saved game keeps writing to the same entry (no duplicates). Named saves stay as they
@@ -464,7 +515,7 @@ export function App({ platform }: { platform: PlatformServices }) {
     } catch (e) {
       setError(`Could not open the saved game: ${(e as Error).message}`);
     }
-  }, [rt0, reg0, openGame]);
+  }, [rt0, reg0, openGame, openPlaygroundSave]);
 
   const start = useCallback((c: PlayConfig, sandbox?: { runtime: Runtime; registry: ContentRegistry }, prefix: string[] = []) => {
     const runtime = sandbox?.runtime ?? rt0;
@@ -473,13 +524,15 @@ export function App({ platform }: { platform: PlatformServices }) {
     try {
       const seed = c.seed || randomSeed();
       seedRef.current = seed;
-      const opts = { startingBoard: c.startingBoard, seed, params: c.params, clock: c.clock, start: false, options: normalizeGameOptions(c.options ?? settings.lastGameOptions) };
+      const opts = { startingBoard: c.startingBoard, seed, params: c.params, clock: c.clock, start: false, options: normalizeGameOptions(c.options ?? settings.lastGameOptions), extensions: c.extensions ?? null };
+      const session = c.fen ? runtime.createSessionFromFen(c.gamemode, c.fen, opts) : runtime.createSession(c.gamemode, opts);
+      // Replays use the game's own rule snapshot (extensions included), not the current content.
+      const snapshot = session.world.snapshot;
       replayRef.current = () => {
-        const r = c.fen ? runtime.createSessionFromFen(c.gamemode, c.fen, { ...opts, clock: null }) : runtime.createSession(c.gamemode, { ...opts, clock: null });
+        const r = c.fen ? runtime.createSessionFromFen(c.gamemode, c.fen, { ...opts, clock: null, snapshot }) : runtime.createSession(c.gamemode, { ...opts, clock: null, snapshot });
         r.start();
         return r;
       };
-      const session = c.fen ? runtime.createSessionFromFen(c.gamemode, c.fen, opts) : runtime.createSession(c.gamemode, opts);
       session.writer.transaction(() => {
         for (const [id, name] of Object.entries(c.names)) if (session.state.players[id] && name.trim()) session.writer.set(session.state.players[id]!, "name", name.trim());
       });
@@ -594,6 +647,151 @@ export function App({ platform }: { platform: PlatformServices }) {
     if (workspace) await workspace.reload();
   };
 
+  /** Analysis board parts: the study tree (as the move list) and the tools card. */
+  const playgroundPartsFor = (c: GameController, current: string | null) => {
+    const tree = studyRef.current!;
+    const reg = reg0!;
+    const presets = (uci: boolean) => ({
+      fast: uci ? { limits: { depth: 10, timeMs: 1500 }, deep: { depth: 16, timeMs: 4000 } } : { limits: { depth: 3, timeMs: 1000 }, deep: { depth: 5, timeMs: 2500 } },
+      normal: uci ? { limits: { depth: 14, timeMs: 3000 }, deep: { depth: 24, timeMs: 8000 } } : { limits: { depth: 4, timeMs: 2000 }, deep: { depth: 7, timeMs: 4000 } },
+      deep: uci ? { limits: { depth: 18, timeMs: 6000 }, deep: { depth: 30, timeMs: 20000 } } : { limits: { depth: 5, timeMs: 4000 }, deep: { depth: 9, timeMs: 8000 } },
+    });
+    const uci = !!c.analysis && !String(c.analysis.engineId).includes("generic");
+    const seats = new Set(c.session.state.playerOrder.filter((p) => c.isBot(p)));
+    const tools: React.ComponentProps<typeof PlaygroundTools> = {
+      ctl: c,
+      editing: pgEditing,
+      setEditing: setPgEditing,
+      onEdit: (p: Placement) => pgConfig && startPlayground({ ...pgConfig, placement: p, controllers: {} } as PlaygroundConfig & { fen?: string }),
+      onSave: (name) => void (async () => {
+        const g = gameRef.current!;
+        const engines = Object.fromEntries(c.session.state.playerOrder.filter((p) => c.isBot(p)).map((p) => [p, { profile: c.bots?.seats.get(p)?.profileId ?? "", elo: "max" }])) as unknown as Record<string, JsonValue>;
+        const save = serializeGame(c.session, g.initial, { id: g.id, name, kind: "study", createdAt: g.createdAt, controllers: {}, seed: g.seed, clock: null, fen: pgConfig?.fen ?? null, annotations: c.annotations, ...(g.profile ? { profile: g.profile } : {}), study: { ...tree.toJSON(current), engines } });
+        await library.put(save);
+        g.name = name;
+        pushNotice({ text: `Study saved as “${name}”.` });
+      })().catch((e) => setError((e as Error).message)),
+      onNewStudy: () => openPlaygroundSetup(),
+      depth: pgAnalysis.depth,
+      lines: pgAnalysis.lines,
+      onAnalysisSettings: (depth, lines) => {
+        setPgAnalysis({ depth, lines });
+        const p = presets(uci)[depth];
+        c.analysis?.configure({ limits: p.limits, deepLimits: p.deep, lines });
+      },
+      engineSeats: seats,
+      onToggleEngine: (player) => {
+        try {
+          if (c.isBot(player)) return c.setController(player, null);
+          const prof = botProfiles(reg).find((b) => b.engine && botAvailability(reg, b.id, c.session, platform).ok);
+          if (!prof) return pushNotice({ text: "No engine can play this game.", kind: "error" });
+          const seat = createSeats(reg, c.session, { [player]: { profile: prof.id, elo: "max" } as never }, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }).get(player)!;
+          c.setController(player, seat);
+        } catch (e) {
+          pushNotice({ text: (e as Error).message, kind: "error" });
+        }
+      },
+    };
+    return { studyView: <StudyView ctl={c} tree={tree} current={current} />, analysisTools: <PlaygroundTools {...tools} /> };
+  };
+  const openPlaygroundSetup = () => {
+    void library.list(profiles.activeId).then(setPgSaves).catch(() => setPgSaves([]));
+    setScreen("playground");
+  };
+  const renderGame = (pg: { studyView: React.ReactNode; analysisTools: React.ReactNode } | null) => ctl ? (
+        <GameScreen
+          key={gameId}
+          ctl={ctl}
+          settings={settings}
+          theme={bTheme}
+          onSettings={updateSettings}
+          onOpenSettings={() => setSettingsOverlay(true)}
+          asset={(id) => (testing?.registry ?? registry).get(id)}
+          onExit={isNetGame ? () => setScreen("lobby") : () => { ctl.dispose(); setCtl(null); setScreen(testing ? "editor" : "menu"); setTesting(null); }}
+          exitLabel={isNetGame ? "Lobby" : testing ? "Editor" : undefined}
+          analysisEngines={(() => {
+            const a = analysisArgs.get(ctl);
+            if (!a || a.engineRules) return undefined;
+            const choices = analysisEngineChoices(a.reg, a.session, platform);
+            const auto = analysisEngineFor(a.reg, a.session, platform);
+            return {
+              choices: choices.map((c) => ({ id: c.id, name: c.name, partial: c.level === "partial" })),
+              auto: auto ? String(auto.engine.name ?? auto.id) : "",
+              current: settings.analysisEngine && choices.some((c) => c.id === settings.analysisEngine) ? settings.analysisEngine : "",
+              onPick: (id: string) => {
+                updateSettings({ analysisEngine: id });
+                attachAnalysisTo(ctl, id);
+              },
+            };
+          })()}
+          personOf={(pid) => {
+            if (isNetGame) {
+              const lobby = peer?.host ? peer.host.view() : peer?.guest?.lobby;
+              const p = lobby?.participants.find((x) => x.seats.includes(pid));
+              return p ? { name: p.profile.name, avatar: p.profile.avatar } : null;
+            }
+            // Local games: the profile plays the human seat (with several human seats it is pass-and-play).
+            const humans = ctl.session.state.playerOrder.filter((x) => !ctl.isBot(x));
+            return me && humans.length === 1 && humans[0] === pid ? { name: me.name, avatar: me.avatar } : null;
+          }}
+          onRematch={
+            gameRef.current?.playground
+              ? null
+              : isNetGame
+              ? peer!.host
+                ? () => {
+                    // Random seats every game: rematches draw seats again (the host shuffles on start).
+                    try { peer!.host!.rematch(peer!.host!.view().settings.shuffleEachGame ? "same" : "swap"); } catch (e) { setError((e as Error).message); }
+                  }
+                : null
+              : config
+                ? () => { ctl.setBotsPaused(true); start(testing ? config : rematchConfig(config, registry), testing ?? undefined); }
+                : null
+          }
+          seed={isNetGame ? undefined : seedRef.current}
+          rematchLabel={isNetGame ? (peer?.host?.view().settings.shuffleEachGame ? "Rematch (random seats)" : "Rematch (swap seats)") : config?.randomSides ? "Rematch (random sides)" : "Rematch"}
+          rematchAnytime={isNetGame && !!peer?.host}
+          onNewGame={isNetGame || testing || gameRef.current?.playground ? null : () => { ctl.setBotsPaused(true); setScreen("setup"); }}
+          sidePanel={isNetGame ? <NetChat peer={peer!} key={netGame} /> : undefined}
+          studyView={pg?.studyView}
+          analysisTools={pg?.analysisTools}
+          notices={noticeList}
+          onSave={testing || isNetGame || gameRef.current?.playground ? null : async (name) => {
+            const g = serializeCurrent(ctl, { id: newSaveId(), name, kind: "manual" });
+            await library.put(g);
+            setNotices((n) => [...n.slice(-9), `Saved as “${name}”.`]);
+          }}
+          onExport={(kind) => {
+            const g = serializeCurrent(ctl);
+            const stem = fileStem(`${g.meta.gamemodeName}-${new Date().toISOString().slice(0, 10)}`);
+            if (kind === "game") downloadText(`${stem}.mcgame.json`, JSON.stringify(g));
+            else downloadText(`${stem}.pgn`, exportPgn(ctl.session, {}, ctl.annotations), "application/x-chess-pgn");
+          }}
+          onAnalyseGame={ctl.analysis ? () => ctl.startAnalysis() : null}
+          devOpen={!!testing}
+          dev={testing || settings.debug ? {
+            seed: seedRef.current,
+            profiles: botProfiles(testing?.registry ?? registry).filter((b) => b.engine).map((b) => ({ id: b.id, name: b.name })),
+            setController: (player, profileId) => {
+              try {
+                if (!profileId) return ctl.setController(player, null);
+                const seat = createSeats(testing?.registry ?? registry, ctl.session, { [player]: { profile: profileId } as never }, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }).get(player)!;
+                ctl.setController(player, seat);
+              } catch (e) {
+                setNotices((n) => [...n, (e as Error).message]);
+              }
+            },
+            restart: ({ seed, actions }) => {
+              if (!config) return;
+              const keys = ctl.session.state.history.actions.slice(0, actions ?? 0).map((r) => String((r.data as { key?: string }).key ?? ""));
+              const humans = new Set(ctl.options.humanPlayers);
+              const controllers = Object.fromEntries(Object.entries(config.controllers ?? {}).filter(([p]) => !humans.has(p)));
+              start({ ...config, seed: seed ?? config.seed, controllers }, testing ?? undefined, keys);
+            },
+          } : null}
+        />
+  ) : null;
+
   return (
     <div className={`app${settings.reducedMotion ? " reduced-motion" : ""}${screen === "game" ? " in-game" : ""}`} style={style}>
       {safeStart && (
@@ -647,7 +845,7 @@ export function App({ platform }: { platform: PlatformServices }) {
       )}
       {screen === "profile" && <ProfileScreen profiles={profiles} library={library} backLabel={profileBack === "lobby" ? "Lobby" : "Menu"} onBack={() => { shareProfile(); setScreen(profileBack); }} onChanged={() => shareProfile()} onOpenGame={(id) => void library.load(id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message))} />}
       {screen === "library" && <LibraryScreen runtime={runtime} library={library} profiles={profiles} onOpen={(g, copy) => openSaved(g, copy)} onBack={() => setScreen("menu")} />}
-      {screen === "menu" && <MainMenu onFriends={() => (peer ? setScreen("lobby") : setScreen("friends"))} onProfile={() => { setProfileBack("menu"); setScreen("profile"); }} onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} hero={(still) => <MenuBoard runtime={runtime} registry={registry} platform={platform} light={theme.board.light} dark={theme.board.dark} animate={settings.menuAnimation} reducedMotion={settings.reducedMotion} fallback={still} />} />}
+      {screen === "menu" && <MainMenu onAnalysis={openPlaygroundSetup} onFriends={() => (peer ? setScreen("lobby") : setScreen("friends"))} onProfile={() => { setProfileBack("menu"); setScreen("profile"); }} onLibrary={() => setScreen("library")} resume={lastGame ? { label: lastGame.name, detail: `${lastGame.gamemodeName} · ${lastGame.plies} moves · ${new Date(lastGame.updatedAt).toLocaleString()}`, onResume: () => void library.load(lastGame.id).then((g) => openSaved(g)).catch((e) => setError((e as Error).message)) } : null} onEditor={() => { setWorkspace((w) => w ?? new EditorWorkspace(runtime, registry, platform.customContent?.() ?? null)); setScreen("editor"); }} onPlay={() => setScreen("setup")} onSettings={() => setScreen("settings")} onPacks={() => setScreen("packs")} onDocs={() => setScreen("docs")} onMatches={() => setScreen("matches")} onExit={platform.exit} board={theme.board} hero={(still) => <MenuBoard runtime={runtime} registry={registry} platform={platform} light={theme.board.light} dark={theme.board.dark} animate={settings.menuAnimation} reducedMotion={settings.reducedMotion} fallback={still} />} />}
       {screen === "matches" && (
         <MatchScreen
           runtime={runtime}
@@ -707,6 +905,7 @@ export function App({ platform }: { platform: PlatformServices }) {
         />
       )}
       {screen === "setup" && <PlaySetup runtime={runtime} registry={registry} initial={config} defaultOptions={settings.lastGameOptions} onStart={(c) => { if (c.options) updateSettings({ lastGameOptions: c.options }); start(c); }} onBack={() => setScreen("menu")} theme={bTheme} platform={platform} />}
+      {screen === "playground" && runtime && registry && <PlaygroundSetup runtime={runtime} registry={registry} theme={bTheme} platform={platform} initial={pgConfig} saves={pgSaves} onStart={(c) => startPlayground(c)} onOpenSave={(id) => void library.load(id).then((g) => openPlaygroundSave(g)).catch((e) => setError((e as Error).message))} onBack={() => setScreen("menu")} />}
       {screen === "settings" && <SettingsPanel registry={registry} settings={settings} onChange={updateSettings} onBack={() => setScreen("menu")} />}
       {screen === "packs" && (
         <PacksScreen
@@ -737,95 +936,9 @@ export function App({ platform }: { platform: PlatformServices }) {
         />
       )}
       {screen === "docs" && <DocsScreen docs={docs} onBack={() => setScreen("menu")} />}
-      {screen === "game" && ctl && (
-        <GameScreen
-          key={gameId}
-          ctl={ctl}
-          settings={settings}
-          theme={bTheme}
-          onSettings={updateSettings}
-          onOpenSettings={() => setSettingsOverlay(true)}
-          asset={(id) => (testing?.registry ?? registry).get(id)}
-          onExit={isNetGame ? () => setScreen("lobby") : () => { ctl.dispose(); setCtl(null); setScreen(testing ? "editor" : "menu"); setTesting(null); }}
-          exitLabel={isNetGame ? "Lobby" : testing ? "Editor" : undefined}
-          analysisEngines={(() => {
-            const a = analysisArgs.get(ctl);
-            if (!a || a.engineRules) return undefined;
-            const choices = analysisEngineChoices(a.reg, a.session, platform);
-            const auto = analysisEngineFor(a.reg, a.session, platform);
-            return {
-              choices: choices.map((c) => ({ id: c.id, name: c.name, partial: c.level === "partial" })),
-              auto: auto ? String(auto.engine.name ?? auto.id) : "",
-              current: settings.analysisEngine && choices.some((c) => c.id === settings.analysisEngine) ? settings.analysisEngine : "",
-              onPick: (id: string) => {
-                updateSettings({ analysisEngine: id });
-                attachAnalysisTo(ctl, id);
-              },
-            };
-          })()}
-          personOf={(pid) => {
-            if (isNetGame) {
-              const lobby = peer?.host ? peer.host.view() : peer?.guest?.lobby;
-              const p = lobby?.participants.find((x) => x.seats.includes(pid));
-              return p ? { name: p.profile.name, avatar: p.profile.avatar } : null;
-            }
-            // Local games: the profile plays the human seat (with several human seats it is pass-and-play).
-            const humans = ctl.session.state.playerOrder.filter((x) => !ctl.isBot(x));
-            return me && humans.length === 1 && humans[0] === pid ? { name: me.name, avatar: me.avatar } : null;
-          }}
-          onRematch={
-            isNetGame
-              ? peer!.host
-                ? () => {
-                    // Random seats every game: rematches draw seats again (the host shuffles on start).
-                    try { peer!.host!.rematch(peer!.host!.view().settings.shuffleEachGame ? "same" : "swap"); } catch (e) { setError((e as Error).message); }
-                  }
-                : null
-              : config
-                ? () => { ctl.setBotsPaused(true); start(testing ? config : rematchConfig(config, registry), testing ?? undefined); }
-                : null
-          }
-          seed={isNetGame ? undefined : seedRef.current}
-          rematchLabel={isNetGame ? (peer?.host?.view().settings.shuffleEachGame ? "Rematch (random seats)" : "Rematch (swap seats)") : config?.randomSides ? "Rematch (random sides)" : "Rematch"}
-          rematchAnytime={isNetGame && !!peer?.host}
-          onNewGame={isNetGame || testing ? null : () => { ctl.setBotsPaused(true); setScreen("setup"); }}
-          sidePanel={isNetGame ? <NetChat peer={peer!} key={netGame} /> : undefined}
-          notices={noticeList}
-          onSave={testing || isNetGame ? null : async (name) => {
-            const g = serializeCurrent(ctl, { id: newSaveId(), name, kind: "manual" });
-            await library.put(g);
-            setNotices((n) => [...n.slice(-9), `Saved as “${name}”.`]);
-          }}
-          onExport={(kind) => {
-            const g = serializeCurrent(ctl);
-            const stem = fileStem(`${g.meta.gamemodeName}-${new Date().toISOString().slice(0, 10)}`);
-            if (kind === "game") downloadText(`${stem}.mcgame.json`, JSON.stringify(g));
-            else downloadText(`${stem}.pgn`, exportPgn(ctl.session, {}, ctl.annotations), "application/x-chess-pgn");
-          }}
-          onAnalyseGame={ctl.analysis ? () => ctl.startAnalysis() : null}
-          devOpen={!!testing}
-          dev={testing || settings.debug ? {
-            seed: seedRef.current,
-            profiles: botProfiles(testing?.registry ?? registry).filter((b) => b.engine).map((b) => ({ id: b.id, name: b.name })),
-            setController: (player, profileId) => {
-              try {
-                if (!profileId) return ctl.setController(player, null);
-                const seat = createSeats(testing?.registry ?? registry, ctl.session, { [player]: { profile: profileId } as never }, platform, { threads: settings.engineThreads, hashMb: settings.engineMemoryMb }).get(player)!;
-                ctl.setController(player, seat);
-              } catch (e) {
-                setNotices((n) => [...n, (e as Error).message]);
-              }
-            },
-            restart: ({ seed, actions }) => {
-              if (!config) return;
-              const keys = ctl.session.state.history.actions.slice(0, actions ?? 0).map((r) => String((r.data as { key?: string }).key ?? ""));
-              const humans = new Set(ctl.options.humanPlayers);
-              const controllers = Object.fromEntries(Object.entries(config.controllers ?? {}).filter(([p]) => !humans.has(p)));
-              start({ ...config, seed: seed ?? config.seed, controllers }, testing ?? undefined, keys);
-            },
-          } : null}
-        />
-      )}
+      {screen === "game" && ctl && (gameRef.current?.playground && studyRef.current ? (
+        <StudyBinder ctl={ctl} tree={studyRef.current}>{(current) => renderGame(playgroundPartsFor(ctl, current))}</StudyBinder>
+      ) : renderGame(null))}
       </ErrorBoundary>
       <AiActivity
         hiddenFor={(c) => (c.origin === "ai" ? screen === "ai" : screen === "editor" && !!workspaceRef.current?.view.aiOpen)}

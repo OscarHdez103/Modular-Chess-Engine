@@ -1,6 +1,6 @@
 # Modular Chess — content pack authoring reference
 
-> Generated from Modular Chess 0.1.0 (definition schema version 1, knowledge format 1, fingerprint `4d542440db9fa492`). It is produced from the application's own schemas, registries and loaded packs: do not edit it by hand — download it again from the app (Content packs → AI pack authoring) after updates. Use only what is listed here; the validator rejects anything else.
+> Generated from Modular Chess 0.1.0 (definition schema version 1, knowledge format 1, fingerprint `ff8fa67523a1d193`). It is produced from the application's own schemas, registries and loaded packs: do not edit it by hand — download it again from the app (Content packs → AI pack authoring) after updates. Use only what is listed here; the validator rejects anything else.
 
 > **Required before delivering a pack:** run the validator — `node mc-validate.mjs <pack> --strict` — fix everything it reports and run it again until it prints VALID with no warnings (section 12).
 
@@ -78,6 +78,8 @@ Example:
 | `cell_appearance` | `cell_appearances/` | How cells look while they match: terrain (swamps, ice), cell tags, effects on the cell, temporarily inaccessible cells (crumbled), or any condition. List it in a gamemode's, ruleset's or board's cellAppearances, or as an effect's cellAppearance. It follows the game state (replays, previews and online games show the same), fades in and out, and can weaken with an intensity (e.g. a crumbled cell restoring). It never changes the rules. |
 | `tag_group` | `tag_groups/` | A reusable tag selector that names a derived tag: every piece type whose tags satisfy `match` also carries `tag` in games that include the group (through a ruleset's or gamemode's tagGroups). Example: castling_partner = any of [rook]. |
 | `opening_book` | `opening_books/` | Weighted opening lines in the gamemode's notation (SAN). Bots follow a line while the game matches it, choosing among continuations by weight with the game's seeded randomness. |
+| `review_concept` | `review_concepts/` | An explanation the game review gives for moves of a gamemode — for custom mechanics, abilities and pieces the built-in concepts do not know. A gamemode lists its concepts under review.concepts (a gamemode extension can add them too). |
+| `gamemode_extension` | `gamemode_extensions/` | Extends existing gamemodes from another pack without changing them: adds compatible options (clocks, starting boards, bots, opening books, review concepts), or rules the player can switch on when starting a game. Games keep the extended rules they started with. |
 
 Every definition also has the metadata fields: `schemaVersion`, `id`, `name`, `description`, `author`, `tags`, `extends`, `comment` (`id` and `name` required).
 
@@ -416,6 +418,9 @@ Folder: `gamemodes/`. Id: `<pack>:gamemode/<name>`.
 - `botProfiles` *list of bot_profile id* — Suggested bots. Default: `[]`.
 - `tagGroups` *list of tag_group id* — Tag groups (derived tags) active in this gamemode. Default: `[]`.
 - `openingBooks` *list of opening_book id* — Opening books bots use in this gamemode (unless a bot profile names its own). Default: `[]`.
+- `review` *object* — Game review explanations: which built-in concepts apply and which custom ones to add.
+  - `review.disable` *list of string* — Built-in review concepts that do not apply here (ids such as "castling", "opposition", "isolated-pawn"; see the engines guide).
+  - `review.concepts` *list of review_concept id* — Explanations for this gamemode's own mechanics. Default: `[]`.
 - `engineEvaluation` *object* — How the built-in engine judges positions in this gamemode (defaults for every bot; a bot profile's own evaluation overrides each value). E.g. a higher contempt where repetitions come easily.
   - `engineEvaluation.material` *number* — Weight of material (piece materialValue × 100 centipawns).
   - `engineEvaluation.centrality` *number* — Centipawns per step towards the board centre.
@@ -579,7 +584,7 @@ Folder: `clocks/`. Id: `<pack>:clock/<name>`.
   - `pauseDuring.disconnection` *boolean*
 - `displayPrecision` *"auto" | "seconds" | "tenths" | "hundredths"*
 
-Examples (full JSON in section 11): `standard:clock/unlimited`, `standard:clock/bullet_1_0`.
+Examples (full JSON in section 11): `standard:clock/unlimited`, `examples:clock/blitz_4_2`.
 
 ### 3.10 `variable` — Variable
 
@@ -1165,9 +1170,73 @@ Folder: `opening_books/`. Id: `<pack>:opening_book/<name>`.
 - `lines[]` *object*
   - `lines[].moves` *string* **required** — Space-separated SAN moves from the start, e.g. "e4 e5 Nf3 Nc6 Bb5".
   - `lines[].weight` *number (0–…)* — Relative frequency. Default: `1`.
-  - `lines[].name` *string*
+  - `lines[].name` *string* — Opening and variation, e.g. "Ruy Lopez, Closed" (the explorer names branches by the common part).
+  - `lines[].eco` *string* — Classification code, e.g. "C84".
+  - `lines[].ideas` *string* — Typical plans of this line (shown in the opening explorer).
 
 Examples (full JSON in section 11): `examples:opening_book/cannons_horses`.
+
+### 3.26 `review_concept` — Review concept
+
+An explanation the game review gives for moves of a gamemode — for custom mechanics, abilities and pieces the built-in concepts do not know. A gamemode lists its concepts under review.concepts (a gamemode extension can add them too).
+
+Folder: `review_concepts/`. Id: `<pack>:review_concept/<name>`.
+
+- `category` *"result" | "tactic" | "material" | "strategy" | "endgame" | "opening" | "rules"* Default: `"rules"`.
+- `when` *object* **required** — When the explanation applies (all given criteria must hold; at least one is required).
+  - `when.actionTags` *list of string* — Every tag must be on the action (e.g. "promotion", "castling", a custom action tag).
+  - `when.abilities` *list of ability id* — The move uses one of these abilities.
+  - `when.pieceTypes` *list of piece id* — The moving piece is one of these types.
+  - `when.pieceTags` *list of string* — The moving piece has every one of these tags.
+  - `when.captures` *boolean* — true: only captures; false: only non-captures.
+  - `when.check` *boolean* — true: only checking moves.
+- `text` *string* **required** — One sentence. {piece}, {san}, {from}, {to} and {ability} are replaced.
+- `weight` *integer (0–100)* — Importance against the other findings (the summary shows the highest). Default: `40`.
+
+Examples (full JSON in section 11): `examples:review_concept/hill_king`, `examples:review_concept/freeze`.
+
+### 3.27 `gamemode_extension` — Gamemode extension
+
+Extends existing gamemodes from another pack without changing them: adds compatible options (clocks, starting boards, bots, opening books, review concepts), or rules the player can switch on when starting a game. Games keep the extended rules they started with.
+
+Folder: `gamemode_extensions/`. Id: `<pack>:gamemode_extension/<name>`.
+
+- `mode` *"addition" | "option" | "override"* **required** Default: `"addition"`.
+- `enabledByDefault` *boolean* — Optional extensions / rule changes: switched on by default at setup. Default: `false`.
+- `adds` *object* — What the extension adds to each gamemode it extends.
+  - `adds.clocks` *list of clock id* — Time controls added to the gamemode's list. Default: `[]`.
+  - `adds.startingBoards` *list of starting_board id* — Starting boards added to the gamemode's list (same players). Default: `[]`.
+  - `adds.botProfiles` *list of bot_profile id* — Bots suggested for the gamemode. Default: `[]`.
+  - `adds.openingBooks` *list of opening_book id* — Opening books for bots and the review. Default: `[]`.
+  - `adds.reviewConcepts` *list of review_concept id* — Review explanations for the gamemode's moves. Default: `[]`.
+  - `adds.rulesets` *list of ruleset id* — Rulesets appended after the gamemode's own (option / override only). Default: `[]`.
+  - `adds.triggers` *list of trigger id* — Triggers added (option / override only). Default: `[]`.
+  - `adds.effects` *list of effect id* — Effects added (option / override only). Default: `[]`.
+  - `adds.abilities` *list of ability id* — Abilities added (option / override only). Default: `[]`.
+  - `adds.cellAppearances` *list of cell_appearance id* — Cell appearances added. Default: `[]`.
+  - `adds.parameters` *list of object* — Settings added to the setup screen (option / override only).
+  - `adds.parameters[]` *object*
+    - `adds.parameters[].key` *string* **required** — Available to content as $params.<key>.
+    - `adds.parameters[].label` *string* **required**
+    - `adds.parameters[].description` *string*
+    - `adds.parameters[].type` *"integer" | "number" | "boolean" | "string" | "choice" | "pieceType"* **required** — Control shown on the play screen.
+    - `adds.parameters[].default` *any* **required** — Default value.
+    - `adds.parameters[].min` *number*
+    - `adds.parameters[].max` *number*
+    - `adds.parameters[].step` *number*
+    - `adds.parameters[].options` *list of object* — The allowed values: the play screen shows a selection list (whatever the type).
+    - `adds.parameters[].options[]` *object*
+      - `adds.parameters[].options[].value` *any* **required**
+      - `adds.parameters[].options[].label` *string* **required**
+      - `adds.parameters[].options[].description` *string* — Shown under the control when this option is selected.
+    - `adds.parameters[].showWhen` *object* — Only offer this parameter when another parameter has certain values (e.g. a distance only for distance-based sight).
+      - `adds.parameters[].showWhen.param` *string* **required** — Key of another parameter.
+      - `adds.parameters[].showWhen.values` *list of any* **required** — This parameter is offered only while that one has one of these values.
+- `defaultClock` *clock id* — Becomes the gamemode's default time control while this extension applies (optional).
+- `requires` *list of gamemode_extension id* — Other extensions this one needs (switched on together). Default: `[]`.
+- `conflicts` *list of gamemode_extension id* — Extensions that cannot be used together with this one. Default: `[]`.
+
+Examples (full JSON in section 11): `examples:gamemode_extension/standard_clocks`, `examples:gamemode_extension/standard_hill`.
 
 ## 4. Primitives
 
@@ -3638,7 +3707,7 @@ Dependencies: standard ^1.0.0, examples ^1.0.0.
 
 ### Pack `examples` — Examples 1.0.0 (built-in, read-only)
 
-Built-in examples that exercise the generic primitives: custom pieces, boards with holes, wrapping, four players.
+Built-in examples that exercise the generic primitives: custom pieces, boards with holes, wrapping, four players, gamemode extensions (extra clocks and an optional rule for Standard Chess) and review concepts.
 
 Dependencies: standard ^1.0.0.
 
@@ -3652,6 +3721,8 @@ Dependencies: standard ^1.0.0.
 
 **bot_profile** (16): `examples:bot_profile/alternating_colours` Colour alternator — Must alternate between light-square and dark-square destinations; when no such move exists it plays its best move (explicit fallback of the ; `examples:bot_profile/blunderer` Occasional blunderer — Full-strength Stockfish with a 5% chance on every move of deliberately playing a random legal move.; `examples:bot_profile/capture_hunter` Capture hunter — The built-in engine, but whenever it can capture it takes the most valuable piece available. Works in every gamemode.; `examples:bot_profile/equalizer` Equalizer — Stockfish that picks the move keeping the evaluation closest to equal (0.00) — it neither wins nor loses on purpose.; `examples:bot_profile/jekyll_hyde` Jekyll & Hyde — Alternates between full strength and very weak play on every move.; `examples:bot_profile/light_squares` Light-square lover — Prefers moves that land on light squares, worth about a pawn to it (configurable preference).; `examples:bot_profile/mercy` Mercy — Plays at full strength while behind, and eases off to about 1400 Elo once it is winning by more than two pawns (evaluation-based strength).; `examples:bot_profile/mirror` Mirror — Imitates you: tries to make a move exactly as good (or as bad) as your previous move, judged by the engine's evaluation.; `examples:bot_profile/monte_carlo` Monte Carlo — The built-in engine using Monte Carlo Tree Search: it samples random continuations (including random rule outcomes) instead of a full minima; `examples:bot_profile/opening_explorer` Opening explorer — Stockfish that stays in the opening book longer and varies its early moves more (any move within 40 cp of the best during the first 12 plies; `examples:bot_profile/pawn_storm` Careless pawns — Thinks hard about piece moves but barely at all about pawn moves (piece-specific search settings).; `examples:bot_profile/repeatable` Repeatable — Built-in engine with opening books and variety turned off: with the same seed it plays the same game every time (useful for tests and puzzle; `examples:bot_profile/second_best` Second-best — Stockfish that always plays its second-highest-ranked move.; `examples:bot_profile/time_pressure` Time pressure — Plays weakly while it has plenty of time and grows stronger as its clock runs down (about 15 Elo per second less). Needs a timed game; witho; `examples:bot_profile/warming_up` Warming up — Starts weak (about 800 Elo) and gains 60 Elo with every move it makes.; `examples:bot_profile/weakening` Weakening Stockfish — Starts at about 3000 Elo and loses 50 Elo after every move it makes (dynamic strength).
 
+**clock** (2): `examples:clock/blitz_4_2` 4 | 2 Blitz — Four minutes per player, two seconds added after every move.; `examples:clock/classical_120_30` 120 | 30 Classical — Two hours per player, thirty seconds added after every move.
+
 **condition** (3): `examples:condition/first_move` Piece has not moved yet — True while $piece has never moved. Reuse it with {"type": "ref", "condition": "examples:condition/first_move"}.; `examples:condition/gave_check` Opponent is in check — True when any opponent of $player is in check (uses a list filter and any).; `examples:condition/in_center` Cell is in the centre — True when $cell is one of d4, e4, d5, e5. Pass the cell as an argument: {"type": "ref", "condition": "examples:condition/in_center", "args":
 
 **control** (3): `examples:control/marseillais` Two moves per turn (Marseillais) — White's first turn has one move; every later turn has two. actionsPerTurn is an expression evaluated at each turn start.; `examples:control/move_drop_ability` Move, drop or use an ability — White begins; each turn one move, drop or ability.; `examples:control/random_order` Random order each round — Each round the order of the players is shuffled: sometimes a player moves twice in a row (turn order as a sequence + orderMode).
@@ -3662,11 +3733,15 @@ Dependencies: standard ^1.0.0.
 
 **gamemode** (14): `examples:gamemode/cannons_horses` Cannons & Horses — Chess with xiangqi cannons (capture by jumping a screen) and lame-leaping horses. Custom pieces translated for Fairy-Stockfish (the cannon d; `examples:gamemode/capture_bonus` Capture bonus — Capturing gives an extra turn and shields the capturing piece for two turns.; `examples:gamemode/check_sensitive` Check-sensitive bots — Standard chess where an engine opponent loses 300 Elo every time you give it check (a gamemode trigger changes the bot's engine settings).; `examples:gamemode/chess960` Chess960 — Fischer random chess: standard rules with a randomised back rank; castling puts king and rook on the standard castled files.; `examples:gamemode/crazyhouse` Crazyhouse — Standard chess where captured pieces change sides and can be dropped back onto the board; a captured promoted piece comes back as a pawn. Fa; `examples:gamemode/explosive` Explosive captures — Standard chess where captures blow up neighbouring pieces (pawns and kings survive) — a gentle Atomic.; `examples:gamemode/ghost_rooks` Ghost Rooks — Rooks pass through friendly pieces. No engine supports that exactly, so Fairy-Stockfish plays an approximation (ghost rook ≈ rook, declared ; `examples:gamemode/king_capture` King Capture — Standard chess where check does not restrict moves and you win by capturing the opposing king. Reuses every standard definition except the K; `examples:gamemode/king_of_the_hill` King of the Hill — Standard chess; bringing your king to one of the four centre squares wins.; `examples:gamemode/loop_crazyhouse` Loop Crazyhouse — Crazyhouse where captured pieces keep their current type: a promoted pawn captured as a queen is dropped back as a queen (known as Loop ches; `examples:gamemode/marseillais` Marseillais (double move) — Two moves per turn (one on White's first turn). Only the control definition differs from standard chess.; `examples:gamemode/random_order` Random turn order — Standard chess, but the order of the players is shuffled every round, so a player sometimes moves twice in a row. Only the control definitio; `examples:gamemode/reserve_freeze` Reserves & Freeze — Standard chess where captured pieces can be dropped back, plus a limited Freeze ability. Demonstrates reserves, abilities, effects and custo; `examples:gamemode/three_check` Three-check — Standard chess, but giving check three times also wins. Extends standard:gamemode/classic and adds one rule set.
 
+**gamemode_extension** (2): `examples:gamemode_extension/standard_clocks` More time controls for Standard Chess — Built-in example of an addition: two more time controls for Standard Chess, from the Examples pack (the Standard pack is unchanged).; `examples:gamemode_extension/standard_hill` King of the Hill rule — Built-in example of an optional extension: a king that reaches one of the four centre squares wins. Switch it on under Extensions when start
+
 **opening_book** (1): `examples:opening_book/cannons_horses` Cannons & Horses openings — A few weighted first moves for Cannons & Horses. Lines that are illegal in a position are skipped; bots fall back to their engine.
 
 **piece** (9): `examples:piece/cannon` Cannon — Moves like a rook; captures only by jumping over exactly one piece (xiangqi cannon). Demonstrates screens.; `examples:piece/ghost_rook` Ghost Rook — Slides like a rook but passes through friendly pieces. Demonstrates pass-through. Tagged "rook", so it castles like a rook (standard castlin; `examples:piece/horse` Horse — Knight-like move along a path that can be blocked (xiangqi horse): one orthogonal step, then one diagonal step outward. Appearance: one fixe; `examples:piece/hurdler` Hurdler — Slides like a rook and may jump over up to two pawns (of either side) on the way — but never over other pieces. Advanced pass-through: a pie; `examples:piece/leveling_knight` Leveling Knight — Orthogonal slider whose range is 1 + its level (a per-piece variable). Demonstrates variable-driven movement.; `examples:piece/skipper` Skipper — Slides diagonally up to 3 cells and can cross holes in the board.; `examples:piece/sower` Sower — Steps one square orthogonally (never captures). With every move its player chooses whether to leave a pawn behind on the square it left — a ; `examples:piece/spectre` Spectre — Moves like a bishop but only by drifting through other pieces: it must pass at least one piece before it can stop, may pass as many pieces a; `examples:piece/teleporter` Teleporter — Steps like a king, or teleports to any empty cell of the owner's promotion region. Its steps slide; its teleports fade out and in (a movemen
 
 **player** (4): `examples:player/blue` Blue — Four-player seat facing east.; `examples:player/green` Green — Four-player seat facing west.; `examples:player/red` Red — Four-player seat facing north.; `examples:player/yellow` Yellow — Four-player seat facing south.
+
+**review_concept** (2): `examples:review_concept/freeze` Freeze — Built-in example of a review concept: explains uses of the Freeze ability in Reserve Freeze.; `examples:review_concept/hill_king` King to the hill — Explains king moves in games with the King of the Hill rule.
 
 **ruleset** (8): `examples:ruleset/capture_bonus` Capture bonus — A capture gives an extra turn and shields the capturing piece. Triggers run in the order listed (both have priority 0).; `examples:ruleset/crazyhouse` Crazyhouse drops — Captured pieces join the capturer's reserve and may be dropped on any empty cell instead of moving. A promoted piece returns to the reserve ; `examples:ruleset/explosive_captures` Explosive captures — Captures blow up the surrounding pieces (pawns and kings survive).; `examples:ruleset/king_capture` King Capture overrides — Replaces only what differs from standard chess: royal safety off, castling without attack checks, win by capturing the king, draw without le; `examples:ruleset/king_of_the_hill` King of the Hill — Standard rules plus: a king on a centre square wins.; `examples:ruleset/loop_drops` Loop drops — Like Crazyhouse drops, but a captured piece keeps the type it has when captured (a promoted queen goes to the reserve as a queen): capture.r; `examples:ruleset/reserves` Captures go to the reserve — Captured pieces join the capturer's reserve and may be dropped on any empty cell; players start with 2 mana.; `examples:ruleset/three_check` Three-check — Declares a per-player counter and the trigger that counts checks.
 
@@ -3704,7 +3779,7 @@ Protected built-in definitions of standard chess. Read-only: duplicate into a cu
 
 **notation** (1): `standard:notation/san` Standard algebraic notation — SAN with FEN mapping for standard chess.
 
-**opening_book** (2): `standard:opening_book/classical` Classical openings — Common master-level openings with rough relative frequencies (up to 10 plies). Bots follow them while the game matches, choosing continuatio; `standard:opening_book/classical_extended` Classical openings (extended) — Common master-level openings and playable sidelines with rough relative weights (up to 16 plies). Bots follow them while the game matches, c
+**opening_book** (3): `standard:opening_book/classical` Classical openings — Common master-level openings with rough relative frequencies (up to 10 plies). Bots follow them while the game matches, choosing continuatio; `standard:opening_book/classical_extended` Classical openings (extended) — Common master-level openings and playable sidelines with rough relative weights (up to 16 plies). Bots follow them while the game matches, c; `standard:opening_book/classical_extended_two` Classical openings (expanded and weighted) — Expanded standard opening book: original lines, additional named variations, and legally replayed alternative move orders (up to 16 plies). 
 
 **piece** (6): `standard:piece/bishop` Bishop — Slides any distance diagonally.; `standard:piece/king` King — Royal piece; steps one cell in any direction. Castling is added in phase 2.; `standard:piece/knight` Knight — Jumps in an L shape (2+1) over any pieces.; `standard:piece/pawn` Pawn — Moves one cell forward (two from its starting rank), captures one cell diagonally forward. En passant and promotion are added in phase 2 by ; `standard:piece/queen` Queen — Slides any distance in all eight directions.; `standard:piece/rook` Rook — Slides any distance horizontally or vertically.
 
@@ -4505,28 +4580,18 @@ Real, valid definitions as written in their packs.
 }
 ```
 
-### `standard:clock/bullet_1_0`
+### `examples:clock/blitz_4_2`
 
 ```json
 {
  "schemaVersion": 1,
- "id": "standard:clock/bullet_1_0",
- "name": "1 | 0 Bullet",
- "description": "1 | 0 Bullet time control.",
- "author": "Modular Chess Platform",
- "tags": [
-  "standard"
- ],
- "type": "countdown",
- "initialSeconds": 60,
- "pauseDuring": {
-  "choices": false,
-  "animations": false,
-  "engine": false,
-  "disconnection": true
- },
- "startOn": "firstAction",
- "firstActionChargeSeconds": 1
+ "id": "examples:clock/blitz_4_2",
+ "name": "4 | 2 Blitz",
+ "description": "Four minutes per player, two seconds added after every move.",
+ "type": "fischer",
+ "initialSeconds": 240,
+ "incrementSeconds": 2,
+ "startOn": "firstAction"
 }
 ```
 
@@ -5611,6 +5676,90 @@ Real, valid definitions as written in their packs.
   }
  ],
  "id": "examples:opening_book/cannons_horses"
+}
+```
+
+### `examples:review_concept/hill_king`
+
+```json
+{
+ "schemaVersion": 1,
+ "id": "examples:review_concept/hill_king",
+ "name": "King to the hill",
+ "description": "Explains king moves in games with the King of the Hill rule.",
+ "category": "rules",
+ "when": {
+  "pieceTags": [
+   "king"
+  ],
+  "captures": false
+ },
+ "text": "With the King of the Hill rule, every king step towards the centre matters: a king on d4, e4, d5 or e5 wins.",
+ "weight": 20
+}
+```
+
+### `examples:review_concept/freeze`
+
+```json
+{
+ "schemaVersion": 1,
+ "id": "examples:review_concept/freeze",
+ "name": "Freeze",
+ "description": "Built-in example of a review concept: explains uses of the Freeze ability in Reserve Freeze.",
+ "category": "rules",
+ "when": {
+  "abilities": [
+   "examples:ability/freeze"
+  ]
+ },
+ "text": "It freezes an enemy piece with {ability}: that piece cannot move for a while, so plan around it.",
+ "weight": 45
+}
+```
+
+### `examples:gamemode_extension/standard_clocks`
+
+```json
+{
+ "schemaVersion": 1,
+ "id": "examples:gamemode_extension/standard_clocks",
+ "name": "More time controls for Standard Chess",
+ "description": "Built-in example of an addition: two more time controls for Standard Chess, from the Examples pack (the Standard pack is unchanged).",
+ "extends": [
+  "standard:gamemode/classic"
+ ],
+ "mode": "addition",
+ "adds": {
+  "clocks": [
+   "examples:clock/blitz_4_2",
+   "examples:clock/classical_120_30"
+  ]
+ }
+}
+```
+
+### `examples:gamemode_extension/standard_hill`
+
+```json
+{
+ "schemaVersion": 1,
+ "id": "examples:gamemode_extension/standard_hill",
+ "name": "King of the Hill rule",
+ "description": "Built-in example of an optional extension: a king that reaches one of the four centre squares wins. Switch it on under Extensions when starting Standard Chess.",
+ "extends": [
+  "standard:gamemode/classic"
+ ],
+ "mode": "option",
+ "enabledByDefault": false,
+ "adds": {
+  "rulesets": [
+   "examples:ruleset/king_of_the_hill"
+  ],
+  "reviewConcepts": [
+   "examples:review_concept/hill_king"
+  ]
+ }
 }
 ```
 

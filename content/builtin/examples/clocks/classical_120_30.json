@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:clock/classical_120_30",
+  "name": "120 | 30 Classical",
+  "description": "Two hours per player, thirty seconds added after every move.",
+  "type": "fischer",
+  "initialSeconds": 7200,
+  "incrementSeconds": 30,
+  "startOn": "firstAction"
+}

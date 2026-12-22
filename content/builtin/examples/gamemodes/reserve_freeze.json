@@ -67,7 +67,7 @@
         "scope": "player",
         "key": "mana",
         "label": "Mana",
-        "format": "{value} ✦",
+        "format": "{value} \u2726",
         "location": "playerBar"
       }
     ],
@@ -86,6 +86,11 @@
     "evaluation": false,
     "moveQuality": false
   },
-  "icon": "❄️",
-  "category": "Mechanics showcase"
+  "icon": "\u2744\ufe0f",
+  "category": "Mechanics showcase",
+  "review": {
+    "concepts": [
+      "examples:review_concept/freeze"
+    ]
+  }
 }

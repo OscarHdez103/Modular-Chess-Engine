@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode_extension/standard_hill",
+  "name": "King of the Hill rule",
+  "description": "Built-in example of an optional extension: a king that reaches one of the four centre squares wins. Switch it on under Extensions when starting Standard Chess.",
+  "extends": [
+    "standard:gamemode/classic"
+  ],
+  "mode": "option",
+  "enabledByDefault": false,
+  "adds": {
+    "rulesets": [
+      "examples:ruleset/king_of_the_hill"
+    ],
+    "reviewConcepts": [
+      "examples:review_concept/hill_king"
+    ]
+  }
+}

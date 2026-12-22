@@ -23,7 +23,15 @@ export const GAME_FORMAT_VERSION = 1;
 /** Bounds for untrusted files. */
 export const SAVE_LIMITS = { maxBytes: 32 * 1024 * 1024, maxDefinitions: 5000, maxActions: 20000, maxPieces: 4096, maxPlayers: 64 };
 
-export type SaveKind = "manual" | "autosave" | "finished" | "imported";
+export type SaveKind = "manual" | "autosave" | "finished" | "imported" | "study";
+
+/** An analysis-playground study: the tree of lines tried (keys + notation, comments). */
+export interface StudyRecord {
+  nodes: { id: string; parent: string | null; key: string; san: string; children: string[]; comment?: string }[];
+  current: string[];
+  /** Players the engine played for in the study. */
+  engines?: Record<string, JsonValue>;
+}
 
 /** Summary shown in lists (kept small; stored next to the game). */
 export interface SaveMeta {
@@ -64,6 +72,8 @@ export interface SavedGame {
   annotations: Record<string, string>;
   /** Positions as seen by an online player (games with hidden information, tag "view"). */
   views?: GameState[];
+  /** Analysis-playground study (kind "study"): every line tried. */
+  study?: StudyRecord;
 }
 
 export interface SerializeOptions {
@@ -81,6 +91,7 @@ export interface SerializeOptions {
   tags?: string[];
   /** Positions seen so far (online view saves). */
   views?: GameState[];
+  study?: StudyRecord;
 }
 
 /** Unique-id suffix (not game randomness: ids never influence play). */
@@ -157,6 +168,7 @@ export function serializeGame(session: GameSession, initial: GameState, o: Seria
     setup: { controllers: o.controllers ?? {}, seed: o.seed ?? "", params: state.params, clock: o.clock ?? null, ...(o.fen !== undefined ? { fen: o.fen } : {}) },
     annotations: ann,
     ...(o.views ? { views: o.views.map((v) => structuredClone(v)) } : {}),
+    ...(o.study ? { study: structuredClone(o.study) } : {}),
   };
 }
 

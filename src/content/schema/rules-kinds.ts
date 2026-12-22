@@ -127,6 +127,15 @@ export const gamemodeSchema = definitionSchema(
     botProfiles: Type.Optional(Ids("bot_profile", "Suggested bots.")),
     tagGroups: Type.Optional(Ids("tag_group", "Tag groups (derived tags) active in this gamemode.")),
     openingBooks: Type.Optional(Ids("opening_book", "Opening books bots use in this gamemode (unless a bot profile names its own).")),
+    review: Type.Optional(
+      Type.Object(
+        {
+          disable: Type.Optional(Type.Array(Type.String(), { description: "Built-in review concepts that do not apply here (ids such as \"castling\", \"opposition\", \"isolated-pawn\"; see the engines guide)." })),
+          concepts: Type.Optional(Ids("review_concept", "Explanations for this gamemode's own mechanics.")),
+        },
+        { additionalProperties: false, description: "Game review explanations: which built-in concepts apply and which custom ones to add." },
+      ),
+    ),
     engineEvaluation: Type.Optional(Type.Unsafe<Record<string, unknown>>({ ...Heuristics, description: "How the built-in engine judges positions in this gamemode (defaults for every bot; a bot profile's own evaluation overrides each value). E.g. a higher contempt where repetitions come easily." })),
     assistance: Type.Optional(
       Type.Object(
@@ -429,12 +438,77 @@ export const openingBookSchema = definitionSchema(
         {
           moves: Type.String({ minLength: 1, description: 'Space-separated SAN moves from the start, e.g. "e4 e5 Nf3 Nc6 Bb5".' }),
           weight: Type.Optional(Type.Number({ minimum: 0, default: 1, description: "Relative frequency." })),
-          name: Type.Optional(Type.String()),
+          name: Type.Optional(Type.String({ description: 'Opening and variation, e.g. "Ruy Lopez, Closed" (the explorer names branches by the common part).' })),
+          eco: Type.Optional(Type.String({ description: "Classification code, e.g. \"C84\"." })),
+          ideas: Type.Optional(Type.String({ description: "Typical plans of this line (shown in the opening explorer)." })),
         },
         { additionalProperties: false },
       ),
       { minItems: 1 },
     ),
+  },
+);
+
+const ReviewCategory = Type.Union(["result", "tactic", "material", "strategy", "endgame", "opening", "rules"].map((c) => Type.Literal(c)), { default: "rules" });
+
+export const reviewConceptSchema = definitionSchema(
+  "review_concept",
+  "Review concept",
+  "An explanation the game review gives for moves of a gamemode — for custom mechanics, abilities and pieces the built-in concepts do not know. A gamemode lists its concepts under review.concepts (a gamemode extension can add them too).",
+  {
+    category: Type.Optional(ReviewCategory),
+    when: Type.Object(
+      {
+        actionTags: Type.Optional(Type.Array(Type.String(), { description: "Every tag must be on the action (e.g. \"promotion\", \"castling\", a custom action tag)." })),
+        abilities: Type.Optional(Type.Array(DefinitionRef("ability"), { description: "The move uses one of these abilities." })),
+        pieceTypes: Type.Optional(Type.Array(DefinitionRef("piece"), { description: "The moving piece is one of these types." })),
+        pieceTags: Type.Optional(Type.Array(Type.String(), { description: "The moving piece has every one of these tags." })),
+        captures: Type.Optional(Type.Boolean({ description: "true: only captures; false: only non-captures." })),
+        check: Type.Optional(Type.Boolean({ description: "true: only checking moves." })),
+      },
+      { additionalProperties: false, description: "When the explanation applies (all given criteria must hold; at least one is required)." },
+    ),
+    text: Type.String({ minLength: 1, description: "One sentence. {piece}, {san}, {from}, {to} and {ability} are replaced." }),
+    weight: Type.Optional(Type.Integer({ minimum: 0, maximum: 100, default: 40, description: "Importance against the other findings (the summary shows the highest)." })),
+  },
+);
+
+export const gamemodeExtensionSchema = definitionSchema(
+  "gamemode_extension",
+  "Gamemode extension",
+  "Extends existing gamemodes from another pack without changing them: adds compatible options (clocks, starting boards, bots, opening books, review concepts), or rules the player can switch on when starting a game. Games keep the extended rules they started with.",
+  {
+    extends: Type.Array(DefinitionRef("gamemode"), { minItems: 1, description: "Gamemodes this extends (the pack must declare a dependency on their packs)." }),
+    mode: Type.Union(
+      [
+        Type.Literal("addition", { title: "Adds options", description: "Always available while the pack is enabled: new choices only (e.g. a clock in the time-control list). The rules do not change unless the player picks the new option." }),
+        Type.Literal("option", { title: "Optional extension", description: "Offered as a switch when starting the gamemode; its rulesets, triggers, effects and abilities apply only when switched on." }),
+        Type.Literal("override", { title: "Changes the rules", description: "Like an optional extension, but its rule entries replace the gamemode's own (later rule entries with the same key win). Marked as a rule change at setup." }),
+      ],
+      { default: "addition" },
+    ),
+    enabledByDefault: Type.Optional(Type.Boolean({ default: false, description: "Optional extensions / rule changes: switched on by default at setup." })),
+    adds: Type.Optional(
+      Type.Object(
+        {
+          clocks: Type.Optional(Ids("clock", "Time controls added to the gamemode's list.")),
+          startingBoards: Type.Optional(Ids("starting_board", "Starting boards added to the gamemode's list (same players).")),
+          botProfiles: Type.Optional(Ids("bot_profile", "Bots suggested for the gamemode.")),
+          openingBooks: Type.Optional(Ids("opening_book", "Opening books for bots and the review.")),
+          reviewConcepts: Type.Optional(Ids("review_concept", "Review explanations for the gamemode's moves.")),
+          rulesets: Type.Optional(Ids("ruleset", "Rulesets appended after the gamemode's own (option / override only).")),
+          triggers: Type.Optional(Ids("trigger", "Triggers added (option / override only).")),
+          effects: Type.Optional(Ids("effect", "Effects added (option / override only).")),
+          abilities: Type.Optional(Ids("ability", "Abilities added (option / override only).")),
+          cellAppearances: Type.Optional(Ids("cell_appearance", "Cell appearances added.")),
+          parameters: Type.Optional(Type.Array(Parameter, { description: "Settings added to the setup screen (option / override only)." })),
+        },
+        { additionalProperties: false, description: "What the extension adds to each gamemode it extends." },
+      ),
+    ),
+    defaultClock: Type.Optional(DefinitionRef("clock", { description: "Becomes the gamemode's default time control while this extension applies (optional)." })),
+    requires: Type.Optional(Ids("gamemode_extension", "Other extensions this one needs (switched on together).")),
+    conflicts: Type.Optional(Ids("gamemode_extension", "Extensions that cannot be used together with this one.")),
   },
 );
 

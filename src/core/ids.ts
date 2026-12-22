@@ -28,6 +28,8 @@ export const DEFINITION_KINDS = [
   "cell_appearance",
   "tag_group",
   "opening_book",
+  "review_concept",
+  "gamemode_extension",
 ] as const;
 
 export type DefinitionKind = (typeof DEFINITION_KINDS)[number];
@@ -58,6 +60,8 @@ export const KIND_FOLDERS: Record<DefinitionKind, string> = {
   visual: "visuals",
   cell_appearance: "cell_appearances",
   tag_group: "tag_groups",
+  review_concept: "review_concepts",
+  gamemode_extension: "gamemode_extensions",
   opening_book: "opening_books",
 };
 

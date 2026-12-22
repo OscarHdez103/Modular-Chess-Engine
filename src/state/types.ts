@@ -141,6 +141,16 @@ export interface MoveAnalysis {
   does?: string[];
   /** What the engine's preferred move would have done (for moves that were not it). */
   bestDoes?: string[];
+  /** Review explanation: a short summary and structured findings (engines/insight). */
+  summary?: string;
+  insights?: Array<{ concept: string; label?: string; category: string; about: string; text: string; weight: number; cells?: string[]; arrows?: { from: string; to: string; tone?: string }[]; line?: { from: string; moves: string[] } }>;
+  /** The engine's better line from the position before the move, and its best reply line after it (SAN). */
+  bestLine?: string[];
+  replyLine?: string[];
+  /** An error judged across two different searches, waiting for a deeper search to confirm it. */
+  provisional?: boolean;
+  /** Evidence the classification is based on (engine and search depths); a change re-classifies. */
+  basis?: string;
   engine: string;
 }
 

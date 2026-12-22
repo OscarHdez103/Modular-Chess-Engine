@@ -76,9 +76,11 @@ export function retrieve(k: Knowledge, request: string, plan: Plan | null, budge
   let used = 0;
   // The kinds index first (short), then primitives, conditions, operators, events, facts, kind fields, definitions, examples.
   const add = (s: string) => {
-    if (used + s.length > budget) return false;
+    // The parts are joined with newlines: those count towards the budget too.
+    const cost = s.length + (parts.length ? 1 : 0);
+    if (used + cost > budget) return false;
     parts.push(s);
-    used += s.length;
+    used += cost;
     return true;
   };
   // Primitives: names of all; details of the relevant ones (and those the plan names).

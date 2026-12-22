@@ -210,3 +210,72 @@ clocks, notation and the rulesets `core`, `special_moves` and `draws`, then adds
 The standard `victory` ruleset (checkmate, stalemate) is simply not included. Repetition and
 move-count draws, promotion, en passant, resignation and draw offers are reused unchanged.
 There is no King Capture code in the engine.
+
+## 9. Extending existing gamemodes from another pack
+
+A pack can extend gamemodes of other packs — e.g. add a time control to Standard Chess — without
+changing them, with a `gamemode_extension` definition (folder `gamemode_extensions/`). There are
+three kinds (`mode`):
+
+| Mode | What it does | When it applies |
+|---|---|---|
+| `addition` | adds compatible options: `clocks`, `startingBoards`, `botProfiles`, `openingBooks`, `reviewConcepts`, `cellAppearances` | always, while the pack is enabled; the rules change only if the player picks the new option |
+| `option` | an optional extension: also `rulesets`, `triggers`, `effects`, `abilities`, `parameters` appended to the gamemode's own | when the player switches it on under **Extensions** in the game setup (or the analysis board); `enabledByDefault` pre-selects it |
+| `override` | like `option`, but meant to replace behaviour: its rule entries come after the gamemode's, so entries with the same `key` win | switched on at setup, marked "rule change" |
+
+Other fields: `extends` (gamemode ids, at least one), `adds`, `defaultClock` (becomes the
+default time control while the extension applies), `requires` (other extensions switched on
+with it) and `conflicts` (extensions it cannot be combined with; the setup reports it).
+
+The extension pack must declare a **dependency** on the packs it extends (references into other
+packs require one); an extension of a disabled, deleted or invalid pack is simply not offered, and
+a game that asked for a missing extension cannot start (a clear message says which). The extended
+gamemode is merged into the game's **rule snapshot**, so saved games, replays, reviews and
+network peers keep exactly the rules they started with, even after the extension pack changes
+or is removed. Online lobbies apply additions (e.g. extra clocks); options are local for now.
+
+### Tutorial: a custom clock for Standard Chess
+
+Locked, working examples are built in (Examples pack): `content/builtin/examples/clocks/`
+(`blitz_4_2.json`, `classical_120_30.json`), `gamemode_extensions/standard_clocks.json` (adds
+them to Standard Chess), `gamemode_extensions/standard_hill.json` (an optional King of the Hill
+rule) and `review_concepts/` (`hill_king.json`, `freeze.json`). To make your own, create a custom
+pack (e.g. `clock_extras`) and copy those files into the same folders, giving every `id` your
+pack's prefix:
+
+```
+clock_extras/
+  manifest.json                          id "clock_extras", dependencies: { "standard": "^1.0.0" }
+  clocks/blitz_4_2.json                  { "id": "clock_extras:clock/blitz_4_2", "type": "fischer", "initialSeconds": 240, "incrementSeconds": 2, … }
+  gamemode_extensions/standard_clocks.json
+```
+
+`gamemode_extensions/standard_clocks.json`:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "clock_extras:gamemode_extension/standard_clocks",
+  "name": "More time controls for Standard Chess",
+  "extends": ["standard:gamemode/classic"],
+  "mode": "addition",
+  "adds": { "clocks": ["clock_extras:clock/blitz_4_2"] }
+}
+```
+
+* `id` — `<pack>:gamemode_extension/<name>`; `name` shows in the setup's **Extensions** panel.
+* `extends` — the gamemodes to extend (here Standard Chess, from the `standard` pack — hence the
+  dependency in the manifest).
+* `mode: "addition"` — nothing changes until a player chooses the added clock.
+* `adds.clocks` — clock definitions (from this pack or any pack it depends on).
+
+With the pack enabled, **Play → Standard Chess → Time control** lists the new clock next to the
+built-in ones; the Standard pack's files are untouched.
+
+**In the visual editor:** *New → Clock* (type Fischer, 240 s, increment 2 s), then *New →
+Gamemode extension*: pick *Extends* → Standard Chess, *Mode* → Adds options, and under *Adds →
+Clocks* pick the new clock. The editor validates references and dependencies as you go.
+
+**An optional rule** (`standard_hill.json`): `"mode": "option"` with `"adds": { "rulesets":
+["examples:ruleset/king_of_the_hill"], "reviewConcepts": [...] }` — offered as a switch under
+**Extensions**; when on, a king reaching the centre wins.

@@ -35,6 +35,17 @@ export class StateWriter {
 
   constructor(readonly state: GameState) {}
 
+  /**
+   * The state was replaced in place (undo/redo, a host's correction, loading): every counter that
+   * derived data is keyed on moves on, so nothing computed for the old contents is reused. The
+   * state object keeps its identity, so caches keyed on it alone would otherwise survive.
+   */
+  replaced(): void {
+    this.version++;
+    this.pieceEpoch++;
+    this.orientationEpoch++;
+  }
+
   get inSimulation(): boolean {
     return this.simulationDepth > 0;
   }

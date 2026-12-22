@@ -181,6 +181,97 @@ Errors are softened when the position stays decided (still winning or already lo
 map to 0/1, and shallow or approximate searches (built-in depth < 3, UCI depth < 10, partial
 compatibility) cannot produce Blunder, Great or Brilliant. Rules live in `src/engines/quality.ts`.
 
+**Consistency of the marks (2026-12-22).** A move is classified from the *lines shown for the
+position before it*: the deeper search of that position once it has finished, otherwise the
+classification search — same engine, same side's view. The move the lines rank first is Best
+(never an error). When the played move is among the ranked lines, its own score from that search
+is compared with the best line's; otherwise the evaluation of the next position is used, and an
+error found that way (two different searches) is **provisional** ("checking…" in the panel)
+until a deeper search of both positions confirms or corrects it. Whenever better evidence arrives
+(a finished deeper search of either position), the move is classified again, so the mark, the
+explanation and the lines agree. Positions that could not be analysed (failed, unavailable,
+approximate where it matters) never produce a classification.
+
+**Explanations.** Each analysed move gets one or two short sentences — what it does or, for an
+error, what goes wrong and the better move — without move sequences in the text. *Best: …* plays
+the better move on the board; *▶ Show on the board* plays the line that shows the point as a
+variation (step through it with the arrow keys). *More details* lists the findings
+(`src/engines/insight/`); pointing at one highlights its squares and draws its arrows. The better
+move is explained only when it was a miss or a big threat (a mate, material, a fork…). Findings
+name the concept: fork, pin, skewer, x-ray (batteries and x-ray defence), discovered attack or
+check, double check, removing the defender, deflection, decoy, clearance, interference,
+overloaded or trapped pieces, in-between moves, desperado pieces, forcing sequences,
+sacrifices, promotions and underpromotions, hanging pieces, recaptures, material lost at once or a
+few moves later, missed wins and mates, faster mates, mates allowed, mate threats, prophylaxis
+(a move that takes away the opponent's threat), back-rank and smothered mates, stalemate tricks,
+repetition and perpetual check; development, the centre, castling, king cover and escape
+squares, pawn breaks, isolated/doubled/passed/protected/connected pawns, open and half-open
+files, connected rooks, outposts, the bishop pair, piece and king activity, simplification when
+ahead; the rule of the square, the opposition, zugzwang, rooks behind passed pawns; winning
+positions thrown away, lost positions saved and draws missed. Mate threats, prophylaxis and
+zugzwang are found by the rules themselves ("what could this side do if it were its turn?"), so
+they need no engine line; they apply to two-player games with one action per turn. Only what the
+position or the engine's lines show is claimed. Concepts need features of the game (royal pieces,
+pawns, a grid board, two players) and are skipped where they do not apply; a gamemode can switch
+concepts off and add its own explanations:
+
+```json
+"review": {
+  "disable": ["castling", "opposition"],
+  "concepts": ["mypack:review_concept/freeze"]
+}
+```
+
+A `review_concept` definition says when it applies (`when`: `actionTags`, `abilities`,
+`pieceTypes`, `pieceTags`, `captures`, `check` — all given criteria must hold) and its `text`
+(`{piece}`, `{san}`, `{from}`, `{to}`, `{ability}` are filled in), with a `category` and a
+`weight` (importance). A pack's own explanation of an ability replaces the generic "uses the
+ability" sentence. Built-in example: `examples:review_concept/freeze` (Reserve Freeze).
+
+**Browsing is instant.** ← and → step through the moves (holding them repeats), ↑ and ↓ jump to
+the first and last position; the arrows never move a cursor on the board. The engine, the move
+marks' explanations and other background work wait until you stop stepping; the board always
+follows the keys at once.
+
+**Opening book in the review.** With a book for the game, the *Opening* panel names the opening
+and variation (the most specific name of the book lines; branches by their common part), says
+whether the shown move is a book move and where the game left the book, lists the book's
+continuations from the shown position (share of the book's own weights, names, the engine's score
+when the move is among its lines), the book alternatives to the move played, and can draw the
+book moves as arrows (brown; toggle in the panel). Book lines may carry `eco` and `ideas`; ideas
+are shown only where a line has them.
+
+## 2b. Analysis board (playground)
+
+**Main menu → Analysis board.** Choose a gamemode and starting board, a position (the start, a
+FEN / the gamemode's position text, or a saved game or study), extensions, and optionally an
+engine for some players. On the board every side is moved by you (except the engine's players);
+moves at an earlier position start a new line — the move list is the study tree with every line
+(variations in parentheses; click a move to go there, *Main line*, *Delete from here*, a comment
+per move). The
+engine evaluates as you go: evaluation bar and chart, several lines, best-move arrows, move marks
+and explanations, book moves. The tools card: *Edit position* (a dialog: place, move, remove pieces,
+choose who moves; *Analyse this position* starts a new study there), *Start*, *FEN* (copy),
+search depth (fast / normal / deep), number of lines, which players the engine plays, and *Save
+study*, which stores the tree, comments and the current line; studies
+appear in *Saved games* (filter *Studies*) and reopen on the line they were saved with. There are
+no clocks, no resignation or draw offers and nothing counts for statistics; when a line ends the
+game (mate, stalemate…), go back and try other moves. The developer *Test gamemode* (editor) is a
+different tool for checking rules.
+
+**Opening explorer** (playground): the opening panel adds search by name (click a result to play
+its line), and *Practice the book as …*: the book answers for the other side (weighted by the
+book) until you leave the book; the panel then says which moves the book plays there.
+
+**The analysis panel.** In the review and the analysis board the side panel has few cards: moves
+(with the evaluation chart under them), the engine (engine choice, the shown move's explanation,
+the lines), the opening, and on the analysis board its tools (edit position, start, FEN, depth,
+lines, which sides the engine plays, save study). On wide screens the panel takes the free space
+and shows two columns. Drag its left edge to change its width — it grows to the left and its right
+edge stays put; double-click the edge (or ⟲ *Reset panel layout* in the toolbar) for the automatic
+width. Folded cards and the width are remembered separately for the review and the analysis
+board.
+
 **Openings.** Bots vary their openings: they follow weighted **opening books** (definition kind
 `opening_book`, SAN lines, chosen with the game's seeded randomness — same seed, same game) and,
 for the first plies, pick at random among moves within a tolerance of the best at full strength.

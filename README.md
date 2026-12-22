@@ -56,6 +56,18 @@ whole game), and subject to your settings;
 run series of games with statistics. Details: `docs/guides/engines-and-bots.md`. Stockfish and
 Fairy-Stockfish are GPL-3 (see `docs/licenses/THIRD_PARTY.md`).
 
+The review explains every move (what it does, what it allows, what was better and why — forks,
+pins, hanging pieces, mates, pawn structure, endgame ideas …) with highlighted squares, arrows and
+clickable lines; marks always agree with the engine lines shown. **🔬 Analysis board** (main menu):
+set up any position (FEN, saved game, or the position editor), move every side, keep variations in
+a study tree, let an engine play chosen sides, explore openings (search, book moves, practice) and
+save studies. On wide screens the analysis panel uses the free space (two columns); its width can
+be dragged. Arrow keys step through a review instantly (↑/↓: first/last position).
+
+Packs can **extend existing gamemodes** without changing them — e.g. add a clock to Standard
+Chess: built-in examples in `content/builtin/examples/gamemode_extensions/`, tutorial in
+`docs/guides/rules-and-gamemodes.md` §9.
+
 Built-in content is protected: the app restores `content/builtin` from
 `resources/protected/builtin-content.json` if files are missing or changed (backups in
 `content/.recovered/`). Put your own content in `content/custom`.

@@ -4,7 +4,7 @@
   "name": "Examples",
   "version": "1.0.0",
   "engineVersion": ">=0.1.0 <1.0.0",
-  "description": "Built-in examples that exercise the generic primitives: custom pieces, boards with holes, wrapping, four players.",
+  "description": "Built-in examples that exercise the generic primitives: custom pieces, boards with holes, wrapping, four players, gamemode extensions (extra clocks and an optional rule for Standard Chess) and review concepts.",
   "author": "Modular Chess Platform",
   "license": "MIT",
   "dependencies": {

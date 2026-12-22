@@ -81,6 +81,10 @@ export interface BoardProps {
   externalSelection?: boolean;
   /** Cell under a piece being dragged in from outside the board (reserve drag-and-drop). */
   externalHover?: string | null;
+  /** Opening book continuations drawn as arrows (opening panel). */
+  bookArrows?: { from: string; to: string; label: string }[];
+  /** Review explanation highlight: cells and arrows of the finding the user points at. */
+  insight?: { cells: string[]; arrows: { from: string; to: string; tone?: string }[] } | null;
   /** Engine suggestions drawn as arrows (best first: thicker and more opaque). */
   suggestions?: { from: string; to: string; label: string; kind?: "best" | "candidate" }[];
   /** Move-quality icon on the moved piece (analysis), drawn at the cell's upper-right corner. */
@@ -466,15 +470,9 @@ export function Board(p: BoardProps) {
     const vRows = geo.visual % 180 === 0 ? geo.rows : geo.cols;
     const cur = cursor ?? selected ?? geo.bySeen.get(`0,${vRows - 1}`) ?? geo.ids[0]!;
     const [c, r] = geo.seen(cur);
-    const go = (dc: number, dr: number) => {
-      const id = geo.bySeen.get(`${c + dc},${r + dr}`);
-      if (id) setCursor(id);
-      e.preventDefault();
-    };
-    if (e.key === "ArrowLeft") return go(-1, 0);
-    if (e.key === "ArrowRight") return go(1, 0);
-    if (e.key === "ArrowUp") return go(0, -1);
-    if (e.key === "ArrowDown") return go(0, 1);
+    void c;
+    void r;
+    // Arrow keys are not used on the board: they always step through the moves (game screen).
     if (e.key === "Enter" || e.key === " ") {
       click(cur);
       setCursor(cur);
@@ -692,6 +690,35 @@ export function Board(p: BoardProps) {
           const [x, y] = center(id);
           return p.extraTargets!.capture?.has(id) ? <circle key={`x${id}`} data-target={id} cx={x} cy={y} r={S * 0.44} fill="none" stroke={t.capture} strokeWidth={S * 0.09} /> : <rect key={`x${id}`} data-target={id} x={x - S * 0.15} y={y - S * 0.15} width={S * 0.3} height={S * 0.3} rx={4} fill={t.legalDot} />;
         })}
+      {(p.bookArrows ?? []).filter((a) => state.board.cells[a.from] && state.board.cells[a.to] && a.from !== a.to).map((a, i) => {
+        const [x1, y1] = center(a.from);
+        const [x2, y2] = center(a.to);
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const ex = x2 - ((x2 - x1) / len) * S * 0.3;
+        const ey = y2 - ((y2 - y1) / len) * S * 0.3;
+        return (
+          <line key={`b${i}`} data-book-arrow={`${a.from}-${a.to}`} x1={x1} y1={y1} x2={ex} y2={ey} stroke="#a88865" strokeWidth={S * (i === 0 ? 0.14 : 0.1)} strokeLinecap="round" markerEnd="url(#arrowhead-suggest)" opacity={i === 0 ? 0.8 : 0.5} pointerEvents="none">
+            <title>{a.label}</title>
+          </line>
+        );
+      })}
+      {p.insight && (
+        <g data-testid="insight-overlay" pointerEvents="none">
+          {p.insight.cells.filter((c) => state.board.cells[c]).map((c) => {
+            const [x, y] = center(c);
+            return <rect key={`ic${c}`} data-insight-cell={c} x={x - S * 0.46} y={y - S * 0.46} width={S * 0.92} height={S * 0.92} rx={S * 0.1} fill="rgba(255, 196, 0, 0.18)" stroke="#f0b400" strokeWidth={S * 0.05} />;
+          })}
+          {p.insight.arrows.filter((a) => state.board.cells[a.from] && state.board.cells[a.to] && a.from !== a.to).map((a, i) => {
+            const [x1, y1] = center(a.from);
+            const [x2, y2] = center(a.to);
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            const ex = x2 - ((x2 - x1) / len) * S * 0.3;
+            const ey = y2 - ((y2 - y1) / len) * S * 0.3;
+            const color = a.tone === "bad" ? "#d63b3b" : a.tone === "info" ? "#2f7fd1" : "#4f9a2f";
+            return <line key={`ia${i}`} data-insight-arrow={`${a.from}-${a.to}`} x1={x1} y1={y1} x2={ex} y2={ey} stroke={color} strokeWidth={S * 0.14} strokeLinecap="round" markerEnd="url(#arrowhead-suggest)" opacity={0.8} />;
+          })}
+        </g>
+      )}
       {(p.suggestions ?? []).map((a, i) => {
         if (!state.board.cells[a.from] || !state.board.cells[a.to] || a.from === a.to) return null;
         const [x1, y1] = center(a.from);

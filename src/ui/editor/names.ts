@@ -25,6 +25,8 @@ export const KINDS: Record<string, { one: string; many: string; icon: string }> 
   cell_appearance: { one: "Cell appearance", many: "Cell appearances", icon: "🟫" },
   tag_group: { one: "Tag group", many: "Tag groups", icon: "🏷" },
   opening_book: { one: "Opening book", many: "Opening books", icon: "📖" },
+  gamemode_extension: { one: "Gamemode extension", many: "Gamemode extensions", icon: "🧩" },
+  review_concept: { one: "Review concept", many: "Review concepts", icon: "💡" },
 };
 export const KIND_ORDER = Object.keys(KINDS);
 

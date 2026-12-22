@@ -10,8 +10,8 @@ import { ObjectFields, type FormContext } from "../../../src/ui/editor/form.js";
 import { DEFINITION_SCHEMAS } from "../../../src/content/schema/definitions.js";
 import { runtimeWith } from "../../helpers.js";
 
-async function render(id: string) {
-  const { runtime, registry } = await runtimeWith({});
+async function render(id: string, loaded?: Awaited<ReturnType<typeof runtimeWith>>) {
+  const { runtime, registry } = loaded ?? (await runtimeWith({}));
   const e = registry.entry(id)!;
   const ext = runtime.registries.extensions;
   const ctx: FormContext = {
@@ -51,11 +51,12 @@ describe("visual editor coverage", () => {
     expect(rawBoxes(html)).toBe(0);
   });
   it("no built-in definition needs a raw JSON box", async () => {
-    const { registry } = await runtimeWith({});
+    const loaded = await runtimeWith({});
+    const { registry } = loaded;
     const offenders: string[] = [];
     for (const e of registry.list()) {
       if (!["standard", "examples", "challenges"].includes(e.packId)) continue;
-      const html = await render(e.id);
+      const html = await render(e.id, loaded);
       if (rawBoxes(html)) offenders.push(e.id);
     }
     expect(offenders).toEqual([]);

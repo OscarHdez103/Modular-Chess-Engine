@@ -33,7 +33,9 @@ body.resizing iframe { pointer-events: none; }
 .ed-tool:disabled { opacity: .38; cursor: default; }
 .ed-tool .lbl { font-weight: 600; }
 .ed-test { margin-left: 8px; padding: 0.5em 1em; }
-@media (max-width: 1250px) { .ed-tool .lbl { display: none; } }
+@media (max-width: 1500px) { .ed-tool .lbl { display: none; } }
+.ed-toolbar { min-width: 0; }
+.ed-tools { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 
 /* tree */
 .ed-tree { grid-area: tree; background: var(--panel); border-right: 1px solid rgba(0,0,0,.3); display: flex; flex-direction: column; min-height: 0; }

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:review_concept/freeze",
+  "name": "Freeze",
+  "description": "Built-in example of a review concept: explains uses of the Freeze ability in Reserve Freeze.",
+  "category": "rules",
+  "when": {
+    "abilities": [
+      "examples:ability/freeze"
+    ]
+  },
+  "text": "It freezes an enemy piece with {ability}: that piece cannot move for a while, so plan around it.",
+  "weight": 45
+}

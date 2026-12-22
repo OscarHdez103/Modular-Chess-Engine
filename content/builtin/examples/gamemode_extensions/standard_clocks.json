@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:gamemode_extension/standard_clocks",
+  "name": "More time controls for Standard Chess",
+  "description": "Built-in example of an addition: two more time controls for Standard Chess, from the Examples pack (the Standard pack is unchanged).",
+  "extends": [
+    "standard:gamemode/classic"
+  ],
+  "mode": "addition",
+  "adds": {
+    "clocks": [
+      "examples:clock/blitz_4_2",
+      "examples:clock/classical_120_30"
+    ]
+  }
+}

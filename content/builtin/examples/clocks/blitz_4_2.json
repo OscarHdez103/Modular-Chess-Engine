@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "examples:clock/blitz_4_2",
+  "name": "4 | 2 Blitz",
+  "description": "Four minutes per player, two seconds added after every move.",
+  "type": "fischer",
+  "initialSeconds": 240,
+  "incrementSeconds": 2,
+  "startOn": "firstAction"
+}

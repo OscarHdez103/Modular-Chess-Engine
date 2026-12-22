@@ -93,7 +93,8 @@ export function qualityInfo(name: string): (typeof QUALITY)[QualityName] | null 
  * development…), what it allows and what it missed — never raw evaluation numbers or winning
  * chances (the evaluation bar shows those).
  */
-export function explainQuality(a: { quality: string; best?: string | null; bestSan?: string | null; book?: string | null; notes?: string[]; does?: string[]; bestDoes?: string[] }, playedSan: string): string {
+export function explainQuality(a: { quality: string; best?: string | null; bestSan?: string | null; book?: string | null; notes?: string[]; does?: string[]; bestDoes?: string[]; summary?: string }, playedSan: string): string {
+  if (a.summary && a.quality !== "book") return a.summary;
   const label = qualityInfo(a.quality)?.label ?? a.quality;
   const does = (a.does ?? []).join(" ");
   const parts: string[] = [];
