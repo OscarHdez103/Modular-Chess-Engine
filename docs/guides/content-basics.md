@@ -549,7 +549,10 @@ Everything below lives in `content/builtin/examples/` (pack id `examples`):
 
 The **challenges** pack (`content/builtin/challenges/`) has 27 more variants built the same way —
 portals, shrinking and expanding boards, four-player chess, fog of war, dice chess, horde and more;
-[the tutorials](tutorials.md#9-the-challenges-pack) list which primitives each one uses.
+[the tutorials](tutorials.md#9-the-challenges-pack) list which primitives each one uses. It depends
+only on Standard Chess (not on this Examples pack, which most players keep switched off): the few
+definitions it shares with the examples — cannon, horse, the four-player board and seats, the
+cylinder board, King Capture — are its own copies (`challenges:…`).
 | Tags and tag groups (functional) | `pieces/ghost_rook.json` (tag `rook` → castles); `tag_groups/custom_minors.json` (horses/cannons count as minor pieces) |
 | Fairy-Stockfish declarations | `pieces/cannon.json` (`"engine": { "betza": "mRcpR", "exact": true }`) |
 | Partial engine compatibility | `gamemodes/ghost_rooks.json` (`engineCompatibility.pieceApproximations`) |

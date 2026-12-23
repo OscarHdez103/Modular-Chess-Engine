@@ -18,7 +18,10 @@ export async function fakeModelServer(o: { delayMs?: number } = {}): Promise<{ s
       const planning = j.messages[0]!.content.startsWith("You plan");
       const wyvern = /WYVERN/.test(j.messages.at(-1)!.content) && !planning;
       const question = /QUESTION/.test(j.messages.at(-1)!.content) && !planning && !wyvern;
-      const answer = question ? { answer: "It jumps like a knight." } : wyvern
+      const broken = /BROKEN/.test(j.messages.at(-1)!.content) && !planning;
+      const answer = broken
+        ? { summary: "A piece with an unknown movement", files: { "pieces/blob.json": { name: "Blob", symbol: "B", materialValue: 3, movementRules: [{ id: "x", type: "teleportish", destination: { empty: true } }] } } }
+        : question ? { answer: "It jumps like a knight." } : wyvern
         ? { summary: "Adds a Wyvern and renames the gamemode", files: { "pieces/wyvern.json": { name: "Wyvern", symbol: "W", materialValue: 5, movementRules: [{ id: "jump", type: "leap", vectors: [[2, 2]], symmetry: "rotate4", destination: { empty: true, enemy: true }, capture: "destination" }] }, "gamemodes/dragon_chess.json": { name: "Wyvern chess", extends: "standard:gamemode/classic" } } }
         : planning
         ? { kinds: ["piece", "gamemode"], primitives: ["leap"], reuse: ["standard:gamemode/classic"] }

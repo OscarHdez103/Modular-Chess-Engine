@@ -407,6 +407,12 @@ async function parseDefinition(pack: PackInfo, file: string, migrations: Migrati
     return null;
   }
   for (const a of up.applied) entryDiags.push({ severity: "info", code: "content.migrated", message: `Migrated: ${a}` });
+  // A gamemode extension's "extends" lists the gamemodes it extends (not inheritance): one id
+  // written as a string is read as a list of one.
+  if (pid.kind === "gamemode_extension" && typeof up.def.extends === "string") {
+    up.def.extends = [up.def.extends];
+    entryDiags.push({ severity: "warning", code: "content.extends-list", message: `"extends" of a gamemode extension is a list of gamemodes: read as ["${String(up.def.extends[0])}"].`, pointer: "/extends" });
+  }
   return {
     id,
     kind: pid.kind,

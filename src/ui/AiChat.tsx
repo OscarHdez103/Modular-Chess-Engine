@@ -185,15 +185,21 @@ function TurnView({ t, packId, onOpenFile, onPlay, act }: { t: AiTurn; packId: s
                 <button className="btn-primary btn-sm" disabled={!p.valid || !sel.size} title={p.valid ? (sel.size < files.length ? "Apply the selected files (checked again first)" : "Apply") : "Only a valid proposal can be applied: refine it"} onClick={() => act(() => aiStore.apply(packId, t.id, sel.size < files.length ? [...sel] : undefined))} data-testid="ai-apply">
                   ✓ {sel.size < files.length ? `Apply ${sel.size}` : "Apply"}
                 </button>
+                {!p.valid && (
+                  <button className="btn-secondary btn-sm" title="Write the files as they are (errors included) and fix them yourself in the editor; Undo takes them back" onClick={() => act(() => aiStore.apply(packId, t.id, sel.size < files.length ? [...sel] : undefined, { anyway: true }))} data-testid="ai-apply-anyway">
+                    ✎ Apply anyway, fix in the editor
+                  </button>
+                )}
                 <button className="btn-ghost btn-sm" onClick={() => act(() => aiStore.reject(packId, t.id))} data-testid="ai-reject">✕ Reject</button>
               </>
             )}
             {t.state === "applied" && <span className="ai-badge ok">applied</span>}
             {t.state === "partial" && <span className="ai-badge ok">partly applied</span>}
             {t.state === "rejected" && <span className="ai-badge">rejected</span>}
-            {(t.state === "applied" || t.state === "partial") && onOpenFile && Object.keys(p.files).filter((f) => f !== "manifest.json").slice(0, 1).map((f) => <button key={f} className="btn-ghost btn-sm" onClick={() => onOpenFile(f)} data-testid="ai-open-editor">✎ Open</button>)}
+            {t.withErrors && <span className="ai-badge bad" title="Applied with errors: open the files in the editor to fix them">with errors</span>}
+            {(t.state === "applied" || t.state === "partial") && onOpenFile && [(t.withErrors ? errors.find((e) => e.file && e.file in p.merged)?.file : undefined) ?? Object.keys(p.files).filter((f) => f !== "manifest.json")[0]].filter((f): f is string => !!f).map((f) => <button key={f} className="btn-ghost btn-sm" onClick={() => onOpenFile(f)} data-testid="ai-open-editor">✎ {t.withErrors ? "Fix in the editor" : "Open"}</button>)}
             {(t.state === "applied" || t.state === "partial") && onPlay && gamemodes.slice(0, 2).map((g) => <button key={g} className="btn-ghost btn-sm" onClick={() => onPlay(g)} data-testid="ai-play">▶ {g.split("/").pop()}</button>)}
-            {!p.valid && <button className="icon-btn" title="Download as a JSON bundle" onClick={() => downloadText("ai-proposal.json", JSON.stringify({ files: Object.fromEntries(Object.entries(p.merged).map(([f, x]) => [f, JSON.parse(x)])) }, null, 2))}>⤓</button>}
+            {!p.valid && <button className="icon-btn" title="Download as a JSON bundle (the editor's Import JSON bundle reads it)" data-testid="ai-download" onClick={() => downloadText(`${packId}.pack.json`, JSON.stringify({ files: Object.fromEntries(Object.entries(p.merged).map(([f, x]) => [f, JSON.parse(x)])) }, null, 2))}>⤓</button>}
           </div>
         </div>
       )}

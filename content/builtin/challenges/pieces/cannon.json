@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:piece/cannon",
+  "name": "Cannon",
+  "description": "Moves like a rook; captures only by jumping over exactly one piece (xiangqi cannon). Demonstrates screens.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge",
+    "hopper",
+    "challenges:minor"
+  ],
+  "symbol": "C",
+  "materialValue": 4.5,
+  "movementRules": [
+    {
+      "id": "move",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          0
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited",
+      "destination": {
+        "empty": true,
+        "enemy": false
+      },
+      "capture": "none",
+      "threatens": false
+    },
+    {
+      "id": "fire",
+      "type": "ray",
+      "vectors": [
+        [
+          1,
+          0
+        ]
+      ],
+      "symmetry": "rotate4",
+      "maxSteps": "unlimited",
+      "path": {
+        "screens": {
+          "count": 1
+        }
+      },
+      "destination": {
+        "empty": false,
+        "enemy": true
+      }
+    }
+  ],
+  "appearance": {
+    "asset": "challenges:asset/cannon",
+    "animations": {
+      "disappear": {
+        "style": "shrink"
+      }
+    }
+  },
+  "engine": {
+    "betza": "mRcpR",
+    "exact": true
+  }
+}

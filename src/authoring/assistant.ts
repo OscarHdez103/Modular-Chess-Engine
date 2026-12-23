@@ -14,6 +14,7 @@
 import { KIND_FOLDERS, parseId, type DefinitionKind } from "../core/ids.js";
 import type { ArchivedPack } from "../persistence/archive.js";
 import type { Knowledge } from "./knowledge.js";
+import { cleanPath, fixIdSpelling, fixReferences, repairDefinition } from "./repairs.js";
 import { catalogue, retrieve, type Plan } from "./retrieval.js";
 import { validatePacks, type ValidationEnv, type ValidationProblem, type ValidationReport } from "./validate.js";
 
@@ -115,8 +116,9 @@ export function normalisePack(packId: string, name: string, files: Record<string
   const out: Record<string, unknown> = {};
   const renames = new Map<string, string>();
   for (const [rawPath, content] of Object.entries(files)) {
-    let p = rawPath.replace(/\\/g, "/").replace(/^\/+/, "").replace(new RegExp(`^${packId}/`), "");
+    let p = cleanPath(rawPath, packId);
     if (!p.endsWith(".json")) p += ".json";
+    if (p !== rawPath && p !== `${rawPath}.json`) fixes.push(`file "${rawPath}" → "${p}"`);
     let v: unknown = content;
     if (typeof v === "string") {
       try {
@@ -131,6 +133,13 @@ export function normalisePack(packId: string, name: string, files: Record<string
       continue;
     }
     const d = v as Record<string, unknown>;
+    if (typeof d.id === "string") {
+      const spelled = fixIdSpelling(d.id);
+      if (spelled) {
+        renames.set(d.id, spelled);
+        d.id = spelled;
+      }
+    }
     const folder = p.split("/")[0]!;
     let kind: DefinitionKind | undefined;
     const parsed = typeof d.id === "string" ? parseId(d.id) : null;
@@ -155,6 +164,7 @@ export function normalisePack(packId: string, name: string, files: Record<string
         p = want;
       }
       if (d.kind === kind) delete d.kind;
+      repairDefinition(kind, d, p, fixes);
     }
     if (typeof d.name !== "string" || !d.name) {
       d.name = String(p.split("/").pop()!.replace(/\.json$/, "").replace(/_/g, " ")).replace(/^./, (c) => c.toUpperCase());
@@ -164,12 +174,18 @@ export function normalisePack(packId: string, name: string, files: Record<string
   }
   // References to the pack's own definitions written with another namespace / old id.
   const replaceRefs = (x: unknown): unknown => {
-    if (typeof x === "string") return renames.get(x) ?? x;
+    if (typeof x === "string") {
+      let y = x;
+      for (let i = 0; i < 3 && renames.has(y); i++) y = renames.get(y)!;
+      return y;
+    }
     if (Array.isArray(x)) return x.map(replaceRefs);
     if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, replaceRefs(v)]));
     return x;
   };
   if (renames.size) for (const p of Object.keys(out)) out[p] = replaceRefs(out[p]);
+  // Identifiers written with the folder name instead of the kind ("standard:gamemodes/classic").
+  for (const p of Object.keys(out)) if (p !== "manifest.json" && out[p] && typeof out[p] === "object") out[p] = fixReferences(out[p], fixes, p);
   // Dependencies: every namespace referenced, at the version it is installed in.
   const namespaces = new Set<string>();
   const scan = (x: unknown) => {
@@ -235,6 +251,7 @@ export class AuthoringAssistant {
       `The pack id is "${t.packId}". Every definition needs "schemaVersion": 1, "id": "${t.packId}:<kind>/<name>" and "name". Folders by kind: ${folders}.`,
       "Use ONLY the kinds, fields, primitive types, condition types, operators, bindings and events listed below. Never invent other names: the pack is checked by a validator and anything unknown is rejected.",
       'Reuse what exists: "extends" a definition of the same kind and change only what differs (e.g. a gamemode extending "standard:gamemode/classic" with other rulesets or starting boards; a piece extending "standard:piece/knight"), or reference ids directly.',
+      "To add choices (clocks, starting boards, bots, opening books) or a switchable rule to an EXISTING gamemode without changing it, write a gamemode_extension, not a new gamemode.",
       "Give the complete content of every file you add or change; files you leave out stay as they are. A playable game needs a gamemode.",
       "",
       reference,
@@ -274,7 +291,7 @@ export class AuthoringAssistant {
         plan = null; // planning is a help, not a requirement
       }
     }
-    const ref = retrieve(o.knowledge, text, plan, ctxChars - packChars);
+    const ref = retrieve(o.knowledge, text, plan, ctxChars - packChars, o.target.packId);
     const known = new Map(o.knowledge.packs.map((p) => [p.id, p.version]));
     const history = this.turns.slice(-3).map((t) => `Earlier request: ${t.request}\n(answered: ${t.summary})`).join("\n");
     const messages: ChatMessage[] = [

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:piece/horse",
+  "name": "Horse",
+  "description": "Knight-like move along a path that can be blocked (xiangqi horse): one orthogonal step, then one diagonal step outward. Appearance: one fixed-colour image per player (assetsByColor).",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge",
+    "challenges:minor"
+  ],
+  "symbol": "H",
+  "materialValue": 3,
+  "movementRules": [
+    {
+      "id": "gallop",
+      "type": "path",
+      "steps": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "symmetry": "rotate8"
+    }
+  ],
+  "appearance": {
+    "assetsByColor": {
+      "white": "challenges:asset/horse_white",
+      "black": "challenges:asset/horse_black"
+    }
+  }
+}

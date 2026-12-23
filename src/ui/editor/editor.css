@@ -659,3 +659,25 @@ body.resizing iframe { pointer-events: none; }
 .ed-hide-btn.inline { position: static; margin-left: 4px; }
 .ed-view-toggles { display: inline-flex; gap: 2px; }
 .ed-tool.on { background: rgba(129,182,76,.16); }
+
+/* Manifest editor */
+.ed-manifest { display: flex; flex-direction: column; gap: 12px; }
+.mf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 16px; }
+.mf-grid > label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mf-grid > .wide { grid-column: 1 / -1; }
+.mf-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ed-manifest input.bad { border-color: var(--danger, #e06c6c); }
+.mf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mf-chips .chip { cursor: pointer; border: 1px solid transparent; }
+.mf-chips .chip.on { border-color: var(--accent); }
+.mf-deps { display: flex; flex-direction: column; gap: 10px; }
+.mf-table { width: 100%; border-collapse: collapse; }
+.mf-table th { text-align: left; font-weight: 600; font-size: .85em; opacity: .75; padding: 4px 6px; }
+.mf-table td { padding: 4px 6px; vertical-align: middle; border-top: 1px solid rgba(255,255,255,.06); }
+.mf-table td.ok { color: var(--ok, #7ccf8a); }
+.mf-changelog { display: flex; flex-direction: column; gap: 10px; }
+.mf-log { display: flex; flex-direction: column; gap: 4px; }
+.mf-inline > select, .mf-inline > input:not([type="checkbox"]) { flex: 0 1 auto; width: auto; max-width: 100%; }
+.mf-table td:first-child { min-width: 180px; }
+/* The hide button sits in the panel's top-right corner: headings leave room for it. */
+.ed-inspector > section:first-child > h4:first-child { margin-right: 26px; }

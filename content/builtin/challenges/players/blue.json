@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:player/blue",
+  "name": "Blue",
+  "description": "Four-player seat facing east.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ],
+  "playerId": "blue",
+  "color": "#3b6fd6",
+  "orientation": "east",
+  "regions": {
+    "promotion": "blue_promotion",
+    "pawnStart": "file_b"
+  },
+  "pieceColors": {
+    "fill": "#3b6fd6",
+    "outline": "#0d2350",
+    "detail": "#e8f0ff",
+    "style": "light"
+  }
+}

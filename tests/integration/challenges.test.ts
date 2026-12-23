@@ -8,6 +8,8 @@ import { parseSavedGame, restoreGame, serializeGame } from "../../src/persistenc
 import { hiddenPieces } from "../../src/networking/view.js";
 import type { GameSession } from "../../src/session/session.js";
 import { fen, game, play, runtime } from "./chess-helpers.js";
+import { runtimeWith } from "../helpers.js";
+import { readFileSync } from "node:fs";
 
 const C = (n: string) => `challenges:gamemode/${n}`;
 const lcg = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -262,7 +264,7 @@ describe("challenge mechanics", () => {
   it("survivors: Black wins by surviving 60 moves", async () => {
     const rt = await runtime();
     const s = rt.createSession(C("asymmetric"), { seed: "s", clock: null });
-    expect(onBoard(s, "black").some((p) => p.type === "examples:piece/cannon")).toBe(true);
+    expect(onBoard(s, "black").some((p) => p.type === "challenges:piece/cannon")).toBe(true);
     const def = rt.content.registry!.get("challenges:ruleset/asymmetric") as { rules: { key: string }[] };
     expect(def.rules.map((r) => r.key)).toContain("survival");
   });
@@ -278,5 +280,20 @@ describe("challenge mechanics", () => {
     const end = await fen("4k3/8/8/8/8/8/1q6/P7 b - - 0 1", { gamemode: C("horde") });
     play(end, "Qxa1");
     expect(end.state.result?.winners).toEqual(["black"]);
+  });
+});
+
+describe("independence from the Examples pack", () => {
+  it("every challenge gamemode is valid and starts with the Examples pack disabled", async () => {
+    const { runtime, registry } = await runtimeWith({}, { disabledPacks: ["examples"] });
+    const manifest = JSON.parse(readFileSync(new URL("../../content/builtin/challenges/manifest.json", import.meta.url), "utf8"));
+    expect(Object.keys(manifest.dependencies)).not.toContain("examples");
+    const challenge = registry.list(undefined, { includeInvalid: true }).filter((e) => e.packId === "challenges");
+    expect(challenge.length).toBeGreaterThan(20);
+    for (const e of challenge) expect(e.status, `${e.id}: ${JSON.stringify(e.diagnostics)}`).toBe("valid");
+    for (const e of challenge.filter((x) => x.kind === "gamemode")) {
+      const s = runtime.createSession(e.id, { seed: "indep", clock: null });
+      expect(s.legalActions().length, e.id).toBeGreaterThan(0);
+    }
   });
 });

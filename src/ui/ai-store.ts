@@ -27,6 +27,8 @@ export interface AiTurn {
   state: TurnState;
   /** Files left out when applying part of a proposal. */
   skipped?: string[];
+  /** Applied although the validator found errors (to be fixed in the editor). */
+  withErrors?: boolean;
   /** A problem when applying (e.g. a partial selection does not validate). */
   applyError?: string;
   /** Something to know about how it ran (e.g. the GPU could not start: running on the CPU). */
@@ -258,7 +260,7 @@ export class AiStore {
    * with it. Refused when the pack changed elsewhere since the AI read it, or when a partial
    * selection would leave the pack invalid. Open editor documents follow; an undo step is kept.
    */
-  async apply(packId: string, turnId: number, only?: string[]): Promise<void> {
+  async apply(packId: string, turnId: number, only?: string[], o: { anyway?: boolean } = {}): Promise<void> {
     const it = this.convs.get(packId);
     const d = this.deps!;
     const turn = it?.conv.turns.find((t) => t.id === turnId);
@@ -276,6 +278,10 @@ export class AiStore {
     let target = p.merged;
     const changed = [...Object.keys(p.files), ...p.deleted];
     const chosen = only ? changed.filter((f) => only.includes(f)) : changed;
+    if (!p.valid && !o.anyway) {
+      turn.applyError = "This proposal has errors: refine it, or apply it anyway and fix it in the editor.";
+      return this.emit();
+    }
     if (only) {
       target = { ...current };
       for (const f of chosen) {
@@ -283,7 +289,7 @@ export class AiStore {
         else delete target[f];
       }
       const r = await validatePacks([{ id: packId, files: target }], await this.env(packId));
-      if (!r.valid) {
+      if (!r.valid && !o.anyway) {
         turn.applyError = `Applying only these files leaves the pack invalid: ${r.problems.filter((x) => x.severity === "error").slice(0, 3).map((x) => x.message).join(" · ")}`;
         return this.emit();
       }
@@ -308,6 +314,7 @@ export class AiStore {
     it.conv.undo.push(undo);
     it.conv.isNew = false;
     for (const t of it.conv.turns) if (t === turn || (t.id < turn.id && t.state === "pending" && t.proposal)) t.state = only && chosen.length < changed.length ? "partial" : "applied";
+    if (!p.valid) turn.withErrors = true;
     if (only) turn.skipped = changed.filter((f) => !only.includes(f));
     this.emit();
   }

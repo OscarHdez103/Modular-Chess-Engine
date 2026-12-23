@@ -479,6 +479,14 @@ Verification (2026-12-16): `tsc` clean; content validation 0 errors / 0 warnings
 - **Examples**: the project owner moved the separate `examples/packs/clock_extras` into their custom folder; the built-in Examples pack now carries locked copies (ids `examples:…`), `examples/` was removed from the project. If the custom copy stays enabled, Standard Chess lists those clocks twice (once per pack).
 - **Menu**: continue banner, four tiles, one row of links.
 
+## Pack independence, AI repairs, manifest editor (2026-12-22, third request)
+- **Challenges ↔ Examples**: the Challenges manifest no longer lists Examples; cannon, horse (with their art), the four-player cross board and seats, the cylinder board, King Capture (ruleset + trigger) and the custom-minors tag group are Challenges' own copies (`challenges:…`). With both packs on, the editor lists two cannons/horses (one per pack). Test: `tests/integration/challenges.test.ts` (every challenge valid and playable with Examples disabled).
+- **AI**: `authoring/repairs.ts` (paths, kind spellings in ids and references, extension shape, clock fields), wired into `normalisePack`; recipes in `retrieval.ts` (`RECIPES`); system prompt names gamemode extensions. The project owner's failing local-model answer is a test fixture (`tests/integration/ai-assistant.test.ts`): it now validates without another round. Loader: an extension's string `extends` is a list (warning `content.extends-list`).
+- **Apply anyway**: `aiStore.apply(…, { anyway: true })`, turn flag `withErrors`, *Fix in the editor* opens the first file with an error. **Import**: `EditorWorkspace.importBundle` (both bundle shapes, paths cleaned, errors counted per file). e2e: `e2e/ai-manifest.spec.ts`.
+- **Manifest editor**: `ui/editor/ManifestEditor.tsx` (also checked by `e2e/layout.spec.ts`, which found and fixed the properties panel's hide button covering the "Definition" heading).
+- **AI Back**: `App.tsx` remembers where the AI screen was opened from (`aiReturn`).
+- Local models remain limited: the repairs and recipes remove structural mistakes; wrong game logic still needs refinement or the editor.
+
 ### Known limitations (after Phase 7B)
 - Real models were not run in the development environment (no access to model weights): the pipeline is verified with scripted answers and a tiny random-weight model; the speed and quality figures in the model list are typical values, not measurements of this app. The npm installation of the runtime and Hugging Face downloads were not exercised here.
 - The kit was not tried with a third-party AI assistant; its files are self-sufficient (the validator runs alone and matches the app).

@@ -90,6 +90,11 @@ for (const size of SIZES) {
       await page.getByTestId("menu-editor").click();
       await page.waitForTimeout(1500);
       await expectCleanLayout(page, "editor");
+      await page.locator("[data-pack='standard']").click({ button: "right" });
+      await page.getByTestId("menu-pack-settings").click();
+      await page.getByTestId("manifest-editor").waitFor();
+      await page.waitForTimeout(300);
+      await expectCleanLayout(page, "editor: pack manifest");
     });
   });
 }

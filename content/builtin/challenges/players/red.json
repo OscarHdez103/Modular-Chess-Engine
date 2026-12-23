@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:player/red",
+  "name": "Red",
+  "description": "Four-player seat facing north.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ],
+  "playerId": "red",
+  "color": "#d64545",
+  "orientation": "north",
+  "regions": {
+    "promotion": "red_promotion",
+    "pawnStart": "rank_2"
+  },
+  "pieceColors": {
+    "fill": "#d64545",
+    "outline": "#602b2b",
+    "detail": "#602b2b",
+    "style": "light"
+  }
+}

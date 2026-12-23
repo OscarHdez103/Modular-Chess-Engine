@@ -373,6 +373,11 @@ screen** painted before any script (real stages and counts, recovery screen, saf
 **interactive evaluation chart** in the game review (from the existing analysis, key moments only,
 click/hover/keys, synchronised, variation-safe, multiplayer curves, collapsible).
 
+**2026-12-22 (third request):** Challenges pack no longer depends on Examples; AI repairs of
+common mistakes (paths, kind spellings, extension shape, clock fields) and task recipes; proposals
+with errors can be applied and fixed in the editor; AI downloads import; visual manifest editor;
+AI settings return to the editor. ✅
+
 **2026-12-22 (second request):** analysis panel uses the free width on computers (two columns),
 resizing grows only to the left, fewer cards (engine choice back in the engine card, one chart
 header), automatic overlap checks for every screen at three computer sizes, instant review
@@ -414,6 +419,7 @@ extensions** (gamemode_extension: additions, options, overrides; example pack cl
 | 2026-12-17 | Phase 7B fixes and improvements (see the Phase 7B section). | User request; nothing removed. |
 | 2026-12-17 | Phase 7B fixes, second round (see the Phase 7B section). | User request; nothing removed. |
 | 2026-12-18 | CUDA libraries, startup screen, review evaluation chart (see the Phase 7B section). | User request; nothing removed. |
+| 2026-12-22 (3) | Pack independence, AI repairs, apply anyway, manifest editor, AI Back. | User request; nothing removed. |
 | 2026-12-22 (2) | Analysis layout, overlap checks, instant browsing, shorter explanations, new concepts, built-in examples, main menu (see the Phase 7B section). | User request; the multi-section panel stack replaced by fewer cards at the user's request. |
 | 2026-12-22 | Undo fix, review accuracy and explanations, analysis board, adjustable panels, opening explorer, gamemode extensions (see the Phase 7B section). | User request; nothing removed. |
 | 2026-12-09 | Phase 6 split into 6A (persistence, history, sharing) and 6B (private player-hosted multiplayer); "authoritative server" replaced by the host's game session; no dedicated servers, accounts or mandatory services. | User decision (spec §28 subsection, change log 2026-12-09). |

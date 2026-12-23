@@ -11,7 +11,7 @@
     "standard:ruleset/royal_safety",
     "standard:ruleset/victory",
     "standard:ruleset/draws",
-    "examples:ruleset/king_capture",
+    "challenges:ruleset/king_capture",
     "challenges:ruleset/fog_of_war"
   ],
   "category": "Challenges",

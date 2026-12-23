@@ -21,7 +21,8 @@ size, and validating or a deep search brings the bottom panel back. Visibility i
 
 **Exporting a pack:** right-click the pack → Export: *Shareable pack (.mcpack)* for other players
 (with the custom packs it needs; Content Packs → Import installs it), *Pack folder (.zip)* for a
-copy to edit with other tools, Git or an AI, *JSON bundle (.pack.json)* for the editor's ⤒ import,
+copy to edit with other tools, Git or an AI, *JSON bundle (.pack.json)* for the editor's ⤒ import (which also reads `{ "files": { … } }` bundles
+such as an AI proposal's download, and keeps definitions with errors so you can fix them),
 the AI validator or pasting into a chat. Built-in packs can be copied (zip, JSON) but are not
 shared as .mcpack.
 
@@ -195,8 +196,13 @@ it is fixed.
   invalid until fixed, and what depends on it stops working) or *Keep as draft* — the changes are
   kept in the pack's `.drafts` folder, the saved version stays in use, and opening the file later
   offers *Open the draft* / *Discard it*. Saving the file normally removes its draft.
-* **Packs** (right-click a pack): *Pack settings* opens its manifest (name, version, author,
-  dependencies) in the editor; *Rename pack…* changes its id and name — every identifier
+* **Packs** (right-click a pack): *Pack settings* opens its manifest in a visual editor: name,
+  author, description; the version with *+ fix* / *+ feature* / *+ breaking* buttons; which engine
+  versions it works with (presets, checked against this app); the licence (any text, with common
+  licences suggested and explained); dependencies (add an installed pack, version range presets
+  such as "compatible updates" or "bug fixes only", the installed version checked live, optional
+  dependencies, and a one-click fix when your definitions use a pack that is not declared); the
+  changelog; preview image and folders to load. **JSON** shows the file itself; *Rename pack…* changes its id and name — every identifier
   `old:…` in the pack (generated and explicit) becomes `new:…`, and references in your other packs
   and their manifest dependencies are updated; *Duplicate pack…* copies any pack (built-in too)
   into a new namespace; *Delete pack…* lists the packs that depend on it first.

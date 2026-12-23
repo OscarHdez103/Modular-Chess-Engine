@@ -26,8 +26,10 @@ test("content packs can be switched off and on (remembered); Standard Chess stay
   await expect(page.getByTestId("pack-toggle-standard")).toHaveCount(0);
   await expect(page.getByTestId("pack-required-standard")).toBeVisible();
   await page.getByTestId("pack-toggle-examples").evaluate((el) => (el as HTMLInputElement).click());
-  await page.getByTestId("pack-confirm-off").click(); // the challenges pack depends on it
+  // No other pack depends on Examples (Challenges is independent): no confirmation, Challenges stays on.
+  await expect(page.getByTestId("pack-confirm-off")).toHaveCount(0);
   await expect(page.getByTestId("pack-row-examples")).toContainText("off");
+  await expect(page.getByTestId("pack-row-challenges")).toContainText("on");
   await page.reload();
   await page.getByTestId("menu-packs").click();
   await expect(page.getByTestId("pack-toggle-examples")).not.toBeChecked();

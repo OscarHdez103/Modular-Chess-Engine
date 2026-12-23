@@ -35,8 +35,10 @@ test("editing a switched-off pack: identifier shown, banner with Enable pack; St
   await page.getByTestId("menu-packs").click();
   await expect(page.getByTestId("pack-toggle-standard")).toHaveCount(0);
   await page.getByTestId("pack-toggle-examples").evaluate((el) => (el as HTMLInputElement).click());
-  await page.getByTestId("pack-confirm-off").click(); // the challenges pack depends on it
+  // No other pack depends on Examples (Challenges is independent): no confirmation, Challenges stays on.
+  await expect(page.getByTestId("pack-confirm-off")).toHaveCount(0);
   await expect(page.getByTestId("pack-row-examples")).toContainText("off");
+  await expect(page.getByTestId("pack-row-challenges")).toContainText("on");
   await page.getByRole("button", { name: /back/i }).first().click();
   await page.getByTestId("menu-editor").click();
   const file = page.locator('[data-testid="ed-file-examples/actions/explode.json"] .ed-entry-main');

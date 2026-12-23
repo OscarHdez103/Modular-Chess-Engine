@@ -3,12 +3,12 @@
   "id": "challenges:starting_board/four_player",
   "name": "Four-player setup",
   "description": "Full armies on the cross board, kings on the right of their queens as seen by each player.",
-  "board": "examples:board/four_player_cross",
+  "board": "challenges:board/four_player_cross",
   "players": [
-    "examples:player/red",
-    "examples:player/blue",
-    "examples:player/yellow",
-    "examples:player/green"
+    "challenges:player/red",
+    "challenges:player/blue",
+    "challenges:player/yellow",
+    "challenges:player/green"
   ],
   "pieces": [
     {

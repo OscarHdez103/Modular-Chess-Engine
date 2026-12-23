@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:player/green",
+  "name": "Green",
+  "description": "Four-player seat facing west.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ],
+  "playerId": "green",
+  "color": "#3c9a4a",
+  "orientation": "west",
+  "regions": {
+    "promotion": "green_promotion",
+    "pawnStart": "file_m"
+  },
+  "pieceColors": {
+    "fill": "#3c9a4a",
+    "outline": "#234c26",
+    "detail": "#234c26",
+    "style": "light"
+  }
+}

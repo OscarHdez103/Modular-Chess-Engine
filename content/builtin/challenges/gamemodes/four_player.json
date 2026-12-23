@@ -13,10 +13,10 @@
   ],
   "category": "Challenges",
   "players": [
-    "examples:player/red",
-    "examples:player/blue",
-    "examples:player/yellow",
-    "examples:player/green"
+    "challenges:player/red",
+    "challenges:player/blue",
+    "challenges:player/yellow",
+    "challenges:player/green"
   ],
   "minPlayers": 4,
   "maxPlayers": 4,

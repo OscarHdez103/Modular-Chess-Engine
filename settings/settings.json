@@ -18,7 +18,11 @@
     "premoves": true,
     "premoveCostMs": 1000,
     "takebacks": true,
-    "assistance": null,
+    "assistance": {
+      "evaluation": true,
+      "moveQuality": true,
+      "suggestions": false
+    },
     "spectatorAids": {
       "evaluation": true,
       "moveQuality": true,

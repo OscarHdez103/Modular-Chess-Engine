@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:board/four_player_cross",
+  "name": "Four-Player Cross",
+  "description": "14\u00d714 cross-shaped board (3\u00d73 corners removed) for four-player chess.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ],
+  "topology": "grid",
+  "dimensions": {
+    "width": 14,
+    "height": 14
+  },
+  "shape": {
+    "mask": [
+      "...########...",
+      "...########...",
+      "...########...",
+      "##############",
+      "##############",
+      "##############",
+      "##############",
+      "##############",
+      "##############",
+      "##############",
+      "##############",
+      "...########...",
+      "...########...",
+      "...########..."
+    ]
+  },
+  "regions": {
+    "red_promotion": {
+      "type": "rank",
+      "rank": 8
+    },
+    "yellow_promotion": {
+      "type": "rank",
+      "rank": 7
+    },
+    "blue_promotion": {
+      "type": "file",
+      "file": 8
+    },
+    "green_promotion": {
+      "type": "file",
+      "file": 7
+    },
+    "middle": {
+      "type": "rect",
+      "from": [
+        3,
+        3
+      ],
+      "to": [
+        10,
+        10
+      ]
+    }
+  }
+}

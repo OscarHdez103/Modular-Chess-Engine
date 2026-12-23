@@ -35,11 +35,18 @@ being written) and can cancel (■). A question ("how does the dragon move?") ge
 of a change.
 4. **Review**: each proposal lists its files (+ new, ✎ changed, − removed) with a diff, the
    problems, warnings and automatic fixes. Untick files to apply only some of them (the rest is
-   validated again first). Only a proposal that passed validation can be applied.
+   validated again first). A proposal with errors can still be taken over: **✎ Apply anyway, fix
+   in the editor** writes it as it is (marked *with errors*; **↶** takes it back) and **✎ Fix in
+   the editor** opens the first file with an error. **⤓** downloads a proposal with errors as a
+   JSON bundle that the editor's **⤒** import reads.
 5. **Apply, reject or undo**; **refine** by writing another message (“make the dragon unable to
    capture queens”). After applying: **Open in the editor** or **▶ Play**. If the pack was changed
    elsewhere (e.g. in the editor) since the AI read it, applying is refused so nothing is
    overwritten. **↶** undoes the last applied change, **⟲** starts the conversation over.
+
+For common tasks the model is shown a complete worked recipe first (for example *add a time
+control to an existing gamemode*: a clock plus a gamemode extension that adds it, instead of a new
+gamemode), because small local models follow templates far better than field lists.
 
 **Leaving the screen does not stop the AI.** Requests keep running while you play, edit or browse;
 a small chip in the bottom-left corner shows what is running or which result is waiting, and

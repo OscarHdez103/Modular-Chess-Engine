@@ -23,7 +23,8 @@ const SYNONYMS: Record<string, string[]> = {
   win: ["victory", "endCondition", "declareWinner"], wins: ["victory", "declareWinner"], lose: ["declareLoser", "victory"], draw: ["draw"], check: ["royal", "check"], checkmate: ["victory", "royal"],
   board: ["board", "cells", "starting_board"], square: ["cell"], squares: ["cell"], cells: ["cell"], wall: ["blocked"], hole: ["excludedCells"],
   freeze: ["effect", "preventMovement"], frozen: ["effect", "preventMovement"], stuck: ["effect", "preventMovement"], ability: ["ability"], power: ["ability"], spell: ["ability"],
-  timer: ["clock"], clock: ["clock"], player: ["player"], players: ["player"], team: ["team"], bot: ["bot_profile"], score: ["variable", "vars"], points: ["variable", "vars"],
+  timer: ["clock"], clock: ["clock"], bullet: ["clock"], blitz: ["clock"], rapid: ["clock"], increment: ["clock"], minute: ["clock"], minutes: ["clock"],
+  extension: ["gamemode_extension"], extensions: ["gamemode_extension"], extend: ["gamemode_extension", "extends"], optional: ["gamemode_extension", "option"], option: ["gamemode_extension"], player: ["player"], players: ["player"], team: ["team"], bot: ["bot_profile"], score: ["variable", "vars"], points: ["variable", "vars"],
   visual: ["showVisual", "visual"], animation: ["showVisual", "visual"], message: ["showMessage"], appear: ["createPiece"], spawn: ["createPiece"], transform: ["transformPiece"],
 };
 
@@ -69,8 +70,32 @@ export function catalogue(k: Knowledge): string {
   ].join("\n");
 }
 
+/**
+ * Worked recipes for tasks small models get wrong without a template: shown first (complete,
+ * copyable JSON) when the request matches.
+ */
+const RECIPES: { when: (t: Set<string>) => boolean; text: (pack: string) => string }[] = [
+  {
+    when: (t) => t.has("clock") && (t.has("gamemode_extension") || t.has("standard") || t.has("existing") || t.has("chess")),
+    text: (p) => [
+      "## Recipe: add a time control to an existing gamemode (without changing it)",
+      "Write a clock and a gamemode_extension that adds it. Do NOT write a new gamemode. Example (1 minute + 1 second per move, added to Standard Chess):",
+      JSON.stringify({ "clocks/bullet_1_1.json": { schemaVersion: 1, id: `${p}:clock/bullet_1_1`, name: "Bullet 1+1", type: "fischer", initialSeconds: 60, incrementSeconds: 1 }, "gamemode_extensions/standard_bullet.json": { schemaVersion: 1, id: `${p}:gamemode_extension/standard_bullet`, name: "Bullet 1+1 for Standard Chess", extends: ["standard:gamemode/classic"], mode: "addition", adds: { clocks: [`${p}:clock/bullet_1_1`] } }, "manifest.json": { dependencies: { standard: "^1.0.0" } } }),
+      'Clock "type": fischer (increment after each move), countdown (no increment), delay, bronstein, hourglass. Times are in seconds: "initialSeconds", "incrementSeconds". "extends" of an extension is a LIST of gamemode ids; "adds" holds the new options (clocks, startingBoards, botProfiles, openingBooks, reviewConcepts).',
+    ].join("\n"),
+  },
+  {
+    when: (t) => t.has("gamemode_extension") && !t.has("clock"),
+    text: (p) => [
+      "## Recipe: extend an existing gamemode (without changing it)",
+      'A gamemode_extension: "extends" is a LIST of gamemode ids; "mode" is "addition" (new choices only: clocks, starting boards, bots, opening books), "option" (a switch at game setup; its rulesets/triggers/effects/abilities apply only when switched on) or "override" (replaces rule entries). Example of an optional rule:',
+      JSON.stringify({ "gamemode_extensions/hill.json": { schemaVersion: 1, id: `${p}:gamemode_extension/hill`, name: "King of the Hill", extends: ["standard:gamemode/classic"], mode: "option", adds: { rulesets: [`${p}:ruleset/hill`] } } }),
+    ].join("\n"),
+  },
+];
+
 /** Reference sections and examples for a request, at most `budget` characters. */
-export function retrieve(k: Knowledge, request: string, plan: Plan | null, budget: number): Retrieved {
+export function retrieve(k: Knowledge, request: string, plan: Plan | null, budget: number, packId = "mypack"): Retrieved {
   const t = terms(request, plan);
   const parts: string[] = [];
   let used = 0;
@@ -85,6 +110,7 @@ export function retrieve(k: Knowledge, request: string, plan: Plan | null, budge
   };
   // Primitives: names of all; details of the relevant ones (and those the plan names).
   const wanted = new Set((plan?.primitives ?? []).map((x) => x.toLowerCase()));
+  for (const r of RECIPES) if (r.when(t)) add(r.text(packId) + "\n");
   add("## Definition kinds (folder)\n" + k.kinds.map((x) => `${x.kind} (${x.folder}/): ${x.description.slice(0, 100)}`).join("\n"));
   for (const [c, ps] of Object.entries(k.primitives)) {
     const ranked = [...ps].sort((a, b) => Number(wanted.has(b.type.toLowerCase())) - Number(wanted.has(a.type.toLowerCase())) || score(t, b.type, b.description) - score(t, a.type, a.description));

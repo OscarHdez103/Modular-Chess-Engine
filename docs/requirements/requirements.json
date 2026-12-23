@@ -17834,13 +17834,63 @@
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Pack independence, AI repairs and the manifest editor (2026-12-22, third request):",
+    "kind": "bullet",
+    "text": "The Challenges pack depends only on Standard Chess, never on the Examples pack: the Examples pack is a learning aid most players keep switched off, while challenges are ordinary fun gamemodes. Shared definitions are the Challenges pack's own copies.",
+    "hash": "3d00bd1ff5db"
+  },
+  {
+    "id": "R42.138",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Pack independence, AI repairs and the manifest editor (2026-12-22, third request):",
+    "kind": "bullet",
+    "text": "AI pack creation fixes, without another model round, what models commonly write wrong with one right answer: the pack namespace in file paths, folder names used as kinds in identifiers and references, a gamemode extension's options outside `adds` and synonyms of its `mode`, a single-string `extends` of an extension, a one-item list as `extends` of other kinds, common names for a clock's starting time and increment and a missing clock type. For common tasks (a time control for an existing gamemode, an optional rule) the model is shown a complete recipe. A gamemode extension's `extends` given as one string is read as a list (warning), never as inheritance.",
+    "hash": "ee10921f21a6"
+  },
+  {
+    "id": "R42.139",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Pack independence, AI repairs and the manifest editor (2026-12-22, third request):",
+    "kind": "bullet",
+    "text": "A proposal with errors can be applied anyway (marked \"with errors\", undoable) and opened in the editor at the first file with an error; its download is a JSON bundle the editor imports; imported bundles keep definitions with errors so they can be fixed in the editor; unsafe file names are made safe.",
+    "hash": "3f58531c9491"
+  },
+  {
+    "id": "R42.140",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Pack independence, AI repairs and the manifest editor (2026-12-22, third request):",
+    "kind": "bullet",
+    "text": "The pack manifest has a visual editor: name, author, description; version with bump buttons; engine version range with presets checked against the app; licence as free text with suggestions; dependencies chosen from installed packs with version-range presets, a live check against installed versions, optional dependencies and a fix for packs used but not declared; changelog; preview and include folders.",
+    "hash": "5fcabea53ebe"
+  },
+  {
+    "id": "R42.141",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
+    "leadIn": "Pack independence, AI repairs and the manifest editor (2026-12-22, third request):",
+    "kind": "bullet",
+    "text": "Opening the AI settings from the editor and going back returns to the editor (in general: the AI screen's Back returns to where it was opened from).",
+    "hash": "682f0f51cc54"
+  },
+  {
+    "id": "R42.142",
+    "section": 42,
+    "sectionTitle": "Implementation approach",
+    "subsection": "Phase 7: Modularity verification and polish",
     "leadIn": null,
     "kind": "paragraph",
     "text": "Keep the application runnable at every major milestone.",
     "hash": "cec8d23c2e97"
   },
   {
-    "id": "R42.138",
+    "id": "R42.143",
     "section": 42,
     "sectionTitle": "Implementation approach",
     "subsection": "Phase 7: Modularity verification and polish",

@@ -134,12 +134,12 @@
       "cell": "a8"
     },
     {
-      "type": "examples:piece/horse",
+      "type": "challenges:piece/horse",
       "owner": "black",
       "cell": "b8"
     },
     {
-      "type": "examples:piece/cannon",
+      "type": "challenges:piece/cannon",
       "owner": "black",
       "cell": "c8"
     },
@@ -154,12 +154,12 @@
       "cell": "e8"
     },
     {
-      "type": "examples:piece/cannon",
+      "type": "challenges:piece/cannon",
       "owner": "black",
       "cell": "f8"
     },
     {
-      "type": "examples:piece/horse",
+      "type": "challenges:piece/horse",
       "owner": "black",
       "cell": "g8"
     },

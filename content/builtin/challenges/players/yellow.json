@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "challenges:player/yellow",
+  "name": "Yellow",
+  "description": "Four-player seat facing south.",
+  "author": "Modular Chess Platform",
+  "tags": [
+    "challenge"
+  ],
+  "playerId": "yellow",
+  "color": "#e0b020",
+  "orientation": "south",
+  "regions": {
+    "promotion": "yellow_promotion",
+    "pawnStart": "rank_13"
+  },
+  "pieceColors": {
+    "fill": "#f2cf3c",
+    "outline": "#5a4300",
+    "detail": "#5a4300"
+  }
+}

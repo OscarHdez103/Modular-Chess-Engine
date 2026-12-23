@@ -8,7 +8,6 @@
   "author": "Modular Chess Platform",
   "license": "MIT",
   "dependencies": {
-    "standard": "^1.0.0",
-    "examples": "^1.0.0"
+    "standard": "^1.0.0"
   }
 }

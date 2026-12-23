@@ -114,6 +114,8 @@ export function App({ platform }: { platform: PlatformServices }) {
   const [workspace, setWorkspace] = useState<EditorWorkspace | null>(null);
   const workspaceRef = useRef<EditorWorkspace | null>(null);
   const [aiTab, setAiTab] = useState<"create" | "model" | "kit">("create");
+  /** Where the AI screen's Back returns to (the screen it was opened from). */
+  const aiReturn = useRef<Screen>("packs");
   workspaceRef.current = workspace ?? workspaceRef.current;
   /** A test game started from the editor returns there; its sandbox content is used for the game. */
   const [testing, setTesting] = useState<{ runtime: Runtime; registry: ContentRegistry } | null>(null);
@@ -813,7 +815,7 @@ export function App({ platform }: { platform: PlatformServices }) {
           onSaved={(r) => setRegistry(r)}
           onEnablePack={(packId) => togglePack(packId, true)}
           settings={settings}
-          onAiSetup={() => { setAiTab("model"); setScreen("ai"); }}
+          onAiSetup={() => { setAiTab("model"); aiReturn.current = "editor"; setScreen("ai"); }}
           onTest={(rt, reg, t) => {
             setTesting({ runtime: rt, registry: reg });
             const g = reg.get(t.gamemode)!;
@@ -914,7 +916,7 @@ export function App({ platform }: { platform: PlatformServices }) {
           onToggle={togglePack}
           onExportArchive={platform.customContent ? exportArchive : undefined}
           onImportArchive={platform.customContent ? importArchive : undefined}
-          {...(platform.customContent ? { onAi: () => { ensureWorkspace(); setScreen("ai"); } } : {})}
+          {...(platform.customContent ? { onAi: () => { ensureWorkspace(); aiReturn.current = "packs"; setScreen("ai"); } } : {})}
         />
       )}
       {screen === "ai" && (
@@ -926,7 +928,7 @@ export function App({ platform }: { platform: PlatformServices }) {
           settings={settings}
           onSettings={updateSettings}
           initialTab={aiTab}
-          onBack={() => { setAiTab("create"); setScreen("packs"); }}
+          onBack={() => { setAiTab("create"); setScreen(aiReturn.current); aiReturn.current = "packs"; }}
           onOpenEditor={(packId, file) => void (async () => { const w = ensureWorkspace(); await w.reload(); await w.open(packId, file); w.view.active = `${packId}/${file}`; setScreen("editor"); })().catch((e) => setError((e as Error).message))}
           onPlay={(gamemode) => {
             const gm = registry.get(gamemode) as { startingBoards?: string[] } | undefined;
@@ -949,6 +951,7 @@ export function App({ platform }: { platform: PlatformServices }) {
             setScreen("editor");
           } else {
             aiStore.focus = c.packId;
+            if (screen !== "ai") aiReturn.current = screen;
             setScreen("ai");
           }
         }}

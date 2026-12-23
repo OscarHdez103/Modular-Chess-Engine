@@ -484,6 +484,14 @@ Verification (2026-12-16): `tsc` clean; content validation 0 errors / 0 warnings
 - **Examples**: the project owner moved the separate `examples/packs/clock_extras` into their custom folder; the built-in Examples pack now carries locked copies (ids `examples:…`), `examples/` was removed from the project. If the custom copy stays enabled, Standard Chess lists those clocks twice (once per pack).
 - **Menu**: continue banner, four tiles, one row of links.
 
+## Pack independence, AI repairs, manifest editor (2026-12-22, third request)
+- **Challenges ↔ Examples**: the Challenges manifest no longer lists Examples; cannon, horse (with their art), the four-player cross board and seats, the cylinder board, King Capture (ruleset + trigger) and the custom-minors tag group are Challenges' own copies (`challenges:…`). With both packs on, the editor lists two cannons/horses (one per pack). Test: `tests/integration/challenges.test.ts` (every challenge valid and playable with Examples disabled).
+- **AI**: `authoring/repairs.ts` (paths, kind spellings in ids and references, extension shape, clock fields), wired into `normalisePack`; recipes in `retrieval.ts` (`RECIPES`); system prompt names gamemode extensions. The project owner's failing local-model answer is a test fixture (`tests/integration/ai-assistant.test.ts`): it now validates without another round. Loader: an extension's string `extends` is a list (warning `content.extends-list`).
+- **Apply anyway**: `aiStore.apply(…, { anyway: true })`, turn flag `withErrors`, *Fix in the editor* opens the first file with an error. **Import**: `EditorWorkspace.importBundle` (both bundle shapes, paths cleaned, errors counted per file). e2e: `e2e/ai-manifest.spec.ts`.
+- **Manifest editor**: `ui/editor/ManifestEditor.tsx` (also checked by `e2e/layout.spec.ts`, which found and fixed the properties panel's hide button covering the "Definition" heading).
+- **AI Back**: `App.tsx` remembers where the AI screen was opened from (`aiReturn`).
+- Local models remain limited: the repairs and recipes remove structural mistakes; wrong game logic still needs refinement or the editor.
+
 ### Known limitations (after Phase 7B)
 - Real models were not run in the development environment (no access to model weights): the pipeline is verified with scripted answers and a tiny random-weight model; the speed and quality figures in the model list are typical values, not measurements of this app. The npm installation of the runtime and Hugging Face downloads were not exercised here.
 - The kit was not tried with a third-party AI assistant; its files are self-sufficient (the validator runs alone and matches the app).
@@ -494,11 +502,11 @@ Verification (2026-12-16): `tsc` clean; content validation 0 errors / 0 warnings
 
 ## Requirement status summary
 
-All **1832** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
+All **1837** requirements indexed from PROJECT_SPEC.md (see docs/requirements/README.md).
 
 | Status | Count |
 |---|---:|
-| ✅ tested | 1369 |
+| ✅ tested | 1374 |
 | 🟢 implemented | 317 |
 | 🟡 partial | 79 |
 | ⬜ not started | 60 |
@@ -547,7 +555,7 @@ All **1832** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | 39 | Settings and accessibility | 30 | 6 | 23 | 1 | 0 |
 | 40 | Automated testing | 74 | 73 | 1 | 0 | 0 |
 | 41 | Documentation | 27 | 0 | 27 | 0 | 0 |
-| 42 | Implementation approach | 138 | 127 | 9 | 0 | 2 |
+| 42 | Implementation approach | 143 | 132 | 9 | 0 | 2 |
 | 43 | Final acceptance criteria | 30 | 29 | 1 | 0 | 0 |
 | 44 | Final development instructions | 17 | 3 | 12 | 2 | 0 |
 
@@ -2545,8 +2553,13 @@ All **1832** requirements indexed from PROJECT_SPEC.md (see docs/requirements/RE
 | R42.134 | *Phase 7: Modularity verification and polish › Analysis layout, navigation and explanation polish (2026-12-22, second request):* Explanations are short and correct: one or two sentences, no move sequences in the text; the better move is named, and explained only when it was a miss or a big threat; the line behind an explanation is played on the board on request. Detected additionally: x-rays (batteries, x-ray defence), mate threats, prophylaxis against the opponent's threat, zugzwang and pawn breaks — found by the rules themselves (the turn passed on a copy), not only from engine lines, in two-player games with one action per turn. | ✅ tested | `src/engines/insight/threats.ts`, `src/engines/insight/index.ts`, `integration/insight.test.ts`, `integration/review-accuracy.test.ts` — Zugzwang only when every opponent move loses at once; threat concepts for two players with one action per turn. |
 | R42.135 | *Phase 7: Modularity verification and polish › Analysis layout, navigation and explanation polish (2026-12-22, second request):* Locked built-in examples of gamemode extensions (clocks and an optional rule for Standard Chess) and review concepts (Reserve Freeze, King of the Hill) in the Examples pack. | ✅ tested | `content/builtin/examples/gamemode_extensions`, `content/builtin/examples/review_concepts`, `integration/gamemode-extensions.test.ts` — Locked (built-in) examples. |
 | R42.136 | *Phase 7: Modularity verification and polish › Analysis layout, navigation and explanation polish (2026-12-22, second request):* Main menu: an unfinished game appears as a distinct "Continue your game" banner; four main destinations as distinct tiles (Play, Analysis board, Play with friends, Editor); everything else in one row of small links. | ✅ tested | `src/ui/screens.tsx`, `e2e/layout.spec.ts` — Resume banner, four tiles, link row. |
-| R42.137 | *Phase 7: Modularity verification and polish* Keep the application runnable at every major milestone. | 🟢 implemented | `npm run check`, `npm run demo`. |
-| R42.138 | *Phase 7: Modularity verification and polish* Do not treat unimplemented buttons, placeholder interfaces, simulated functionality, or TODO comments as completed features. | ⬜ not started |  |
+| R42.137 | *Phase 7: Modularity verification and polish › Pack independence, AI repairs and the manifest editor (2026-12-22, third request):* The Challenges pack depends only on Standard Chess, never on the Examples pack: the Examples pack is a learning aid most players keep switched off, while challenges are ordinary fun gamemodes. Shared definitions are the Challenges pack's own copies. | ✅ tested | `content/builtin/challenges/manifest.json`, `integration/challenges.test.ts` — Every challenge gamemode valid and playable with Examples disabled. |
+| R42.138 | *Phase 7: Modularity verification and polish › Pack independence, AI repairs and the manifest editor (2026-12-22, third request):* AI pack creation fixes, without another model round, what models commonly write wrong with one right answer: the pack namespace in file paths, folder names used as kinds in identifiers and references, a gamemode extension's options outside `adds` and synonyms of its `mode`, a single-string `extends` of an extension, a one-item list as `extends` of other kinds, common names for a clock's starting time and increment and a missing clock type. For common tasks (a time control for an existing gamemode, an optional rule) the model is shown a complete recipe. A gamemode extension's `extends` given as one string is read as a list (warning), never as inheritance. | ✅ tested | `src/authoring/repairs.ts`, `src/authoring/retrieval.ts`, `src/content/loader.ts`, `integration/ai-assistant.test.ts` — The project owner's failing model answer validates without another round. Wrong game logic still needs refinement or the editor. |
+| R42.139 | *Phase 7: Modularity verification and polish › Pack independence, AI repairs and the manifest editor (2026-12-22, third request):* A proposal with errors can be applied anyway (marked "with errors", undoable) and opened in the editor at the first file with an error; its download is a JSON bundle the editor imports; imported bundles keep definitions with errors so they can be fixed in the editor; unsafe file names are made safe. | ✅ tested | `src/ui/ai-store.ts`, `src/ui/AiChat.tsx`, `src/ui/editor/workspace.ts`, `integration/editor-workspace.test.ts`, `e2e/ai-manifest.spec.ts` — Apply anyway, Fix in the editor, download → import. |
+| R42.140 | *Phase 7: Modularity verification and polish › Pack independence, AI repairs and the manifest editor (2026-12-22, third request):* The pack manifest has a visual editor: name, author, description; version with bump buttons; engine version range with presets checked against the app; licence as free text with suggestions; dependencies chosen from installed packs with version-range presets, a live check against installed versions, optional dependencies and a fix for packs used but not declared; changelog; preview and include folders. | ✅ tested | `src/ui/editor/ManifestEditor.tsx`, `e2e/ai-manifest.spec.ts`, `e2e/layout.spec.ts` — Licence suggestions with free text, version bumps, engine presets, dependency presets and live check. |
+| R42.141 | *Phase 7: Modularity verification and polish › Pack independence, AI repairs and the manifest editor (2026-12-22, third request):* Opening the AI settings from the editor and going back returns to the editor (in general: the AI screen's Back returns to where it was opened from). | ✅ tested | `src/ui/App.tsx`, `e2e/ai-manifest.spec.ts` — Back returns to the screen the AI was opened from. |
+| R42.142 | *Phase 7: Modularity verification and polish* Keep the application runnable at every major milestone. | 🟢 implemented | `npm run check`, `npm run demo`. |
+| R42.143 | *Phase 7: Modularity verification and polish* Do not treat unimplemented buttons, placeholder interfaces, simulated functionality, or TODO comments as completed features. | ⬜ not started |  |
 
 ### §43. Final acceptance criteria
 

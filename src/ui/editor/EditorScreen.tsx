@@ -27,7 +27,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { KIND_FOLDERS, type DefinitionKind } from "../../core/ids.js";
 import type { Diagnostic } from "../../core/diagnostics.js";
 import type { JsonObject, JsonValue } from "../../core/json.js";
-import { DEFINITION_SCHEMAS } from "../../content/schema/definitions.js";
+import { ManifestEditor } from "./ManifestEditor.js";
+import { DEFINITION_SCHEMAS, manifestSchema } from "../../content/schema/definitions.js";
 import type { ContentRegistry, DefinitionEntry } from "../../content/registry.js";
 import type { Runtime } from "../../runtime/bootstrap.js";
 import { engineCompatibility } from "../../engines/compat.js";
@@ -354,12 +355,12 @@ export function EditorScreen({ workspace: ws, theme, onBack, onTest, onSaved, pl
             </select>
             <button className="btn-secondary btn-sm" data-testid="ed-new" onClick={() => setDialog({ kind: "new" })}>＋ New</button>
             <button className="btn-ghost btn-sm" title="New content pack" onClick={() => setDialog({ kind: "pack" })}>＋ Pack</button>
-            <label className="btn-ghost btn-sm ed-import" title="Import a pack bundle (.json exported from the editor)">
+            <label className="btn-ghost btn-sm ed-import" title="Import a pack bundle (.json: exported from the editor, or an AI proposal's download)">
               ⤒
               <input type="file" accept=".json,application/json" hidden data-testid="ed-import" onChange={(e) => {
                 const f = e.target.files?.[0];
                 e.target.value = "";
-                if (f) void f.text().then((t) => guard(async () => { const id = await ws.importPack(JSON.parse(t) as Record<string, string>); onSaved(ws.registry); note(`Imported pack "${id}".`); }));
+                if (f) void f.text().then((t) => guard(async () => { const r = await ws.importBundle(JSON.parse(t) as unknown); onSaved(ws.registry); note(r.errors ? `Imported pack "${r.id}": ${r.errors} file${r.errors > 1 ? "s" : ""} with errors to fix (marked in the tree).` : `Imported pack "${r.id}".`); }));
               }} />
             </label>
           </div>
@@ -727,12 +728,14 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
   const parsed = parseDoc(doc.text);
   const kind = doc.kind ?? (doc.file === "manifest.json" ? null : (Object.entries(KIND_FOLDERS).find(([, f]) => doc.file.startsWith(`${f}/`))?.[0] as DefinitionKind | undefined) ?? null);
   // The identifier is optional in files (generated from pack, folder and file name when absent).
+  const isManifest = doc.file === "manifest.json";
   const schema = useMemo(() => {
+    if (isManifest) return manifestSchema as unknown as Schema;
     if (!kind) return null;
     const base = DEFINITION_SCHEMAS[kind] as unknown as Schema;
     const props = base.properties ?? {};
     return { ...base, required: (base.required ?? []).filter((k) => k !== "id"), properties: { ...props, ...(props.id ? { id: { ...props.id, description: `Optional. Without it the identifier is generated from the pack, folder and file name${doc.id ? ` (now: ${doc.id})` : ""}; give one to keep it when the file is renamed or moved.` } } : {}) } } as Schema;
-  }, [kind, doc.id]);
+  }, [kind, doc.id, isManifest]);
   const ctx: FormContext = {
     registry: ws.registry,
     ext: ws.runtime.registries.extensions,
@@ -788,11 +791,11 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
         </div>
       ) : null}
       <div className="ed-doc-head">
-        <span className="ed-doc-icon"><DefIcon icon={v?.icon ?? (kind === "piece" || kind === "asset" ? doc.id : undefined)} lookup={lookup} size={34} fallback={<span>{KIND_ICON[kind ?? ""] ?? "📄"}</span>} /></span>
+        <span className="ed-doc-icon"><DefIcon icon={v?.icon ?? (kind === "piece" || kind === "asset" ? doc.id : undefined)} lookup={lookup} size={34} fallback={<span>{isManifest ? "📦" : KIND_ICON[kind ?? ""] ?? "📄"}</span>} /></span>
         <div className="ed-doc-title">
           <h2>{String(v?.name ?? doc.file)}</h2>
           <div className="muted small">
-            <span className="kind-badge">{KIND_ICON[kind ?? ""]} {kind ? KIND_ONE[kind] : "file"}</span> <code>{doc.id ?? doc.file}</code>
+            <span className="kind-badge">{isManifest ? "📦 Pack manifest" : <>{KIND_ICON[kind ?? ""]} {kind ? KIND_ONE[kind] : "file"}</>}</span> <code>{doc.id ?? doc.file}</code>
             {errs.length ? <span className="status err">{errs.length} error{errs.length > 1 ? "s" : ""}</span> : entry?.status === "valid" ? <span className="status ok">valid</span> : null}
           </div>
         </div>
@@ -851,7 +854,11 @@ function DocView({ ws, doc, mode, setMode, lookup, openDefinition, jump, find, t
           <JsonEditor doc={doc} registry={ws.registry} ext={ws.runtime.registries.extensions} onChange={(t) => ws.update(doc.key, t)} onSave={() => (onSave ? onSave() : void ws.save(doc.key))} jump={jump} />
         </div>
       ) : (
-        v && schema && (
+        v && schema && isManifest ? (
+          <div className="ed-visual" data-testid="visual-editor" ref={scrollRef} onScroll={(e) => (ws.view.scroll[doc.key] = e.currentTarget.scrollTop)}>
+            <ManifestEditor value={v} onChange={set} readOnly={doc.readOnly} registry={ws.registry} packId={doc.packId} card={card} />
+          </div>
+        ) : v && schema && (
           <div className="ed-visual" data-testid="visual-editor" ref={scrollRef} onScroll={(e) => (ws.view.scroll[doc.key] = e.currentTarget.scrollTop)}>
             {kind === "gamemode" && <GamemodeOverview ws={ws} id={doc.id} value={v} lookup={lookup} theme={theme} sandbox={sandbox} openDefinition={openDefinition} onTest={onTest} board={testBoard} setBoard={setTestBoard} />}
             {kind === "piece" && doc.id && <PieceOverview ws={ws} id={doc.id} lookup={lookup} sandbox={sandbox} />}

@@ -109,6 +109,60 @@ describe("AI pack creator (assistant core)", async () => {
   });
 });
 
+describe("repairs of common model mistakes (clocks and gamemode extensions)", async () => {
+  const rt = await runtime();
+  const k = buildKnowledge(rt.registries, rt.content.registry!, { full: true });
+  const env = { builtin, smokePlies: 4 };
+  const known = new Map([["standard", "1.0.0"]]);
+  // A local model's real answer (reported by the project owner): namespace in file paths, plural
+  // kinds in ids, invented clock fields, "additive", options at the top level of the extension,
+  // and an extra gamemode with "extends" as a list.
+  const realAnswer = {
+    "bullet_1_1:clocks/bullet_1min_1s.json": { schemaVersion: 1, id: "bullet_1_1:clocks/bullet_1min_1s", name: "Bullet 1m +1s", clockType: "per_player", initialTime: 60, increment: 1 },
+    "gamemode_extensions/standard_chess_bullet.json": { schemaVersion: 1, id: "bullet_1_1:gamemode_extension/standard_chess_bullet", name: "Standard Chess Bullet Extension", mode: "additive", extends: ["standard:gamemode/classic"], clocks: ["bullet_1_1:clocks/bullet_1min_1s"] },
+    "manifest.json": { schemaVersion: 1, id: "bullet_1_1", name: "bullet_1_1", version: "1.0.0", engineVersion: ">=0.1.0 <1.0.0", dependencies: { standard: "^1.0.0" } },
+    "bullet_1_1:gamemodes/bullet_standard.json": { schemaVersion: 1, id: "bullet_1_1:gamemodes/bullet_standard", name: "Standard Chess (Bullet 1m +1s)", extends: ["standard:gamemode/classic"], clocks: ["bullet_1_1:clocks/bullet_1min_1s"] },
+  };
+
+  it("fixes paths, kind spellings, clock fields and the extension's shape deterministically", () => {
+    const n = normalisePack("bullet_1_1", "Bullet", structuredClone(realAnswer), known);
+    expect(Object.keys(n.files).sort()).toEqual(["clocks/bullet_1min_1s.json", "gamemode_extensions/standard_chess_bullet.json", "gamemodes/bullet_standard.json", "manifest.json"]);
+    const clock = JSON.parse(n.files["clocks/bullet_1min_1s.json"]!);
+    expect(clock).toMatchObject({ id: "bullet_1_1:clock/bullet_1min_1s", type: "fischer", initialSeconds: 60, incrementSeconds: 1 });
+    expect(clock.clockType).toBeUndefined();
+    const ext = JSON.parse(n.files["gamemode_extensions/standard_chess_bullet.json"]!);
+    expect(ext).toMatchObject({ mode: "addition", extends: ["standard:gamemode/classic"], adds: { clocks: ["bullet_1_1:clock/bullet_1min_1s"] } });
+    expect(ext.clocks).toBeUndefined();
+    const gm = JSON.parse(n.files["gamemodes/bullet_standard.json"]!);
+    expect(gm).toMatchObject({ id: "bullet_1_1:gamemode/bullet_standard", extends: "standard:gamemode/classic", clocks: ["bullet_1_1:clock/bullet_1min_1s"] });
+  });
+
+  it("the real answer becomes a valid proposal without another round with the model", async () => {
+    const backend = new Scripted([JSON.stringify({ summary: "Bullet clock", files: realAnswer })]);
+    const a = new AuthoringAssistant({ backend, knowledge: k, env, target: { packId: "bullet_1_1", name: "Bullet", files: {}, isNew: true }, attempts: 1, plan: false });
+    const p = await a.request("Make a custom clock which is bullet 1minute with 1 second increment and add it to standard chess with a gamemode extension.", new AbortController().signal);
+    expect(p.report.problems.filter((x) => x.severity === "error")).toEqual([]);
+    expect(p.valid).toBe(true);
+    // The model was shown the recipe for exactly this task.
+    const system = backend.calls[0]!.messages[0]!.content;
+    expect(system).toContain("Recipe: add a time control to an existing gamemode");
+    expect(system).toContain('"mode":"addition"');
+  });
+
+  it("an extension whose \"extends\" is one string is read as a list (no inheritance error)", async () => {
+    const files = {
+      "manifest.json": { schemaVersion: 1, id: "one", name: "One", version: "1.0.0", engineVersion: "*", dependencies: { standard: "^1.0.0" } },
+      "clocks/c.json": { schemaVersion: 1, id: "one:clock/c", name: "C", type: "fischer", initialSeconds: 60, incrementSeconds: 1 },
+      "gamemode_extensions/e.json": { schemaVersion: 1, id: "one:gamemode_extension/e", name: "E", extends: "standard:gamemode/classic", mode: "addition", adds: { clocks: ["one:clock/c"] } },
+    };
+    const { runtimeWith } = await import("../helpers.js");
+    const { registry } = await runtimeWith(Object.fromEntries(Object.entries(files).map(([f, v]) => [`one/${f}`, v])));
+    const e = registry.entry("one:gamemode_extension/e")!;
+    expect(e.status, JSON.stringify(e.diagnostics)).toBe("valid");
+    expect(e.diagnostics.some((d) => d.code === "content.extends-list")).toBe(true);
+  });
+});
+
 describe("OpenAI-compatible local server backend", () => {
   it("streams the answer, asks for JSON and stops when cancelled", async () => {
     let body: Record<string, unknown> = {};

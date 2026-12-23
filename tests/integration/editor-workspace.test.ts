@@ -160,4 +160,24 @@ describe("editor workspace: folders, clipboard, assets, external changes", () =>
     expect(parseDoc(doc.saved).value!.name).toBe("Changed outside");
     expect(parseDoc(doc.text).value!.name).toBe("Edited here"); // kept, still unsaved
   });
+
+  it("imports JSON bundles in both shapes, including an AI download with errors (fixed later in the editor)", async () => {
+    const { ws } = await setup();
+    // The shape the AI's ⤓ download had (namespaced paths, JSON values, wrong ids): imported, errors kept.
+    const r = await ws.importBundle({ files: {
+      "bullet_1_1:clocks/bullet_1min_1s.json": { schemaVersion: 1, id: "bullet_1_1:clocks/bullet_1min_1s", name: "Bullet", clockType: "per_player", initialTime: 60 },
+      "manifest.json": { schemaVersion: 1, id: "bullet_1_1", name: "bullet_1_1", version: "1.0.0", engineVersion: ">=0.1.0 <1.0.0", dependencies: { standard: "^1.0.0" } },
+    } });
+    expect(r.id).toBe("bullet_1_1");
+    expect(Object.keys(await ws.exportPack("bullet_1_1")).sort()).toEqual(["clocks/bullet_1min_1s.json", "manifest.json"]);
+    expect(r.errors).toBeGreaterThan(0);
+    // The editor's own export shape.
+    await ws.createPack("mine", "Mine");
+    await ws.duplicate("standard:piece/rook", "mine", "Tower");
+    const files = await ws.exportPack("mine");
+    files["manifest.json"] = files["manifest.json"]!.replace('"id": "mine"', '"id": "mine3"');
+    const r2 = await ws.importBundle(files);
+    expect(r2).toEqual({ id: "mine3", errors: 0 });
+    await expect(ws.importBundle({ files: { "pieces/a.json": {} } })).rejects.toThrow(/no manifest/);
+  });
 });

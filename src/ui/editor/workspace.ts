@@ -15,6 +15,7 @@ import { OverlayFileSystem, type ContentFileSystem } from "../../content/fs.js";
 import { DEFINITION_SCHEMAS } from "../../content/schema/definitions.js";
 import { generateId, type ContentSource } from "../../content/loader.js";
 import { readPackInput } from "../../authoring/bundle.js";
+import { cleanPath } from "../../authoring/repairs.js";
 import { createArchive, planInstall, type InstallPlan } from "../../persistence/archive.js";
 import { safeRelativePath } from "../../content/fs.js";
 import type { ContentRegistry, DefinitionEntry, PackInfo } from "../../content/registry.js";
@@ -828,12 +829,36 @@ export class EditorWorkspace {
     return { ...plan, problems };
   }
 
+  /**
+   * Imports a JSON bundle: what exportPack writes ({ path: text }) or { "files": { path: JSON or
+   * text } } (the AI's download, other tools). Paths are made safe (a "pack:" prefix is dropped);
+   * definitions with errors are imported too, to be fixed in the editor. Returns the pack id and
+   * how many of its definitions have errors.
+   */
+  async importBundle(bundle: unknown): Promise<{ id: string; errors: number }> {
+    const raw = (bundle && typeof bundle === "object" && "files" in bundle && (bundle as { files: unknown }).files && typeof (bundle as { files: unknown }).files === "object" ? (bundle as { files: Record<string, unknown> }).files : bundle) as Record<string, unknown> | null;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error('A JSON bundle is { "manifest.json": …, "<folder>/<name>.json": … } (or the same inside "files")');
+    const m = raw["manifest.json"];
+    const manifest = (typeof m === "string" ? parseDoc(m).value : m) as Record<string, unknown> | null | undefined;
+    if (!manifest || typeof manifest !== "object") throw new Error("The bundle has no manifest.json (or it is not valid JSON)");
+    const id = String(manifest.id ?? "");
+    const files: Record<string, string> = {};
+    for (const [p, v] of Object.entries(raw)) {
+      const clean = cleanPath(p, id);
+      files[safeRelativePath(clean)] = typeof v === "string" ? v : `${JSON.stringify(v, null, 2)}\n`;
+    }
+    const pack = await this.importPack(files);
+    const errors = new Set(this.registry.diagnostics.filter((d) => d.packId === pack && d.severity === "error").map((d) => d.file ?? d.definitionId ?? "")).size;
+    return { id: pack, errors };
+  }
+
   /** Imports a bundle produced by exportPack as a new custom pack folder. */
   async importPack(files: Record<string, string>, as?: string): Promise<string> {
     if (!this.custom) throw new Error("Custom content is not available here");
     const manifest = parseDoc(files["manifest.json"] ?? "").value;
     const id = as ?? String(manifest?.id ?? "");
-    if (!manifest || !/^[a-z][a-z0-9_]*$/.test(id)) throw new Error("The bundle has no valid manifest.json");
+    if (!manifest) throw new Error("The bundle has no manifest.json (or it is not valid JSON)");
+    if (!/^[a-z][a-z0-9_]*$/.test(id)) throw new Error(`The manifest's "id" ("${id}") must be lower-case letters, digits and _ (starting with a letter)`);
     if (this.registry.packs.has(id)) throw new Error(`A pack "${id}" exists already`);
     for (const [f, t] of Object.entries(files)) await this.custom.writeText(`${id}/${f}`, f === "manifest.json" ? stringify({ ...manifest, id }) : t);
     await this.reload();

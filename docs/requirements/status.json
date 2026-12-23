@@ -14930,12 +14930,82 @@
     ],
     "note": "Names, status, continuations with book weights, arrows, search, ideas, practice."
   },
-  "R42.137": {
+  "R42.130": {
+    "status": "tested",
+    "hash": "db166bec6129",
+    "evidence": [
+      "src/content/gamemode-extensions.ts",
+      "content/builtin/examples/gamemode_extensions",
+      "tests/integration/gamemode-extensions.test.ts"
+    ],
+    "note": "Additions/options/overrides, conflicts, missing packs, snapshot kept; options local-only online. Examples built into the Examples pack."
+  },
+  "R42.131": {
+    "status": "tested",
+    "hash": "8558a57c9c19",
+    "evidence": [
+      "src/ui/game-layout.ts",
+      "src/ui/GameScreen.tsx",
+      "tests/unit/game-layout.test.ts",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Computed desktop layout; panel resize keeps the right edge (e2e \u00b12 px); two columns on wide screens."
+  },
+  "R42.132": {
+    "status": "tested",
+    "hash": "cd33dc559c0a",
+    "evidence": [
+      "e2e/layout-check.ts",
+      "e2e/layout.spec.ts"
+    ],
+    "note": "Menu (with and without a game to continue), setup and library screens, game, review, analysis board, editor at three sizes; detector self-test. Phone sizes are not checked."
+  },
+  "R42.133": {
+    "status": "tested",
+    "hash": "9455402fa4fc",
+    "evidence": [
+      "src/engines/analysis.ts",
+      "src/ui/controller.ts",
+      "e2e/playground.spec.ts"
+    ],
+    "note": "Measured 30\u201360 ms per step (was 100\u2013700 ms); e2e holds the arrow key through a review."
+  },
+  "R42.134": {
+    "status": "tested",
+    "hash": "53b08c980b8a",
+    "evidence": [
+      "src/engines/insight/threats.ts",
+      "src/engines/insight/index.ts",
+      "tests/integration/insight.test.ts",
+      "tests/integration/review-accuracy.test.ts"
+    ],
+    "note": "Zugzwang only when every opponent move loses at once; threat concepts for two players with one action per turn."
+  },
+  "R42.135": {
+    "status": "tested",
+    "hash": "9ceeaa11a810",
+    "evidence": [
+      "content/builtin/examples/gamemode_extensions",
+      "content/builtin/examples/review_concepts",
+      "tests/integration/gamemode-extensions.test.ts"
+    ],
+    "note": "Locked (built-in) examples."
+  },
+  "R42.136": {
+    "status": "tested",
+    "hash": "5a4977c7105e",
+    "evidence": [
+      "src/ui/screens.tsx",
+      "e2e/layout.spec.ts"
+    ],
+    "note": "Resume banner, four tiles, link row."
+  },
+  "R42.142": {
     "status": "implemented",
     "hash": "cec8d23c2e97",
     "note": "`npm run check`, `npm run demo`."
   },
-  "R42.138": {
+  "R42.143": {
     "status": "not_started",
     "hash": "3358addf811c"
   },
@@ -15292,74 +15362,55 @@
     "status": "partial",
     "hash": "c4b5fc024fd7"
   },
-  "R42.130": {
+  "R42.137": {
     "status": "tested",
-    "hash": "db166bec6129",
+    "hash": "3d00bd1ff5db",
     "evidence": [
-      "src/content/gamemode-extensions.ts",
-      "content/builtin/examples/gamemode_extensions",
-      "tests/integration/gamemode-extensions.test.ts"
+      "content/builtin/challenges/manifest.json",
+      "tests/integration/challenges.test.ts"
     ],
-    "note": "Additions/options/overrides, conflicts, missing packs, snapshot kept; options local-only online. Examples built into the Examples pack."
+    "note": "Every challenge gamemode valid and playable with Examples disabled."
   },
-  "R42.131": {
+  "R42.138": {
     "status": "tested",
-    "hash": "8558a57c9c19",
+    "hash": "ee10921f21a6",
     "evidence": [
-      "src/ui/game-layout.ts",
-      "src/ui/GameScreen.tsx",
-      "tests/unit/game-layout.test.ts",
-      "e2e/playground.spec.ts"
+      "src/authoring/repairs.ts",
+      "src/authoring/retrieval.ts",
+      "src/content/loader.ts",
+      "tests/integration/ai-assistant.test.ts"
     ],
-    "note": "Computed desktop layout; panel resize keeps the right edge (e2e \u00b12 px); two columns on wide screens."
+    "note": "The project owner's failing model answer validates without another round. Wrong game logic still needs refinement or the editor."
   },
-  "R42.132": {
+  "R42.139": {
     "status": "tested",
-    "hash": "cd33dc559c0a",
+    "hash": "3f58531c9491",
     "evidence": [
-      "e2e/layout-check.ts",
+      "src/ui/ai-store.ts",
+      "src/ui/AiChat.tsx",
+      "src/ui/editor/workspace.ts",
+      "tests/integration/editor-workspace.test.ts",
+      "e2e/ai-manifest.spec.ts"
+    ],
+    "note": "Apply anyway, Fix in the editor, download \u2192 import."
+  },
+  "R42.140": {
+    "status": "tested",
+    "hash": "5fcabea53ebe",
+    "evidence": [
+      "src/ui/editor/ManifestEditor.tsx",
+      "e2e/ai-manifest.spec.ts",
       "e2e/layout.spec.ts"
     ],
-    "note": "Menu (with and without a game to continue), setup and library screens, game, review, analysis board, editor at three sizes; detector self-test. Phone sizes are not checked."
+    "note": "Licence suggestions with free text, version bumps, engine presets, dependency presets and live check."
   },
-  "R42.133": {
+  "R42.141": {
     "status": "tested",
-    "hash": "9455402fa4fc",
+    "hash": "682f0f51cc54",
     "evidence": [
-      "src/engines/analysis.ts",
-      "src/ui/controller.ts",
-      "e2e/playground.spec.ts"
+      "src/ui/App.tsx",
+      "e2e/ai-manifest.spec.ts"
     ],
-    "note": "Measured 30\u201360 ms per step (was 100\u2013700 ms); e2e holds the arrow key through a review."
-  },
-  "R42.134": {
-    "status": "tested",
-    "hash": "53b08c980b8a",
-    "evidence": [
-      "src/engines/insight/threats.ts",
-      "src/engines/insight/index.ts",
-      "tests/integration/insight.test.ts",
-      "tests/integration/review-accuracy.test.ts"
-    ],
-    "note": "Zugzwang only when every opponent move loses at once; threat concepts for two players with one action per turn."
-  },
-  "R42.135": {
-    "status": "tested",
-    "hash": "9ceeaa11a810",
-    "evidence": [
-      "content/builtin/examples/gamemode_extensions",
-      "content/builtin/examples/review_concepts",
-      "tests/integration/gamemode-extensions.test.ts"
-    ],
-    "note": "Locked (built-in) examples."
-  },
-  "R42.136": {
-    "status": "tested",
-    "hash": "5a4977c7105e",
-    "evidence": [
-      "src/ui/screens.tsx",
-      "e2e/layout.spec.ts"
-    ],
-    "note": "Resume banner, four tiles, link row."
+    "note": "Back returns to the screen the AI was opened from."
   }
 }
